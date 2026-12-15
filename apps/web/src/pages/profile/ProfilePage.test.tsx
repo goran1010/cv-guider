@@ -135,4 +135,54 @@ describe("ProfilePage", () => {
       technologies: ["React", "Vite"],
     });
   });
+
+  it.each([
+    ["skills", "Add a skill group", [["Group", "Testing"]]],
+    [
+      "languages",
+      "Add a language",
+      [
+        ["Language", "Serbian"],
+        ["Level", "Native"],
+      ],
+    ],
+    ["certificates", "Add a certificate", [["Name", "Testing Foundation"]]],
+    ["awards", "Add an award", [["Title", "Best thesis"]]],
+    [
+      "volunteer",
+      "Add volunteering",
+      [
+        ["Role", "Mentor"],
+        ["Organization", "Code club"],
+      ],
+    ],
+  ])("adds a complete %s item", async (section, addLabel, fields) => {
+    const workspace = emptyWorkspace();
+    workspace.profile.basics.name = "Sam Carter";
+    const { store } = renderApp({
+      path: `/profile/${section}`,
+      store: storeWith(workspace),
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: addLabel }));
+    for (const [label, value] of fields) {
+      await userEvent.type(screen.getByLabelText(label ?? ""), value ?? "");
+    }
+
+    expect(readWorkspace(workspaceOf(store)).issues).toEqual([]);
+    expect(
+      sectionNav().getByRole("link", { current: "page" }),
+    ).toHaveTextContent("1");
+  });
+
+  it("edits the notes", async () => {
+    const { store } = renderApp({ path: "/profile/notes" });
+
+    await userEvent.type(
+      screen.getByLabelText("Notes (optional)"),
+      "Remote only",
+    );
+
+    expect(workspaceOf(store).profile.notes).toBe("Remote only");
+  });
 });
