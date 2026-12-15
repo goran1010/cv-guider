@@ -4,6 +4,7 @@ export * from "./ai/json-schema.ts";
 export * from "./ai/map.ts";
 export * from "./ai/providers.ts";
 export * from "./ai/wire.ts";
+export * from "./fact-check.ts";
 export * from "./file-name.ts";
 export * from "./id.ts";
 export * from "./profile-for-ai.ts";
