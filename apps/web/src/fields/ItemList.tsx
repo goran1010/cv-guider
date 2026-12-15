@@ -74,6 +74,12 @@ export function ItemList<Item extends { id: string }>({
                 className="group rounded-lg border border-stone-200 bg-white"
               >
                 <summary className="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
+                  <span
+                    aria-hidden="true"
+                    className="text-stone-400 transition-transform group-open:rotate-90"
+                  >
+                    ▸
+                  </span>
                   <span className="font-medium">{title(item)}</span>
                   {subtitle?.(item) !== undefined && (
                     <span className="text-sm text-stone-500">

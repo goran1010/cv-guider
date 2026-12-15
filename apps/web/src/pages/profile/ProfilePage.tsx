@@ -1,0 +1,71 @@
+import { NavLink, useParams } from "react-router";
+import { PageHeading } from "../../ui/PageHeading.tsx";
+import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
+import { NotFoundPage } from "../NotFoundPage.tsx";
+import { PROFILE_SECTIONS } from "./sections.tsx";
+
+function navClass({ isActive }: { isActive: boolean }): string {
+  const base =
+    "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm whitespace-nowrap";
+  return isActive
+    ? `${base} bg-accent-50 font-medium text-accent-800`
+    : `${base} text-stone-700 hover:bg-stone-100`;
+}
+
+export function ProfilePage() {
+  const { section: sectionId } = useParams();
+  const { profile } = useWorkspace();
+  const issues = useIssues();
+  const section = PROFILE_SECTIONS.find(({ id }) => id === sectionId);
+  if (!section) return <NotFoundPage />;
+
+  return (
+    <>
+      <PageHeading title="Profile">
+        Your career facts, written once and used by every CV. Everything saves
+        as you type.
+      </PageHeading>
+      <div className="flex flex-col gap-6 md:flex-row">
+        <nav aria-label="Profile sections" className="md:w-48 md:shrink-0">
+          <ul className="flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0">
+            {PROFILE_SECTIONS.map(({ id, label, count }) => {
+              const issueCount = issues.countUnder(["profile", id]);
+              return (
+                <li key={id}>
+                  <NavLink to={`/profile/${id}`} className={navClass}>
+                    <span>{label}</span>
+                    <span className="flex items-center gap-1">
+                      {count !== undefined && (
+                        <span className="text-xs text-stone-500">
+                          {count(profile)}
+                        </span>
+                      )}
+                      {issueCount > 0 && (
+                        <span
+                          className="rounded-full bg-amber-100 px-1.5 text-xs font-medium text-amber-900"
+                          title={`${String(issueCount)} to fix`}
+                        >
+                          {issueCount}
+                          <span className="sr-only"> to fix</span>
+                        </span>
+                      )}
+                    </span>
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <section className="min-w-0 flex-1" aria-labelledby="profile-section">
+          <h2 id="profile-section" className="text-lg font-semibold">
+            {section.label}
+          </h2>
+          <p className="mt-1 mb-5 max-w-prose text-sm text-stone-600">
+            {section.intro}
+          </p>
+          {section.editor}
+        </section>
+      </div>
+    </>
+  );
+}

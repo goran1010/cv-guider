@@ -6,6 +6,8 @@
   "useGitignore": true,
   "ignorePaths": [".git/**", "package-lock.json", "LICENSE"],
   "words": [
+    "bootcamp",
+    "bootcamps",
     "cvguider",
     "dbaeumer",
     "esbenp",

@@ -3,7 +3,12 @@ import { FIXTURE_PERSONAS, fixtureWorkspace } from "./testing/fixtures.ts";
 import { withChange } from "./testing/issues.ts";
 import { itemAt, sampleWorkspace } from "./testing/samples.ts";
 import type { Workspace } from "./schemas/workspace.ts";
-import { emptyWorkspace, readWorkspace } from "./workspace.ts";
+import {
+  draftsUsingItem,
+  emptyWorkspace,
+  readWorkspace,
+  removeProfileItem,
+} from "./workspace.ts";
 
 function read(change: (workspace: Record<string, unknown>) => void) {
   const workspace: unknown = JSON.parse(JSON.stringify(sampleWorkspace()));
@@ -182,5 +187,86 @@ describe("readWorkspace", () => {
     it.each([null, "workspace", 42, []])("%j", (value) => {
       expect(readWorkspace(value).readable).toBe(false);
     });
+  });
+});
+
+describe("profile item removal", () => {
+  const NOW = new Date("2026-12-15T12:00:00.000Z");
+
+  function withSecondDraft() {
+    const workspace = fixtureWorkspace("career-changer");
+    const { approach, ...draft } = itemAt(workspace.drafts);
+    workspace.drafts.push({ ...draft, id: "draft_ms000002", sections: [] });
+    return workspace;
+  }
+
+  function references(workspace: Workspace, itemId: string): number {
+    return JSON.stringify(workspace).split(`"${itemId}"`).length - 1;
+  }
+
+  it("finds the drafts that use an item", () => {
+    const workspace = withSecondDraft();
+
+    expect(
+      draftsUsingItem(workspace, "work_ms000001").map((draft) => draft.id),
+    ).toEqual(["draft_ms000001"]);
+    expect(draftsUsingItem(workspace, "work_unknown1")).toEqual([]);
+  });
+
+  it("counts a missing-info question about the item as a use", () => {
+    const workspace = fixtureWorkspace("career-changer");
+    itemAt(workspace.drafts).sections = [];
+
+    expect(draftsUsingItem(workspace, "proj_ms000001")).toHaveLength(1);
+  });
+
+  it.each([
+    "work_ms000001",
+    "proj_ms000001",
+    "edu_ms000002",
+    "cert_ms000001",
+    "skill_ms000002",
+    "lang_ms000003",
+  ])("removes %s from the profile and every draft", (itemId) => {
+    const workspace = withSecondDraft();
+    expect(references(workspace, itemId)).toBeGreaterThan(1);
+
+    const result = removeProfileItem(workspace, itemId, NOW);
+
+    expect(references(result, itemId)).toBe(0);
+    expect(readWorkspace(result).issues).toEqual([]);
+  });
+
+  it("keeps a missing-info question but drops its link to the item", () => {
+    const result = removeProfileItem(
+      fixtureWorkspace("career-changer"),
+      "proj_ms000001",
+      NOW,
+    );
+
+    expect(itemAt(result.drafts).approach?.missingInfo).toEqual([
+      {
+        question:
+          "Is the practice test suite's repository public, so it can be linked?",
+      },
+      { question: "Are you open to roles that need some travel?" },
+    ]);
+  });
+
+  it("stamps only the drafts it changed", () => {
+    const workspace = withSecondDraft();
+
+    const result = removeProfileItem(workspace, "work_ms000001", NOW);
+
+    expect(result.drafts[0]?.updatedAt).toBe(NOW.toISOString());
+    expect(result.drafts[1]).toBe(workspace.drafts[1]);
+  });
+
+  it("changes nothing for an unknown item", () => {
+    const workspace = withSecondDraft();
+
+    expect(removeProfileItem(workspace, "work_unknown1", NOW)).toEqual(
+      workspace,
+    );
   });
 });
