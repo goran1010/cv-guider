@@ -1,0 +1,217 @@
+{
+  "resources": [
+    {
+      "id": "res_fx000001",
+      "kind": "url",
+      "origin": "default-pack",
+      "title": "Project: Building Your Resume",
+      "author": "The Odin Project",
+      "url": "https://www.theodinproject.com/lessons/node-path-getting-hired-building-your-resume",
+      "summary": "A resume should earn a conversation, not record everything: show your projects, keep relevant work and education, tell a story of drive and capability, and fit it on one page.",
+      "ignored": [
+        {
+          "advice": "Free resume builder websites and an example resume",
+          "reason": "Tools and an example, not advice on what goes in the CV"
+        }
+      ],
+      "status": "analyzed",
+      "addedAt": "2026-12-15T09:00:00.000Z",
+      "analyzedAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "res_fx000002",
+      "kind": "url",
+      "origin": "default-pack",
+      "linkedFrom": "res_fx000001",
+      "title": "Getting Your Résumé Read",
+      "author": "Joel Spolsky",
+      "published": "2004-01-26",
+      "url": "https://www.joelonsoftware.com/2004/01/26/getting-your-resume-read/",
+      "summary": "Write like a person, not a list of jobs and technologies, and get every detail right: the CV only has to earn an interview.",
+      "ignored": [
+        {
+          "advice": "Cover letter tips",
+          "reason": "About applying, not the CV"
+        },
+        {
+          "advice": "How to send an application by email",
+          "reason": "About applying, not the CV"
+        },
+        {
+          "advice": "Which jobs to apply for",
+          "reason": "About applying, not the CV"
+        }
+      ],
+      "status": "analyzed",
+      "addedAt": "2026-12-15T09:00:00.000Z",
+      "analyzedAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "res_fx000003",
+      "kind": "file",
+      "origin": "user",
+      "title": "Careers office CV checklist",
+      "fileName": "cv-checklist.pdf",
+      "content": "CV checklist from the careers office. Put your most relevant experience first. Use a simple layout with standard headings so applicant tracking systems can read it. Start each bullet with a strong verb and add numbers where you can. Leave out your photo, date of birth and marital status.",
+      "summary": "Relevant experience first, a layout that applicant tracking systems can read, strong verbs with numbers, and no personal details beyond contact information.",
+      "ignored": [],
+      "status": "analyzed",
+      "addedAt": "2026-12-15T09:00:00.000Z",
+      "analyzedAt": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": "res_fx000004",
+      "kind": "note",
+      "origin": "user",
+      "title": "My own rule",
+      "content": "Write bullets in the past tense, except for the current job",
+      "status": "pending",
+      "addedAt": "2026-12-15T09:00:00.000Z"
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "gl_fx000001",
+      "text": "Treat the CV as a focused pitch that earns a conversation, not a record of everything you have done",
+      "category": "content",
+      "origin": "default-pack",
+      "resourceId": "res_fx000001",
+      "quote": "The goal of a resume is to get them interested enough to start a conversation.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000002",
+      "text": "For developer roles, give projects a prominent place, but keep relevant work and education",
+      "category": "structure",
+      "origin": "default-pack",
+      "resourceId": "res_fx000001",
+      "quote": "so much of your value is demonstrated from your projects, which live in your GitHub",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000003",
+      "text": "Make the headline items (education, employers, standout projects) clear at a glance",
+      "category": "formatting",
+      "origin": "default-pack",
+      "resourceId": "res_fx000001",
+      "quote": "The hiring manager will determine these criteria in less than 10 seconds at first glance",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000004",
+      "text": "Choose and word items so that together they tell a story of drive and capability",
+      "category": "content",
+      "origin": "default-pack",
+      "resourceId": "res_fx000001",
+      "quote": "emphasize relevant education, work experience and projects in a way that crafts a story of drive and capability",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000005",
+      "text": "Keep the CV to one page",
+      "category": "length",
+      "origin": "default-pack",
+      "resourceId": "res_fx000001",
+      "quote": "Remember: ONE PAGE.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000006",
+      "text": "Write in a human voice instead of listing jobs and technologies",
+      "category": "wording",
+      "origin": "default-pack",
+      "resourceId": "res_fx000002",
+      "quote": "come across as a human being, not a list of jobs and programming languages",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000007",
+      "text": "Show that you care about software, for example through side projects or open source",
+      "category": "content",
+      "origin": "default-pack",
+      "resourceId": "res_fx000002",
+      "quote": "We like people who are passionate about software.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000008",
+      "text": "Proofread everything, and have someone else proofread it too",
+      "category": "other",
+      "origin": "default-pack",
+      "resourceId": "res_fx000002",
+      "quote": "Proofread everything a hundred times and have one other person proofread it.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000009",
+      "text": "Get the spacing around punctuation right",
+      "category": "formatting",
+      "origin": "default-pack",
+      "resourceId": "res_fx000002",
+      "quote": "Learn where spaces go in relation to other punctuation",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000010",
+      "text": "Use a professional email address",
+      "category": "other",
+      "origin": "default-pack",
+      "resourceId": "res_fx000002",
+      "quote": "anonymous email accounts and AOL accounts",
+      "caveat": "Dated: the AOL example is from 2004, though the point about a professional address still holds",
+      "enabled": false
+    },
+    {
+      "id": "gl_fx000011",
+      "text": "Order sections and items by how relevant they are to the job",
+      "category": "structure",
+      "origin": "extracted",
+      "resourceId": "res_fx000003",
+      "quote": "Put your most relevant experience first.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000012",
+      "text": "Use a simple layout and standard section headings so applicant tracking systems can read the CV",
+      "category": "ats",
+      "origin": "extracted",
+      "resourceId": "res_fx000003",
+      "quote": "Use a simple layout with standard headings so applicant tracking systems can read it.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000013",
+      "text": "Start each bullet with a strong verb and add numbers where you can",
+      "category": "wording",
+      "origin": "extracted",
+      "resourceId": "res_fx000003",
+      "quote": "Start each bullet with a strong verb and add numbers where you can.",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000014",
+      "text": "Leave out a photo, date of birth and marital status",
+      "category": "market",
+      "origin": "extracted",
+      "resourceId": "res_fx000003",
+      "quote": "Leave out your photo, date of birth and marital status.",
+      "caveat": "Market-specific: a photo and date of birth are still common in some countries, such as Germany",
+      "enabled": false
+    },
+    {
+      "id": "gl_fx000015",
+      "text": "Write bullets in the past tense, except for the current job",
+      "category": "wording",
+      "origin": "user",
+      "resourceId": "res_fx000004",
+      "enabled": true
+    },
+    {
+      "id": "gl_fx000016",
+      "text": "Leave out hobbies unless they relate to the job",
+      "category": "content",
+      "origin": "user",
+      "enabled": true
+    }
+  ]
+}

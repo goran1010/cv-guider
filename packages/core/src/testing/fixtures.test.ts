@@ -3,7 +3,12 @@ import {
   WORKSPACE_SCHEMA_VERSION,
   workspaceSchema,
 } from "../schemas/workspace.ts";
-import { FIXTURE_PERSONAS, FIXTURE_TIME, fixtureProfile } from "./fixtures.ts";
+import {
+  FIXTURE_PERSONAS,
+  FIXTURE_TIME,
+  fixtureGuidance,
+  fixtureProfile,
+} from "./fixtures.ts";
 import { issuePaths } from "./issues.ts";
 import { itemAt } from "./samples.ts";
 
@@ -55,11 +60,77 @@ describe.each(FIXTURE_PERSONAS)("fixture profile %s", (persona) => {
     const workspace = {
       schemaVersion: WORKSPACE_SCHEMA_VERSION,
       profile: fixtureProfile(persona),
-      resources: [],
-      guidelines: [],
+      ...fixtureGuidance(),
       drafts: [],
       updatedAt: FIXTURE_TIME,
     };
     expect(issuePaths(workspaceSchema, workspace)).toEqual([]);
+  });
+});
+
+describe("fixture guidance", () => {
+  const { resources, guidelines } = fixtureGuidance();
+  const resourceById = new Map(
+    resources.map((resource) => [resource.id, resource]),
+  );
+
+  it("points every guideline and link at a resource that exists", () => {
+    const references = [
+      ...guidelines.flatMap(({ resourceId }) => resourceId ?? []),
+      ...resources.flatMap(({ linkedFrom }) => linkedFrom ?? []),
+    ];
+    expect(references.filter((id) => !resourceById.has(id))).toEqual([]);
+  });
+
+  it("covers the cases the guidance panel has to show", () => {
+    expect(new Set(guidelines.map(({ origin }) => origin))).toEqual(
+      new Set(["default-pack", "extracted", "user"]),
+    );
+    expect(resources.some(({ linkedFrom }) => linkedFrom !== undefined)).toBe(
+      true,
+    );
+    expect(guidelines.some(({ caveat }) => caveat !== undefined)).toBe(true);
+    expect(
+      guidelines.some(
+        ({ origin, resourceId }) =>
+          origin === "user" && resourceId === undefined,
+      ),
+    ).toBe(true);
+  });
+
+  it("quotes extracted guidelines word for word from their source", () => {
+    const misquoted = guidelines.filter((guideline) => {
+      if (guideline.origin !== "extracted" || guideline.quote === undefined) {
+        return false;
+      }
+      const content = resourceById.get(guideline.resourceId)?.content;
+      return content?.includes(guideline.quote) !== true;
+    });
+    expect(misquoted.map(({ id }) => id)).toEqual([]);
+  });
+
+  it("keeps a note used as-is as one guideline with the note's text", () => {
+    const asIs = guidelines.flatMap(({ origin, resourceId, text }) =>
+      origin === "user" && resourceId !== undefined
+        ? [{ text, source: resourceById.get(resourceId) }]
+        : [],
+    );
+    expect(asIs.length).toBeGreaterThan(0);
+    for (const { text, source } of asIs) {
+      expect(source).toMatchObject({ kind: "note", content: text });
+    }
+  });
+
+  it("starts caveated guidelines disabled", () => {
+    expect(
+      guidelines.filter(
+        ({ caveat, enabled }) => caveat !== undefined && enabled,
+      ),
+    ).toEqual([]);
+  });
+
+  it("returns a fresh copy on every call", () => {
+    itemAt(fixtureGuidance().guidelines).text = "Changed";
+    expect(itemAt(fixtureGuidance().guidelines).text).not.toBe("Changed");
   });
 });
