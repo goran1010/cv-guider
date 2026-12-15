@@ -22,6 +22,12 @@ describe("resourceSchema", () => {
     expect(resourceIssues(index)).toEqual([]);
   });
 
+  it("accepts a resource linked from another one", () => {
+    expect(resourceIssues(0, (r) => (r.linkedFrom = "res_e5f6g7h8"))).toEqual(
+      [],
+    );
+  });
+
   it.each(["2004", "2004-09", "2004-09-25"])(
     "accepts %s as a publication date",
     (published) => {
@@ -85,6 +91,22 @@ describe("resourceSchema", () => {
         r.published = "September 2004";
       },
       "published",
+    ],
+    [
+      "a resource linked from itself",
+      0,
+      (r) => {
+        r.linkedFrom = r.id;
+      },
+      "linkedFrom",
+    ],
+    [
+      "a link from something that isn't a resource",
+      0,
+      (r) => {
+        r.linkedFrom = "gl_a1b2c3d4";
+      },
+      "linkedFrom",
     ],
     [
       "a URL field on a note",

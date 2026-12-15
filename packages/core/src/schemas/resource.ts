@@ -10,6 +10,8 @@ import {
 const resourceFields = {
   id: idSchema("res"),
   origin: z.enum(["default-pack", "user"]),
+  // the source this one was found through, e.g. a lesson that links an article
+  linkedFrom: idSchema("res").optional(),
   title: textSchema,
   author: textSchema.optional(),
   published: z.union([partialDateSchema, z.iso.date()]).optional(),
@@ -44,7 +46,15 @@ export const resourceSchema = z
     }),
   ])
   .check((ctx) => {
-    const { origin, content, status, error } = ctx.value;
+    const { id, linkedFrom, origin, content, status, error } = ctx.value;
+    if (linkedFrom === id) {
+      ctx.issues.push({
+        code: "custom",
+        message: "A resource can't be linked from itself",
+        path: ["linkedFrom"],
+        input: linkedFrom,
+      });
+    }
     if (origin === "default-pack" && content !== undefined) {
       ctx.issues.push({
         code: "custom",
