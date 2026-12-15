@@ -1,28 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { issuePaths, withChange } from "../testing/issues.ts";
 import { itemAt, sampleProfile } from "../testing/samples.ts";
 import { profileSchema, type Profile } from "./profile.ts";
 
-function issuePaths(profile: unknown): string[] {
-  const result = profileSchema.safeParse(profile);
-  return result.success
-    ? []
-    : result.error.issues.map((issue) => issue.path.join("."));
-}
-
-function withChange(change: (profile: Profile) => void): Profile {
-  const profile = sampleProfile();
-  change(profile);
-  return profile;
+function profileIssues(change: (profile: Profile) => void = () => undefined) {
+  return issuePaths(profileSchema, withChange(sampleProfile(), change));
 }
 
 describe("profileSchema", () => {
   it("accepts the sample profile", () => {
-    expect(issuePaths(sampleProfile())).toEqual([]);
+    expect(profileIssues()).toEqual([]);
   });
 
   it("accepts a new profile with only a name", () => {
     expect(
-      issuePaths({
+      issuePaths(profileSchema, {
         basics: { name: "Alex Morgan", links: [] },
         work: [],
         projects: [],
@@ -123,7 +115,7 @@ describe("profileSchema", () => {
       "skills.1.id",
     ],
   ])("rejects %s", (_case, change, path) => {
-    expect(issuePaths(withChange(change))).toEqual([path]);
+    expect(profileIssues(change)).toEqual([path]);
   });
 
   it.each([
@@ -131,9 +123,10 @@ describe("profileSchema", () => {
     ["2021", "2021-02"],
     ["2021-03", "2021-03"],
   ])("accepts %s to %s as chronological", (startDate, endDate) => {
-    const profile = withChange((p) => {
-      Object.assign(itemAt(p.work), { startDate, endDate });
-    });
-    expect(issuePaths(profile)).toEqual([]);
+    expect(
+      profileIssues((p) => {
+        Object.assign(itemAt(p.work), { startDate, endDate });
+      }),
+    ).toEqual([]);
   });
 });
