@@ -1,0 +1,17 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "files": ["**"],
+  "enableGlobDot": true,
+  "useGitignore": true,
+  "ignorePaths": [".git/**", "package-lock.json", "LICENSE"],
+  "words": [
+    "dbaeumer",
+    "esbenp",
+    "Goran",
+    "Groq",
+    "Jović",
+    "Marija",
+    "Petrović"
+  ]
+}
