@@ -1,10 +1,12 @@
 import {
   readWorkspace,
+  type CvDraft,
   type Profile,
   type Workspace,
   type WorkspaceIssue,
 } from "@cv-guider/core";
 import { use, useSyncExternalStore } from "react";
+import type { Update } from "../fields/update.ts";
 import { WorkspaceStoreContext } from "./context.ts";
 import type { WorkspaceState, WorkspaceStore } from "./store.ts";
 
@@ -80,6 +82,20 @@ export function useUpdateProfile(): (
     store.update((workspace) => ({
       ...workspace,
       profile: recipe(workspace.profile),
+    }));
+  };
+}
+
+export function useUpdateDraft(draftId: string): Update<CvDraft> {
+  const store = useWorkspaceStore();
+  return (recipe) => {
+    store.update((workspace) => ({
+      ...workspace,
+      drafts: workspace.drafts.map((draft) =>
+        draft.id === draftId
+          ? { ...recipe(draft), updatedAt: new Date().toISOString() }
+          : draft,
+      ),
     }));
   };
 }

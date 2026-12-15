@@ -11,6 +11,7 @@ export * from "./cv/labels.ts";
 export * from "./cv/json.ts";
 export * from "./cv/markdown.ts";
 export * from "./cv/merge.ts";
+export * from "./cv/new-draft.ts";
 export * from "./cv/text.ts";
 export * from "./fact-check.ts";
 export * from "./file-name.ts";
