@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/goran1010/cv-guider/security/advisories/new
+    about: Report it privately, not in a public issue
+  - name: Documentation
+    url: https://github.com/goran1010/cv-guider/blob/main/README.md
+    about: Read the project documentation

@@ -1,0 +1,97 @@
+name: Bug report
+description: Report something that doesn't work as it should
+title: "<Short description of the bug>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+
+        Issues are public. Don't paste API keys or real CV details; describe the problem with made-up data instead. Security problems go through [private vulnerability reporting](https://github.com/goran1010/cv-guider/security/advisories/new), not issues.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      description: Please confirm the following
+      options:
+        - label: This is not a duplicate of an existing issue (see the [open issues](https://github.com/goran1010/cv-guider/issues))
+          required: true
+        - label: This report contains no API keys and no real personal data
+          required: true
+
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is
+      placeholder: ex. "The PDF export drops the last bullet of each job..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: To reproduce
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen
+      placeholder: ex. "Every bullet appears in the PDF, as in the preview"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the app is affected?
+      options:
+        - label: Profile or CV editor
+        - label: AI guidance and generation
+        - label: Export (PDF, DOCX, Markdown, plain text, JSON)
+        - label: Other
+
+  - type: input
+    id: ai-provider
+    attributes:
+      label: AI provider and model
+      description: If the bug involves AI, which provider and model were selected?
+      placeholder: ex. Gemini, with the model name shown in settings
+    validations:
+      required: false
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: ex. Firefox on Linux
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: If applicable, add screenshots made with fictional data
+      placeholder: Drag and drop images here or paste them
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Console errors, related issues, anything else. Remove API keys from logs before pasting.
+    validations:
+      required: false

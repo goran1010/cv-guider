@@ -1,0 +1,64 @@
+name: Feature request
+description: Suggest an idea for CVGuider
+title: "<Short description of your feature>"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to suggest a feature! Issues are public, so use made-up data in any examples.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      description: Please confirm the following
+      options:
+        - label: This is not a duplicate of an existing issue (see the [open issues](https://github.com/goran1010/cv-guider/issues))
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+      placeholder: ex. "I apply for jobs in two languages and keep two CVs in sync by hand..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Proposed feature
+      description: A clear and concise description of what you'd like
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the app does this affect?
+      options:
+        - label: Profile or CV editor
+        - label: AI guidance and generation
+        - label: Export (PDF, DOCX, Markdown, plain text, JSON)
+        - label: Other
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: How important is this feature to you?
+      options:
+        - Low - Nice to have
+        - Medium - Would improve the overall experience
+        - High - Blocks how I'd use CVGuider
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Screenshots, mockups, links to similar tools
+    validations:
+      required: false
