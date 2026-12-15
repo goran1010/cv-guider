@@ -1,7 +1,6 @@
 import {
   USUAL_SECTION_ORDER,
   cvLabels,
-  cvToText,
   mergeCv,
   newSection,
   type CvDraft,
@@ -24,6 +23,7 @@ import {
   useWorkspace,
   type IssuePath,
 } from "../../workspace/hooks.ts";
+import { CvPreview } from "./CvPreview.tsx";
 import { SectionCard } from "./SectionCard.tsx";
 
 // stable while sections of other kinds move around it, so open entries stay open
@@ -127,27 +127,6 @@ function AddSection({ draft, updateDraft, profile }: DraftPartProps) {
   );
 }
 
-function CvPreview({ text }: { text: string }) {
-  const headingId = useId();
-  return (
-    <aside
-      aria-labelledby={headingId}
-      className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:w-[26rem] lg:shrink-0 lg:overflow-y-auto"
-    >
-      <h2
-        id={headingId}
-        className="text-sm font-semibold tracking-wide text-stone-600 uppercase"
-      >
-        Preview
-      </h2>
-      <p className="mt-1 text-xs text-stone-500">As plain text.</p>
-      <pre className="mt-2 rounded-lg border border-stone-200 bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800">
-        {text.trim() === "" ? "Nothing to show yet." : text}
-      </pre>
-    </aside>
-  );
-}
-
 function CvNotFound() {
   return (
     <>
@@ -215,7 +194,7 @@ export function CvPage() {
             <AddSection {...parts} />
           </section>
         </div>
-        <CvPreview text={cvToText(mergeCv(draft, profile))} />
+        <CvPreview cv={mergeCv(draft, profile)} />
       </div>
     </>
   );

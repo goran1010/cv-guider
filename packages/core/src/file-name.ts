@@ -14,3 +14,12 @@ export function cvFileName(
 
   return `${parts.join("-")}.${extension}`;
 }
+
+// in English whatever the CV's language, as in "Alex-Morgan-CV-Serbian.pdf"
+export function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

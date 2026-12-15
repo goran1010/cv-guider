@@ -1,10 +1,21 @@
-import { newDraft, type CvDraft } from "@cv-guider/core";
+import {
+  cvToJson,
+  cvToMarkdown,
+  cvToText,
+  mergeCv,
+  newDraft,
+  type CvDraft,
+} from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const SUPPORT_JOB = "Customer support specialist, Hilltop Outdoor Supply";
 const FRONTEND_JOB = "Frontend developer, Maple Street Digital";
@@ -263,5 +274,55 @@ describe("CvPage", () => {
         {},
       ],
     });
+  });
+
+  it("downloads Markdown, plain text and JSON named after the person", async () => {
+    const { draft, profile } = openCv();
+    const createObjectURL = vi.spyOn(URL, "createObjectURL");
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    const downloads = screen.getByRole("group", { name: "Download" });
+
+    for (const name of ["Markdown", "Plain text", "JSON"]) {
+      await userEvent.click(within(downloads).getByRole("button", { name }));
+    }
+
+    const texts = await Promise.all(
+      createObjectURL.mock.calls.map(([blob]) =>
+        blob instanceof Blob ? blob.text() : Promise.resolve(""),
+      ),
+    );
+    const cv = mergeCv(draft(), profile);
+    expect(names).toEqual([
+      "Jordan-Ellis-CV-English.md",
+      "Jordan-Ellis-CV-English.txt",
+      "Jordan-Ellis-CV-English.json",
+    ]);
+    expect(texts).toEqual([cvToMarkdown(cv), cvToText(cv), cvToJson(cv)]);
+  });
+
+  it("copies the plain text until the CV changes", async () => {
+    const user = userEvent.setup();
+    const { draft, profile } = openCv();
+
+    await user.click(
+      screen.getByRole("button", { name: "Copy as plain text" }),
+    );
+
+    expect(await navigator.clipboard.readText()).toBe(
+      cvToText(mergeCv(draft(), profile)),
+    );
+    const status = within(
+      screen.getByRole("group", { name: "Download" }),
+    ).getByRole("status");
+    expect(status).toHaveTextContent("Copied.");
+
+    await user.type(screen.getByLabelText("Summary (optional)"), "More.");
+
+    expect(status).toBeEmptyDOMElement();
   });
 });
