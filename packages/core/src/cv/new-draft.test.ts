@@ -8,7 +8,12 @@ import {
 } from "../testing/fixtures.ts";
 import { emptyProfile } from "../workspace.ts";
 import { mergeCv } from "./merge.ts";
-import { duplicateDraft, newDraft } from "./new-draft.ts";
+import {
+  duplicateDraft,
+  newDraft,
+  newSection,
+  sectionItemIds,
+} from "./new-draft.ts";
 
 const NOW = new Date("2026-12-15T12:00:00.000Z");
 
@@ -97,6 +102,56 @@ describe("newDraft", () => {
     });
     expect(draft).not.toHaveProperty("headline");
     expect(draft.id).toMatch(/^draft_[0-9a-z]{8}$/);
+  });
+});
+
+describe("newSection", () => {
+  const profile = fixtureProfile("self-taught-developer");
+
+  it("takes every item of its kind, with highlights as bullets", () => {
+    const section = newSection(profile, "work");
+
+    expect(section).toEqual({
+      kind: "work",
+      items: profile.work.map(({ id, highlights }) => ({
+        profileItemId: id,
+        bullets: highlights,
+      })),
+    });
+  });
+
+  it("leaves out what other sections of the same kind show", () => {
+    const [first, ...rest] = profile.work;
+    const others = [
+      newSection(profile, "projects"),
+      {
+        kind: "work" as const,
+        items: rest.map(({ id }) => ({ profileItemId: id, bullets: [] })),
+      },
+    ];
+
+    const section = newSection(profile, "work", others);
+
+    expect(sectionItemIds(section)).toEqual([first?.id]);
+  });
+
+  it("takes skill groups with all their names", () => {
+    const section = newSection(profile, "skills");
+
+    expect(section).toEqual({
+      kind: "skills",
+      groups: profile.skills.map(({ id, items }) => ({
+        profileItemId: id,
+        items,
+      })),
+    });
+  });
+
+  it("is empty when the profile has nothing of the kind", () => {
+    expect(newSection(emptyProfile(), "languages")).toEqual({
+      kind: "languages",
+      items: [],
+    });
   });
 });
 

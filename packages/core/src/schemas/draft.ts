@@ -15,7 +15,7 @@ export const SECTION_ITEM_PREFIXES = {
   languages: "lang",
 } as const satisfies Record<string, ProfileItemPrefix>;
 
-type BulletSectionKind = Exclude<
+export type BulletSectionKind = Exclude<
   keyof typeof SECTION_ITEM_PREFIXES,
   "skills" | "languages"
 >;
@@ -80,3 +80,7 @@ export const cvDraftSchema = z.strictObject({
 export type CvDraft = z.infer<typeof cvDraftSchema>;
 export type DraftSection = z.infer<typeof draftSectionSchema>;
 export type DraftSectionKind = DraftSection["kind"];
+export type BulletDraftSection = Extract<
+  DraftSection,
+  { kind: BulletSectionKind }
+>;

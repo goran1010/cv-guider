@@ -4,7 +4,7 @@ interface TextFieldProps extends FieldProps {
   value: string | undefined;
   onChange: (value: string) => void;
   type?: "text" | "email" | "tel" | "url";
-  placeholder?: string;
+  placeholder?: string | undefined;
   autoComplete?: string;
   list?: string;
   className?: string;

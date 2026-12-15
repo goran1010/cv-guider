@@ -1,6 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout.tsx";
-import { CvPage } from "./pages/CvPage.tsx";
+import { CvPage } from "./pages/cv/CvPage.tsx";
 import { CvsPage } from "./pages/CvsPage.tsx";
 import { DataPage } from "./pages/DataPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";

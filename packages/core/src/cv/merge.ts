@@ -1,5 +1,9 @@
 import { normalizeSkill } from "../fact-check.ts";
-import type { CvDraft, DraftSection } from "../schemas/draft.ts";
+import type {
+  BulletSectionKind,
+  CvDraft,
+  DraftSection,
+} from "../schemas/draft.ts";
 import type { Profile } from "../schemas/profile.ts";
 import { formatPeriod } from "./dates.ts";
 import { cvLabels, type CvLabels } from "./labels.ts";
@@ -23,19 +27,14 @@ export interface CvEntry {
   bullets: string[];
 }
 
-export type CvBulletSectionKind = Exclude<
-  DraftSection["kind"],
-  "skills" | "languages"
->;
-
 export type CvSection =
   | {
-      [Kind in CvBulletSectionKind]: {
+      [Kind in BulletSectionKind]: {
         kind: Kind;
         title: string;
         entries: CvEntry[];
       };
-    }[CvBulletSectionKind]
+    }[BulletSectionKind]
   | {
       kind: "skills";
       title: string;
@@ -61,7 +60,8 @@ export interface CvDocument {
   sections: CvSection[];
 }
 
-interface EntrySource {
+// the facts a CV shows about a profile item
+export interface ProfileEntry {
   id: string;
   title: string;
   subtitle?: string | undefined;
@@ -89,10 +89,10 @@ function withoutUndefined<T extends object>(value: T): WithoutUndefined<T> {
   ) as WithoutUndefined<T>;
 }
 
-function entrySources(
+export function profileEntries(
   profile: Profile,
-  kind: CvBulletSectionKind,
-): EntrySource[] {
+  kind: BulletSectionKind,
+): ProfileEntry[] {
   switch (kind) {
     case "work":
       return profile.work.map((job) => ({
@@ -210,7 +210,7 @@ function mergeSection(
       : undefined;
   }
 
-  const sources = entrySources(profile, section.kind);
+  const sources = profileEntries(profile, section.kind);
   const entries = section.items.flatMap(({ profileItemId, bullets }) => {
     const source = sources.find(({ id }) => id === profileItemId);
     if (!source) return [];

@@ -1,0 +1,267 @@
+import { newDraft, type CvDraft } from "@cv-guider/core";
+import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
+import { screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
+import { renderApp } from "../../test/render.tsx";
+
+const SUPPORT_JOB = "Customer support specialist, Hilltop Outdoor Supply";
+const FRONTEND_JOB = "Frontend developer, Maple Street Digital";
+
+function openCv() {
+  const workspace = fixtureWorkspace("self-taught-developer");
+  const draft = newDraft(workspace.profile, { name: "Frontend roles" });
+  workspace.drafts = [draft];
+  const rendered = renderApp({
+    path: `/cvs/${draft.id}`,
+    store: storeWith(workspace),
+  });
+  return {
+    ...rendered,
+    profile: workspace.profile,
+    draft: (): CvDraft => {
+      const [saved] = workspaceOf(rendered.store).drafts;
+      if (!saved) throw new Error("the draft is gone");
+      return saved;
+    },
+    preview: () =>
+      within(screen.getByRole("complementary", { name: "Preview" })).getByText(
+        /./,
+        { selector: "pre" },
+      ).textContent,
+    section: (name: string) => screen.getByRole("region", { name }),
+  };
+}
+
+describe("CvPage", () => {
+  it("says so when the CV doesn't exist", () => {
+    renderApp({ path: "/cvs/draft_missing0", store: storeWith() });
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "CV not found" }),
+    ).toBeInTheDocument();
+  });
+
+  it("names the CV and writes its headline and summary", async () => {
+    const { draft, preview } = openCv();
+    const headline = screen.getByLabelText("Headline (optional)");
+    expect(headline).toHaveAttribute(
+      "placeholder",
+      "Self-taught frontend developer",
+    );
+    expect(preview()).toContain("Self-taught frontend developer");
+
+    await userEvent.clear(screen.getByLabelText("Name"));
+    await userEvent.type(screen.getByLabelText("Name"), "Agency roles");
+    await userEvent.type(headline, "Frontend developer for agencies");
+    await userEvent.type(
+      screen.getByLabelText("Summary (optional)"),
+      "Builds accessible sites.",
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Agency roles" }),
+    ).toBeInTheDocument();
+    expect(draft()).toMatchObject({
+      name: "Agency roles",
+      headline: "Frontend developer for agencies",
+      summary: "Builds accessible sites.",
+    });
+    expect(preview()).toContain("Frontend developer for agencies");
+    expect(preview()).toContain("Builds accessible sites.");
+    expect(preview()).not.toContain("Agency roles");
+
+    await userEvent.clear(headline);
+
+    expect(draft()).not.toHaveProperty("headline");
+    expect(preview()).toContain("Self-taught frontend developer");
+  });
+
+  it("leaves a job out and puts it back with its highlights", async () => {
+    const { draft, preview, section, profile } = openCv();
+    const experience = section("Experience");
+
+    await userEvent.click(
+      within(experience).getByRole("button", {
+        name: `Leave out ${SUPPORT_JOB}`,
+      }),
+    );
+
+    const work = () => draft().sections.find(({ kind }) => kind === "work");
+    expect(work()).toMatchObject({
+      items: [{ profileItemId: profile.work[0]?.id }],
+    });
+    expect(preview()).not.toContain("Hilltop");
+
+    await userEvent.click(
+      within(experience).getByRole("button", {
+        name: `Put back ${SUPPORT_JOB}`,
+      }),
+    );
+
+    expect(work()).toMatchObject({
+      items: [
+        { profileItemId: profile.work[0]?.id },
+        {
+          profileItemId: profile.work[1]?.id,
+          bullets: profile.work[1]?.highlights,
+        },
+      ],
+    });
+    expect(preview()).toContain("Hilltop");
+  });
+
+  it("rewords a bullet for this CV only, and asks before losing it", async () => {
+    const { draft, preview, section, store } = openCv();
+    const job = within(section("Experience")).getByRole("listitem", {
+      name: FRONTEND_JOB,
+    });
+
+    await userEvent.click(
+      within(job).getByRole("button", { name: /^Frontend developer/ }),
+    );
+    const bullet = within(job).getByRole("textbox", { name: "Bullet 1" });
+    await userEvent.clear(bullet);
+    await userEvent.type(bullet, "Shipped twelve client sites.");
+
+    const work = () => draft().sections.find(({ kind }) => kind === "work");
+    const firstBullet = () => {
+      const section = work();
+      return section?.kind === "work"
+        ? section.items[0]?.bullets[0]
+        : undefined;
+    };
+    expect(firstBullet()).toBe("Shipped twelve client sites.");
+    expect(workspaceOf(store).profile.work[0]?.highlights[0]).not.toBe(
+      "Shipped twelve client sites.",
+    );
+    expect(preview()).toContain("- Shipped twelve client sites.");
+
+    await userEvent.click(
+      within(job).getByRole("button", { name: "Leave out" }),
+    );
+    await userEvent.click(
+      within(job).getByRole("button", {
+        name: "Leave out and lose the changes",
+      }),
+    );
+
+    expect(work()).toMatchObject({ items: [{}] });
+    expect(preview()).not.toContain("Shipped twelve client sites.");
+  });
+
+  it("renames, moves and removes sections", async () => {
+    const { draft, preview, section } = openCv();
+    const kinds = () => draft().sections.map(({ kind }) => kind);
+    expect(kinds()).toEqual([
+      "work",
+      "projects",
+      "skills",
+      "languages",
+      "certificates",
+      "volunteer",
+    ]);
+
+    await userEvent.type(
+      within(section("Experience")).getByLabelText(
+        "Title on the CV (optional)",
+      ),
+      "Paid work",
+    );
+
+    expect(preview()).toContain("PAID WORK");
+    expect(draft().sections[0]).toMatchObject({ title: "Paid work" });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Move section Paid work down" }),
+    );
+
+    expect(kinds()).toEqual([
+      "projects",
+      "work",
+      "skills",
+      "languages",
+      "certificates",
+      "volunteer",
+    ]);
+
+    await userEvent.click(
+      within(section("Paid work")).getByRole("button", { name: "Remove" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remove section Paid work" }),
+    );
+
+    expect(kinds()).not.toContain("work");
+    expect(preview()).not.toContain("Maple Street Digital");
+  });
+
+  it("adds a section with what the other sections don't show", async () => {
+    const { draft, section } = openCv();
+    const add = screen.getByRole("group", { name: "Add a section" });
+
+    await userEvent.click(within(add).getByRole("button", { name: "Skills" }));
+
+    const skillSections = () =>
+      draft().sections.filter(({ kind }) => kind === "skills");
+    expect(skillSections()).toEqual([
+      expect.objectContaining({ kind: "skills" }),
+      { kind: "skills", groups: [] },
+    ]);
+    const [, added] = screen.getAllByRole("region", { name: "Skills" });
+    expect(added).toHaveTextContent(
+      "Everything of this kind is in another section of this CV.",
+    );
+
+    await userEvent.click(
+      within(section("Languages")).getByRole("button", {
+        name: "Leave out Spanish",
+      }),
+    );
+    await userEvent.click(
+      within(add).getByRole("button", { name: "Languages" }),
+    );
+
+    const languages = draft().sections.filter(
+      ({ kind }) => kind === "languages",
+    );
+    expect(languages[1]).toEqual({
+      kind: "languages",
+      items: [{ profileItemId: "lang_je000002" }],
+    });
+  });
+
+  it("picks skills, kept in the profile's order and spelling", async () => {
+    const { draft, preview, section } = openCv();
+    const group = within(section("Skills")).getByRole("listitem", {
+      name: "Frameworks and tools",
+    });
+
+    const toggle = within(group).getByRole("button", {
+      name: /^Frameworks and tools/,
+    });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(group).queryByLabelText("Svelte")).not.toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(within(group).getByLabelText("Svelte"));
+
+    expect(preview()).toContain(
+      "Frameworks and tools: React, Node.js, Vite, Playwright",
+    );
+    expect(within(group).getByText("4 of 5 shown")).toBeInTheDocument();
+
+    await userEvent.click(within(group).getByLabelText("Svelte"));
+
+    const skills = draft().sections.find(({ kind }) => kind === "skills");
+    expect(skills).toMatchObject({
+      groups: [
+        {},
+        { items: ["React", "Svelte", "Node.js", "Vite", "Playwright"] },
+        {},
+      ],
+    });
+  });
+});
