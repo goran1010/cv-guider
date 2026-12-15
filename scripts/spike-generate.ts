@@ -13,12 +13,13 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import {
   createLlmClient,
+  cvToMarkdown,
   generate,
   GENERATE_PROMPT_VERSION,
   LlmError,
+  mergeCv,
   outputMode,
   type CvDraft,
-  type DraftSection,
   type FactWarning,
   type OutputMode,
   type Profile,
@@ -47,17 +48,6 @@ const { values, positionals } = parseArgs({
     pause: { type: "string", default: "15" },
   },
 });
-
-const HEADINGS: Record<DraftSection["kind"], string> = {
-  work: "Work experience",
-  projects: "Projects",
-  education: "Education",
-  certificates: "Certificates",
-  awards: "Awards",
-  volunteer: "Volunteering",
-  skills: "Skills",
-  languages: "Languages",
-};
 
 interface Reply {
   status: number;
@@ -109,132 +99,8 @@ function replyContent(text: string): unknown {
   return typeof content === "string" ? parsed(content) : body;
 }
 
-function period(start?: string, end?: string): string {
-  if (start === undefined) return end ?? "";
-  return `${start} - ${end ?? "present"}`;
-}
-
-function entry(title: string, ...details: (string | undefined)[]): string[] {
-  const line = details.filter(
-    (detail) => detail !== undefined && detail !== "",
-  );
-  return ["", `### ${title}`, ...(line.length > 0 ? [line.join(", ")] : [])];
-}
-
-function bulletLines(bullets: string[]): string[] {
-  return bullets.length > 0
-    ? ["", ...bullets.map((bullet) => `- ${bullet}`)]
-    : [];
-}
-
-function notInProfile(id: string): string[] {
-  return ["", `### (not in the profile: ${id})`];
-}
-
-function sectionLines(section: DraftSection, profile: Profile): string[] {
-  switch (section.kind) {
-    case "work":
-      return section.items.flatMap(({ profileItemId, bullets }) => {
-        const item = profile.work.find(({ id }) => id === profileItemId);
-        if (item === undefined) return notInProfile(profileItemId);
-        return [
-          ...entry(
-            `${item.role}, ${item.organization}`,
-            period(item.startDate, item.endDate),
-            item.location,
-          ),
-          ...bulletLines(bullets),
-        ];
-      });
-    case "projects":
-      return section.items.flatMap(({ profileItemId, bullets }) => {
-        const item = profile.projects.find(({ id }) => id === profileItemId);
-        if (item === undefined) return notInProfile(profileItemId);
-        return [
-          ...entry(
-            item.role === undefined ? item.name : `${item.name}, ${item.role}`,
-            period(item.startDate, item.endDate),
-            item.technologies.join(", "),
-          ),
-          ...bulletLines(bullets),
-        ];
-      });
-    case "education":
-      return section.items.flatMap(({ profileItemId, bullets }) => {
-        const item = profile.education.find(({ id }) => id === profileItemId);
-        if (item === undefined) return notInProfile(profileItemId);
-        return [
-          ...entry(
-            `${item.qualification}, ${item.institution}`,
-            period(item.startDate, item.endDate),
-          ),
-          ...bulletLines(bullets),
-        ];
-      });
-    case "certificates":
-      return section.items.flatMap(({ profileItemId, bullets }) => {
-        const item = profile.certificates.find(
-          ({ id }) => id === profileItemId,
-        );
-        if (item === undefined) return notInProfile(profileItemId);
-        return [
-          ...entry(item.name, item.issuer, item.date),
-          ...bulletLines(bullets),
-        ];
-      });
-    case "awards":
-      return section.items.flatMap(({ profileItemId, bullets }) => {
-        const item = profile.awards.find(({ id }) => id === profileItemId);
-        if (item === undefined) return notInProfile(profileItemId);
-        return [
-          ...entry(item.title, item.awarder, item.date),
-          ...bulletLines(bullets),
-        ];
-      });
-    case "volunteer":
-      return section.items.flatMap(({ profileItemId, bullets }) => {
-        const item = profile.volunteer.find(({ id }) => id === profileItemId);
-        if (item === undefined) return notInProfile(profileItemId);
-        return [
-          ...entry(
-            `${item.role}, ${item.organization}`,
-            period(item.startDate, item.endDate),
-          ),
-          ...bulletLines(bullets),
-        ];
-      });
-    case "skills":
-      return [
-        "",
-        ...section.groups.map(({ profileItemId, items }) => {
-          const group = profile.skills.find(({ id }) => id === profileItemId);
-          return group === undefined
-            ? `- (not in the profile: ${profileItemId})`
-            : `- **${group.group}**: ${items.join(", ")}`;
-        }),
-      ];
-    case "languages":
-      return [
-        "",
-        ...section.items.map(({ profileItemId }) => {
-          const item = profile.languages.find(({ id }) => id === profileItemId);
-          return item === undefined
-            ? `- (not in the profile: ${profileItemId})`
-            : `- ${item.language}: ${item.level}`;
-        }),
-      ];
-  }
-}
-
 function renderDraft(draft: CvDraft, profile: Profile): string {
-  const lines = [`# ${profile.basics.name}`];
-  if (draft.headline !== undefined) lines.push("", `**${draft.headline}**`);
-  if (draft.summary !== undefined) lines.push("", draft.summary);
-  for (const section of draft.sections) {
-    lines.push("", `## ${section.title ?? HEADINGS[section.kind]}`);
-    lines.push(...sectionLines(section, profile));
-  }
-  return lines.join("\n");
+  return cvToMarkdown(mergeCv(draft, profile));
 }
 
 function bulletCount(draft: CvDraft): number {

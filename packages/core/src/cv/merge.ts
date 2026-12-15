@@ -12,7 +12,7 @@ export interface CvLink {
 export interface CvEntry {
   id: string;
   title: string;
-  organization?: string;
+  subtitle?: string;
   location?: string;
   // formatted in the CV's language, with the raw dates beside it for other tools
   period?: string;
@@ -64,7 +64,7 @@ export interface CvDocument {
 interface EntrySource {
   id: string;
   title: string;
-  organization?: string | undefined;
+  subtitle?: string | undefined;
   location?: string | undefined;
   startDate?: string | undefined;
   endDate?: string | undefined;
@@ -98,7 +98,7 @@ function entrySources(
       return profile.work.map((job) => ({
         id: job.id,
         title: job.role,
-        organization: job.organization,
+        subtitle: job.organization,
         location: job.location,
         startDate: job.startDate,
         endDate: job.endDate,
@@ -109,7 +109,7 @@ function entrySources(
       return profile.projects.map((project) => ({
         id: project.id,
         title: project.name,
-        organization: project.role,
+        subtitle: project.role,
         startDate: project.startDate,
         endDate: project.endDate,
         links: [
@@ -126,7 +126,7 @@ function entrySources(
       return profile.education.map((entry) => ({
         id: entry.id,
         title: entry.qualification,
-        organization: entry.institution,
+        subtitle: entry.institution,
         startDate: entry.startDate,
         endDate: entry.endDate,
         links: [],
@@ -136,7 +136,7 @@ function entrySources(
       return profile.certificates.map((certificate) => ({
         id: certificate.id,
         title: certificate.name,
-        organization: certificate.issuer,
+        subtitle: certificate.issuer,
         endDate: certificate.date,
         links:
           certificate.url === undefined
@@ -148,7 +148,7 @@ function entrySources(
       return profile.awards.map((award) => ({
         id: award.id,
         title: award.title,
-        organization: award.awarder,
+        subtitle: award.awarder,
         endDate: award.date,
         links: [],
         technologies: [],
@@ -157,7 +157,7 @@ function entrySources(
       return profile.volunteer.map((entry) => ({
         id: entry.id,
         title: entry.role,
-        organization: entry.organization,
+        subtitle: entry.organization,
         startDate: entry.startDate,
         endDate: entry.endDate,
         links: [],

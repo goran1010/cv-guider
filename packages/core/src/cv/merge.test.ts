@@ -74,7 +74,7 @@ describe("mergeCv", () => {
     expect(itemAt(work.entries)).toEqual({
       id: "work_je000001",
       title: "Frontend developer",
-      organization: "Maple Street Digital",
+      subtitle: "Maple Street Digital",
       location: "Remote",
       startDate: "2023-02",
       period: "Feb 2023 - Present",
