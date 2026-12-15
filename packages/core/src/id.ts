@@ -43,3 +43,22 @@ export function idSchema(...prefixes: [IdPrefix, ...IdPrefix[]]) {
 }
 
 export const profileItemIdSchema = idSchema(...PROFILE_ITEM_PREFIXES);
+
+export function uniqueIdList<Item extends z.ZodType<{ id: string }>>(
+  item: Item,
+) {
+  return z.array(item).check((ctx) => {
+    const seen = new Set<string>();
+    ctx.value.forEach(({ id }, index) => {
+      if (seen.has(id)) {
+        ctx.issues.push({
+          code: "custom",
+          message: `Duplicate ID ${id}`,
+          path: [index, "id"],
+          input: id,
+        });
+      }
+      seen.add(id);
+    });
+  });
+}

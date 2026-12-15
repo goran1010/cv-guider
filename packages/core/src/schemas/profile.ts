@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { idSchema } from "../id.ts";
+import { idSchema, uniqueIdList } from "../id.ts";
 import { httpUrlSchema, partialDateSchema, textSchema } from "./common.ts";
 
 interface Dated {
@@ -107,46 +107,18 @@ export const skillGroupSchema = z.strictObject({
   items: z.array(textSchema),
 });
 
-const PROFILE_ITEM_SECTIONS = [
-  "work",
-  "projects",
-  "education",
-  "certificates",
-  "awards",
-  "volunteer",
-  "languages",
-  "skills",
-] as const;
-
-export const profileSchema = z
-  .strictObject({
-    basics: basicsSchema,
-    work: z.array(workItemSchema),
-    projects: z.array(projectItemSchema),
-    education: z.array(educationItemSchema),
-    certificates: z.array(certificateItemSchema),
-    awards: z.array(awardItemSchema),
-    volunteer: z.array(volunteerItemSchema),
-    languages: z.array(languageItemSchema),
-    skills: z.array(skillGroupSchema),
-    notes: z.string(),
-  })
-  .check((ctx) => {
-    const seen = new Set<string>();
-    for (const section of PROFILE_ITEM_SECTIONS) {
-      ctx.value[section].forEach((item, index) => {
-        if (seen.has(item.id)) {
-          ctx.issues.push({
-            code: "custom",
-            message: `Duplicate ID ${item.id}`,
-            path: [section, index, "id"],
-            input: item.id,
-          });
-        }
-        seen.add(item.id);
-      });
-    }
-  });
+export const profileSchema = z.strictObject({
+  basics: basicsSchema,
+  work: uniqueIdList(workItemSchema),
+  projects: uniqueIdList(projectItemSchema),
+  education: uniqueIdList(educationItemSchema),
+  certificates: uniqueIdList(certificateItemSchema),
+  awards: uniqueIdList(awardItemSchema),
+  volunteer: uniqueIdList(volunteerItemSchema),
+  languages: uniqueIdList(languageItemSchema),
+  skills: uniqueIdList(skillGroupSchema),
+  notes: z.string(),
+});
 
 export type Profile = z.infer<typeof profileSchema>;
 export type ProfileBasics = z.infer<typeof basicsSchema>;
