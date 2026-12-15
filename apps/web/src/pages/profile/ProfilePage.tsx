@@ -12,6 +12,10 @@ function navClass({ isActive }: { isActive: boolean }): string {
     : `${base} text-stone-700 hover:bg-stone-100`;
 }
 
+// counts and issue badges share one box, so their digits line up down the menu
+const numberClass =
+  "min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums";
+
 export function ProfilePage() {
   const { section: sectionId } = useParams();
   const { profile } = useWorkspace();
@@ -35,18 +39,18 @@ export function ProfilePage() {
                   <NavLink to={`/profile/${id}`} className={navClass}>
                     <span>{label}</span>
                     <span className="flex items-center gap-1">
-                      {count !== undefined && (
-                        <span className="text-xs text-stone-500">
-                          {count(profile)}
-                        </span>
-                      )}
                       {issueCount > 0 && (
                         <span
-                          className="rounded-full bg-amber-100 px-1.5 text-xs font-medium text-amber-900"
+                          className={`${numberClass} bg-amber-100 font-medium text-amber-900`}
                           title={`${String(issueCount)} to fix`}
                         >
                           {issueCount}
                           <span className="sr-only"> to fix</span>
+                        </span>
+                      )}
+                      {count !== undefined && (
+                        <span className={`${numberClass} text-stone-500`}>
+                          {count(profile)}
                         </span>
                       )}
                     </span>
