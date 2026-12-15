@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
-import {
-  WORKSPACE_SCHEMA_VERSION,
-  workspaceSchema,
-} from "../schemas/workspace.ts";
+import type { CvDraft } from "../schemas/draft.ts";
+import type { Profile } from "../schemas/profile.ts";
 import {
   FIXTURE_PERSONAS,
-  FIXTURE_TIME,
+  fixtureDraft,
   fixtureGuidance,
   fixtureProfile,
+  fixtureWorkspace,
 } from "./fixtures.ts";
-import { issuePaths } from "./issues.ts";
 import { itemAt } from "./samples.ts";
 
 // 555-0100 to 555-0199 in North America, 07700 900000 to 900999 in the UK
@@ -19,6 +17,37 @@ function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (typeof value !== "object" || value === null) return [];
   return Object.values(value).flatMap(strings);
+}
+
+function profileItemIds(profile: Profile): Set<string> {
+  const { basics, notes, ...lists } = profile;
+  return new Set(
+    Object.values(lists).flatMap((items: { id: string }[]) =>
+      items.map(({ id }) => id),
+    ),
+  );
+}
+
+function referencedItemIds(draft: CvDraft): string[] {
+  const inSections = draft.sections.flatMap((section) =>
+    section.kind === "skills"
+      ? section.groups.map(({ profileItemId }) => profileItemId)
+      : section.items.map(({ profileItemId }) => profileItemId),
+  );
+  const inQuestions =
+    draft.approach?.missingInfo.flatMap(
+      ({ profileItemId }) => profileItemId ?? [],
+    ) ?? [];
+  return [...inSections, ...inQuestions];
+}
+
+function referencedGuidelineIds(draft: CvDraft): string[] {
+  if (draft.approach === undefined) return [];
+  const { recommendations, conflicts } = draft.approach;
+  return [
+    ...recommendations.flatMap(({ basis }) => basis.guidelineIds),
+    ...conflicts.flatMap(({ guidelineIds }) => guidelineIds),
+  ];
 }
 
 function isExampleDomain(url: string): boolean {
@@ -55,16 +84,29 @@ describe.each(FIXTURE_PERSONAS)("fixture profile %s", (persona) => {
     expect(second.basics.name).not.toBe("Changed");
     expect(itemAt(second.skills).items).not.toContain("Changed");
   });
+});
 
-  it("fits in a workspace", () => {
-    const workspace = {
-      schemaVersion: WORKSPACE_SCHEMA_VERSION,
-      profile: fixtureProfile(persona),
-      ...fixtureGuidance(),
-      drafts: [],
-      updatedAt: FIXTURE_TIME,
-    };
-    expect(issuePaths(workspaceSchema, workspace)).toEqual([]);
+describe.each(FIXTURE_PERSONAS)("fixture draft %s", (persona) => {
+  it("parses with the draft schema", () => {
+    expect(() => fixtureDraft(persona)).not.toThrow();
+  });
+
+  it("refers only to items in its own profile", () => {
+    const ids = profileItemIds(fixtureProfile(persona));
+    const referenced = referencedItemIds(fixtureDraft(persona));
+
+    expect(referenced.length).toBeGreaterThan(0);
+    expect(referenced.filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it("bases its approach on guidelines that exist", () => {
+    const ids = new Set(fixtureGuidance().guidelines.map(({ id }) => id));
+    const referenced = referencedGuidelineIds(fixtureDraft(persona));
+    expect(referenced.filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it("fits in a workspace with its profile and the guidance", () => {
+    expect(() => fixtureWorkspace(persona)).not.toThrow();
   });
 });
 

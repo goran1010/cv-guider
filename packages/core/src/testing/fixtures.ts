@@ -1,12 +1,21 @@
 import * as z from "zod";
+import careerChangerDraft from "../../../../fixtures/drafts/career-changer.json" with { type: "json" };
+import graduateDraft from "../../../../fixtures/drafts/graduate.json" with { type: "json" };
+import selfTaughtDeveloperDraft from "../../../../fixtures/drafts/self-taught-developer.json" with { type: "json" };
 import guidance from "../../../../fixtures/guidance.json" with { type: "json" };
 import careerChanger from "../../../../fixtures/profiles/career-changer.json" with { type: "json" };
 import graduate from "../../../../fixtures/profiles/graduate.json" with { type: "json" };
 import selfTaughtDeveloper from "../../../../fixtures/profiles/self-taught-developer.json" with { type: "json" };
 import { uniqueIdList } from "../id.ts";
+import { cvDraftSchema, type CvDraft } from "../schemas/draft.ts";
 import { guidelineSchema } from "../schemas/guideline.ts";
 import { profileSchema, type Profile } from "../schemas/profile.ts";
 import { resourceSchema } from "../schemas/resource.ts";
+import {
+  WORKSPACE_SCHEMA_VERSION,
+  workspaceSchema,
+  type Workspace,
+} from "../schemas/workspace.ts";
 
 export const FIXTURE_TIME = "2026-12-15T09:00:00.000Z";
 
@@ -18,10 +27,13 @@ export const FIXTURE_PERSONAS = [
 
 export type FixturePersona = (typeof FIXTURE_PERSONAS)[number];
 
-const profiles: Record<FixturePersona, unknown> = {
-  "self-taught-developer": selfTaughtDeveloper,
-  graduate,
-  "career-changer": careerChanger,
+const personas: Record<FixturePersona, { profile: unknown; draft: unknown }> = {
+  "self-taught-developer": {
+    profile: selfTaughtDeveloper,
+    draft: selfTaughtDeveloperDraft,
+  },
+  graduate: { profile: graduate, draft: graduateDraft },
+  "career-changer": { profile: careerChanger, draft: careerChangerDraft },
 };
 
 const guidanceSchema = z.strictObject({
@@ -32,9 +44,23 @@ const guidanceSchema = z.strictObject({
 export type FixtureGuidance = z.infer<typeof guidanceSchema>;
 
 export function fixtureProfile(persona: FixturePersona): Profile {
-  return profileSchema.parse(structuredClone(profiles[persona]));
+  return profileSchema.parse(structuredClone(personas[persona].profile));
+}
+
+export function fixtureDraft(persona: FixturePersona): CvDraft {
+  return cvDraftSchema.parse(structuredClone(personas[persona].draft));
 }
 
 export function fixtureGuidance(): FixtureGuidance {
   return guidanceSchema.parse(structuredClone(guidance));
+}
+
+export function fixtureWorkspace(persona: FixturePersona): Workspace {
+  return workspaceSchema.parse({
+    schemaVersion: WORKSPACE_SCHEMA_VERSION,
+    profile: fixtureProfile(persona),
+    ...fixtureGuidance(),
+    drafts: [fixtureDraft(persona)],
+    updatedAt: FIXTURE_TIME,
+  });
 }

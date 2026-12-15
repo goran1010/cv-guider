@@ -1,0 +1,142 @@
+{
+  "id": "draft_je000001",
+  "name": "Frontend developer roles",
+  "preferences": {
+    "targetRole": "Frontend developer",
+    "language": "en",
+    "length": "one-page",
+    "templateId": "classic"
+  },
+  "approach": {
+    "recommendations": [
+      {
+        "id": "rec_je000001",
+        "text": "Open with Note Weaver and the open source work, then the agency job",
+        "basis": {
+          "guidelineIds": ["gl_fx000002", "gl_fx000007"],
+          "preferences": true,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_je000002",
+        "text": "Write the summary in plain words about the work, not as a list of technologies",
+        "basis": {
+          "guidelineIds": ["gl_fx000006"],
+          "preferences": false,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_je000003",
+        "text": "Keep the support job to two bullets so the CV fits on one page",
+        "basis": {
+          "guidelineIds": ["gl_fx000005"],
+          "preferences": true,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_je000004",
+        "text": "Leave out Pocket Ledger, the smallest project",
+        "basis": {
+          "guidelineIds": [],
+          "preferences": false,
+          "general": true
+        },
+        "decision": "rejected"
+      }
+    ],
+    "conflicts": [],
+    "missingInfo": [
+      {
+        "question": "Can any of the 30 client sites be named, or linked from the portfolio?",
+        "profileItemId": "work_je000001"
+      }
+    ],
+    "createdAt": "2026-12-15T09:00:00.000Z"
+  },
+  "createdAt": "2026-12-15T09:00:00.000Z",
+  "updatedAt": "2026-12-15T09:00:00.000Z",
+  "headline": "Frontend developer who builds fast, accessible websites",
+  "summary": "Self-taught frontend developer. Maintains Note Weaver, an open source tool with 35 outside contributors, and builds accessible websites for small businesses at a web agency.",
+  "sections": [
+    {
+      "kind": "projects",
+      "title": "Open source and projects",
+      "items": [
+        {
+          "profileItemId": "proj_je000001",
+          "bullets": [
+            "Created a release notes tool that reached 1,200 stars and 35 outside contributors",
+            "Downloaded about 8,000 times a week from npm",
+            "Wrote the contributor guide and triages 20 to 30 issues a month"
+          ]
+        },
+        {
+          "profileItemId": "proj_je000002",
+          "bullets": [
+            "Fixed 14 accessibility issues from an audit, including keyboard traps in the menu"
+          ]
+        },
+        {
+          "profileItemId": "proj_je000003",
+          "bullets": [
+            "Offline-first budgeting app that keeps all data in the browser"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "work",
+      "items": [
+        {
+          "profileItemId": "work_je000001",
+          "bullets": [
+            "Rebuilt the agency's booking widget in React; it now runs on 30 client sites",
+            "Cut the average page weight of client sites from 3.2 MB to 1.1 MB",
+            "Added automated accessibility checks to CI for every client project"
+          ]
+        },
+        {
+          "profileItemId": "work_je000002",
+          "bullets": [
+            "Wrote 45 help center articles that cut repeat questions about returns",
+            "Built a JavaScript tool for searching past support tickets"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "skills",
+      "groups": [
+        {
+          "profileItemId": "skill_je000001",
+          "items": ["TypeScript", "JavaScript", "HTML", "CSS"]
+        },
+        {
+          "profileItemId": "skill_je000002",
+          "items": ["React", "Svelte", "Node.js", "Playwright"]
+        },
+        {
+          "profileItemId": "skill_je000003",
+          "items": ["Accessibility (WCAG 2.2)", "Automated testing"]
+        }
+      ]
+    },
+    {
+      "kind": "certificates",
+      "items": [{ "profileItemId": "cert_je000001", "bullets": [] }]
+    },
+    {
+      "kind": "languages",
+      "items": [
+        { "profileItemId": "lang_je000001" },
+        { "profileItemId": "lang_je000002" }
+      ]
+    }
+  ]
+}

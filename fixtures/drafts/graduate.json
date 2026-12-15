@@ -1,0 +1,89 @@
+{
+  "id": "draft_sc000001",
+  "name": "Graduate software engineer",
+  "preferences": {
+    "targetRole": "Graduate software engineer",
+    "market": "UK",
+    "language": "en",
+    "length": "one-page",
+    "templateId": "classic"
+  },
+  "createdAt": "2026-12-15T09:00:00.000Z",
+  "updatedAt": "2026-12-15T09:00:00.000Z",
+  "headline": "Computer science graduate who builds accessible apps",
+  "summary": "First-class computer science graduate. Built a study room finder used by 300 students and won a hackathon prize for an app that reads out bus arrival times.",
+  "sections": [
+    {
+      "kind": "education",
+      "items": [
+        {
+          "profileItemId": "edu_sc000001",
+          "bullets": [
+            "Modules in algorithms, databases, human-computer interaction and software engineering",
+            "Dissertation on real-time room booking"
+          ]
+        },
+        { "profileItemId": "edu_sc000002", "bullets": [] }
+      ]
+    },
+    {
+      "kind": "projects",
+      "items": [
+        {
+          "profileItemId": "proj_sc000001",
+          "bullets": [
+            "Final-year project used by 300 students in a two-week trial",
+            "Graded 78%, a first-class mark"
+          ]
+        },
+        {
+          "profileItemId": "proj_sc000002",
+          "bullets": [
+            "Built in 24 hours with a team of 4 for blind and partially sighted riders",
+            "Won the best accessibility hack prize"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "awards",
+      "items": [{ "profileItemId": "award_sc000001", "bullets": [] }]
+    },
+    {
+      "kind": "volunteer",
+      "title": "Leadership",
+      "items": [
+        {
+          "profileItemId": "vol_sc000001",
+          "bullets": [
+            "Taught 12 beginner Python workshops with about 40 attendees each"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "skills",
+      "groups": [
+        {
+          "profileItemId": "skill_sc000001",
+          "items": ["Python", "Java", "Kotlin", "SQL"]
+        },
+        {
+          "profileItemId": "skill_sc000002",
+          "items": ["Git", "Django", "PostgreSQL", "Linux"]
+        }
+      ]
+    },
+    {
+      "kind": "certificates",
+      "items": [{ "profileItemId": "cert_sc000001", "bullets": [] }]
+    },
+    {
+      "kind": "languages",
+      "items": [
+        { "profileItemId": "lang_sc000001" },
+        { "profileItemId": "lang_sc000002" }
+      ]
+    }
+  ]
+}

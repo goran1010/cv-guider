@@ -1,0 +1,152 @@
+{
+  "id": "draft_ms000001",
+  "name": "QA automation roles",
+  "preferences": {
+    "targetRole": "QA automation engineer",
+    "market": "Remote, Europe",
+    "language": "en",
+    "length": "one-page",
+    "tone": "Plain and direct",
+    "templateId": "classic",
+    "customInstructions": "Show how teaching carries over to testing"
+  },
+  "approach": {
+    "recommendations": [
+      {
+        "id": "rec_ms000001",
+        "text": "Put the testing job and the practice suite first, teaching after",
+        "basis": {
+          "guidelineIds": ["gl_fx000011"],
+          "preferences": true,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_ms000002",
+        "text": "Keep teaching to two bullets that show skills a QA team uses",
+        "basis": {
+          "guidelineIds": ["gl_fx000004", "gl_fx000005"],
+          "preferences": true,
+          "general": false
+        },
+        "decision": "accepted",
+        "userEdit": "Keep teaching to two bullets: the coding club and training colleagues"
+      },
+      {
+        "id": "rec_ms000003",
+        "text": "Add a short summary that names the career change",
+        "basis": {
+          "guidelineIds": ["gl_fx000006"],
+          "preferences": true,
+          "general": true
+        },
+        "decision": "accepted"
+      }
+    ],
+    "conflicts": [
+      {
+        "description": "Telling the career change as a story needs the teaching years, which competes with fitting everything on one page",
+        "guidelineIds": ["gl_fx000004", "gl_fx000005"],
+        "suggestion": "Keep the teaching job, cut it to the bullets that show transferable skills"
+      }
+    ],
+    "missingInfo": [
+      {
+        "question": "Is the practice test suite's repository public, so it can be linked?",
+        "profileItemId": "proj_ms000001"
+      },
+      { "question": "Are you open to roles that need some travel?" }
+    ],
+    "createdAt": "2026-12-15T09:00:00.000Z"
+  },
+  "createdAt": "2026-12-15T09:00:00.000Z",
+  "updatedAt": "2026-12-15T09:00:00.000Z",
+  "headline": "QA engineer with a teacher's eye for detail",
+  "summary": "QA engineer who moved into testing after eight years of teaching. Writes end-to-end tests for a scheduling app used by 40 care agencies.",
+  "sections": [
+    {
+      "kind": "work",
+      "title": "Testing experience",
+      "items": [
+        {
+          "profileItemId": "work_ms000001",
+          "bullets": [
+            "Wrote 180 end-to-end tests in Playwright for the scheduling flows",
+            "Reported 95 bugs in the first six months, 12 of them release blockers",
+            "Automated the most common regression checks, cutting the manual run from 2 days to half a day"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "projects",
+      "items": [
+        {
+          "profileItemId": "proj_ms000001",
+          "bullets": [
+            "Practice suite that covers 40 user journeys and runs on every push"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "education",
+      "items": [
+        {
+          "profileItemId": "edu_ms000001",
+          "bullets": ["Manual and automated testing, SQL and API testing"]
+        },
+        { "profileItemId": "edu_ms000002", "bullets": [] }
+      ]
+    },
+    {
+      "kind": "work",
+      "title": "Teaching experience",
+      "items": [
+        {
+          "profileItemId": "work_ms000002",
+          "bullets": [
+            "Started a weekly coding club with 18 regular pupils",
+            "Trained 30 colleagues when the school moved to an online learning platform in 2020"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "certificates",
+      "items": [{ "profileItemId": "cert_ms000001", "bullets": [] }]
+    },
+    {
+      "kind": "skills",
+      "groups": [
+        {
+          "profileItemId": "skill_ms000001",
+          "items": [
+            "Test planning",
+            "Exploratory testing",
+            "Regression testing",
+            "API testing",
+            "Bug reporting"
+          ]
+        },
+        {
+          "profileItemId": "skill_ms000002",
+          "items": ["Playwright", "Postman", "Jira", "SQL", "Git", "TypeScript"]
+        },
+        {
+          "profileItemId": "skill_ms000003",
+          "items": ["Explaining technical things simply", "Training colleagues"]
+        }
+      ]
+    },
+    {
+      "kind": "languages",
+      "items": [
+        { "profileItemId": "lang_ms000001" },
+        { "profileItemId": "lang_ms000002" },
+        { "profileItemId": "lang_ms000003" }
+      ]
+    }
+  ]
+}
