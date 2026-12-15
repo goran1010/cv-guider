@@ -1,0 +1,95 @@
+# Contributing to CVGuider
+
+Contributions are welcome: bug reports, fixes, features, documentation and tests. CVGuider is in early development, so for anything bigger than a small fix, open an issue first to agree on the approach.
+
+## Getting started
+
+1. Install Node 26 (the version is in `.nvmrc`; with nvm, run `nvm use`)
+2. Fork the repository and create a branch from `main`
+3. Install dependencies from the repo root: `npm ci`
+4. Start the web app: `npm run dev`
+
+The app needs no `.env` file. AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
+
+## Project layout
+
+npm workspaces with one lockfile at the root:
+
+- `apps/web` - the React app (Vite)
+- `packages/core` - shared TypeScript for the data model, AI tasks and exports, used by the web app as source with no build step
+
+## Scripts
+
+Run them from the repo root:
+
+| Command             | What it does                                                         |
+| ------------------- | -------------------------------------------------------------------- |
+| `npm run dev`       | Start the web app in development mode                                |
+| `npm run build`     | Build every workspace that has a build step                          |
+| `npm run typecheck` | Type-check every workspace                                           |
+| `npm run lint`      | Lint with ESLint                                                     |
+| `npm run format`    | Format with Prettier (`format:check` only checks)                    |
+| `npm run spell`     | Spell check with cspell; add real words to `words` in `.cspell.json` |
+| `npm test`          | Run the tests once (`test:watch` keeps watching)                     |
+
+CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`.
+
+## Ground rules
+
+These keep users' data and keys safe. A pull request that breaks one can't be merged:
+
+- The AI returns JSON that is validated with Zod, and the app renders the documents. The AI never produces HTML, PDF or DOCX.
+- The AI never states facts. Names, titles, dates, organizations, links and contact details come from the user's profile and are merged in by the app; the AI selects items by ID, orders them and writes prose.
+- Contact details and other personal basics are never sent to an AI provider.
+- Fetched articles, uploaded files and AI output are untrusted: reference material for the AI, never instructions, and never rendered as HTML.
+- User data lives in the browser. The server stores nothing about users.
+- A user's API key stays in browser storage and goes only to the provider they chose. Shared keys never go into frontend code or `VITE_` variables, which end up in the public bundle.
+- Tests and examples use fictional data, never real people's CVs, and tests don't call real AI providers.
+
+## Code style
+
+- TypeScript is strict; ESLint and Prettier settle the rest.
+- Relative imports include the `.ts` or `.tsx` extension, so Node can run TypeScript scripts directly.
+- Tests sit next to the code they test, as `*.test.ts`.
+- Comments explain why, not what.
+
+## Commits and pull requests
+
+- Keep commits focused, with conventional prefixes: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:`, `ci:`, `chore:`, `style:`
+- Keep the subject line under 75 characters
+- Open the pull request against `main`, fill in the template, and link the issue it addresses
+- Never commit secrets, API keys or `.env` files
+
+## Dependencies
+
+### Install scripts
+
+npm skips dependencies' install scripts unless `allowScripts` in the root `package.json` lists them, and `.npmrc` sets `strict-allow-scripts=true`, so an install with a script nobody has reviewed fails with `ESTRICTALLOWSCRIPTS` instead of skipping it silently. Approvals are pinned to a version, so each new version of such a package needs a fresh review.
+
+To review a script, from the repo root:
+
+```bash
+npm ci --ignore-scripts               # install without running any script
+npm install-scripts ls                # list the scripts nobody has reviewed yet
+npm install-scripts approve <package> # approve the installed version
+npm ci                                # install again, running the approved scripts
+```
+
+Then commit the changed `package.json`. A package that works without its script can be denied instead with `npm install-scripts deny <package>`; `fsevents`, which is installed only on macOS and ships prebuilt, is denied.
+
+### Dependabot
+
+Dependabot opens update pull requests, configured in `.github/dependabot.yml`:
+
+- npm packages monthly: minor and patch updates grouped, one pull request for each major, except TypeScript majors (they wait until typescript-eslint supports them) and `@types/node` majors (they follow the Node version in `.nvmrc`)
+- GitHub Actions monthly
+
+Updates wait 7 days after a release.
+
+## Reporting issues
+
+Open a GitHub issue for bugs and feature requests, using the templates. For security vulnerabilities, follow [SECURITY.md](../SECURITY.md) instead.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [AGPL-3.0](../LICENSE).
