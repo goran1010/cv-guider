@@ -1,8 +1,10 @@
 import * as z from "zod";
 
+// a refinement rather than .regex(): wire schemas use it too, and JSON Schemas sent
+// to the AI can't carry a pattern
 export const textSchema = z
   .string()
-  .regex(/\S/, { error: "Must not be blank" });
+  .refine((value) => /\S/.test(value), { error: "Must not be blank" });
 
 export const partialDateSchema = z
   .string()

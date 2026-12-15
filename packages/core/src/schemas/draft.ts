@@ -4,16 +4,29 @@ import { cvApproachSchema } from "./approach.ts";
 import { textSchema, timestampSchema } from "./common.ts";
 import { cvPreferencesSchema } from "./preferences.ts";
 
-function bulletSection<Kind extends string>(
-  kind: Kind,
-  prefix: ProfileItemPrefix,
-) {
+export const SECTION_ITEM_PREFIXES = {
+  work: "work",
+  projects: "proj",
+  education: "edu",
+  certificates: "cert",
+  awards: "award",
+  volunteer: "vol",
+  skills: "skill",
+  languages: "lang",
+} as const satisfies Record<string, ProfileItemPrefix>;
+
+type BulletSectionKind = Exclude<
+  keyof typeof SECTION_ITEM_PREFIXES,
+  "skills" | "languages"
+>;
+
+function bulletSection<Kind extends BulletSectionKind>(kind: Kind) {
   return z.strictObject({
     kind: z.literal(kind),
     title: textSchema.optional(),
     items: z.array(
       z.strictObject({
-        profileItemId: idSchema(prefix),
+        profileItemId: idSchema(SECTION_ITEM_PREFIXES[kind]),
         bullets: z.array(textSchema),
       }),
     ),
@@ -21,18 +34,18 @@ function bulletSection<Kind extends string>(
 }
 
 export const draftSectionSchema = z.discriminatedUnion("kind", [
-  bulletSection("work", "work"),
-  bulletSection("projects", "proj"),
-  bulletSection("education", "edu"),
-  bulletSection("certificates", "cert"),
-  bulletSection("awards", "award"),
-  bulletSection("volunteer", "vol"),
+  bulletSection("work"),
+  bulletSection("projects"),
+  bulletSection("education"),
+  bulletSection("certificates"),
+  bulletSection("awards"),
+  bulletSection("volunteer"),
   z.strictObject({
     kind: z.literal("skills"),
     title: textSchema.optional(),
     groups: z.array(
       z.strictObject({
-        profileItemId: idSchema("skill"),
+        profileItemId: idSchema(SECTION_ITEM_PREFIXES.skills),
         items: z.array(textSchema),
       }),
     ),
@@ -40,7 +53,11 @@ export const draftSectionSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("languages"),
     title: textSchema.optional(),
-    items: z.array(z.strictObject({ profileItemId: idSchema("lang") })),
+    items: z.array(
+      z.strictObject({
+        profileItemId: idSchema(SECTION_ITEM_PREFIXES.languages),
+      }),
+    ),
   }),
 ]);
 

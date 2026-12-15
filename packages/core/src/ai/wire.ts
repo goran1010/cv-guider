@@ -1,13 +1,21 @@
 import * as z from "zod";
-import { DRAFT_SECTION_KINDS } from "../schemas/draft.ts";
+import { idSchema, profileItemIdSchema } from "../id.ts";
+import { requireBasis } from "../schemas/approach.ts";
+import { textSchema } from "../schemas/common.ts";
+import {
+  DRAFT_SECTION_KINDS,
+  SECTION_ITEM_PREFIXES,
+} from "../schemas/draft.ts";
 import { GUIDELINE_CATEGORIES } from "../schemas/guideline.ts";
 
 // What the AI returns, kept to the strict structured-output subset: every property
 // required, null instead of absent, no string formats. Field order is generation
-// order, so evidence comes before the claim it supports.
+// order, so evidence comes before the claim it supports. Rules the JSON Schema
+// can't express are refinements: they run on parsing, so a failed check can go
+// back to the model, and they leave the generated JSON Schema untouched.
 
 const guidelineIds = z
-  .array(z.string())
+  .array(idSchema("gl"))
   .describe("IDs of the guidelines this draws on, copied exactly");
 
 export const analyzeResourceWireSchema = z.strictObject({
@@ -17,7 +25,7 @@ export const analyzeResourceWireSchema = z.strictObject({
         .string()
         .nullable()
         .describe("The source's own words that support this guideline"),
-      text: z.string().describe("One actionable piece of CV advice"),
+      text: textSchema.describe("One actionable piece of CV advice"),
       category: z.enum(GUIDELINE_CATEGORIES),
       caveat: z
         .string()
@@ -26,71 +34,101 @@ export const analyzeResourceWireSchema = z.strictObject({
     }),
   ),
   ignored: z
-    .array(z.strictObject({ advice: z.string(), reason: z.string() }))
+    .array(z.strictObject({ advice: textSchema, reason: textSchema }))
     .describe("Advice set aside because it isn't about the CV itself"),
-  summary: z.string().describe("What was taken from the source, briefly"),
+  summary: textSchema.describe("What was taken from the source, briefly"),
 });
 
 export const proposeApproachWireSchema = z.strictObject({
   recommendations: z.array(
     z.strictObject({
-      basis: z.strictObject({
-        guidelineIds,
-        preferences: z
-          .boolean()
-          .describe("True if it follows from the CV's preferences"),
-        general: z
-          .boolean()
-          .describe("True if it draws on general CV-writing knowledge"),
-      }),
-      text: z.string(),
+      basis: requireBasis(
+        z.strictObject({
+          guidelineIds,
+          preferences: z
+            .boolean()
+            .describe("True if it follows from the CV's preferences"),
+          general: z
+            .boolean()
+            .describe("True if it draws on general CV-writing knowledge"),
+        }),
+      ),
+      text: textSchema,
     }),
   ),
   conflicts: z.array(
     z.strictObject({
       guidelineIds,
-      description: z.string(),
-      suggestion: z.string(),
+      description: textSchema,
+      suggestion: textSchema,
     }),
   ),
   missingInfo: z.array(
     z.strictObject({
-      profileItemId: z
-        .string()
+      profileItemId: profileItemIdSchema
         .nullable()
         .describe("ID of the profile item the question is about, if any"),
-      question: z.string(),
+      question: textSchema,
     }),
   ),
 });
 
+const generatedSectionSchema = z
+  .strictObject({
+    kind: z.enum(DRAFT_SECTION_KINDS),
+    title: z
+      .string()
+      .nullable()
+      .describe("A custom section title, or null for the default"),
+    items: z.array(
+      z.strictObject({
+        profileItemId: z
+          .string()
+          .describe(
+            "ID of a profile item of this section's kind, copied exactly",
+          ),
+        bullets: z
+          .array(textSchema)
+          .describe("Empty for skills and languages sections"),
+        skillNames: z
+          .array(textSchema)
+          .describe(
+            "Skills sections only: names picked from that skill group; empty elsewhere",
+          ),
+      }),
+    ),
+  })
+  .check((ctx) => {
+    const { kind, items } = ctx.value;
+    const itemIdSchema = idSchema(SECTION_ITEM_PREFIXES[kind]);
+    items.forEach(({ profileItemId, bullets, skillNames }, index) => {
+      const report = (field: string, message: string, input: unknown) => {
+        ctx.issues.push({
+          code: "custom",
+          message,
+          path: ["items", index, field],
+          input,
+        });
+      };
+      const idIssues = itemIdSchema.safeParse(profileItemId).error?.issues;
+      for (const issue of idIssues ?? []) {
+        report("profileItemId", issue.message, profileItemId);
+      }
+      if (bullets.length > 0 && (kind === "skills" || kind === "languages")) {
+        report("bullets", `A ${kind} section has no bullets`, bullets);
+      }
+      if (skillNames.length > 0 && kind !== "skills") {
+        report(
+          "skillNames",
+          "Only a skills section has skill names",
+          skillNames,
+        );
+      }
+    });
+  });
+
 export const generateWireSchema = z.strictObject({
-  sections: z.array(
-    z.strictObject({
-      kind: z.enum(DRAFT_SECTION_KINDS),
-      title: z
-        .string()
-        .nullable()
-        .describe("A custom section title, or null for the default"),
-      items: z.array(
-        z.strictObject({
-          profileItemId: z
-            .string()
-            .describe(
-              "ID of a profile item of this section's kind, copied exactly",
-            ),
-          bullets: z
-            .array(z.string())
-            .describe("Empty for skills and languages sections"),
-          skillNames: z
-            .array(z.string())
-            .describe(
-              "Skills sections only: names picked from that skill group; empty elsewhere",
-            ),
-        }),
-      ),
-    }),
-  ),
+  sections: z.array(generatedSectionSchema),
   headline: z.string().nullable(),
   summary: z.string().nullable(),
 });

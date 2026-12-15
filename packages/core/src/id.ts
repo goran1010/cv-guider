@@ -37,9 +37,10 @@ export function idSchema(...prefixes: [IdPrefix, ...IdPrefix[]]) {
     `^(?:${prefixes.join("|")})_[0-9a-z]{${String(SUFFIX_LENGTH)}}$`,
   );
   const expected = prefixes.map((prefix) => `${prefix}_`).join(" or ");
-  return z
-    .string()
-    .regex(pattern, { error: `Expected an ID starting with ${expected}` });
+  // a refinement rather than .regex(), for the same reason as textSchema
+  return z.string().refine((value) => pattern.test(value), {
+    error: `Expected an ID starting with ${expected}`,
+  });
 }
 
 export const profileItemIdSchema = idSchema(...PROFILE_ITEM_PREFIXES);

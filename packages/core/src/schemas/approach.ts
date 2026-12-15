@@ -4,17 +4,27 @@ import { textSchema, timestampSchema } from "./common.ts";
 
 const guidelineIdsSchema = z.array(idSchema("gl"));
 
-export const recommendationBasisSchema = z
-  .strictObject({
-    guidelineIds: guidelineIdsSchema,
-    preferences: z.boolean(),
-    general: z.boolean(),
-  })
-  .refine(
+interface Basis {
+  guidelineIds: string[];
+  preferences: boolean;
+  general: boolean;
+}
+
+export function requireBasis<Schema extends z.ZodType<Basis>>(schema: Schema) {
+  return schema.refine(
     ({ guidelineIds, preferences, general }) =>
       guidelineIds.length > 0 || preferences || general,
     { error: "A recommendation needs at least one basis" },
   );
+}
+
+export const recommendationBasisSchema = requireBasis(
+  z.strictObject({
+    guidelineIds: guidelineIdsSchema,
+    preferences: z.boolean(),
+    general: z.boolean(),
+  }),
+);
 
 export const recommendationSchema = z.strictObject({
   id: idSchema("rec"),
