@@ -1,0 +1,41 @@
+# The site's base directory is the repo root (npm workspaces install there) and its
+# package directory is apps/web, so paths here are relative to the repo root.
+# Node comes from the root .nvmrc.
+[build]
+  command = "npm run build -w @cv-guider/web"
+  publish = "apps/web/dist"
+
+# Everything is served from this origin and no third-party script loads, so the policy
+# stays strict: no unsafe-inline anywhere. `npm run preview` sends these same headers.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Cross-Origin-Opener-Policy = "same-origin"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[redirects]]
+  from = "https://cv-guider.netlify.app/*"
+  to = "https://cv-guider.goranjovic.dev/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://cvguider.goranjovic.dev/*"
+  to = "https://cv-guider.goranjovic.dev/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
