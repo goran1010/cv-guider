@@ -1,4 +1,12 @@
+import type { CvApproach } from "../schemas/approach.ts";
+import type { CvDraft } from "../schemas/draft.ts";
+import type { Guideline } from "../schemas/guideline.ts";
+import type { CvPreferences } from "../schemas/preferences.ts";
 import type { Profile } from "../schemas/profile.ts";
+import type { Resource } from "../schemas/resource.ts";
+import type { Workspace } from "../schemas/workspace.ts";
+
+export const SAMPLE_TIME = "2026-12-15T10:00:00.000Z";
 
 export function itemAt<T>(items: T[], index = 0): T {
   const item = items[index];
@@ -91,5 +99,174 @@ export function sampleProfile(): Profile {
       },
     ],
     notes: "Prefers small product teams.",
+  };
+}
+
+export function sampleResources(): Resource[] {
+  return [
+    {
+      id: "res_a1b2c3d4",
+      kind: "url",
+      origin: "default-pack",
+      title: "Getting Your Résumé Read",
+      author: "Joel Spolsky",
+      published: "2004-09",
+      url: "https://www.joelonsoftware.com/2004/09/25/getting-your-resume-read/",
+      summary: "Write like a person, not a list of jobs and technologies.",
+      ignored: [
+        { advice: "Cover letter tips", reason: "About applying, not the CV" },
+      ],
+      status: "analyzed",
+      addedAt: SAMPLE_TIME,
+      analyzedAt: SAMPLE_TIME,
+    },
+    {
+      id: "res_e5f6g7h8",
+      kind: "note",
+      origin: "user",
+      title: "My own rule",
+      content: "Lead every bullet with what changed for users.",
+      status: "pending",
+      addedAt: SAMPLE_TIME,
+    },
+    {
+      id: "res_i9j0k1l2",
+      kind: "file",
+      origin: "user",
+      title: "Career centre handout",
+      fileName: "cv-tips.pdf",
+      content: "Keep it to one page unless you have ten years of experience.",
+      status: "failed",
+      error: "The provider's daily limit was reached",
+      addedAt: SAMPLE_TIME,
+    },
+  ];
+}
+
+export function sampleGuidelines(): Guideline[] {
+  return [
+    {
+      id: "gl_a1b2c3d4",
+      text: "Write in a human voice instead of listing jobs and technologies",
+      category: "wording",
+      origin: "default-pack",
+      resourceId: "res_a1b2c3d4",
+      quote: "come across as a human being",
+      enabled: true,
+    },
+    {
+      id: "gl_e5f6g7h8",
+      text: "Lead every bullet with what changed for users",
+      category: "content",
+      origin: "user",
+      resourceId: "res_e5f6g7h8",
+      enabled: true,
+    },
+    {
+      id: "gl_i9j0k1l2",
+      text: "Keep the CV to one page early in a career",
+      category: "length",
+      origin: "extracted",
+      resourceId: "res_i9j0k1l2",
+      caveat: "Market-specific: some countries expect two pages",
+      enabled: false,
+    },
+  ];
+}
+
+export function samplePreferences(): CvPreferences {
+  return {
+    targetRole: "Frontend developer",
+    language: "en",
+    length: "one-page",
+    templateId: "classic",
+  };
+}
+
+export function sampleApproach(): CvApproach {
+  return {
+    recommendations: [
+      {
+        id: "rec_a1b2c3d4",
+        text: "Open with the open source extension, then the dashboard work",
+        basis: {
+          guidelineIds: ["gl_a1b2c3d4"],
+          preferences: true,
+          general: false,
+        },
+        decision: "accepted",
+      },
+      {
+        id: "rec_e5f6g7h8",
+        text: "Drop the volunteer section to stay on one page",
+        basis: { guidelineIds: [], preferences: true, general: true },
+        decision: "rejected",
+      },
+    ],
+    conflicts: [],
+    missingInfo: [
+      {
+        question: "How many users does the dashboard serve?",
+        profileItemId: "work_a1b2c3d4",
+      },
+    ],
+    createdAt: SAMPLE_TIME,
+  };
+}
+
+export function sampleDraft(): CvDraft {
+  return {
+    id: "draft_a1b2c3d4",
+    name: "Frontend roles",
+    preferences: samplePreferences(),
+    approach: sampleApproach(),
+    createdAt: SAMPLE_TIME,
+    updatedAt: SAMPLE_TIME,
+    headline: "Frontend developer who ships accessible dashboards",
+    summary:
+      "Builds fast, accessible interfaces and maintains an open source extension.",
+    sections: [
+      {
+        kind: "projects",
+        title: "Open source",
+        items: [
+          {
+            profileItemId: "proj_e5f6g7h8",
+            bullets: ["Grew Tidy Tabs to 400 weekly users"],
+          },
+        ],
+      },
+      {
+        kind: "work",
+        items: [
+          {
+            profileItemId: "work_a1b2c3d4",
+            bullets: ["Cut dashboard load time from 4 s to 1.5 s"],
+          },
+        ],
+      },
+      {
+        kind: "education",
+        items: [{ profileItemId: "edu_i9j0k1l2", bullets: [] }],
+      },
+      {
+        kind: "skills",
+        groups: [
+          { profileItemId: "skill_c9d0e1f2", items: ["React", "TypeScript"] },
+        ],
+      },
+      { kind: "languages", items: [{ profileItemId: "lang_y5z6a7b8" }] },
+    ],
+  };
+}
+
+export function sampleWorkspace(): Workspace {
+  return {
+    schemaVersion: 1,
+    profile: sampleProfile(),
+    resources: sampleResources(),
+    guidelines: sampleGuidelines(),
+    drafts: [sampleDraft()],
+    updatedAt: SAMPLE_TIME,
   };
 }

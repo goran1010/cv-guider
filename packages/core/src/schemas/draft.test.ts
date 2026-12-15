@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { issuePaths, withChange } from "../testing/issues.ts";
+import { itemAt, sampleDraft } from "../testing/samples.ts";
+import { cvDraftSchema, type CvDraft } from "./draft.ts";
+
+function draftIssues(change: (draft: CvDraft) => void = () => undefined) {
+  return issuePaths(cvDraftSchema, withChange(sampleDraft(), change));
+}
+
+describe("cvDraftSchema", () => {
+  it("accepts the sample draft, which has every kind of section shape", () => {
+    expect(draftIssues()).toEqual([]);
+  });
+
+  it("accepts the same kind of section twice", () => {
+    expect(
+      draftIssues((d) => {
+        d.sections.push({
+          kind: "projects",
+          title: "Personal projects",
+          items: [],
+        });
+      }),
+    ).toEqual([]);
+  });
+
+  it.each<[string, (draft: CvDraft) => void, string]>([
+    [
+      "a project ID in a work section",
+      (d) => {
+        d.sections[1] = {
+          kind: "work",
+          items: [{ profileItemId: "proj_e5f6g7h8", bullets: [] }],
+        };
+      },
+      "sections.1.items.0.profileItemId",
+    ],
+    [
+      "bullets on a language",
+      (d) => {
+        d.sections[4] = {
+          kind: "languages",
+          items: [
+            Object.assign(
+              { profileItemId: "lang_y5z6a7b8" },
+              { bullets: ["Fluent"] },
+            ),
+          ],
+        };
+      },
+      "sections.4.items.0",
+    ],
+    [
+      "bullet items in a skills section",
+      (d) => {
+        d.sections[3] = Object.assign(
+          { kind: "skills" as const, groups: [] },
+          { items: [] },
+        );
+      },
+      "sections.3",
+    ],
+    [
+      "a blank headline",
+      (d) => {
+        d.headline = "";
+      },
+      "headline",
+    ],
+    [
+      "invalid preferences",
+      (d) => {
+        d.preferences.language = "Serbian";
+      },
+      "preferences.language",
+    ],
+    [
+      "a missing update time",
+      (d) => {
+        Reflect.deleteProperty(d, "updatedAt");
+      },
+      "updatedAt",
+    ],
+  ])("rejects %s", (_case, change, path) => {
+    expect(draftIssues(change)).toEqual([path]);
+  });
+
+  it("rejects an unknown section kind", () => {
+    expect(
+      draftIssues((d) => {
+        Object.assign(itemAt(d.sections), { kind: "hobbies" });
+      }),
+    ).not.toEqual([]);
+  });
+});

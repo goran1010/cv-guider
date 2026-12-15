@@ -1,0 +1,66 @@
+import * as z from "zod";
+import { idSchema } from "../id.ts";
+import {
+  httpUrlSchema,
+  partialDateSchema,
+  textSchema,
+  timestampSchema,
+} from "./common.ts";
+
+const resourceFields = {
+  id: idSchema("res"),
+  origin: z.enum(["default-pack", "user"]),
+  title: textSchema,
+  author: textSchema.optional(),
+  published: z.union([partialDateSchema, z.iso.date()]).optional(),
+  summary: textSchema.optional(),
+  ignored: z
+    .array(z.strictObject({ advice: textSchema, reason: textSchema }))
+    .optional(),
+  status: z.enum(["pending", "analyzed", "failed"]),
+  error: textSchema.optional(),
+  addedAt: timestampSchema,
+  analyzedAt: timestampSchema.optional(),
+};
+
+export const resourceSchema = z
+  .discriminatedUnion("kind", [
+    z.strictObject({
+      ...resourceFields,
+      kind: z.literal("url"),
+      url: httpUrlSchema,
+      content: textSchema.optional(),
+    }),
+    z.strictObject({
+      ...resourceFields,
+      kind: z.literal("file"),
+      fileName: textSchema,
+      content: textSchema.optional(),
+    }),
+    z.strictObject({
+      ...resourceFields,
+      kind: z.literal("note"),
+      content: textSchema,
+    }),
+  ])
+  .check((ctx) => {
+    const { origin, content, status, error } = ctx.value;
+    if (origin === "default-pack" && content !== undefined) {
+      ctx.issues.push({
+        code: "custom",
+        message: "Default-pack sources don't store their text",
+        path: ["content"],
+        input: content,
+      });
+    }
+    if ((status === "failed") !== (error !== undefined)) {
+      ctx.issues.push({
+        code: "custom",
+        message: "An error is recorded exactly when the analysis failed",
+        path: ["error"],
+        input: error,
+      });
+    }
+  });
+
+export type Resource = z.infer<typeof resourceSchema>;
