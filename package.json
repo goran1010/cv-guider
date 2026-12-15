@@ -23,13 +23,14 @@
   "scripts": {
     "dev": "npm run dev -w @cv-guider/web",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "spell": "cspell --no-progress"
+    "spell": "cspell --no-progress",
+    "ping": "node --env-file-if-exists=.env scripts/ping-providers.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

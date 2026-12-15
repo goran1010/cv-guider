@@ -153,6 +153,15 @@ describe("completeJson", () => {
     });
   });
 
+  it("lets a mode option override the preset", async () => {
+    const { fetch, sent } = stubFetch(completion(VALID));
+    await client(fetch, { mode: "json_object" }).completeJson(request);
+
+    expect(sentAt(sent, 0).body["response_format"]).toEqual({
+      type: "json_object",
+    });
+  });
+
   it("returns the parsed data with token usage and the attempt count", async () => {
     const { fetch } = stubFetch(completion(VALID, 120, 30));
 
@@ -264,7 +273,7 @@ describe("completeJson errors", () => {
           {
             error: {
               code: 400,
-              message: "API key not valid. Please pass a valid API key.",
+              message: "Please pass a valid API key",
               status: "INVALID_ARGUMENT",
             },
           },

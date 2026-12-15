@@ -2,7 +2,7 @@ import * as z from "zod";
 import type { AiProvider } from "../schemas/ai-settings.ts";
 import { LlmError, type LlmErrorDetails, type LlmErrorKind } from "./errors.ts";
 import { toStructuredOutputSchema, type JsonSchema } from "./json-schema.ts";
-import { outputMode, PROVIDERS } from "./providers.ts";
+import { outputMode, PROVIDERS, type OutputMode } from "./providers.ts";
 
 export interface JsonRequest<T> {
   // also names the schema in json_schema mode
@@ -33,6 +33,8 @@ export interface LlmClientOptions {
   provider: AiProvider;
   apiKey: string;
   model: string;
+  // overrides the preset's mode for this model, to compare modes
+  mode?: OutputMode;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }
@@ -126,6 +128,7 @@ export function createLlmClient({
   apiKey,
   model,
   fetch: fetchFn = (input, init) => fetch(input, init),
+  mode: modeOverride,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: LlmClientOptions): LlmClient {
   const { name, baseUrl } = PROVIDERS[provider];
@@ -260,7 +263,7 @@ export function createLlmClient({
       signal,
     }: JsonRequest<T>): Promise<JsonCompletion<T>> {
       const jsonSchema = toStructuredOutputSchema(schema);
-      const mode = outputMode(provider, model);
+      const mode = modeOverride ?? outputMode(provider, model);
       const messages: Message[] = [
         {
           role: "system",

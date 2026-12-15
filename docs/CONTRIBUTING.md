@@ -26,13 +26,16 @@ Run them from the repo root:
 | ------------------- | -------------------------------------------------------------------- |
 | `npm run dev`       | Start the web app in development mode                                |
 | `npm run build`     | Build every workspace that has a build step                          |
-| `npm run typecheck` | Type-check every workspace                                           |
+| `npm run typecheck` | Type-check every workspace and `scripts/`                            |
 | `npm run lint`      | Lint with ESLint                                                     |
 | `npm run format`    | Format with Prettier (`format:check` only checks)                    |
 | `npm run spell`     | Spell check with cspell; add real words to `words` in `.cspell.json` |
 | `npm test`          | Run the tests once (`test:watch` keeps watching)                     |
+| `npm run ping`      | Check which models and output modes work with the keys in `.env`     |
 
 CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`.
+
+`npm run ping -- --list` lists the models each key can use; `npm run ping -- gemini:<model> groq:<model>` tries each model in both structured-output modes, a few seconds apart. Every request spends your own free quota, so it never runs in CI.
 
 ## Ground rules
 
