@@ -1,0 +1,24 @@
+import type { RouteObject } from "react-router";
+import { AppLayout } from "./layout/AppLayout.tsx";
+import { CvPage } from "./pages/CvPage.tsx";
+import { CvsPage } from "./pages/CvsPage.tsx";
+import { DataPage } from "./pages/DataPage.tsx";
+import { ErrorPage } from "./pages/ErrorPage.tsx";
+import { HomePage } from "./pages/HomePage.tsx";
+import { NotFoundPage } from "./pages/NotFoundPage.tsx";
+import { ProfilePage } from "./pages/ProfilePage.tsx";
+
+export const routes: RouteObject[] = [
+  {
+    element: <AppLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "profile", element: <ProfilePage /> },
+      { path: "cvs", element: <CvsPage /> },
+      { path: "cvs/:draftId", element: <CvPage /> },
+      { path: "data", element: <DataPage /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+];

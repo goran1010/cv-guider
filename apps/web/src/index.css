@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent-50: oklch(98.4% 0.014 180.72);
+  --color-accent-100: oklch(95.3% 0.051 180.801);
+  --color-accent-600: oklch(60% 0.118 184.704);
+  --color-accent-700: oklch(51.1% 0.096 186.391);
+  --color-accent-800: oklch(43.7% 0.078 188.216);
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent-700;
+  }
+}

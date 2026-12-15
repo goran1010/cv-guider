@@ -1,0 +1,11 @@
+const button =
+  "inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+
+export const buttonStyles = {
+  primary: `${button} bg-accent-700 text-white hover:bg-accent-800`,
+  secondary: `${button} border border-stone-300 bg-white text-stone-800 hover:bg-stone-100`,
+  danger: `${button} border border-red-300 bg-white text-red-700 hover:bg-red-50`,
+  quiet: `${button} text-stone-700 hover:bg-stone-100`,
+};
+
+export type ButtonVariant = keyof typeof buttonStyles;
