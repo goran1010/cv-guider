@@ -26,6 +26,7 @@ Run them from the repo root:
 | ------------------- | ----------------------------------------------------------------------- |
 | `npm run dev`       | Start the web app in development mode                                   |
 | `npm run build`     | Build every workspace that has a build step                             |
+| `npm run preview`   | Serve the web app's build with the production headers (CSP included)    |
 | `npm run typecheck` | Type-check every workspace and `scripts/`                               |
 | `npm run lint`      | Lint with ESLint                                                        |
 | `npm run format`    | Format with Prettier (`format:check` only checks)                       |

@@ -23,6 +23,7 @@
   "scripts": {
     "dev": "npm run dev -w @cv-guider/web",
     "build": "npm run build --workspaces --if-present",
+    "preview": "npm run preview -w @cv-guider/web",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
     "test": "vitest run",
     "test:watch": "vitest",

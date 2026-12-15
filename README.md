@@ -5,6 +5,7 @@ CVGuider is an open-source, AI-assisted CV builder that follows the advice you c
 Early development: nothing usable yet.
 
 - [Contributing](docs/CONTRIBUTING.md)
+- [Deployment](docs/DEPLOYMENT.md)
 - [Security policy](SECURITY.md)
 
 ## License

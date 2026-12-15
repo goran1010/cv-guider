@@ -6,11 +6,13 @@
   "useGitignore": true,
   "ignorePaths": [".git/**", "package-lock.json", "LICENSE"],
   "words": [
+    "cvguider",
     "dbaeumer",
     "esbenp",
     "ESTRICTALLOWSCRIPTS",
     "geolocation",
     "Goran",
+    "goranjovic",
     "Groq",
     "hackathon",
     "Jović",
