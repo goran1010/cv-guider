@@ -91,7 +91,8 @@ function knownNumbers(texts: string[]): Set<string> {
   ]);
 }
 
-function normalizeSkill(skill: string): string {
+// skill names match ignoring case and spacing
+export function normalizeSkill(skill: string): string {
   return skill.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
