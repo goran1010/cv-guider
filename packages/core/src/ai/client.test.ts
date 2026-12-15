@@ -1,0 +1,363 @@
+import { describe, expect, it } from "vitest";
+import * as z from "zod";
+import { textSchema } from "../schemas/common.ts";
+import { createLlmClient, type LlmClientOptions } from "./client.ts";
+import { LlmError } from "./errors.ts";
+import { toStructuredOutputSchema } from "./json-schema.ts";
+
+const API_KEY = "test-key-7f3a9c";
+
+const schema = z.strictObject({
+  title: textSchema,
+  tags: z.array(z.enum(["short", "clear"])),
+});
+
+const request = {
+  task: "summarize",
+  system: "You summarize CV advice.",
+  user: "Keep it to one page.",
+  schema,
+};
+
+function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+}
+
+function completion(content: string, inputTokens = 100, outputTokens = 20) {
+  return jsonResponse({
+    choices: [{ message: { role: "assistant", content } }],
+    usage: { prompt_tokens: inputTokens, completion_tokens: outputTokens },
+  });
+}
+
+const VALID = JSON.stringify({ title: "One page", tags: ["short"] });
+
+interface SentRequest {
+  url: string;
+  headers: Record<string, string>;
+  body: Record<string, unknown>;
+}
+
+function stubFetch(...replies: (Response | Error)[]) {
+  const sent: SentRequest[] = [];
+  const fetch: typeof globalThis.fetch = (input, init = {}) => {
+    sent.push({
+      url: input instanceof Request ? input.url : String(input),
+      headers: init.headers as Record<string, string>,
+      body: JSON.parse(init.body as string) as Record<string, unknown>,
+    });
+    const reply = replies.shift();
+    if (reply === undefined) {
+      return Promise.reject(new Error("No reply stubbed for this request"));
+    }
+    return reply instanceof Error
+      ? Promise.reject(reply)
+      : Promise.resolve(reply);
+  };
+  return { fetch, sent };
+}
+
+function client(
+  fetch: typeof globalThis.fetch,
+  options: Partial<LlmClientOptions> = {},
+) {
+  return createLlmClient({
+    provider: "gemini",
+    apiKey: API_KEY,
+    model: "gemini-test",
+    fetch,
+    ...options,
+  });
+}
+
+function sentAt(sent: SentRequest[], index: number): SentRequest {
+  const found = sent[index];
+  if (!found) throw new Error(`No request ${String(index)} was sent`);
+  return found;
+}
+
+describe("completeJson", () => {
+  it("sends a json_schema request to the provider's chat completions endpoint", async () => {
+    const { fetch, sent } = stubFetch(completion(VALID));
+    await client(fetch).completeJson({ ...request, temperature: 0.2 });
+
+    expect(sent).toEqual([
+      {
+        url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        headers: {
+          Authorization: `Bearer ${API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: {
+          model: "gemini-test",
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "summarize",
+              strict: true,
+              schema: toStructuredOutputSchema(schema),
+            },
+          },
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: request.system },
+            { role: "user", content: request.user },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("leaves temperature to the provider unless given", async () => {
+    const { fetch, sent } = stubFetch(completion(VALID));
+    await client(fetch).completeJson(request);
+
+    expect(sentAt(sent, 0).body).not.toHaveProperty("temperature");
+  });
+
+  it("puts the schema in the system prompt for json_object models", async () => {
+    const { fetch, sent } = stubFetch(completion(VALID));
+    await client(fetch, {
+      provider: "groq",
+      model: "llama-test",
+    }).completeJson(request);
+
+    const { url, body } = sentAt(sent, 0);
+    expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(body["response_format"]).toEqual({ type: "json_object" });
+    const [system, user] = body["messages"] as { content: string }[];
+    expect(system?.content).toMatch(
+      /^You summarize CV advice\.\n\nReply with one JSON object/,
+    );
+    expect(
+      system?.content.endsWith(
+        JSON.stringify(toStructuredOutputSchema(schema)),
+      ),
+    ).toBe(true);
+    expect(user?.content).toBe(request.user);
+  });
+
+  it("uses json_schema for Groq models that support it", async () => {
+    const { fetch, sent } = stubFetch(completion(VALID));
+    await client(fetch, {
+      provider: "groq",
+      model: "openai/gpt-oss-20b",
+    }).completeJson(request);
+
+    expect(sentAt(sent, 0).body["response_format"]).toMatchObject({
+      type: "json_schema",
+    });
+  });
+
+  it("returns the parsed data with token usage and the attempt count", async () => {
+    const { fetch } = stubFetch(completion(VALID, 120, 30));
+
+    expect(await client(fetch).completeJson(request)).toEqual({
+      data: { title: "One page", tags: ["short"] },
+      usage: { inputTokens: 120, outputTokens: 30 },
+      attempts: 1,
+    });
+  });
+
+  it("accepts JSON wrapped in a code fence", async () => {
+    const { fetch } = stubFetch(completion(`\`\`\`json\n${VALID}\n\`\`\``));
+    const { data } = await client(fetch).completeJson(request);
+
+    expect(data.title).toBe("One page");
+  });
+});
+
+describe("completeJson retry", () => {
+  const INVALID = JSON.stringify({ title: " ", tags: ["long"] });
+
+  it("feeds validation errors back once and returns the corrected reply", async () => {
+    const { fetch, sent } = stubFetch(
+      completion(INVALID, 100, 20),
+      completion(VALID, 150, 25),
+    );
+    const result = await client(fetch).completeJson(request);
+
+    expect(result.attempts).toBe(2);
+    expect(result.usage).toEqual({ inputTokens: 250, outputTokens: 45 });
+    const messages = sentAt(sent, 1).body["messages"];
+    expect(messages).toEqual([
+      { role: "system", content: request.system },
+      { role: "user", content: request.user },
+      { role: "assistant", content: INVALID },
+      {
+        role: "user",
+        content: expect.stringContaining(
+          "That reply can't be used: it doesn't match the required format:",
+        ) as string,
+      },
+    ]);
+    const feedback = JSON.stringify(messages);
+    expect(feedback).toContain("Must not be blank");
+    expect(feedback).toContain("→ at title");
+    expect(feedback).toContain("→ at tags[0]");
+  });
+
+  it("asks again when the reply isn't JSON", async () => {
+    const { fetch, sent } = stubFetch(
+      completion("Here is your summary!"),
+      completion(VALID),
+    );
+    await client(fetch).completeJson(request);
+
+    expect(JSON.stringify(sentAt(sent, 1).body["messages"])).toContain(
+      "it isn't valid JSON.",
+    );
+  });
+
+  it("gives up after the second unusable reply", async () => {
+    const { fetch, sent } = stubFetch(completion(INVALID), completion(INVALID));
+
+    await expect(client(fetch).completeJson(request)).rejects.toMatchObject({
+      kind: "invalid-output",
+      message:
+        "Gemini's reply didn't have the expected shape, even after a retry.",
+      detail: expect.stringContaining("Must not be blank") as string,
+    });
+    expect(sent).toHaveLength(2);
+  });
+
+  it("counts Groq's own schema rejection as a failed attempt", async () => {
+    const { fetch, sent } = stubFetch(
+      jsonResponse(
+        {
+          error: {
+            message:
+              "Generated JSON does not match the expected schema. Please adjust your prompt.",
+            type: "invalid_request_error",
+            code: "json_validate_failed",
+          },
+        },
+        { status: 400 },
+      ),
+      completion(VALID),
+    );
+    const result = await client(fetch, {
+      provider: "groq",
+      model: "openai/gpt-oss-20b",
+    }).completeJson(request);
+
+    expect(result.attempts).toBe(2);
+    expect(sentAt(sent, 1).body).toEqual(sentAt(sent, 0).body);
+  });
+});
+
+describe("completeJson errors", () => {
+  it.each<[string, Response | Error, Record<string, unknown>]>([
+    [
+      "a 401",
+      jsonResponse({ error: { message: "Invalid API Key" } }, { status: 401 }),
+      { kind: "auth", status: 401 },
+    ],
+    [
+      "Gemini's 400 for a bad key",
+      jsonResponse(
+        [
+          {
+            error: {
+              code: 400,
+              message: "API key not valid. Please pass a valid API key.",
+              status: "INVALID_ARGUMENT",
+            },
+          },
+        ],
+        { status: 400 },
+      ),
+      { kind: "auth", status: 400 },
+    ],
+    [
+      "a 429 with Retry-After",
+      jsonResponse(
+        { error: { message: "Rate limit reached" } },
+        { status: 429, headers: { "Retry-After": "30" } },
+      ),
+      {
+        kind: "rate-limit",
+        retryAfterSeconds: 30,
+        message:
+          "Gemini's rate limit or daily quota is used up. Try again in 30 seconds.",
+      },
+    ],
+    [
+      "a 404 for an unknown model",
+      jsonResponse(
+        { error: { message: "models/gemini-nope is not found" } },
+        { status: 404 },
+      ),
+      {
+        kind: "bad-request",
+        message: "Gemini rejected the request: models/gemini-nope is not found",
+      },
+    ],
+    [
+      "a 503",
+      new Response("Service Unavailable", { status: 503 }),
+      { kind: "provider", status: 503, detail: "Service Unavailable" },
+    ],
+    [
+      "a response that isn't a chat completion",
+      jsonResponse({ hello: "world" }),
+      { kind: "provider" },
+    ],
+    ["a failed connection", new TypeError("fetch failed"), { kind: "network" }],
+  ])("turns %s into an LlmError", async (_case, reply, expected) => {
+    const { fetch } = stubFetch(reply);
+    const promise = client(fetch).completeJson(request);
+
+    await expect(promise).rejects.toBeInstanceOf(LlmError);
+    await expect(promise).rejects.toMatchObject(expected);
+  });
+
+  it("keeps the key out of error messages and details", async () => {
+    const { fetch } = stubFetch(
+      jsonResponse(
+        { error: { message: `Model not allowed for key ${API_KEY}` } },
+        { status: 400 },
+      ),
+    );
+    const error = await client(fetch)
+      .completeJson(request)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(LlmError);
+    const { message, detail } = error as LlmError;
+    expect(`${message} ${String(detail)}`).not.toContain(API_KEY);
+    expect(message).toContain("[API key]");
+  });
+});
+
+describe("completeJson cancellation", () => {
+  // a fetch that only ever settles by being aborted
+  const hangingFetch: typeof globalThis.fetch = (_input, init) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => {
+        reject(init.signal?.reason as Error);
+      });
+    });
+
+  it("reports a timeout", async () => {
+    await expect(
+      client(hangingFetch, { timeoutMs: 20 }).completeJson(request),
+    ).rejects.toMatchObject({ kind: "timeout" });
+  });
+
+  it("passes the caller's abort through instead of wrapping it", async () => {
+    const controller = new AbortController();
+    const promise = client(hangingFetch).completeJson({
+      ...request,
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    await expect(promise).rejects.toMatchObject({ name: "AbortError" });
+    await expect(promise).rejects.not.toBeInstanceOf(LlmError);
+  });
+});

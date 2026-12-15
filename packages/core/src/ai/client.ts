@@ -1,0 +1,317 @@
+import * as z from "zod";
+import type { AiProvider } from "../schemas/ai-settings.ts";
+import { LlmError, type LlmErrorDetails, type LlmErrorKind } from "./errors.ts";
+import { toStructuredOutputSchema, type JsonSchema } from "./json-schema.ts";
+import { outputMode, PROVIDERS } from "./providers.ts";
+
+export interface JsonRequest<T> {
+  // also names the schema in json_schema mode
+  task: string;
+  system: string;
+  user: string;
+  schema: z.ZodType<T>;
+  temperature?: number;
+  signal?: AbortSignal;
+}
+
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export interface JsonCompletion<T> {
+  data: T;
+  usage: TokenUsage;
+  attempts: number;
+}
+
+export interface LlmClient {
+  completeJson<T>(request: JsonRequest<T>): Promise<JsonCompletion<T>>;
+}
+
+export interface LlmClientOptions {
+  provider: AiProvider;
+  apiKey: string;
+  model: string;
+  fetch?: typeof fetch;
+  timeoutMs?: number;
+}
+
+// thinking models can take a while on a long draft
+const DEFAULT_TIMEOUT_MS = 120_000;
+const MAX_ATTEMPTS = 2;
+
+interface Message {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+type Reply =
+  | { ok: true; content: string; usage: TokenUsage }
+  // the provider checked its own output against the schema and refused it
+  | { ok: false; problem: string };
+
+const completionSchema = z.object({
+  choices: z
+    .array(z.object({ message: z.object({ content: z.string().nullish() }) }))
+    .min(1),
+  usage: z
+    .object({ prompt_tokens: z.number(), completion_tokens: z.number() })
+    .nullish(),
+});
+
+const providerErrorSchema = z.object({
+  error: z.object({
+    message: z.string().optional(),
+    code: z.union([z.string(), z.number()]).nullish(),
+  }),
+});
+
+const CODE_FENCE = /^\s*```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*$/;
+
+function providerError(text: string): { message: string; code?: unknown } {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { message: text.slice(0, 300) || "No details given" };
+  }
+  // Gemini wraps its errors in an array
+  const parsed = providerErrorSchema.safeParse(
+    Array.isArray(json) ? json[0] : json,
+  );
+  return parsed.success
+    ? {
+        message: parsed.data.error.message ?? "No details given",
+        code: parsed.data.error.code,
+      }
+    : { message: text.slice(0, 300) };
+}
+
+function retryAfterSeconds(response: Response): number | undefined {
+  const seconds = Number(response.headers.get("retry-after"));
+  return Number.isFinite(seconds) && seconds > 0
+    ? Math.ceil(seconds)
+    : undefined;
+}
+
+function schemaInstructions(jsonSchema: JsonSchema): string {
+  return [
+    "Reply with one JSON object that matches this JSON Schema. Include every property, using null where the schema allows it instead of leaving the property out.",
+    JSON.stringify(jsonSchema),
+  ].join("\n\n");
+}
+
+function parseReply<T>(
+  content: string,
+  schema: z.ZodType<T>,
+): { success: true; data: T } | { success: false; problem: string } {
+  let json: unknown;
+  try {
+    json = JSON.parse(CODE_FENCE.exec(content)?.[1] ?? content);
+  } catch {
+    return { success: false, problem: "it isn't valid JSON." };
+  }
+  const result = schema.safeParse(json);
+  return result.success
+    ? { success: true, data: result.data }
+    : {
+        success: false,
+        problem: `it doesn't match the required format:\n${z.prettifyError(result.error)}`,
+      };
+}
+
+export function createLlmClient({
+  provider,
+  apiKey,
+  model,
+  fetch: fetchFn = (input, init) => fetch(input, init),
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+}: LlmClientOptions): LlmClient {
+  const { name, baseUrl } = PROVIDERS[provider];
+
+  // providers sometimes quote the key back in their error messages
+  function redact(text: string): string {
+    return apiKey === "" ? text : text.replaceAll(apiKey, "[API key]");
+  }
+
+  function llmError(
+    kind: LlmErrorKind,
+    message: string,
+    details: LlmErrorDetails = {},
+  ): LlmError {
+    const { detail } = details;
+    return new LlmError(
+      kind,
+      redact(message),
+      detail === undefined ? details : { ...details, detail: redact(detail) },
+    );
+  }
+
+  function failedReply(response: Response, text: string): Reply {
+    const { message, code } = providerError(text);
+    const { status } = response;
+    const details = { status, detail: message };
+
+    if (code === "json_validate_failed") {
+      return { ok: false, problem: message };
+    }
+    // Gemini answers a bad key with 400 rather than 401
+    if (status === 401 || status === 403 || /api[ _-]?key/i.test(message)) {
+      throw llmError(
+        "auth",
+        `${name} didn't accept the API key. Check that it's copied in full and still active.`,
+        details,
+      );
+    }
+    if (status === 429) {
+      const seconds = retryAfterSeconds(response);
+      throw llmError(
+        "rate-limit",
+        `${name}'s rate limit or daily quota is used up. ${seconds === undefined ? "Try again later." : `Try again in ${String(seconds)} seconds.`}`,
+        seconds === undefined
+          ? details
+          : { ...details, retryAfterSeconds: seconds },
+      );
+    }
+    if (status >= 500) {
+      throw llmError(
+        "provider",
+        `${name} had a problem on its side (${String(status)}). Try again in a moment.`,
+        details,
+      );
+    }
+    throw llmError(
+      "bad-request",
+      `${name} rejected the request: ${message}`,
+      details,
+    );
+  }
+
+  async function post(
+    body: object,
+    signal: AbortSignal | undefined,
+  ): Promise<Reply> {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    let response: Response;
+    let text: string;
+    try {
+      response = await fetchFn(`${baseUrl}chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
+      text = await response.text();
+    } catch (error) {
+      signal?.throwIfAborted();
+      if (timeout.aborted) {
+        throw llmError(
+          "timeout",
+          `${name} didn't answer within ${String(Math.round(timeoutMs / 1000))} seconds.`,
+          { cause: error },
+        );
+      }
+      throw llmError(
+        "network",
+        `Couldn't reach ${name}. Check the connection and try again.`,
+        { cause: error },
+      );
+    }
+
+    if (!response.ok) {
+      return failedReply(response, text);
+    }
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      json = undefined;
+    }
+    const parsed = completionSchema.safeParse(json);
+    if (!parsed.success) {
+      throw llmError(
+        "provider",
+        `${name} sent something other than a chat completion.`,
+        { status: response.status, detail: text.slice(0, 300) },
+      );
+    }
+    const { choices, usage } = parsed.data;
+    return {
+      ok: true,
+      content: choices[0]?.message.content ?? "",
+      usage: {
+        inputTokens: usage?.prompt_tokens ?? 0,
+        outputTokens: usage?.completion_tokens ?? 0,
+      },
+    };
+  }
+
+  return {
+    async completeJson<T>({
+      task,
+      system,
+      user,
+      schema,
+      temperature,
+      signal,
+    }: JsonRequest<T>): Promise<JsonCompletion<T>> {
+      const jsonSchema = toStructuredOutputSchema(schema);
+      const mode = outputMode(provider, model);
+      const messages: Message[] = [
+        {
+          role: "system",
+          content:
+            mode === "json_schema"
+              ? system
+              : `${system}\n\n${schemaInstructions(jsonSchema)}`,
+        },
+        { role: "user", content: user },
+      ];
+      const request = {
+        model,
+        response_format:
+          mode === "json_schema"
+            ? {
+                type: "json_schema",
+                json_schema: { name: task, strict: true, schema: jsonSchema },
+              }
+            : { type: "json_object" },
+        ...(temperature === undefined ? {} : { temperature }),
+      };
+
+      const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
+      let problem = "";
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        const reply = await post({ ...request, messages }, signal);
+        if (!reply.ok) {
+          problem = reply.problem;
+          continue;
+        }
+        usage.inputTokens += reply.usage.inputTokens;
+        usage.outputTokens += reply.usage.outputTokens;
+
+        const result = parseReply(reply.content, schema);
+        if (result.success) {
+          return { data: result.data, usage, attempts: attempt };
+        }
+        problem = result.problem;
+        messages.push(
+          { role: "assistant", content: reply.content },
+          {
+            role: "user",
+            content: `That reply can't be used: ${problem}\n\nReply again with the complete, corrected JSON.`,
+          },
+        );
+      }
+      throw llmError(
+        "invalid-output",
+        `${name}'s reply didn't have the expected shape, even after a retry.`,
+        { detail: problem },
+      );
+    },
+  };
+}
