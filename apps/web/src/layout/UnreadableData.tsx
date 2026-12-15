@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { downloadFile, localDate } from "../files.ts";
 import { useWorkspaceStore } from "../workspace/hooks.ts";
 import { Button } from "../ui/Button.tsx";
+import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import type { WorkspaceIssue } from "@cv-guider/core";
 
@@ -12,7 +12,6 @@ interface UnreadableDataProps {
 
 export function UnreadableData({ raw, issues }: UnreadableDataProps) {
   const store = useWorkspaceStore();
-  const [confirming, setConfirming] = useState(false);
 
   return (
     <div className="max-w-prose">
@@ -48,29 +47,12 @@ export function UnreadableData({ raw, issues }: UnreadableDataProps) {
         >
           Download it
         </Button>
-        {confirming ? (
-          <>
-            <Button variant="danger" onClick={store.reset}>
-              Delete it and start over
-            </Button>
-            <Button
-              variant="quiet"
-              onClick={() => {
-                setConfirming(false);
-              }}
-            >
-              Keep it
-            </Button>
-          </>
-        ) : (
-          <Button
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            Start over
-          </Button>
-        )}
+        <ConfirmButton
+          confirmLabel="Delete it and start over"
+          onConfirm={store.reset}
+        >
+          Start over
+        </ConfirmButton>
       </div>
     </div>
   );
