@@ -15,13 +15,14 @@ import {
   type AiProvider,
   type OutputMode,
 } from "@cv-guider/core";
-
-const KEY_VARIABLES: Record<AiProvider, string> = {
-  groq: "GROQ_API_KEY",
-  gemini: "GEMINI_API_KEY",
-};
-
-const MODES: OutputMode[] = ["json_schema", "json_object"];
+import {
+  KEY_VARIABLES,
+  keyFor,
+  MODES,
+  parseCandidates,
+  parseMode,
+  redact,
+} from "./providers.ts";
 
 const SYSTEM =
   "You extract CV-writing advice from a source. Keep only advice about the CV itself; set anything else aside with a reason.";
@@ -38,23 +39,6 @@ const { values, positionals } = parseArgs({
     pause: { type: "string", default: "13" },
   },
 });
-
-function isProvider(value: string): value is AiProvider {
-  return (AI_PROVIDERS as readonly string[]).includes(value);
-}
-
-function isMode(value: string): value is OutputMode {
-  return (MODES as string[]).includes(value);
-}
-
-function keyFor(provider: AiProvider): string | undefined {
-  const key = process.env[KEY_VARIABLES[provider]]?.trim();
-  return key === "" ? undefined : key;
-}
-
-function redact(text: string, apiKey: string): string {
-  return text.replaceAll(apiKey, "[API key]");
-}
 
 async function listModels(provider: AiProvider, apiKey: string) {
   const response = await fetch(`${PROVIDERS[provider].baseUrl}models`, {
@@ -120,18 +104,10 @@ async function main() {
     return;
   }
 
-  if (values.mode !== undefined && !isMode(values.mode)) {
-    throw new Error(`--mode must be one of ${MODES.join(", ")}`);
-  }
-  const modes = values.mode === undefined ? MODES : [values.mode];
+  const mode = parseMode(values.mode);
+  const modes = mode === undefined ? MODES : [mode];
   const pauseMs = Number(values.pause) * 1000;
-  const candidates = positionals.map((candidate) => {
-    const [provider = "", ...rest] = candidate.split(":");
-    if (!isProvider(provider) || rest.length === 0) {
-      throw new Error(`Expected provider:model, got "${candidate}"`);
-    }
-    return { provider, model: rest.join(":") };
-  });
+  const candidates = parseCandidates(positionals);
   if (candidates.length === 0) {
     console.log("Usage: npm run ping -- --list | <provider:model>...");
     return;
