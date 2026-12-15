@@ -1,0 +1,113 @@
+{
+  "basics": {
+    "name": "Milica Stojanović",
+    "headline": "QA engineer, former teacher",
+    "email": "milica.stojanovic@example.com",
+    "location": "Novi Sad, Serbia",
+    "links": [
+      { "label": "Portfolio", "url": "https://milica-stojanovic.example.com" }
+    ]
+  },
+  "work": [
+    {
+      "id": "work_ms000001",
+      "organization": "Silver Birch Software",
+      "role": "Junior QA engineer",
+      "location": "Novi Sad",
+      "startDate": "2025-04",
+      "description": "Tests a web app for scheduling home care visits, used by 40 care agencies.",
+      "highlights": [
+        "Wrote 180 end-to-end tests in Playwright for the scheduling flows",
+        "Found and reported 95 bugs in the first six months, 12 of them release blockers",
+        "Cut the manual regression run from 2 days to half a day by automating the most common checks"
+      ]
+    },
+    {
+      "id": "work_ms000002",
+      "organization": "Linden Primary School",
+      "role": "Primary school teacher",
+      "location": "Novi Sad",
+      "startDate": "2016-09",
+      "endDate": "2024-06",
+      "description": "Taught a class of 25 pupils aged 7 to 10, all subjects.",
+      "highlights": [
+        "Started a weekly coding club with block-based programming, with 18 regular pupils",
+        "Coordinated the school's move to an online learning platform in 2020 and trained 30 colleagues",
+        "Wrote step-by-step guides for parents that made the platform switch smoother"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_ms000001",
+      "name": "Library Checkout Test Suite",
+      "kind": "personal",
+      "repoUrl": "https://git.example.com/milica-stojanovic/library-tests",
+      "startDate": "2024-11",
+      "endDate": "2025-01",
+      "description": "A practice test suite for an open demo library app, written during the course.",
+      "technologies": ["Playwright", "TypeScript", "GitHub Actions"],
+      "highlights": ["Covers 40 user journeys and runs on every push"]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu_ms000001",
+      "institution": "Second Start Coding School",
+      "qualification": "Software testing course (6 months, part-time)",
+      "startDate": "2024-07",
+      "endDate": "2025-01",
+      "notes": "Manual and automated testing, SQL, API testing, agile ways of working."
+    },
+    {
+      "id": "edu_ms000002",
+      "institution": "Danube Teacher Training College",
+      "qualification": "BA Primary Education",
+      "startDate": "2012-10",
+      "endDate": "2016-07"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert_ms000001",
+      "name": "Software Testing Foundations",
+      "issuer": "Example Testing Board",
+      "date": "2025-02"
+    }
+  ],
+  "awards": [],
+  "volunteer": [],
+  "languages": [
+    { "id": "lang_ms000001", "language": "Serbian", "level": "Native" },
+    { "id": "lang_ms000002", "language": "English", "level": "Fluent (C1)" },
+    { "id": "lang_ms000003", "language": "German", "level": "Basic (A2)" }
+  ],
+  "skills": [
+    {
+      "id": "skill_ms000001",
+      "group": "Testing",
+      "items": [
+        "Test planning",
+        "Exploratory testing",
+        "Regression testing",
+        "API testing",
+        "Bug reporting"
+      ]
+    },
+    {
+      "id": "skill_ms000002",
+      "group": "Tools",
+      "items": ["Playwright", "Postman", "Jira", "SQL", "Git", "TypeScript"]
+    },
+    {
+      "id": "skill_ms000003",
+      "group": "From teaching",
+      "items": [
+        "Explaining technical things simply",
+        "Training colleagues",
+        "Planning and organizing"
+      ]
+    }
+  ],
+  "notes": "Changed careers after eight years of teaching. Wants a QA automation role at a product company; open to fully remote work from Serbia."
+}

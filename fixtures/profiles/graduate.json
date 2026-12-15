@@ -1,0 +1,104 @@
+{
+  "basics": {
+    "name": "Sam Carter",
+    "headline": "Computer science graduate",
+    "email": "sam.carter@example.com",
+    "phone": "+44 7700 900123",
+    "location": "Manchester, UK",
+    "links": [
+      { "label": "GitHub", "url": "https://git.example.com/sam-carter" }
+    ]
+  },
+  "work": [],
+  "projects": [
+    {
+      "id": "proj_sc000001",
+      "name": "Campus Room Finder",
+      "kind": "personal",
+      "repoUrl": "https://git.example.com/sam-carter/room-finder",
+      "startDate": "2025-10",
+      "endDate": "2026-05",
+      "description": "Final-year project: a web app that shows free study rooms on campus in real time.",
+      "technologies": ["Python", "Django", "PostgreSQL", "Leaflet"],
+      "highlights": [
+        "Used by 300 students in a two-week trial",
+        "Graded 78%, a first-class mark"
+      ]
+    },
+    {
+      "id": "proj_sc000002",
+      "name": "Bus Stop Buddy",
+      "kind": "personal",
+      "startDate": "2025-03",
+      "endDate": "2025-03",
+      "description": "Hackathon app that reads out bus arrival times for blind and partially sighted riders.",
+      "technologies": ["Kotlin", "Android"],
+      "highlights": [
+        "Built in 24 hours with a team of 4",
+        "Won the best accessibility hack prize"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu_sc000001",
+      "institution": "Lakeside University",
+      "qualification": "BSc (Hons) Computer Science, First Class",
+      "startDate": "2022-09",
+      "endDate": "2026-06",
+      "notes": "Modules included algorithms, databases, human-computer interaction and software engineering. Dissertation on real-time room booking."
+    },
+    {
+      "id": "edu_sc000002",
+      "institution": "Oak Hill Sixth Form College",
+      "qualification": "A levels: Mathematics (A*), Computer Science (A), Physics (B)",
+      "startDate": "2020-09",
+      "endDate": "2022-06"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert_sc000001",
+      "name": "Cloud Fundamentals",
+      "issuer": "Example Cloud Academy",
+      "date": "2025-11"
+    }
+  ],
+  "awards": [
+    {
+      "id": "award_sc000001",
+      "title": "Best Accessibility Hack",
+      "awarder": "Lakeside Hack Weekend",
+      "date": "2025-03",
+      "description": "For Bus Stop Buddy."
+    }
+  ],
+  "volunteer": [
+    {
+      "id": "vol_sc000001",
+      "organization": "Lakeside University Computing Society",
+      "role": "Workshop lead",
+      "startDate": "2023-10",
+      "endDate": "2025-06",
+      "description": "Ran beginner Python workshops for first-year students.",
+      "highlights": ["Taught 12 workshops with about 40 attendees each"]
+    }
+  ],
+  "languages": [
+    { "id": "lang_sc000001", "language": "English", "level": "Native" },
+    { "id": "lang_sc000002", "language": "French", "level": "Basic (A2)" }
+  ],
+  "skills": [
+    {
+      "id": "skill_sc000001",
+      "group": "Programming",
+      "items": ["Python", "Java", "Kotlin", "SQL", "JavaScript"]
+    },
+    {
+      "id": "skill_sc000002",
+      "group": "Tools",
+      "items": ["Git", "Django", "PostgreSQL", "Android Studio", "Linux"]
+    }
+  ],
+  "notes": "Looking for a graduate software engineer role. No paid work experience yet; the strongest evidence is the final-year project and the hackathon."
+}

@@ -1,0 +1,130 @@
+{
+  "basics": {
+    "name": "Jordan Ellis",
+    "headline": "Self-taught frontend developer",
+    "email": "jordan.ellis@example.com",
+    "phone": "+1 503 555 0142",
+    "location": "Portland, Oregon",
+    "links": [
+      { "label": "GitHub", "url": "https://git.example.com/jordan-ellis" },
+      { "label": "Portfolio", "url": "https://jordan-ellis.example.com" }
+    ]
+  },
+  "work": [
+    {
+      "id": "work_je000001",
+      "organization": "Maple Street Digital",
+      "role": "Frontend developer",
+      "location": "Remote",
+      "startDate": "2023-02",
+      "description": "Builds websites and web apps for small businesses at a 12-person agency.",
+      "highlights": [
+        "Rebuilt the agency's booking widget in React; it now runs on 30 client sites",
+        "Cut the average page weight of client sites from 3.2 MB to 1.1 MB",
+        "Set up automated accessibility checks in CI for every client project"
+      ]
+    },
+    {
+      "id": "work_je000002",
+      "organization": "Hilltop Outdoor Supply",
+      "role": "Customer support specialist",
+      "startDate": "2019-06",
+      "endDate": "2023-01",
+      "description": "Answered customer questions by chat and email for an online outdoor gear shop.",
+      "highlights": [
+        "Wrote 45 help center articles that cut repeat questions about returns",
+        "Built a small JavaScript tool for searching past support tickets",
+        "Handled around 60 chats a day during the holiday season"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_je000001",
+      "name": "Note Weaver",
+      "kind": "open-source",
+      "role": "Creator and maintainer",
+      "url": "https://note-weaver.example.com",
+      "repoUrl": "https://git.example.com/jordan-ellis/note-weaver",
+      "startDate": "2021-09",
+      "description": "A command-line tool that turns git history into readable release notes.",
+      "technologies": ["TypeScript", "Node.js"],
+      "highlights": [
+        "1,200 stars and 35 outside contributors",
+        "Downloaded about 8,000 times a week from npm",
+        "Wrote the contributor guide; triages 20 to 30 issues a month"
+      ]
+    },
+    {
+      "id": "proj_je000002",
+      "name": "Open Recipe Box",
+      "kind": "open-source",
+      "role": "Contributor",
+      "repoUrl": "https://git.example.com/open-recipe-box/site",
+      "startDate": "2022-05",
+      "endDate": "2022-11",
+      "description": "Accessibility work on a community recipe website.",
+      "technologies": ["Svelte", "CSS"],
+      "highlights": [
+        "Fixed 14 accessibility issues from an audit, including keyboard traps in the menu"
+      ]
+    },
+    {
+      "id": "proj_je000003",
+      "name": "Pocket Ledger",
+      "kind": "personal",
+      "startDate": "2020",
+      "description": "A personal budgeting app that works offline.",
+      "technologies": ["React", "IndexedDB", "Service Workers"],
+      "highlights": [
+        "Keeps all data in the browser and works with no connection"
+      ]
+    }
+  ],
+  "education": [],
+  "certificates": [
+    {
+      "id": "cert_je000001",
+      "name": "Accessible Web Foundations",
+      "issuer": "Example Learning",
+      "date": "2022-04"
+    }
+  ],
+  "awards": [],
+  "volunteer": [
+    {
+      "id": "vol_je000001",
+      "organization": "Library Code Club",
+      "role": "Volunteer mentor",
+      "startDate": "2022-01",
+      "description": "Runs a monthly web workshop for beginners at the local library.",
+      "highlights": ["Mentored 25 beginners through their first website"]
+    }
+  ],
+  "languages": [
+    { "id": "lang_je000001", "language": "English", "level": "Native" },
+    {
+      "id": "lang_je000002",
+      "language": "Spanish",
+      "level": "Intermediate (B1)"
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill_je000001",
+      "group": "Languages",
+      "items": ["TypeScript", "JavaScript", "HTML", "CSS"]
+    },
+    {
+      "id": "skill_je000002",
+      "group": "Frameworks and tools",
+      "items": ["React", "Svelte", "Node.js", "Vite", "Playwright"]
+    },
+    {
+      "id": "skill_je000003",
+      "group": "Practices",
+      "items": ["Accessibility (WCAG 2.2)", "Automated testing", "Code review"]
+    }
+  ],
+  "notes": "Learned to code from free online courses and open source. Wants a product company where they can own frontend features end to end."
+}

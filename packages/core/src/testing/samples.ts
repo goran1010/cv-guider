@@ -115,8 +115,8 @@ export function sampleResources(): Resource[] {
       origin: "default-pack",
       title: "Getting Your Résumé Read",
       author: "Joel Spolsky",
-      published: "2004-09",
-      url: "https://www.joelonsoftware.com/2004/09/25/getting-your-resume-read/",
+      published: "2004-01-26",
+      url: "https://www.joelonsoftware.com/2004/01/26/getting-your-resume-read/",
       summary: "Write like a person, not a list of jobs and technologies.",
       ignored: [
         { advice: "Cover letter tips", reason: "About applying, not the CV" },
