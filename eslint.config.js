@@ -37,6 +37,30 @@ export default defineConfig([
     },
   },
   {
+    // core also runs on the server; its DOM lib is only for globals Node shares
+    files: ["packages/**/*.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...[
+          "window",
+          "self",
+          "document",
+          "location",
+          "navigator",
+          "localStorage",
+          "sessionStorage",
+          "indexedDB",
+          "alert",
+        ].map((name) => ({
+          name,
+          message:
+            "Browser-only: keep it in apps/web, core also runs on the server.",
+        })),
+      ],
+    },
+  },
+  {
     files: ["apps/web/**/*.{ts,tsx}"],
     extends: [
       reactHooks.configs.flat.recommended,
