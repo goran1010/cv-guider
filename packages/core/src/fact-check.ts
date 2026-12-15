@@ -19,6 +19,35 @@ const ENGLISH = /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$|^\d+(?:\.\d+)?$/;
 const EUROPEAN = /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$|^\d+(?:,\d+)?$/;
 // only the year counts: months would make every number up to 12 look supported
 const DATE_KEYS = new Set(["startDate", "endDate", "date"]);
+// a profile that says "six months" supports a bullet that says "6 months"
+const NUMBER_WORDS = new Map(
+  [
+    ["one", 1],
+    ["two", 2],
+    ["three", 3],
+    ["four", 4],
+    ["five", 5],
+    ["six", 6],
+    ["seven", 7],
+    ["eight", 8],
+    ["nine", 9],
+    ["ten", 10],
+    ["eleven", 11],
+    ["twelve", 12],
+    ["thirteen", 13],
+    ["fourteen", 14],
+    ["fifteen", 15],
+    ["sixteen", 16],
+    ["seventeen", 17],
+    ["eighteen", 18],
+    ["nineteen", 19],
+    ["twenty", 20],
+    ["thirty", 30],
+    ["forty", 40],
+    ["fifty", 50],
+    ["hundred", 100],
+  ].map(([word, value]) => [word, String(value)]),
+);
 
 // "1,200" is 1200 in English and 1.2 in much of Europe; a match on either reading counts
 function readings(token: string): string[] {
@@ -49,8 +78,17 @@ function textOf(value: unknown, key?: string): string[] {
   );
 }
 
+function spelledNumbers(text: string): string[] {
+  return (text.toLowerCase().match(/\p{L}+/gu) ?? []).flatMap(
+    (word) => NUMBER_WORDS.get(word) ?? [],
+  );
+}
+
 function knownNumbers(texts: string[]): Set<string> {
-  return new Set(texts.flatMap(numberTokens).flatMap(readings));
+  return new Set([
+    ...texts.flatMap(numberTokens).flatMap(readings),
+    ...texts.flatMap(spelledNumbers),
+  ]);
 }
 
 function normalizeSkill(skill: string): string {

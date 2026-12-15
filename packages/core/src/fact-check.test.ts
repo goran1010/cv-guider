@@ -209,6 +209,32 @@ describe("factCheck", () => {
     ).toEqual([]);
   });
 
+  it("accepts a number the profile spells out in words", () => {
+    const draft = withChange(fixtureDraft("career-changer"), (d) => {
+      itemAt(bulletItems(d, 0)).bullets = [
+        "Reported 95 bugs in the first 6 months",
+      ];
+      d.summary =
+        "QA engineer who moved into testing after 8 years of teaching.";
+    });
+    expect(factCheck(draft, fixtureProfile("career-changer"))).toEqual([]);
+  });
+
+  it("doesn't let a number spelled out in one item back another", () => {
+    // "first six months" is in the QA job; the teaching job is section 3
+    const draft = withChange(fixtureDraft("career-changer"), (d) => {
+      itemAt(bulletItems(d, 3)).bullets = ["Ran the coding club for 6 months"];
+    });
+    expect(
+      kindsAndPaths(factCheck(draft, fixtureProfile("career-changer"))),
+    ).toEqual([
+      {
+        kind: "unsupported-number",
+        path: ["sections", 3, "items", 0, "bullets", 0],
+      },
+    ]);
+  });
+
   it("accepts a percentage written with a space", () => {
     const draft = withChange(fixtureDraft("graduate"), (d) => {
       itemAt(bulletItems(d, 1)).bullets = ["Graded 78 %, a first-class mark"];
