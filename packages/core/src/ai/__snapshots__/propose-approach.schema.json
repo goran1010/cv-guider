@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "properties": {
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "type": "object",
+            "properties": {
+              "guidelineIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "IDs of the guidelines this draws on, copied exactly"
+              },
+              "preferences": {
+                "type": "boolean",
+                "description": "True if it follows from the CV's preferences"
+              },
+              "general": {
+                "type": "boolean",
+                "description": "True if it draws on general CV-writing knowledge"
+              }
+            },
+            "required": [
+              "guidelineIds",
+              "preferences",
+              "general"
+            ],
+            "additionalProperties": false
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "guidelineIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of the guidelines this draws on, copied exactly"
+          },
+          "description": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guidelineIds",
+          "description",
+          "suggestion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "missingInfo": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "profileItemId": {
+            "description": "ID of the profile item the question is about, if any",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileItemId",
+          "question"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "recommendations",
+    "conflicts",
+    "missingInfo"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "properties": {
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "work",
+              "projects",
+              "education",
+              "certificates",
+              "awards",
+              "volunteer",
+              "skills",
+              "languages"
+            ]
+          },
+          "title": {
+            "description": "A custom section title, or null for the default",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "profileItemId": {
+                  "type": "string",
+                  "description": "ID of a profile item of this section's kind, copied exactly"
+                },
+                "bullets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Empty for skills and languages sections"
+                },
+                "skillNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Skills sections only: names picked from that skill group; empty elsewhere"
+                }
+              },
+              "required": [
+                "profileItemId",
+                "bullets",
+                "skillNames"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "headline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "sections",
+    "headline",
+    "summary"
+  ],
+  "additionalProperties": false
+}

@@ -1,3 +1,8 @@
+import type {
+  AnalyzeResourceWire,
+  GenerateWire,
+  ProposeApproachWire,
+} from "../ai/wire.ts";
 import type { CvApproach } from "../schemas/approach.ts";
 import type { CvDraft } from "../schemas/draft.ts";
 import type { Guideline } from "../schemas/guideline.ts";
@@ -268,5 +273,107 @@ export function sampleWorkspace(): Workspace {
     guidelines: sampleGuidelines(),
     drafts: [sampleDraft()],
     updatedAt: SAMPLE_TIME,
+  };
+}
+
+export function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
+  return {
+    guidelines: [
+      {
+        quote: "come across as a human being",
+        text: "Write in a human voice instead of listing jobs and technologies",
+        category: "wording",
+        caveat: null,
+      },
+      {
+        quote: null,
+        text: "Keep the CV to one page early in a career",
+        category: "length",
+        caveat: "Market-specific: some countries expect two pages",
+      },
+    ],
+    ignored: [
+      { advice: "Cover letter tips", reason: "About applying, not the CV" },
+    ],
+    summary: "Write like a person, not a list of jobs and technologies.",
+  };
+}
+
+export function sampleProposeApproachWire(): ProposeApproachWire {
+  return {
+    recommendations: [
+      {
+        basis: {
+          guidelineIds: ["gl_a1b2c3d4"],
+          preferences: true,
+          general: false,
+        },
+        text: "Open with the open source extension, then the dashboard work",
+      },
+    ],
+    conflicts: [
+      {
+        guidelineIds: ["gl_e5f6g7h8", "gl_i9j0k1l2"],
+        description:
+          "One guideline wants detail in every bullet, another a single page",
+        suggestion: "Keep two bullets per job",
+      },
+    ],
+    missingInfo: [
+      {
+        profileItemId: "work_a1b2c3d4",
+        question: "How many users does the dashboard serve?",
+      },
+      { profileItemId: null, question: "Are you open to relocating?" },
+    ],
+  };
+}
+
+export function sampleGenerateWire(): GenerateWire {
+  return {
+    sections: [
+      {
+        kind: "projects",
+        title: "Open source",
+        items: [
+          {
+            profileItemId: "proj_e5f6g7h8",
+            bullets: ["Grew Tidy Tabs to 400 weekly users"],
+            skillNames: [],
+          },
+        ],
+      },
+      {
+        kind: "work",
+        title: null,
+        items: [
+          {
+            profileItemId: "work_a1b2c3d4",
+            bullets: ["Cut dashboard load time from 4 s to 1.5 s"],
+            skillNames: [],
+          },
+        ],
+      },
+      {
+        kind: "skills",
+        title: null,
+        items: [
+          {
+            profileItemId: "skill_c9d0e1f2",
+            bullets: [],
+            skillNames: ["React", "TypeScript"],
+          },
+        ],
+      },
+      {
+        kind: "languages",
+        title: null,
+        items: [
+          { profileItemId: "lang_y5z6a7b8", bullets: [], skillNames: [] },
+        ],
+      },
+    ],
+    headline: "Frontend developer who ships accessible dashboards",
+    summary: null,
   };
 }

@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "guidelines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "description": "The source's own words that support this guideline",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "One actionable piece of CV advice"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "structure",
+              "content",
+              "wording",
+              "length",
+              "formatting",
+              "ats",
+              "market",
+              "other"
+            ]
+          },
+          "caveat": {
+            "description": "Why the advice may be dated or apply only to some markets",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "quote",
+          "text",
+          "category",
+          "caveat"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ignored": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "advice": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "advice",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Advice set aside because it isn't about the CV itself"
+    },
+    "summary": {
+      "type": "string",
+      "description": "What was taken from the source, briefly"
+    }
+  },
+  "required": [
+    "guidelines",
+    "ignored",
+    "summary"
+  ],
+  "additionalProperties": false
+}
