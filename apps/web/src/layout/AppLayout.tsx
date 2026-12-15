@@ -1,4 +1,7 @@
 import { Link, NavLink, Outlet } from "react-router";
+import { Notice } from "../ui/Notice.tsx";
+import { useWorkspaceState, useWorkspaceStore } from "../workspace/hooks.ts";
+import { UnreadableData } from "./UnreadableData.tsx";
 
 const NAV_ITEMS = [
   { to: "/profile", label: "Profile" },
@@ -11,6 +14,34 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
   return isActive
     ? `${base} bg-accent-50 text-accent-800`
     : `${base} text-stone-600 hover:bg-stone-100 hover:text-stone-900`;
+}
+
+function Content() {
+  const store = useWorkspaceStore();
+  const state = useWorkspaceState();
+
+  if (state.status === "unreadable") {
+    return <UnreadableData raw={state.raw} issues={state.issues} />;
+  }
+  return (
+    <>
+      {(state.saveFailed || !store.persistent) && (
+        <div className="mb-6">
+          <Notice tone="warning">
+            {store.persistent
+              ? "Your last change couldn't be saved: this browser's storage is full. "
+              : "This browser blocks site storage, so your changes last only until you close this tab. "}
+            Download a backup from{" "}
+            <Link className="underline" to="/data">
+              Your data
+            </Link>{" "}
+            to keep your work.
+          </Notice>
+        </div>
+      )}
+      <Outlet />
+    </>
+  );
 }
 
 export function AppLayout() {
@@ -36,7 +67,7 @@ export function AppLayout() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
+        <Content />
       </main>
       <footer className="border-t border-stone-200 text-sm text-stone-500">
         <div className="mx-auto max-w-6xl px-4 py-4">

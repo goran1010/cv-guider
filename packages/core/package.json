@@ -7,7 +7,8 @@
   "author": "Goran Jović",
   "license": "AGPL-3.0-only",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing/*": "./src/testing/*"
   },
   "scripts": {
     "typecheck": "tsc"

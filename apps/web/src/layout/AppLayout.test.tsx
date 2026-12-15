@@ -1,0 +1,105 @@
+import { act, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderApp } from "../test/render.tsx";
+import { memoryStorage } from "../workspace/memory-storage.ts";
+import { STORAGE_KEY, createWorkspaceStore } from "../workspace/store.ts";
+
+function unreadableStore() {
+  const storage = memoryStorage();
+  storage.setItem(STORAGE_KEY, "{not json");
+  return { storage, store: createWorkspaceStore(storage) };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("AppLayout", () => {
+  it("shows the page under the navigation", () => {
+    renderApp({ path: "/data" });
+
+    expect(
+      screen.getByRole("link", { name: "Your data", current: "page" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Your data" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a not-found page for unknown addresses", () => {
+    renderApp({ path: "/nowhere" });
+
+    expect(
+      screen.getByRole("heading", { name: "Page not found" }),
+    ).toBeInTheDocument();
+  });
+
+  describe("when saved data can't be read", () => {
+    it("shows the recovery screen instead of the page", () => {
+      renderApp({ path: "/profile", store: unreadableStore().store });
+
+      expect(
+        screen.getByRole("heading", { name: "Your saved data can't be read" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("It isn't valid JSON.")).toBeInTheDocument();
+    });
+
+    it("downloads the saved text as it is", async () => {
+      const createObjectURL = vi.spyOn(URL, "createObjectURL");
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue();
+      renderApp({ store: unreadableStore().store });
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Download it" }),
+      );
+
+      const blob = createObjectURL.mock.calls[0]?.[0];
+      expect(blob instanceof Blob && (await blob.text())).toBe("{not json");
+    });
+
+    it("deletes it only after a second click", async () => {
+      const { storage, store } = unreadableStore();
+      renderApp({ path: "/profile", store });
+
+      await userEvent.click(screen.getByRole("button", { name: "Start over" }));
+      expect(storage.getItem(STORAGE_KEY)).toBe("{not json");
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Delete it and start over" }),
+      );
+
+      expect(storage.getItem(STORAGE_KEY)).toBeNull();
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Profile" }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("warns when the browser blocks storage", () => {
+    renderApp({
+      store: createWorkspaceStore(memoryStorage(), { persistent: false }),
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "changes last only until you close this tab",
+    );
+  });
+
+  it("warns when a change couldn't be saved", async () => {
+    const storage = memoryStorage();
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    const { store } = renderApp({ store: createWorkspaceStore(storage) });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    act(() => {
+      store.update((workspace) => workspace);
+    });
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Your last change couldn't be saved",
+    );
+  });
+});
