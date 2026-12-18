@@ -9,6 +9,7 @@ import {
 } from "../../fields/update.ts";
 import { useUpdateProfile, useWorkspace } from "../../workspace/hooks.ts";
 import { FormGrid } from "./FormGrid.tsx";
+import { PhotoField } from "./PhotoField.tsx";
 
 const PATH = ["profile", "basics"] as const;
 
@@ -172,6 +173,13 @@ export function BasicsEditor() {
           onChange={setOptional("location")}
         />
       </FormGrid>
+      <PhotoField
+        photo={basics.photo}
+        path={[...PATH, "photo"]}
+        onChange={(photo) => {
+          update((current) => withOptional(current, "photo", photo));
+        }}
+      />
       <Links
         links={basics.links}
         update={(recipe) => {

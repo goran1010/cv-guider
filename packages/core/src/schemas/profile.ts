@@ -29,6 +29,11 @@ export const photoSchema = z
   })
   .max(PHOTO_MAX_LENGTH, { error: "The photo is too large" });
 
+// a saved profile can hold a photo with content issues; only a valid one is shown
+export function isPhoto(value: string | undefined): value is string {
+  return photoSchema.safeParse(value).success;
+}
+
 export const basicsSchema = z.strictObject({
   name: textSchema,
   headline: textSchema.optional(),

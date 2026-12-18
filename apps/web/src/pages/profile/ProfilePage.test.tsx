@@ -1,10 +1,22 @@
 import { emptyWorkspace, readWorkspace } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
+import { SAMPLE_PHOTO } from "@cv-guider/core/testing/samples.ts";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PhotoError, photoFromFile } from "../../photo.ts";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
+
+// jsdom has no canvas to resize on; the resize runs in a real browser
+vi.mock(import("../../photo.ts"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  photoFromFile: vi.fn(),
+}));
+
+beforeEach(() => {
+  vi.mocked(photoFromFile).mockReset();
+});
 
 function sectionNav() {
   return within(screen.getByRole("navigation", { name: "Profile sections" }));
@@ -59,6 +71,74 @@ describe("ProfilePage", () => {
       links: [{ label: "GitHub", url: "https://github.com/jordan-ellis" }],
     });
     expect(sectionNav().queryByText(/to fix/)).not.toBeInTheDocument();
+  });
+
+  it("adds, replaces and removes a photo", async () => {
+    const { store } = renderApp({
+      path: "/profile/basics",
+      store: storeWith(fixtureWorkspace("graduate")),
+    });
+    const photo = () => workspaceOf(store).profile.basics.photo;
+    const file = new File(["jpeg"], "me.jpg", { type: "image/jpeg" });
+    vi.mocked(photoFromFile).mockResolvedValue(SAMPLE_PHOTO);
+
+    expect(screen.getByRole("button", { name: "Add a photo" })).toBeEnabled();
+    await userEvent.upload(screen.getByLabelText("Photo file"), file);
+
+    expect(photoFromFile).toHaveBeenCalledWith(file);
+    expect(photo()).toBe(SAMPLE_PHOTO);
+    expect(screen.getByRole("img", { name: "Your photo" })).toHaveAttribute(
+      "src",
+      SAMPLE_PHOTO,
+    );
+
+    const other = `${SAMPLE_PHOTO.slice(0, -4)}AAA=`;
+    vi.mocked(photoFromFile).mockResolvedValue(other);
+    expect(
+      screen.getByRole("button", { name: "Replace the photo" }),
+    ).toBeEnabled();
+    await userEvent.upload(screen.getByLabelText("Photo file"), file);
+    expect(photo()).toBe(other);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remove the photo" }),
+    );
+
+    expect(workspaceOf(store).profile.basics).not.toHaveProperty("photo");
+    expect(screen.queryByRole("img", { name: "Your photo" })).toBeNull();
+  });
+
+  it("says why a file was refused and keeps the photo there is", async () => {
+    const workspace = fixtureWorkspace("graduate");
+    workspace.profile.basics.photo = SAMPLE_PHOTO;
+    const { store } = renderApp({
+      path: "/profile/basics",
+      store: storeWith(workspace),
+    });
+    vi.mocked(photoFromFile).mockRejectedValue(
+      new PhotoError("That file is over 25 MB. Choose a smaller photo."),
+    );
+
+    await userEvent.upload(
+      screen.getByLabelText("Photo file"),
+      new File(["big"], "big.jpg", { type: "image/jpeg" }),
+    );
+
+    expect(
+      within(screen.getByRole("group", { name: "Photo (optional)" })).getByRole(
+        "status",
+      ),
+    ).toHaveTextContent("That file is over 25 MB. Choose a smaller photo.");
+    expect(workspaceOf(store).profile.basics.photo).toBe(SAMPLE_PHOTO);
+  });
+
+  it("shows the issue of a restored photo that isn't a JPEG, without showing it", () => {
+    const workspace = fixtureWorkspace("graduate");
+    workspace.profile.basics.photo = "data:image/svg+xml;base64,PHN2Zy8+";
+    renderApp({ path: "/profile/basics", store: storeWith(workspace) });
+
+    expect(screen.getByText("Expected a JPEG photo")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Your photo" })).toBeNull();
   });
 
   it("adds a job, saving every field as it's typed", async () => {
