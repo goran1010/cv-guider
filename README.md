@@ -2,7 +2,9 @@
 
 CVGuider is an open-source, AI-assisted CV builder that follows the advice you choose. You control the facts (your career profile) and the guidance the AI follows, and you can see what it took from each source.
 
-Early development: nothing usable yet.
+Try it at <https://cv-guider.goranjovic.dev>. Everything you enter stays in your browser.
+
+Early development: you can write a CV by hand from your profile and download it as Markdown, plain text or JSON. PDF export comes next, then AI drafting with your own key.
 
 - [Contributing](docs/CONTRIBUTING.md)
 - [Deployment](docs/DEPLOYMENT.md)
