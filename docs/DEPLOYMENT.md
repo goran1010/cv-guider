@@ -27,6 +27,12 @@ Netlify builds on its own, apart from CI: a commit that fails lint or tests stil
 
 `netlify.toml` sends a strict Content-Security-Policy (no `unsafe-inline`, nothing loaded from other origins) and the other security headers on every path. The app keeps users' data, and later their API keys, in browser storage, which is only as safe as the page, so anything that loads from another origin gets added to the policy for exactly that origin and directive.
 
+Beyond `'self'`, the policy allows three things, all for the PDF renderer, which loads only when a PDF is made:
+
+- `script-src 'wasm-unsafe-eval'`: the layout engine (Yoga) is WebAssembly. This allows compiling WebAssembly and nothing else: `eval` and `new Function` stay blocked.
+- `connect-src data:`: the WebAssembly module is inlined in the script as a `data:` URL, which its loader fetches. Without this the loader decodes the module itself and works, but the console shows a blocked request. A `data:` URL reaches no server, so it can't carry anything out of the page.
+- `frame-src blob:`: the preview shows the PDF, made in the page as a `blob:` URL, in a frame.
+
 `npm run preview` serves the build with the same headers, read from `netlify.toml`, so a policy change can be tried before it deploys:
 
 ```bash

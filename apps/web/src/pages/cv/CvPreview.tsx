@@ -10,6 +10,7 @@ import {
 import { useId, useState } from "react";
 import { downloadFile } from "../../files.ts";
 import { Button } from "../../ui/Button.tsx";
+import { renderPdf, usePdfPreview } from "./use-pdf.ts";
 
 const FORMATS: {
   label: string;
@@ -37,40 +38,120 @@ const FORMATS: {
   },
 ];
 
+type View = "pdf" | "text";
+
+const VIEWS: { value: View; label: string }[] = [
+  { value: "pdf", label: "PDF" },
+  { value: "text", label: "Plain text" },
+];
+
+type Notice =
+  | { kind: "copied"; text: string }
+  | { kind: "copy-failed" }
+  | { kind: "preparing" }
+  | { kind: "pdf-failed" };
+
+const headingClass =
+  "text-sm font-semibold tracking-wide text-stone-600 uppercase";
+
+const frameClass =
+  "h-[80dvh] w-full rounded-lg border border-stone-200 bg-stone-100 lg:h-auto lg:flex-1";
+
+function PdfPanel({ preview }: { preview: ReturnType<typeof usePdfPreview> }) {
+  if (preview.failed) {
+    return (
+      <p role="status" className="text-sm text-stone-600">
+        The PDF couldn't be made. The plain text preview still works.
+      </p>
+    );
+  }
+  if (preview.pdf === null) {
+    return (
+      <p
+        role="status"
+        className={`${frameClass} grid place-items-center text-sm text-stone-600`}
+      >
+        Making the PDF…
+      </p>
+    );
+  }
+  return (
+    <>
+      {/* navpanes=0 keeps Chrome's thumbnail sidebar from taking half the frame */}
+      <iframe
+        title="PDF preview"
+        src={`${preview.pdf.url}#navpanes=0`}
+        className={frameClass}
+      />
+      <p className="flex justify-between gap-2 text-xs text-stone-500">
+        <span>{!preview.current && "Updating…"}</span>
+        <a
+          href={preview.pdf.url}
+          target="_blank"
+          rel="noopener"
+          className="text-accent-800 hover:underline"
+        >
+          Open in a new tab
+        </a>
+      </p>
+    </>
+  );
+}
+
 export function CvPreview({ cv }: { cv: CvDocument }) {
+  // Android Chrome, for one, can only download a PDF
+  const canShowPdf = navigator.pdfViewerEnabled;
   const downloadId = useId();
   const previewId = useId();
-  // the text last copied, so "Copied" goes away once the CV changes
-  const [copied, setCopied] = useState<string | null>(null);
-  const [copyFailed, setCopyFailed] = useState(false);
+  const viewName = useId();
+  const [view, setView] = useState<View>(canShowPdf ? "pdf" : "text");
+  const preview = usePdfPreview(cv, view === "pdf" && canShowPdf);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const text = cvToText(cv);
   const fileName = (extension: CvFileExtension) =>
     cvFileName(cv.name, languageName(cv.language), extension);
 
+  async function downloadPdf() {
+    setNotice({ kind: "preparing" });
+    try {
+      const blob =
+        preview.pdf !== null && preview.current
+          ? preview.pdf.blob
+          : await renderPdf(cv);
+      downloadFile(fileName("pdf"), blob, "application/pdf");
+      setNotice(null);
+    } catch (error) {
+      console.error(error);
+      setNotice({ kind: "pdf-failed" });
+    }
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(text);
-      setCopyFailed(false);
+      setNotice({ kind: "copied", text });
     } catch {
-      setCopied(null);
-      setCopyFailed(true);
+      setNotice({ kind: "copy-failed" });
     }
   }
 
   return (
     <aside
       aria-labelledby={previewId}
-      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:w-[26rem] lg:shrink-0 lg:overflow-y-auto"
+      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:w-[26rem] lg:shrink-0 xl:w-[32rem]"
     >
       <div role="group" aria-labelledby={downloadId}>
-        <h2
-          id={downloadId}
-          className="text-sm font-semibold tracking-wide text-stone-600 uppercase"
-        >
+        <h2 id={downloadId} className={headingClass}>
           Download
         </h2>
         <div className="mt-2 flex flex-wrap gap-2">
+          <Button
+            onClick={() => {
+              void downloadPdf();
+            }}
+          >
+            PDF
+          </Button>
           {FORMATS.map(({ label, extension, type, render }) => (
             <Button
               key={extension}
@@ -91,26 +172,57 @@ export function CvPreview({ cv }: { cv: CvDocument }) {
           </Button>
         </div>
         <p className="mt-1 text-xs text-stone-500">
-          Saved as {fileName("md")} and so on. Plain text suits application
+          Saved as {fileName("pdf")} and so on. Plain text suits application
           forms; JSON is for other tools.
         </p>
         <p role="status" className="mt-1 text-xs font-medium text-stone-700">
-          {copyFailed
-            ? "This browser didn't allow copying. Select the preview text instead."
-            : copied === text && "Copied."}
+          {notice?.kind === "copied" && notice.text === text && "Copied."}
+          {notice?.kind === "copy-failed" &&
+            "This browser didn't allow copying. Select the text in the plain text preview instead."}
+          {notice?.kind === "preparing" && "Making the PDF…"}
+          {notice?.kind === "pdf-failed" &&
+            "The PDF couldn't be made. Try again, or download another format."}
         </p>
       </div>
-      <div>
-        <h2
-          id={previewId}
-          className="text-sm font-semibold tracking-wide text-stone-600 uppercase"
-        >
-          Preview
-        </h2>
-        <p className="mt-1 text-xs text-stone-500">As plain text.</p>
-        <pre className="mt-2 rounded-lg border border-stone-200 bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800">
-          {text.trim() === "" ? "Nothing to show yet." : text}
-        </pre>
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id={previewId} className={headingClass}>
+            Preview
+          </h2>
+          <fieldset className="flex rounded-md border border-stone-300 bg-white p-0.5 text-sm">
+            <legend className="sr-only">Show the preview as</legend>
+            {VIEWS.map(({ value, label }) => (
+              <label
+                key={value}
+                className="cursor-pointer rounded px-2.5 py-0.5 text-stone-700 has-checked:bg-stone-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-700"
+              >
+                <input
+                  type="radio"
+                  name={viewName}
+                  value={value}
+                  checked={view === value}
+                  onChange={() => {
+                    setView(value);
+                  }}
+                  className="sr-only"
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        {view === "text" ? (
+          <pre className="min-h-0 overflow-y-auto rounded-lg border border-stone-200 bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800">
+            {text.trim() === "" ? "Nothing to show yet." : text}
+          </pre>
+        ) : canShowPdf ? (
+          <PdfPanel preview={preview} />
+        ) : (
+          <p className="text-sm text-stone-600">
+            This browser can't show a PDF inside the page. Download it to see
+            it.
+          </p>
+        )}
       </div>
     </aside>
   );

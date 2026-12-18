@@ -7,11 +7,26 @@ import {
   type CvDraft,
 } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderCvPdf } from "../../pdf/render.tsx";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
+
+// a stand-in PDF that holds the CV it was made from
+vi.mock("../../pdf/render.tsx", async () => {
+  const { cvToJson } = await import("@cv-guider/core");
+  return {
+    renderCvPdf: vi.fn((cv: Parameters<typeof cvToJson>[0]) =>
+      Promise.resolve(new Blob([cvToJson(cv)], { type: "application/pdf" })),
+    ),
+  };
+});
+
+beforeEach(() => {
+  vi.mocked(renderCvPdf).mockReset();
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -20,7 +35,8 @@ afterEach(() => {
 const SUPPORT_JOB = "Customer support specialist, Hilltop Outdoor Supply";
 const FRONTEND_JOB = "Frontend developer, Maple Street Digital";
 
-function openCv() {
+// opens on the default preview, PDF, unless asked for the text
+function openCv({ view }: { view?: "Plain text" } = {}) {
   const workspace = fixtureWorkspace("self-taught-developer");
   const draft = newDraft(workspace.profile, { name: "Frontend roles" });
   workspace.drafts = [draft];
@@ -28,6 +44,9 @@ function openCv() {
     path: `/cvs/${draft.id}`,
     store: storeWith(workspace),
   });
+  if (view !== undefined) {
+    fireEvent.click(screen.getByRole("radio", { name: view }));
+  }
   return {
     ...rendered,
     profile: workspace.profile,
@@ -55,7 +74,7 @@ describe("CvPage", () => {
   });
 
   it("names the CV and writes its headline and summary", async () => {
-    const { draft, preview } = openCv();
+    const { draft, preview } = openCv({ view: "Plain text" });
     const headline = screen.getByLabelText("Headline (optional)");
     expect(headline).toHaveAttribute(
       "placeholder",
@@ -90,7 +109,7 @@ describe("CvPage", () => {
   });
 
   it("leaves a job out and puts it back with its highlights", async () => {
-    const { draft, preview, section, profile } = openCv();
+    const { draft, preview, section, profile } = openCv({ view: "Plain text" });
     const experience = section("Experience");
 
     await userEvent.click(
@@ -124,7 +143,7 @@ describe("CvPage", () => {
   });
 
   it("rewords a bullet for this CV only, and asks before losing it", async () => {
-    const { draft, preview, section, store } = openCv();
+    const { draft, preview, section, store } = openCv({ view: "Plain text" });
     const job = within(section("Experience")).getByRole("listitem", {
       name: FRONTEND_JOB,
     });
@@ -163,7 +182,7 @@ describe("CvPage", () => {
   });
 
   it("renames, moves and removes sections", async () => {
-    const { draft, preview, section } = openCv();
+    const { draft, preview, section } = openCv({ view: "Plain text" });
     const kinds = () => draft().sections.map(({ kind }) => kind);
     expect(kinds()).toEqual([
       "work",
@@ -244,7 +263,7 @@ describe("CvPage", () => {
   });
 
   it("picks skills, kept in the profile's order and spelling", async () => {
-    const { draft, preview, section } = openCv();
+    const { draft, preview, section } = openCv({ view: "Plain text" });
     const group = within(section("Skills")).getByRole("listitem", {
       name: "Frameworks and tools",
     });
@@ -277,7 +296,7 @@ describe("CvPage", () => {
   });
 
   it("downloads Markdown, plain text and JSON named after the person", async () => {
-    const { draft, profile } = openCv();
+    const { draft, profile } = openCv({ view: "Plain text" });
     const createObjectURL = vi.spyOn(URL, "createObjectURL");
     const names: string[] = [];
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
@@ -324,5 +343,131 @@ describe("CvPage", () => {
     await user.type(screen.getByLabelText("Summary (optional)"), "More.");
 
     expect(status).toBeEmptyDOMElement();
+  });
+
+  it("previews the CV as a PDF and renders it again once edits settle", async () => {
+    let made = 0;
+    vi.spyOn(URL, "createObjectURL").mockImplementation(
+      () => `blob:pdf-${String(++made)}`,
+    );
+    const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL");
+    const { draft, profile } = openCv();
+
+    expect(screen.getByRole("radio", { name: "PDF" })).toBeChecked();
+    const frame = await screen.findByTitle("PDF preview");
+    expect(frame).toHaveAttribute("src", "blob:pdf-1#navpanes=0");
+    expect(
+      screen.getByRole("link", { name: "Open in a new tab" }),
+    ).toHaveAttribute("href", "blob:pdf-1");
+    expect(renderCvPdf).toHaveBeenLastCalledWith(mergeCv(draft(), profile));
+
+    await userEvent.type(screen.getByLabelText("Summary (optional)"), "More.");
+
+    await waitFor(
+      () => {
+        expect(frame).toHaveAttribute("src", "blob:pdf-2#navpanes=0");
+      },
+      { timeout: 2000 },
+    );
+    // one render once the typing stops, not one per key
+    expect(renderCvPdf).toHaveBeenCalledTimes(2);
+    expect(renderCvPdf).toHaveBeenLastCalledWith(mergeCv(draft(), profile));
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
+  });
+
+  it("downloads the PDF on show, named after the person", async () => {
+    const { draft, profile } = openCv();
+    await screen.findByTitle("PDF preview");
+    const createObjectURL = vi.spyOn(URL, "createObjectURL");
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+
+    await userEvent.click(
+      within(screen.getByRole("group", { name: "Download" })).getByRole(
+        "button",
+        { name: "PDF" },
+      ),
+    );
+
+    expect(names).toEqual(["Jordan-Ellis-CV-English.pdf"]);
+    expect(renderCvPdf).toHaveBeenCalledTimes(1);
+    const [blob] = createObjectURL.mock.calls.at(-1) ?? [];
+    expect(blob instanceof Blob ? await blob.text() : "").toBe(
+      cvToJson(mergeCv(draft(), profile)),
+    );
+  });
+
+  it("makes the PDF to download when none is on show", async () => {
+    const { draft, profile } = openCv({ view: "Plain text" });
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+
+    await userEvent.click(
+      within(screen.getByRole("group", { name: "Download" })).getByRole(
+        "button",
+        { name: "PDF" },
+      ),
+    );
+
+    await waitFor(() => {
+      expect(names).toEqual(["Jordan-Ellis-CV-English.pdf"]);
+    });
+    expect(renderCvPdf).toHaveBeenCalledExactlyOnceWith(
+      mergeCv(draft(), profile),
+    );
+  });
+
+  it("says so when the PDF can't be made", async () => {
+    vi.mocked(renderCvPdf).mockRejectedValue(new Error("no fonts"));
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    openCv();
+
+    expect(
+      await screen.findByText(
+        "The PDF couldn't be made. The plain text preview still works.",
+      ),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      within(screen.getByRole("group", { name: "Download" })).getByRole(
+        "button",
+        { name: "PDF" },
+      ),
+    );
+
+    expect(
+      within(screen.getByRole("group", { name: "Download" })).getByRole(
+        "status",
+      ),
+    ).toHaveTextContent(
+      "The PDF couldn't be made. Try again, or download another format.",
+    );
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it("shows plain text first where the browser can't show a PDF in the page", async () => {
+    vi.spyOn(navigator, "pdfViewerEnabled", "get").mockReturnValue(false);
+    openCv();
+
+    expect(screen.getByRole("radio", { name: "Plain text" })).toBeChecked();
+
+    await userEvent.click(screen.getByRole("radio", { name: "PDF" }));
+
+    expect(
+      screen.getByText(
+        "This browser can't show a PDF inside the page. Download it to see it.",
+      ),
+    ).toBeInTheDocument();
+    expect(renderCvPdf).not.toHaveBeenCalled();
   });
 });

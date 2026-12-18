@@ -11,3 +11,9 @@ Object.assign(URL, {
   createObjectURL: () => "blob:test",
   revokeObjectURL: () => undefined,
 });
+
+// jsdom has no PDF viewer flag; browsers that show PDFs in a page report true
+Object.defineProperty(navigator, "pdfViewerEnabled", {
+  configurable: true,
+  get: () => true,
+});
