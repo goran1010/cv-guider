@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { issuePaths, withChange } from "../testing/issues.ts";
 import { itemAt, sampleProfile } from "../testing/samples.ts";
-import { profileSchema, type Profile } from "./profile.ts";
+import { PHOTO_MAX_LENGTH, profileSchema, type Profile } from "./profile.ts";
 
 function profileIssues(change: (profile: Profile) => void = () => undefined) {
   return issuePaths(profileSchema, withChange(sampleProfile(), change));
@@ -43,6 +43,20 @@ describe("profileSchema", () => {
         p.basics.email = "alex-at-example";
       },
       "basics.email",
+    ],
+    [
+      "a photo that isn't a JPEG data URL",
+      (p) => {
+        p.basics.photo = "data:image/png;base64,iVBORw0KGgo=";
+      },
+      "basics.photo",
+    ],
+    [
+      "a photo over the size cap",
+      (p) => {
+        p.basics.photo = `data:image/jpeg;base64,${"A".repeat(PHOTO_MAX_LENGTH)}`;
+      },
+      "basics.photo",
     ],
     [
       "a javascript: link",

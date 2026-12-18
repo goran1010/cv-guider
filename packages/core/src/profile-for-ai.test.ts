@@ -13,6 +13,7 @@ describe("profileForAi", () => {
       basics.email,
       basics.phone,
       basics.location,
+      basics.photo,
       ...basics.links.map((link) => link.url),
       ...profile.work.map((item) => item.location),
     ];

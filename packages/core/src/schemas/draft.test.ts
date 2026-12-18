@@ -12,6 +12,14 @@ describe("cvDraftSchema", () => {
     expect(draftIssues()).toEqual([]);
   });
 
+  it("accepts a draft that hides the photo", () => {
+    expect(
+      draftIssues((d) => {
+        d.hidePhoto = true;
+      }),
+    ).toEqual([]);
+  });
+
   it("accepts the same kind of section twice", () => {
     expect(
       draftIssues((d) => {

@@ -4,6 +4,7 @@ import {
   fixtureDraft,
   fixtureProfile,
 } from "../testing/fixtures.ts";
+import { SAMPLE_PHOTO } from "../testing/samples.ts";
 import { CV_JSON_FORMAT, cvToJson } from "./json.ts";
 import { cvToMarkdown, escapeMarkdown } from "./markdown.ts";
 import { mergeCv, type CvDocument } from "./merge.ts";
@@ -87,6 +88,18 @@ describe("cvToText", () => {
     expect(text).toContain("Site [1]: https://example.com/a b");
     expect(text).toContain("- Two lines");
     expect(text).toContain("\nEXPERIENCE\n");
+  });
+});
+
+describe("every text format", () => {
+  it.each([
+    ["Markdown", cvToMarkdown],
+    ["plain text", cvToText],
+    ["JSON", cvToJson],
+  ])("leaves out the photo in %s", (_format, write) => {
+    const written = write({ ...fixtureCv("graduate"), photo: SAMPLE_PHOTO });
+
+    expect(written).toBe(write(fixtureCv("graduate")));
   });
 });
 

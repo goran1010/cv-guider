@@ -18,6 +18,17 @@ const chronological = {
   path: ["endDate"],
 };
 
+// room for a resized photo, which takes a few tens of kilobytes, with margin
+export const PHOTO_MAX_LENGTH = 200_000;
+
+// a JPEG data URL, made in the browser from the uploaded image
+export const photoSchema = z
+  .string()
+  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/, {
+    error: "Expected a JPEG photo",
+  })
+  .max(PHOTO_MAX_LENGTH, { error: "The photo is too large" });
+
 export const basicsSchema = z.strictObject({
   name: textSchema,
   headline: textSchema.optional(),
@@ -25,6 +36,7 @@ export const basicsSchema = z.strictObject({
   phone: textSchema.optional(),
   location: textSchema.optional(),
   links: z.array(z.strictObject({ label: textSchema, url: httpUrlSchema })),
+  photo: photoSchema.optional(),
 });
 
 export const workItemSchema = z

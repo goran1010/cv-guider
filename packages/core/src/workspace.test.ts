@@ -96,6 +96,13 @@ describe("readWorkspace", () => {
         "profile.basics.email",
       ],
       [
+        "a photo that isn't a JPEG",
+        (workspace) => {
+          workspace.profile.basics.photo = "data:image/gif;base64,R0lGOD==";
+        },
+        "profile.basics.photo",
+      ],
+      [
         "a half-typed date in a union of date formats",
         (workspace) => {
           itemAt(workspace.resources).published = "2004-0";

@@ -5,7 +5,7 @@ import {
   fixtureDraft,
   fixtureProfile,
 } from "../testing/fixtures.ts";
-import { itemAt } from "../testing/samples.ts";
+import { itemAt, SAMPLE_PHOTO } from "../testing/samples.ts";
 import { mergeCv, type CvSection } from "./merge.ts";
 
 function sectionOf<Kind extends CvSection["kind"]>(
@@ -40,6 +40,20 @@ describe("mergeCv", () => {
         { label: "Portfolio", url: "https://jordan-ellis.example.com" },
       ],
     });
+  });
+
+  it("shows the profile's photo unless the CV hides it", () => {
+    const draft = fixtureDraft("self-taught-developer");
+    const profile = fixtureProfile("self-taught-developer");
+    profile.basics.photo = SAMPLE_PHOTO;
+
+    expect(mergeCv(draft, profile).photo).toBe(SAMPLE_PHOTO);
+    expect(mergeCv({ ...draft, hidePhoto: true }, profile)).not.toHaveProperty(
+      "photo",
+    );
+    expect(
+      mergeCv(draft, fixtureProfile("self-taught-developer")),
+    ).not.toHaveProperty("photo");
   });
 
   it("uses the draft's headline, else the profile's", () => {

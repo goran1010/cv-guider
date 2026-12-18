@@ -57,6 +57,8 @@ export interface CvDocument {
     location?: string;
     links: CvLink[];
   };
+  // a JPEG data URL, which only the PDF shows
+  photo?: string;
   summary?: string;
   sections: CvSection[];
 }
@@ -244,6 +246,7 @@ export function mergeCv(draft: CvDraft, profile: Profile): CvDocument {
       location: basics.location,
       links: basics.links,
     }),
+    photo: draft.hidePhoto === true ? undefined : basics.photo,
     summary: draft.summary,
     sections: draft.sections.flatMap(
       (section) => mergeSection(section, profile, language, labels) ?? [],

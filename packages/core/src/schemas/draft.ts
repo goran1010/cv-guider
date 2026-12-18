@@ -74,6 +74,7 @@ export const cvDraftSchema = z.strictObject({
   updatedAt: timestampSchema,
   headline: textSchema.optional(),
   summary: textSchema.optional(),
+  hidePhoto: z.boolean().optional(),
   sections: z.array(draftSectionSchema),
 });
 
