@@ -4,10 +4,16 @@
   "files": ["**"],
   "enableGlobDot": true,
   "useGitignore": true,
-  "ignorePaths": [".git/**", "package-lock.json", "LICENSE"],
+  "ignorePaths": [
+    ".git/**",
+    "package-lock.json",
+    "LICENSE",
+    "apps/web/src/pdf/fonts/OFL.txt"
+  ],
   "words": [
     "bootcamp",
     "bootcamps",
+    "Carlito",
     "CEFR",
     "cvguider",
     "dbaeumer",
