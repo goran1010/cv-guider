@@ -70,7 +70,7 @@ describe("cvDraftSchema", () => {
     [
       "invalid preferences",
       (d) => {
-        d.preferences.language = "Serbian";
+        Object.assign(d.preferences, { language: "sr-Latn" });
       },
       "preferences.language",
     ],

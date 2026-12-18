@@ -4,6 +4,7 @@ import type {
   CvDraft,
   DraftSection,
 } from "../schemas/draft.ts";
+import type { CvLanguage } from "../schemas/preferences.ts";
 import type { Profile } from "../schemas/profile.ts";
 import { formatPeriod } from "./dates.ts";
 import { cvLabels, type CvLabels } from "./labels.ts";
@@ -47,7 +48,7 @@ export type CvSection =
     };
 
 export interface CvDocument {
-  language: string;
+  language: CvLanguage;
   name: string;
   headline?: string;
   contact: {

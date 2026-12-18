@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type * as z from "zod";
 import {
   httpUrlSchema,
-  languageTagSchema,
   partialDateSchema,
   textSchema,
   timestampSchema,
@@ -56,15 +55,5 @@ describe("httpUrlSchema", () => {
     "example.com",
   ])("rejects %s", (value) => {
     expect(accepts(httpUrlSchema, value)).toBe(false);
-  });
-});
-
-describe("languageTagSchema", () => {
-  it.each(["en", "en-GB", "sr-Latn", "sr-Cyrl"])("accepts %s", (value) => {
-    expect(accepts(languageTagSchema, value)).toBe(true);
-  });
-
-  it.each(["sr-latn", "EN", "en_GB", "English", ""])("rejects %s", (value) => {
-    expect(accepts(languageTagSchema, value)).toBe(false);
   });
 });

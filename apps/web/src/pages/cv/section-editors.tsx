@@ -6,6 +6,7 @@ import {
   sectionItemIds,
   startingBullets,
   type BulletDraftSection,
+  type CvLanguage,
   type DraftSection,
   type DraftSectionKind,
   type Profile,
@@ -25,7 +26,7 @@ interface SectionEditorProps<Section extends DraftSection> {
   // the draft's other sections, whose items this one can't take
   others: readonly DraftSection[];
   profile: Profile;
-  language: string;
+  language: CvLanguage;
   path: IssuePath;
 }
 

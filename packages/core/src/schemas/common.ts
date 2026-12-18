@@ -18,15 +18,3 @@ export const httpUrlSchema = z.url({
   protocol: /^https?$/,
   error: "Expected an http or https URL",
 });
-
-function isCanonicalLanguageTag(tag: string): boolean {
-  try {
-    return Intl.getCanonicalLocales(tag)[0] === tag;
-  } catch {
-    return false;
-  }
-}
-
-export const languageTagSchema = z.string().refine(isCanonicalLanguageTag, {
-  error: "Expected a language tag such as en or sr-Latn",
-});

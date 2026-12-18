@@ -1,4 +1,5 @@
 import type { DraftSectionKind } from "../schemas/draft.ts";
+import type { CvLanguage } from "../schemas/preferences.ts";
 
 export interface CvLabels {
   present: string;
@@ -6,25 +7,23 @@ export interface CvLabels {
   technologies: string;
 }
 
-const ENGLISH: CvLabels = {
-  present: "Present",
-  sections: {
-    work: "Experience",
-    projects: "Projects",
-    education: "Education",
-    certificates: "Certificates",
-    awards: "Awards",
-    volunteer: "Volunteering",
-    skills: "Skills",
-    languages: "Languages",
+const LABELS: Record<CvLanguage, CvLabels> = {
+  en: {
+    present: "Present",
+    sections: {
+      work: "Experience",
+      projects: "Projects",
+      education: "Education",
+      certificates: "Certificates",
+      awards: "Awards",
+      volunteer: "Volunteering",
+      skills: "Skills",
+      languages: "Languages",
+    },
+    technologies: "Technologies",
   },
-  technologies: "Technologies",
 };
 
-const LABELS: Partial<Record<string, CvLabels>> = { en: ENGLISH };
-
-// by base language ("en" for "en-GB"), English until other languages are written
-export function cvLabels(language: string): CvLabels {
-  const [base = ""] = language.split("-");
-  return LABELS[base] ?? ENGLISH;
+export function cvLabels(language: CvLanguage): CvLabels {
+  return LABELS[language];
 }

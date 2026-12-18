@@ -19,9 +19,16 @@ describe("cvPreferencesSchema", () => {
 
   it.each<[string, (preferences: CvPreferences) => void, string]>([
     [
-      "a language name instead of a tag",
+      "a language other than English",
       (p) => {
-        p.language = "English";
+        Object.assign(p, { language: "sr-Latn" });
+      },
+      "language",
+    ],
+    [
+      "a language name instead of its code",
+      (p) => {
+        Object.assign(p, { language: "English" });
       },
       "language",
     ],
