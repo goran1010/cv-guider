@@ -1,4 +1,4 @@
-import { cvToJson, type CvDocument } from "@cv-guider/core";
+import type { CvDocument } from "@cv-guider/core";
 import { useEffect, useState } from "react";
 
 // long enough to skip the renders between keystrokes
@@ -10,7 +10,8 @@ export async function renderPdf(cv: CvDocument): Promise<Blob> {
 }
 
 export interface RenderedPdf {
-  // the CV it was made from, as JSON: a CV object can change identity without changing
+  // the CV it was made from, as JSON: a CV object can change identity without
+  // changing, and the JSON export leaves out the photo
   source: string;
   blob: Blob;
   url: string;
@@ -19,7 +20,7 @@ export interface RenderedPdf {
 // While enabled, renders the CV to a PDF once edits settle. The last PDF stays
 // available while the next one renders.
 export function usePdfPreview(cv: CvDocument, enabled: boolean) {
-  const source = cvToJson(cv);
+  const source = JSON.stringify(cv);
   const [pdf, setPdf] = useState<RenderedPdf | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const current = pdf?.source === source;

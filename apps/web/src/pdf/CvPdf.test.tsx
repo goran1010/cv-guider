@@ -5,8 +5,9 @@ import {
   fixtureDraft,
   fixtureProfile,
 } from "@cv-guider/core/testing/fixtures.ts";
+import { SAMPLE_PHOTO } from "@cv-guider/core/testing/samples.ts";
 import { pdf } from "@react-pdf/renderer";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { OPS, getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CvPdf } from "./CvPdf.tsx";
 import { registerFonts } from "./fonts.ts";
@@ -38,8 +39,11 @@ async function readPdf(cv: CvDocument) {
   let text = "";
   const links: string[] = [];
   const pageLines: string[][] = [];
+  let images = 0;
   for (let number = 1; number <= document.numPages; number++) {
     const page = await document.getPage(number);
+    const { fnArray } = await page.getOperatorList();
+    images += fnArray.filter((op) => op === OPS.paintImageXObject).length;
     const content = await page.getTextContent();
     let pageText = "";
     for (const item of content.items) {
@@ -67,6 +71,7 @@ async function readPdf(cv: CvDocument) {
     info,
     pages: document.numPages,
     pageLines,
+    images,
   };
 }
 
@@ -175,6 +180,23 @@ describe("CvPdf", () => {
     ]);
     expect(text).toContain("alex.example.com");
     expect(text).toContain("javascript:alert(1)");
+  }, 30_000);
+
+  it("puts the photo in the header and changes no text", async () => {
+    const cv = mergeCv(fixtureDraft("graduate"), fixtureProfile("graduate"));
+
+    const without = await readPdf(cv);
+    const withPhoto = await readPdf({ ...cv, photo: SAMPLE_PHOTO });
+    const invalid = await readPdf({
+      ...cv,
+      photo: "data:image/svg+xml;base64,PHN2Zy8+",
+    });
+
+    expect(without.images).toBe(0);
+    expect(withPhoto.images).toBe(1);
+    expect(withPhoto.text).toBe(without.text);
+    expect(invalid.images).toBe(0);
+    expect(invalid.text).toBe(without.text);
   }, 30_000);
 
   it("numbers the pages only when there's more than one", async () => {

@@ -1,5 +1,6 @@
 import {
   cvLabels,
+  isPhoto,
   type CvDocument,
   type CvEntry,
   type CvLink,
@@ -7,6 +8,7 @@ import {
 } from "@cv-guider/core";
 import {
   Document,
+  Image,
   Link,
   Page,
   StyleSheet,
@@ -42,6 +44,13 @@ const styles = StyleSheet.create({
     borderBottomColor: ACCENT,
   },
   identity: { flexGrow: 1, flexShrink: 1 },
+  photo: {
+    width: 75,
+    height: 75,
+    marginLeft: 16,
+    borderRadius: 4,
+    objectFit: "cover",
+  },
   name: {
     fontSize: 24,
     fontWeight: 700,
@@ -193,6 +202,7 @@ function Header({ cv }: { cv: CvDocument }) {
           </Text>
         )}
       </View>
+      {isPhoto(cv.photo) && <Image src={cv.photo} style={styles.photo} />}
     </View>
   );
 }

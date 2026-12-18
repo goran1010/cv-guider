@@ -7,6 +7,7 @@ import {
   type CvDraft,
 } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
+import { SAMPLE_PHOTO } from "@cv-guider/core/testing/samples.ts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,8 +37,9 @@ const SUPPORT_JOB = "Customer support specialist, Hilltop Outdoor Supply";
 const FRONTEND_JOB = "Frontend developer, Maple Street Digital";
 
 // opens on the default preview, PDF, unless asked for the text
-function openCv({ view }: { view?: "Plain text" } = {}) {
+function openCv({ view, photo }: { view?: "Plain text"; photo?: string } = {}) {
   const workspace = fixtureWorkspace("self-taught-developer");
+  if (photo !== undefined) workspace.profile.basics.photo = photo;
   const draft = newDraft(workspace.profile, { name: "Frontend roles" });
   workspace.drafts = [draft];
   const rendered = renderApp({
@@ -469,5 +471,41 @@ describe("CvPage", () => {
       ),
     ).toBeInTheDocument();
     expect(renderCvPdf).not.toHaveBeenCalled();
+  });
+
+  it("offers the photo switch only when the profile has a photo", () => {
+    openCv();
+
+    expect(
+      screen.queryByRole("checkbox", { name: "Show my photo" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides the photo on this CV and makes the PDF again without it", async () => {
+    const { draft, profile } = openCv({ photo: SAMPLE_PHOTO });
+    await screen.findByTitle("PDF preview");
+    expect(renderCvPdf).toHaveBeenLastCalledWith(
+      expect.objectContaining({ photo: SAMPLE_PHOTO }),
+    );
+    const show = screen.getByRole("checkbox", { name: "Show my photo" });
+    expect(show).toBeChecked();
+
+    await userEvent.click(show);
+
+    expect(draft().hidePhoto).toBe(true);
+    await waitFor(
+      () => {
+        expect(renderCvPdf).toHaveBeenCalledTimes(2);
+      },
+      { timeout: 2000 },
+    );
+    expect(renderCvPdf).toHaveBeenLastCalledWith(mergeCv(draft(), profile));
+    expect(vi.mocked(renderCvPdf).mock.lastCall?.[0]).not.toHaveProperty(
+      "photo",
+    );
+
+    await userEvent.click(show);
+
+    expect(draft()).not.toHaveProperty("hidePhoto");
   });
 });

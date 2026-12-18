@@ -1,6 +1,7 @@
 import {
   USUAL_SECTION_ORDER,
   cvLabels,
+  isPhoto,
   mergeCv,
   newSection,
   type CvDraft,
@@ -85,6 +86,28 @@ function DraftDetails({ draft, updateDraft, profile, path }: DraftPartProps) {
           );
         }}
       />
+      {isPhoto(profile.basics.photo) && (
+        <div className="flex flex-col gap-1">
+          <label className="flex items-center gap-2 text-sm font-medium text-stone-800">
+            <input
+              type="checkbox"
+              className="size-4 accent-accent-700"
+              checked={draft.hidePhoto !== true}
+              onChange={(event) => {
+                const show = event.currentTarget.checked;
+                updateDraft((current) =>
+                  withOptional(current, "hidePhoto", show ? undefined : true),
+                );
+              }}
+            />
+            Show my photo
+          </label>
+          <p className="text-xs text-stone-500">
+            Leave it off where CVs usually have no photo, such as the US and the
+            UK.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
