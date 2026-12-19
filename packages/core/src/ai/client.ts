@@ -104,13 +104,25 @@ function schemaInstructions(jsonSchema: JsonSchema): string {
   ].join("\n\n");
 }
 
+// gpt-oss writes "open\u2011source" with a hyphen that search and applicant tracking
+// systems don't match with a typed one, and spaces of the same sort
+function plainCharacters(text: string): string {
+  return text
+    .replaceAll(/[\u2010\u2011]/g, "-")
+    .replaceAll(/[\u00a0\u2007\u2009\u202f]/g, " ");
+}
+
 function parseReply<T>(
   content: string,
   schema: z.ZodType<T>,
 ): { success: true; data: T } | { success: false; problem: string } {
   let json: unknown;
   try {
-    json = JSON.parse(CODE_FENCE.exec(content)?.[1] ?? content);
+    json = JSON.parse(
+      CODE_FENCE.exec(content)?.[1] ?? content,
+      (_, value: unknown) =>
+        typeof value === "string" ? plainCharacters(value) : value,
+    );
   } catch {
     return { success: false, problem: "it isn't valid JSON." };
   }

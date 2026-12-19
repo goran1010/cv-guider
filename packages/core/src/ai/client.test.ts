@@ -179,6 +179,19 @@ describe("completeJson", () => {
     });
   });
 
+  it("turns special hyphens and spaces in a reply into typed ones", async () => {
+    const { fetch } = stubFetch(
+      completion(
+        '{"title":"Open\\u2011source, part\u2011time, 8\u202f000 downloads, 2019 \u2013 2021","tags":[]}',
+      ),
+    );
+
+    const { data } = await client(fetch).completeJson(request);
+    expect(data.title).toBe(
+      "Open-source, part-time, 8 000 downloads, 2019 \u2013 2021",
+    );
+  });
+
   it("returns the parsed data with token usage and the attempt count", async () => {
     const { fetch } = stubFetch(completion(VALID, 120, 30));
 
