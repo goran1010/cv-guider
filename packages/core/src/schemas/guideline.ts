@@ -20,6 +20,8 @@ const guidelineFields = {
   quote: textSchema.optional(),
   caveat: textSchema.optional(),
   enabled: z.boolean(),
+  // the person reworded it or switched it on or off after it was taken from a source
+  changed: z.literal(true).optional(),
 };
 
 export const guidelineSchema = z.discriminatedUnion("origin", [
