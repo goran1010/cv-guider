@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { groupGuidance, type GuidanceSource } from "./guidance.ts";
-import { fixtureGuidance } from "./testing/fixtures.ts";
-import { itemAt } from "./testing/samples.ts";
+import {
+  groupGuidance,
+  removeGuideline,
+  removeSource,
+  sourcesLinkedFrom,
+  type GuidanceSource,
+} from "./guidance.ts";
+import type { Workspace } from "./schemas/workspace.ts";
+import { fixtureGuidance, fixtureWorkspace } from "./testing/fixtures.ts";
+import { itemAt, sampleWorkspace } from "./testing/samples.ts";
+import { readWorkspace } from "./workspace.ts";
+
+const NOW = new Date("2026-12-20T12:00:00.000Z");
+const LESSON = "res_fx000001";
+const ARTICLE = "res_fx000002";
+
+function recommendationIds({ drafts }: Workspace): string[] {
+  return (itemAt(drafts).approach?.recommendations ?? []).map(({ id }) => id);
+}
 
 function outline({ resource, linked }: GuidanceSource): unknown {
   return linked.length === 0
@@ -49,6 +65,115 @@ describe("groupGuidance", () => {
       "Careers office CV checklist",
       "My own rule",
       ["Project: Building Your Resume", ["Getting Your Résumé Read"]],
+    ]);
+  });
+});
+
+describe("removeGuideline", () => {
+  it("removes it from the list and from saved plans", () => {
+    const result = removeGuideline(
+      fixtureWorkspace("self-taught-developer"),
+      "gl_fx000002",
+      NOW,
+    );
+
+    expect(readWorkspace(result).issues).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain("gl_fx000002");
+    expect(recommendationIds(result)).toContain("rec_je000001");
+    expect(itemAt(result.drafts).updatedAt).toBe(NOW.toISOString());
+  });
+
+  it("drops a recommendation that rested on it alone", () => {
+    const before = fixtureWorkspace("self-taught-developer");
+    expect(recommendationIds(before)).toContain("rec_je000002");
+
+    const result = removeGuideline(before, "gl_fx000006", NOW);
+
+    expect(readWorkspace(result).issues).toEqual([]);
+    expect(recommendationIds(result)).not.toContain("rec_je000002");
+  });
+
+  it("drops a conflict that involved it", () => {
+    const workspace = sampleWorkspace();
+    const conflict = (guidelineIds: string[]) => ({
+      guidelineIds,
+      description: "They disagree",
+      suggestion: "Pick one",
+    });
+    const { approach } = itemAt(workspace.drafts);
+    if (!approach) throw new Error("The sample has no approach");
+    approach.conflicts = [
+      conflict(["gl_a1b2c3d4", "gl_e5f6g7h8"]),
+      conflict(["gl_e5f6g7h8", "gl_i9j0k1l2"]),
+    ];
+
+    const result = removeGuideline(workspace, "gl_a1b2c3d4", NOW);
+
+    expect(itemAt(result.drafts).approach?.conflicts).toEqual([
+      conflict(["gl_e5f6g7h8", "gl_i9j0k1l2"]),
+    ]);
+  });
+
+  it("leaves a CV alone that doesn't use it", () => {
+    const workspace = fixtureWorkspace("self-taught-developer");
+
+    const result = removeGuideline(workspace, "gl_fx000014", NOW);
+
+    expect(result.drafts[0]).toBe(workspace.drafts[0]);
+  });
+});
+
+describe("removeSource", () => {
+  it("takes its guidelines, and keeps a linked article as its own source", () => {
+    const result = removeSource(
+      fixtureWorkspace("self-taught-developer"),
+      LESSON,
+      { withLinked: false, now: NOW },
+    );
+
+    expect(readWorkspace(result).issues).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain(LESSON);
+    expect(result.guidelines).toHaveLength(11);
+    expect(groupGuidance(result).sources.map(outline)).toEqual([
+      "Getting Your Résumé Read",
+      "Careers office CV checklist",
+      "My own rule",
+    ]);
+  });
+
+  it("takes the articles it links along when asked", () => {
+    const result = removeSource(
+      fixtureWorkspace("self-taught-developer"),
+      LESSON,
+      { withLinked: true, now: NOW },
+    );
+
+    expect(readWorkspace(result).issues).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain(ARTICLE);
+    expect(result.guidelines).toHaveLength(6);
+  });
+
+  it("leaves the lesson when only its article goes", () => {
+    const result = removeSource(
+      fixtureWorkspace("self-taught-developer"),
+      ARTICLE,
+      { withLinked: true, now: NOW },
+    );
+
+    expect(result.resources.map(({ id }) => id)).toContain(LESSON);
+    expect(result.guidelines).toHaveLength(11);
+  });
+});
+
+describe("sourcesLinkedFrom", () => {
+  it("follows links all the way down, once each", () => {
+    const { resources } = fixtureGuidance();
+    itemAt(resources, 2).linkedFrom = ARTICLE;
+    itemAt(resources, 0).linkedFrom = "res_fx000003";
+
+    expect(sourcesLinkedFrom(resources, LESSON).map(({ id }) => id)).toEqual([
+      ARTICLE,
+      "res_fx000003",
     ]);
   });
 });

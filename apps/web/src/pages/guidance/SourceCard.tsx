@@ -1,6 +1,13 @@
-import { httpUrlSchema, type GuidanceSource } from "@cv-guider/core";
+import {
+  httpUrlSchema,
+  removeSource,
+  sourcesLinkedFrom,
+  type GuidanceSource,
+} from "@cv-guider/core";
 import { formatPublished } from "../../format.ts";
+import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
+import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { GuidelineItem } from "./GuidelineItem.tsx";
 
 type Resource = GuidanceSource["resource"];
@@ -50,6 +57,37 @@ function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
   );
 }
 
+function DeleteSource({ resource }: { resource: Resource }) {
+  const store = useWorkspaceStore();
+  const { resources } = useWorkspace();
+  const linked = sourcesLinkedFrom(resources, resource.id).length;
+
+  const remove = (withLinked: boolean) => () => {
+    store.update((workspace) =>
+      removeSource(workspace, resource.id, { withLinked }),
+    );
+  };
+  return (
+    <ConfirmButton
+      variant="danger"
+      aria-label={`Delete source: ${resource.title}`}
+      confirmLabel={
+        linked === 0
+          ? "Yes, delete it and its guidelines"
+          : `Delete it and the ${linked === 1 ? "article" : `${String(linked)} articles`} it links`
+      }
+      onConfirm={remove(true)}
+      alternative={
+        linked === 0
+          ? undefined
+          : { label: "Delete only this one", onConfirm: remove(false) }
+      }
+    >
+      Delete source
+    </ConfirmButton>
+  );
+}
+
 export function SourceCard({ source }: { source: GuidanceSource }) {
   const { resource, guidelines, linked } = source;
   const { title, summary, ignored = [], error } = resource;
@@ -90,6 +128,9 @@ export function SourceCard({ source }: { source: GuidanceSource }) {
             </ul>
           )}
           {ignored.length > 0 && <SetAside ignored={ignored} />}
+          <div className="flex justify-end border-t border-stone-200 pt-3">
+            <DeleteSource resource={resource} />
+          </div>
         </div>
       </details>
       {linked.length > 0 && (

@@ -6,7 +6,10 @@ interface ConfirmButtonProps {
   children: ReactNode;
   confirmLabel: string;
   onConfirm: () => void;
+  // a second way to go through with it
+  alternative?: { label: string; onConfirm: () => void } | undefined;
   variant?: ButtonVariant;
+  "aria-label"?: string;
 }
 
 // a two-step button for actions that can't be undone
@@ -14,7 +17,9 @@ export function ConfirmButton({
   children,
   confirmLabel,
   onConfirm,
+  alternative,
   variant = "secondary",
+  "aria-label": ariaLabel,
 }: ConfirmButtonProps) {
   const [confirming, setConfirming] = useState(false);
 
@@ -22,6 +27,7 @@ export function ConfirmButton({
     return (
       <Button
         variant={variant}
+        aria-label={ariaLabel}
         onClick={() => {
           setConfirming(true);
         }}
@@ -42,6 +48,17 @@ export function ConfirmButton({
       >
         {confirmLabel}
       </Button>
+      {alternative && (
+        <Button
+          variant="danger"
+          onClick={() => {
+            setConfirming(false);
+            alternative.onConfirm();
+          }}
+        >
+          {alternative.label}
+        </Button>
+      )}
       <Button
         variant="quiet"
         onClick={() => {

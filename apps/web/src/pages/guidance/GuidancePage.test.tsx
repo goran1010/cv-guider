@@ -15,6 +15,9 @@ function renderGuidance(change?: (workspace: Workspace) => void) {
   return renderApp({ path: "/guidance", store });
 }
 
+const press = (name: string) =>
+  userEvent.click(screen.getByRole("button", { name, hidden: true }));
+
 function card(title: string): HTMLElement {
   const details = screen
     .getAllByText(title)
@@ -128,9 +131,6 @@ describe("GuidancePage", () => {
       );
       return screen.getByRole("textbox", { name: "Guideline", hidden: true });
     }
-    const press = (name: string) =>
-      userEvent.click(screen.getByRole("button", { name, hidden: true }));
-
     it("saves the new text, and keeps where it came from", async () => {
       const { store } = renderGuidance();
       const before = store.getState();
@@ -170,6 +170,51 @@ describe("GuidancePage", () => {
       await press("Cancel");
 
       expect(screen.getByText("Keep the CV to one page")).toBeInTheDocument();
+    });
+  });
+
+  it("deletes a guideline after a second click", async () => {
+    renderGuidance();
+
+    await press("Delete: Keep the CV to one page");
+    expect(screen.getByText("Keep the CV to one page")).toBeInTheDocument();
+    await press("Yes, delete it");
+
+    expect(screen.queryByText("Keep the CV to one page")).toBeNull();
+    expect(screen.getByText("13 of 15 guidelines are on.")).toBeInTheDocument();
+  });
+
+  describe("deleting a source", () => {
+    it("takes its guidelines", async () => {
+      renderGuidance();
+
+      await press("Delete source: Careers office CV checklist");
+      await press("Yes, delete it and its guidelines");
+
+      expect(screen.queryByText("Careers office CV checklist")).toBeNull();
+      expect(
+        screen.getByText("11 of 12 guidelines are on."),
+      ).toBeInTheDocument();
+    });
+
+    it("can take the article it links too", async () => {
+      renderGuidance();
+
+      await press("Delete source: Project: Building Your Resume");
+      await press("Delete it and the article it links");
+
+      expect(screen.queryByText("Getting Your Résumé Read")).toBeNull();
+      expect(screen.getByText("5 of 6 guidelines are on.")).toBeInTheDocument();
+    });
+
+    it("can keep the article it links", async () => {
+      renderGuidance();
+
+      await press("Delete source: Project: Building Your Resume");
+      await press("Delete only this one");
+
+      expect(screen.getByText("Getting Your Résumé Read")).toBeInTheDocument();
+      expect(screen.queryByText(/^Linked from/)).toBeNull();
     });
   });
 

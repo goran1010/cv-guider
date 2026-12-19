@@ -1,7 +1,15 @@
-import type { Guideline, GuidelineCategory } from "@cv-guider/core";
+import {
+  removeGuideline,
+  type Guideline,
+  type GuidelineCategory,
+} from "@cv-guider/core";
 import { useId, useState } from "react";
 import { Button } from "../../ui/Button.tsx";
-import { useUpdateGuideline } from "../../workspace/hooks.ts";
+import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import {
+  useUpdateGuideline,
+  useWorkspaceStore,
+} from "../../workspace/hooks.ts";
 import { GuidelineForm } from "./GuidelineForm.tsx";
 
 const CATEGORY_LABELS: Record<GuidelineCategory, string> = {
@@ -17,6 +25,7 @@ const CATEGORY_LABELS: Record<GuidelineCategory, string> = {
 
 export function GuidelineItem({ guideline }: { guideline: Guideline }) {
   const { id, text, category, quote, caveat, enabled } = guideline;
+  const store = useWorkspaceStore();
   const update = useUpdateGuideline(id);
   const checkboxId = useId();
   const [editing, setEditing] = useState(false);
@@ -71,15 +80,27 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-stone-500">
           {CATEGORY_LABELS[category]}
-          <Button
-            variant="quiet"
-            aria-label={`Edit: ${text}`}
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            Edit
-          </Button>
+          <span className="ml-auto flex flex-wrap justify-end">
+            <Button
+              variant="quiet"
+              aria-label={`Edit: ${text}`}
+              onClick={() => {
+                setEditing(true);
+              }}
+            >
+              Edit
+            </Button>
+            <ConfirmButton
+              variant="quiet"
+              aria-label={`Delete: ${text}`}
+              confirmLabel="Yes, delete it"
+              onConfirm={() => {
+                store.update((workspace) => removeGuideline(workspace, id));
+              }}
+            >
+              Delete
+            </ConfirmButton>
+          </span>
         </div>
       </div>
     </li>

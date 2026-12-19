@@ -1,3 +1,5 @@
+import type { CvApproach } from "./schemas/approach.ts";
+import type { CvDraft } from "./schemas/draft.ts";
 import type { Guideline } from "./schemas/guideline.ts";
 import type { Resource } from "./schemas/resource.ts";
 import type { Workspace } from "./schemas/workspace.ts";
@@ -52,5 +54,113 @@ export function groupGuidance({
     withoutSource: guidelines.filter(
       ({ resourceId }) => resourceId === undefined || !ids.has(resourceId),
     ),
+  };
+}
+
+// Every source found through this one, however far down.
+export function sourcesLinkedFrom(
+  resources: readonly Resource[],
+  resourceId: string,
+): Resource[] {
+  const found = new Map<string, Resource>();
+  const visit = (parentId: string) => {
+    for (const resource of resources) {
+      if (
+        resource.linkedFrom === parentId &&
+        resource.id !== resourceId &&
+        !found.has(resource.id)
+      ) {
+        found.set(resource.id, resource);
+        visit(resource.id);
+      }
+    }
+  };
+  visit(resourceId);
+  return [...found.values()];
+}
+
+// A recommendation that rested only on removed guidelines goes with them, and so does
+// a conflict that involved one: with a side gone, there's nothing left to settle.
+function approachWithout(
+  approach: CvApproach,
+  removed: ReadonlySet<string>,
+): CvApproach {
+  return {
+    ...approach,
+    recommendations: approach.recommendations.flatMap((recommendation) => {
+      const { basis } = recommendation;
+      const guidelineIds = basis.guidelineIds.filter((id) => !removed.has(id));
+      return guidelineIds.length > 0 || basis.preferences || basis.general
+        ? [{ ...recommendation, basis: { ...basis, guidelineIds } }]
+        : [];
+    }),
+    conflicts: approach.conflicts.filter(
+      ({ guidelineIds }) => !guidelineIds.some((id) => removed.has(id)),
+    ),
+  };
+}
+
+function uses(approach: CvApproach, removed: ReadonlySet<string>): boolean {
+  return [
+    ...approach.recommendations.map(({ basis }) => basis),
+    ...approach.conflicts,
+  ].some(({ guidelineIds }) => guidelineIds.some((id) => removed.has(id)));
+}
+
+function withoutGuidelines(
+  workspace: Workspace,
+  removed: ReadonlySet<string>,
+  now: Date,
+): Workspace {
+  return {
+    ...workspace,
+    guidelines: workspace.guidelines.filter(({ id }) => !removed.has(id)),
+    drafts: workspace.drafts.map((draft): CvDraft => {
+      const { approach } = draft;
+      return approach !== undefined && uses(approach, removed)
+        ? {
+            ...draft,
+            approach: approachWithout(approach, removed),
+            updatedAt: now.toISOString(),
+          }
+        : draft;
+    }),
+  };
+}
+
+export function removeGuideline(
+  workspace: Workspace,
+  guidelineId: string,
+  now = new Date(),
+): Workspace {
+  return withoutGuidelines(workspace, new Set([guidelineId]), now);
+}
+
+// Removes a source with its guidelines. The sources it links either go too or stay
+// as sources of their own.
+export function removeSource(
+  workspace: Workspace,
+  resourceId: string,
+  { withLinked, now = new Date() }: { withLinked: boolean; now?: Date },
+): Workspace {
+  const gone = new Set([resourceId]);
+  if (withLinked) {
+    for (const { id } of sourcesLinkedFrom(workspace.resources, resourceId)) {
+      gone.add(id);
+    }
+  }
+  const guidelineIds = workspace.guidelines
+    .filter(({ resourceId: from }) => from !== undefined && gone.has(from))
+    .map(({ id }) => id);
+
+  return {
+    ...withoutGuidelines(workspace, new Set(guidelineIds), now),
+    resources: workspace.resources
+      .filter(({ id }) => !gone.has(id))
+      .map(({ linkedFrom, ...resource }) =>
+        linkedFrom === undefined || gone.has(linkedFrom)
+          ? resource
+          : { ...resource, linkedFrom },
+      ),
   };
 }
