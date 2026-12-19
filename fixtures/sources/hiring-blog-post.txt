@@ -1,0 +1,49 @@
+What forty applications taught me about the other side of the table
+
+Last spring we advertised for one junior developer. We're eleven people above a bicycle shop, so I'm the hiring department, the person who waters the plants and, on most days, the one who fixes the printer. I put the ad up on a Friday afternoon and went to the lake. On Monday there were 212 applications in my inbox, and I had two evenings to choose six people to talk to.
+
+I used to be on your side of this. In my twenties I sent out about forty applications in one winter and got three answers, two of them automatic. I was sure that nobody read them. Now I know that somebody did, and I know how she felt while she did it: tired, a bit guilty, and looking for a reason to stop reading.
+
+So here is what I saw, in the hope that it spares you a winter like mine.
+
+Subscribe to my newsletter for one post like this a month. No spam, I promise!
+
+The email
+
+About sixty people wrote to "Dear Sir". I'm called Henrike and my name was in the ad. Use the name if there is one. Nine people sent an empty email with an attachment, and one sent an empty email without an attachment, which at least made me laugh. Write two or three sentences in the email itself: who you are, why us, what's attached. Don't paste your whole cover letter there. And please look at your address before you send anything. I'm sure dragonslayer_99 is a lovely person, but get a plain address with your name in it for this.
+
+Don't send the same application to eighty companies either. I could tell. Pick ten that you'd really want to work for and spend the saved time on those.
+
+The cover letter
+
+I know that many people say nobody reads these. I read every one that mentioned us. A good one told me about something we had made and what its author would have done differently. A bad one told me that we were "a leading company in the field", and we're above a bicycle shop. If you can't find anything to say about the company, that may be telling you something about the company, or about you and the company.
+
+The CV
+
+By the second evening I was reading the top third of each first page and nothing else, unless something there made me go on. That is not how I wanted to do it, and I've since heard the same from everybody I know who hires. Put the thing you most want me to know in that top third. For most of the people who applied it was on page two: a small app that real people used, hidden under six lines about a summer job and a list of school subjects.
+
+People listed their duties. "Responsible for customer service." I know what a waiter does. Tell me what was different because you were the one doing it. One applicant wrote that she had noticed the kitchen got the wrong table number about twice a night, had drawn a new order slip, and that it stopped. I rang her the same evening. She had four months of programming behind her, and she works here now.
+
+And here is the thing I'd like you to keep if you forget the rest, because it's what I was really looking for through all 212 of them, and I only understood it on the second evening, somewhere around number 140, with cold tea. I wasn't looking for skills. Everybody had the same skills, in the same order, with the same logos. I was looking for a person I could picture sitting at the empty desk by the window. Write it so that I can hear you in it. If a sentence could stand in anybody's CV, take it out or put something of yours in its place. The lists of technologies blurred into one another by number 30; the people who sounded like somebody, I still remember.
+
+Those logos, by the way. Forty or so CVs had little bars or stars that showed how good somebody was at something. Four stars out of five in JavaScript: who counted? Leave the bars and stars out and let what you've built show it.
+
+Some people wrote an objective at the top, "To obtain a challenging position in which I can grow". Skip it. I know that you want the job, because you applied for it.
+
+Links: if your CV names a project, link it, and click every link before you send the file. Eleven links were dead and two went to somebody else's site.
+
+Send a Word document. Our old system can't open anything else, and back when I wrote the first version of this post most agencies wanted to edit the file before they passed it on.
+
+After you've sent it
+
+Wait a week, then ask once, kindly. If it's a no, ask why. I answered everybody who asked me, and two of them later sent me a better application for another job. Keep a list of where you applied and when, or you'll end up like the man who rang me about a job at the dentist's.
+
+And go outside once in a while. The lake is very nice in the spring.
+
+Henrike
+
+Comments (3)
+
+Tomasz: Great post! What about a photo on the CV?
+Henrike: Here in Germany many people still add one, and I don't mind either way.
+JobRocket: Want 10x more interviews? Try our CV templates, first month free!

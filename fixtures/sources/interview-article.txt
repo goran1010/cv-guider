@@ -1,0 +1,21 @@
+How I stopped being afraid of technical interviews
+
+By Noor Haddad
+
+My first technical interview lasted nineteen minutes. I know because I looked at the clock when I came out and thought that there must be some mistake. They'd asked me to reverse a list, I had said "I've never had to do that", and after that nobody in the room was having a good time.
+
+It took me eleven more before one went well. Here's what I changed.
+
+Practise out loud. Solving a problem in silence at your desk and solving it while somebody watches are different skills. I asked my sister, who sells insurance, to sit next to me while I worked and to say "why?" every few minutes. She was excellent at it.
+
+Ask before you type. In every interview that went well I spent the first five minutes asking questions: how big can the list get, can there be duplicates, what should happen when it's empty. Interviewers told me later that this was what they'd liked best.
+
+Say when you're stuck. "I'm stuck, here is what I've tried" is a good sentence. I used to go quiet, and then they had nothing to go on.
+
+Have two questions of your own ready. Mine are "What did you ship last week?" and "What do you wish were different here?". The second one has told me more than any company website.
+
+Write down what they asked as soon as you're outside. After five interviews I had a list, and after eight the list had stopped growing.
+
+And sleep. I did one of these after four hours of sleep, and I introduced myself with my sister's name.
+
+You will get a no from people who liked you. I did, and one of them wrote to me a year later with an offer.
