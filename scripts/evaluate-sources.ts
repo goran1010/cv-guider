@@ -3,7 +3,7 @@
 //   npm run evaluate-sources -- gemini:<model> groq:<model>
 // Options: --sources <folder> (fixtures/sources by default; any folder with a
 // sources.json), --only <file> (repeatable), --runs <n> (1 by default; answers differ
-// from run to run), --text-limit <characters>.
+// from run to run).
 // Writes eval-output/<run>-sources/: a .md to read and a .json with the raw replies per
 // model, source and run, and summary.md.
 // Prints results only, never a key.
@@ -41,6 +41,7 @@ interface Run {
   source: Source;
   candidate: Candidate;
   number: number;
+  textLength: number;
   step: Step<Analyzed>;
 }
 
@@ -50,7 +51,6 @@ const { values, positionals } = parseArgs({
     sources: { type: "string", default: "fixtures/sources" },
     only: { type: "string", multiple: true },
     runs: { type: "string", default: "1" },
-    "text-limit": { type: "string" },
   },
 });
 
@@ -85,7 +85,13 @@ const pointNames = (points: readonly SourcePoint[]) =>
     main ? `**${point}** (the main one)` : point,
   );
 
-function renderRun({ source, candidate, number, step }: Run): string {
+function renderRun({
+  source,
+  candidate,
+  number,
+  textLength,
+  step,
+}: Run): string {
   const heading = `# ${source.title}, ${candidate.provider} ${candidate.model}, run ${String(number)}`;
   const { result } = step;
   if (result === null) {
@@ -101,7 +107,9 @@ function renderRun({ source, candidate, number, step }: Run): string {
     list("Says what it must not", score.said),
     list("Not on the list, to be read", score.unlisted),
     list("Quotes that aren't in the source, taken off", droppedQuotes),
-    result.cut ? "Only the start was read." : "",
+    result.charactersRead < textLength
+      ? `Only the start was read: ${String(result.charactersRead)} of ${String(textLength)} characters.`
+      : "",
     `## Summary\n\n${resource.summary ?? ""}`,
     `## Guidelines\n\n${guidelines
       .map(({ text, category, quote, caveat }) =>
@@ -159,10 +167,6 @@ async function main() {
   const sources = (await readSources(dir)).filter(
     ({ file }) => values.only?.includes(file) ?? true,
   );
-  const textLimit =
-    values["text-limit"] === undefined
-      ? undefined
-      : Number(values["text-limit"]);
   const runId = new Date().toISOString().replaceAll(/[:.]/g, "-");
   const outDir = join(root, "eval-output", `${runId}-sources`);
   await mkdir(outDir, { recursive: true });
@@ -188,12 +192,17 @@ async function main() {
         const { usage, attempts, ...result } = await analyzeResource(client, {
           resource: toResource(source, text),
           text,
-          ...(textLimit === undefined ? {} : { textLimit }),
         });
         return { result, usage, attempts };
       },
     );
-    const run = { source, candidate, number, step };
+    const run = {
+      source,
+      candidate,
+      number,
+      textLength: text.length,
+      step,
+    };
     const name = `${source.file}.${candidate.model.replaceAll(/[^\w.-]+/g, "-")}.${String(number)}`;
     await writeFile(
       join(outDir, `${name}.json`),

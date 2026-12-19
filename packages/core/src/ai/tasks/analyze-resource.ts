@@ -6,7 +6,9 @@ import { ANALYZE_RESOURCE_SYSTEM_PROMPT } from "../prompts/analyze-resource.ts";
 import { analyzeResourceWireSchema } from "../wire.ts";
 import { dataBlock } from "./blocks.ts";
 
-// about 4,500 tokens, which leaves room for the reply in Groq's free 8,000 a minute
+// In characters, about 4,500 tokens: room for the prompt and the reply in Groq's free
+// 8,000 a minute. More wouldn't help where it fits either: a reply stays about as long
+// whatever it's given, so a text of twice the length loses its main points.
 export const SOURCE_TEXT_LIMIT = 18_000;
 
 export interface AnalyzeResourceInput {
@@ -24,8 +26,8 @@ export interface AnalyzeResourceOptions {
 export interface AnalyzeResourceResult {
   resource: Resource;
   guidelines: Guideline[];
-  // the source was longer than the limit and only its start was read
-  cut: boolean;
+  // less than the text has when it was over the limit and only its start was read
+  charactersRead: number;
   // quotes the source doesn't contain, taken off their guidelines
   droppedQuotes: string[];
   usage: TokenUsage;
@@ -107,7 +109,7 @@ export async function analyzeResource(
 
   return {
     ...fromAnalyzeResourceWire(input.resource, { ...data, guidelines }, now),
-    cut: text.length < input.text.length,
+    charactersRead: text.length,
     droppedQuotes,
     usage,
     attempts,

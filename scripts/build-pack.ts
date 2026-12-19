@@ -44,7 +44,12 @@ function toDefaultPack(guideline: Guideline, resourceId: string): Guideline {
 }
 
 function renderSource(
-  { resource, guidelines, cut, droppedQuotes }: AnalyzeResourceResult,
+  {
+    resource,
+    guidelines,
+    cut,
+    droppedQuotes,
+  }: AnalyzeResourceResult & { cut: boolean },
   all: Resource[],
 ): string {
   const lesson = all.find(({ id }) => id === resource.linkedFrom);
@@ -108,7 +113,7 @@ async function main() {
     ({ file }) => values.only?.includes(file) ?? true,
   );
 
-  const results: AnalyzeResourceResult[] = [];
+  const results: (AnalyzeResourceResult & { cut: boolean })[] = [];
   for (const [index, source] of chosen.entries()) {
     const { file, linkedFrom, title, author, url, published } = source;
     if (index > 0) await sleep(Number(values.pause) * 1000);
@@ -124,21 +129,26 @@ async function main() {
       status: "pending",
       addedAt: now,
     });
+    const text = await readFile(join(sourcesDir, file), "utf8");
     const started = performance.now();
     try {
       const result = await analyzeResource(
         client,
-        { resource, text: await readFile(join(sourcesDir, file), "utf8") },
+        {
+          resource,
+          text,
+        },
         { now },
       );
       results.push({
         ...result,
+        cut: result.charactersRead < text.length,
         guidelines: result.guidelines.map((guideline) =>
           toDefaultPack(guideline, resource.id),
         ),
       });
       console.log(
-        `${file}: ${String(result.guidelines.length)} guidelines, ${String(result.droppedQuotes.length)} quotes dropped${result.cut ? ", cut" : ""}; attempts ${String(result.attempts)}, ${((performance.now() - started) / 1000).toFixed(1)} s, tokens ${String(result.usage.inputTokens)} in, ${String(result.usage.outputTokens)} out`,
+        `${file}: ${String(result.guidelines.length)} guidelines, ${String(result.droppedQuotes.length)} quotes dropped${result.charactersRead < text.length ? ", cut" : ""}; attempts ${String(result.attempts)}, ${((performance.now() - started) / 1000).toFixed(1)} s, tokens ${String(result.usage.inputTokens)} in, ${String(result.usage.outputTokens)} out`,
       );
     } catch (error) {
       if (!(error instanceof LlmError)) throw error;
