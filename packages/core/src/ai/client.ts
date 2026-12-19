@@ -98,11 +98,28 @@ function providerError(text: string): {
     : { message: text.slice(0, 300) };
 }
 
-function retryAfterSeconds(response: Response): number | undefined {
-  const seconds = Number(response.headers.get("retry-after"));
+// Gemini gives the wait only in its message, as in "Please retry in 17h26m1.35s."
+const RETRY_IN = /retry in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?/i;
+
+function retryAfterSeconds(
+  response: Response,
+  message: string,
+): number | undefined {
+  const [, hours = 0, minutes = 0, rest = 0] = RETRY_IN.exec(message) ?? [];
+  const seconds =
+    Number(response.headers.get("retry-after")) ||
+    Number(hours) * 3600 + Number(minutes) * 60 + Number(rest);
   return Number.isFinite(seconds) && seconds > 0
     ? Math.ceil(seconds)
     : undefined;
+}
+
+function waitInWords(seconds: number): string {
+  if (seconds < 120) return `${String(seconds)} seconds`;
+  const minutes = Math.ceil(seconds / 60);
+  return minutes < 120
+    ? `${String(minutes)} minutes`
+    : `about ${String(Math.round(minutes / 60))} hours`;
 }
 
 function schemaInstructions(jsonSchema: JsonSchema): string {
@@ -191,11 +208,18 @@ export function createLlmClient({
         details,
       );
     }
+    if (status === 413) {
+      throw llmError(
+        "too-large",
+        `This is more than ${name} takes at once. Shorten the job description or turn off some guidelines, and try again.`,
+        details,
+      );
+    }
     if (status === 429) {
-      const seconds = retryAfterSeconds(response);
+      const seconds = retryAfterSeconds(response, message);
       throw llmError(
         "rate-limit",
-        `${name}'s rate limit or daily quota is used up. ${seconds === undefined ? "Try again later." : `Try again in ${String(seconds)} seconds.`}`,
+        `${name}'s rate limit or daily quota is used up. ${seconds === undefined ? "Try again later." : `Try again in ${waitInWords(seconds)}.`}`,
         seconds === undefined
           ? details
           : { ...details, retryAfterSeconds: seconds },

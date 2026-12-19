@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { JOB_DESCRIPTION_MAX_LENGTH } from "../schemas/preferences.ts";
+import { FIXTURE_PERSONAS, fixtureWorkspace } from "../testing/fixtures.ts";
+import { itemAt } from "../testing/samples.ts";
+import { inputIssue, type CvInput } from "./limits.ts";
+
+function inputFor(persona: (typeof FIXTURE_PERSONAS)[number]): CvInput {
+  const { profile, guidelines, drafts } = fixtureWorkspace(persona);
+  return { profile, guidelines, preferences: itemAt(drafts).preferences };
+}
+
+describe("inputIssue", () => {
+  it.each(FIXTURE_PERSONAS)(
+    "finds none for %s, even with the longest job description",
+    (persona) => {
+      const input = inputFor(persona);
+      input.preferences.jobDescription = "a".repeat(JOB_DESCRIPTION_MAX_LENGTH);
+
+      expect(inputIssue("groq", input)).toBeNull();
+    },
+  );
+
+  it("says what to shorten when Groq's free plan won't take it", () => {
+    const input = inputFor("self-taught-developer");
+    input.preferences.jobDescription = "a".repeat(20_000);
+
+    expect(inputIssue("groq", input)).toMatchObject({
+      limit: 6_000,
+      largest: "jobDescription",
+      message: expect.stringMatching(
+        /^This CV's input is about [\d,]+00 tokens, and Groq's free plan takes about 6,000 at a time\. The job description takes up the most: shorten it\.$/,
+      ) as string,
+    });
+  });
+
+  it("names the profile when that's what's long", () => {
+    const input = inputFor("self-taught-developer");
+    itemAt(input.profile.work).highlights = ["a".repeat(20_000)];
+
+    expect(inputIssue("groq", input)?.largest).toBe("profile");
+  });
+
+  it("doesn't count guidelines that are off", () => {
+    const input = inputFor("self-taught-developer");
+    const [first] = input.guidelines;
+    if (!first) throw new Error("No guidelines");
+    const long = { ...first, text: "a".repeat(20_000) };
+
+    expect(
+      inputIssue("groq", {
+        ...input,
+        guidelines: [{ ...long, enabled: false }],
+      }),
+    ).toBeNull();
+    expect(
+      inputIssue("groq", {
+        ...input,
+        guidelines: [{ ...long, enabled: true }],
+      })?.largest,
+    ).toBe("guidelines");
+  });
+
+  it("leaves Gemini alone, which takes far more", () => {
+    const input = inputFor("self-taught-developer");
+    input.preferences.jobDescription = "a".repeat(20_000);
+
+    expect(inputIssue("gemini", input)).toBeNull();
+  });
+});

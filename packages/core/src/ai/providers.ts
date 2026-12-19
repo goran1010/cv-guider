@@ -19,6 +19,8 @@ export interface ProviderPreset {
   defaultModel: string;
   // has its own quota, for when the default is overloaded or used up
   fallbackModel: string;
+  // per model on the free plan, when it's low enough to get in the way
+  freeTokensPerMinute?: number;
   // for models not listed in models
   otherModels: ModelSettings;
   models: Readonly<Partial<Record<string, ModelSettings>>>;
@@ -38,6 +40,7 @@ export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
     baseUrl: "https://api.groq.com/openai/v1/",
     defaultModel: "openai/gpt-oss-120b",
     fallbackModel: "qwen/qwen3.8-27b",
+    freeTokensPerMinute: 8_000,
     // json_schema needs a model that decodes against one; qwen can, but then never sees
     // the field descriptions, and does better with the schema in its prompt
     otherModels: { mode: "json_object" },

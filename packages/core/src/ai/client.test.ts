@@ -338,6 +338,57 @@ describe("completeJson errors", () => {
       },
     ],
     [
+      "Gemini's 429, with the wait in its message",
+      jsonResponse(
+        [
+          {
+            error: {
+              code: 429,
+              message:
+                "You exceeded your current quota. Please retry in 17h26m1.35s.",
+            },
+          },
+        ],
+        { status: 429 },
+      ),
+      {
+        kind: "rate-limit",
+        retryAfterSeconds: 62_762,
+        message:
+          "Gemini's rate limit or daily quota is used up. Try again in about 17 hours.",
+      },
+    ],
+    [
+      "a 429 with a wait of minutes",
+      jsonResponse(
+        { error: { message: "Rate limit reached" } },
+        { status: 429, headers: { "Retry-After": "610" } },
+      ),
+      {
+        kind: "rate-limit",
+        message:
+          "Gemini's rate limit or daily quota is used up. Try again in 11 minutes.",
+      },
+    ],
+    [
+      "a 429 that doesn't say how long",
+      jsonResponse({ error: { message: "Slow down" } }, { status: 429 }),
+      {
+        kind: "rate-limit",
+        retryAfterSeconds: undefined,
+        message:
+          "Gemini's rate limit or daily quota is used up. Try again later.",
+      },
+    ],
+    [
+      "a 413",
+      jsonResponse(
+        { error: { message: "Request too large for model" } },
+        { status: 413 },
+      ),
+      { kind: "too-large", status: 413 },
+    ],
+    [
       "a 404 for an unknown model",
       jsonResponse(
         { error: { message: "models/gemini-nope is not found" } },

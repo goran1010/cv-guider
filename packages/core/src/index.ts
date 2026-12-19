@@ -1,6 +1,7 @@
 export * from "./ai/client.ts";
 export * from "./ai/errors.ts";
 export * from "./ai/json-schema.ts";
+export * from "./ai/limits.ts";
 export * from "./ai/map.ts";
 export * from "./ai/prompts/analyze-resource.ts";
 export * from "./ai/prompts/generate.ts";

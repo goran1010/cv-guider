@@ -1,6 +1,7 @@
 export type LlmErrorKind =
   | "auth"
   | "rate-limit"
+  | "too-large"
   | "bad-request"
   | "provider"
   | "network"
