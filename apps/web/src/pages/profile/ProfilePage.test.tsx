@@ -87,7 +87,17 @@ describe("ProfilePage", () => {
     expect(within(basics).getByText("!")).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText("Full name"), "Jordan Ellis");
-    expect(basics).toHaveAccessibleName("Basics");
+    expect(within(basics).queryByText(/to fix/)).not.toBeInTheDocument();
+    expect(within(basics).getByText("filled in")).toBeInTheDocument();
+  });
+
+  it("ticks the notes once there are some", async () => {
+    renderApp({ path: "/profile/notes" });
+    const notes = sectionNav().getByRole("link", { name: /^Notes/ });
+    expect(notes).toHaveAccessibleName("Notes");
+
+    await userEvent.type(screen.getByRole("textbox"), "Open to remote work");
+    expect(within(notes).getByText("filled in")).toBeInTheDocument();
   });
 
   it("edits the basics and links", async () => {

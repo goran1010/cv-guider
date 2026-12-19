@@ -35,7 +35,7 @@ export function ProfilePage() {
         <nav aria-label="Profile sections" className="md:w-48 md:shrink-0">
           {/* relative keeps the hidden badge labels inside the scrolling list */}
           <ul className="relative flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0">
-            {PROFILE_SECTIONS.map(({ id, label, count }) => {
+            {PROFILE_SECTIONS.map(({ id, label, count, isFilled }) => {
               const issueCount = issues.countUnder(["profile", id]);
               const itemCount = count?.(profile) ?? 0;
               return (
@@ -50,6 +50,12 @@ export function ProfilePage() {
                         >
                           <span aria-hidden="true">!</span>
                           <span className="sr-only">{issueCount} to fix</span>
+                        </span>
+                      )}
+                      {issueCount === 0 && isFilled?.(profile) === true && (
+                        <span className={`${badgeClass} text-stone-500`}>
+                          <span aria-hidden="true">✓</span>
+                          <span className="sr-only">filled in</span>
                         </span>
                       )}
                       {itemCount > 0 && (

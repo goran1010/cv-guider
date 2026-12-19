@@ -16,7 +16,9 @@ export interface ProfileSection {
   label: string;
   intro: string;
   editor: ReactNode;
+  // a section is either a list or a single form
   count?: (profile: Profile) => number;
+  isFilled?: (profile: Profile) => boolean;
 }
 
 export const PROFILE_SECTIONS: ProfileSection[] = [
@@ -26,6 +28,7 @@ export const PROFILE_SECTIONS: ProfileSection[] = [
     intro:
       "Your name and how to reach you. These go on every CV exactly as you write them here.",
     editor: <BasicsEditor />,
+    isFilled: ({ basics }) => basics.name.trim() !== "",
   },
   {
     id: "work",
@@ -90,5 +93,6 @@ export const PROFILE_SECTIONS: ProfileSection[] = [
     intro:
       "Anything about your career that fits nowhere else: what you're looking for, constraints, context. Background for writing a CV.",
     editor: <NotesEditor />,
+    isFilled: ({ notes }) => notes.trim() !== "",
   },
 ];
