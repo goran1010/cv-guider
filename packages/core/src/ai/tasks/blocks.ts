@@ -23,17 +23,19 @@ export function preferencesBlocks({
   ];
 }
 
-// origin tells the model which of two guidelines wins when they disagree
+// origin tells the model which of two guidelines wins when they disagree, and a caveat
+// where one holds
 export function guidelinesBlock(guidelines: readonly Guideline[]): string {
   return dataBlock(
     "guidelines",
     guidelines
       .filter(({ enabled }) => enabled)
-      .map(({ id, text, category, origin }) => ({
+      .map(({ id, text, category, origin, caveat }) => ({
         id,
         text,
         category,
         origin,
+        caveat,
       })),
   );
 }

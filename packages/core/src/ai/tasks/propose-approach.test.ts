@@ -192,6 +192,24 @@ describe("proposeApproachUserMessage", () => {
     expect(JSON.stringify(sent)).not.toContain("gl_fx000014");
   });
 
+  it("says where a guideline with a caveat holds", () => {
+    const input = inputFor("graduate");
+    const photo = itemAt(
+      input.guidelines.filter(({ caveat }) => caveat !== undefined),
+    );
+    photo.enabled = true;
+
+    expect(
+      blockContent(proposeApproachUserMessage(input), "guidelines"),
+    ).toContainEqual({
+      id: photo.id,
+      text: photo.text,
+      category: "market",
+      origin: "extracted",
+      caveat: photo.caveat,
+    });
+  });
+
   it("keeps the job description apart from what the person asks for", () => {
     const input = inputFor("graduate");
     input.preferences.jobDescription = "We need <b>Kotlin</b>";
