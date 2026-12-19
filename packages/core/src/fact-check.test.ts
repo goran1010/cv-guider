@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factCheck, type FactWarning } from "./fact-check.ts";
+import { factCheck, numberSources, type FactWarning } from "./fact-check.ts";
 import type { CvDraft } from "./schemas/draft.ts";
 import {
   FIXTURE_PERSONAS,
@@ -276,5 +276,49 @@ describe("factCheck", () => {
     expect(new Set(warnings.map(({ kind }) => kind))).toEqual(
       new Set(["unknown-item", "unsupported-number"]),
     );
+  });
+});
+
+describe("numberSources", () => {
+  const sources = (summary: string, headline?: string) =>
+    numberSources(
+      { summary, ...(headline === undefined ? {} : { headline }) },
+      fixtureProfile("career-changer"),
+    );
+
+  it("names every item a number may be about", () => {
+    // the job says "in the first six months", the course took 6 months
+    expect(
+      sources("QA engineer with 6 months of professional experience"),
+    ).toEqual([
+      {
+        field: "summary",
+        number: "6",
+        itemIds: ["work_ms000001", "edu_ms000001"],
+        inNotes: false,
+      },
+    ]);
+    expect(sources("Taught 25 pupils").map(({ itemIds }) => itemIds)).toEqual([
+      ["work_ms000002"],
+    ]);
+  });
+
+  it("covers the headline and the notes, and says when there's no source", () => {
+    const profile = fixtureProfile("career-changer");
+    profile.notes = "Open to 32 hours a week";
+
+    expect(
+      numberSources(
+        { headline: "Tester, 32 hours", summary: "Ran 98,765 tests" },
+        profile,
+      ),
+    ).toEqual([
+      { field: "headline", number: "32", itemIds: [], inNotes: true },
+      { field: "summary", number: "98,765", itemIds: [], inNotes: false },
+    ]);
+  });
+
+  it("finds nothing in text without numbers", () => {
+    expect(sources("Teaches and tests", "QA engineer")).toEqual([]);
   });
 });

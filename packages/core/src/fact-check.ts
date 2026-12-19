@@ -11,6 +11,14 @@ export interface FactWarning {
   message: string;
 }
 
+export interface NumberSource {
+  field: "headline" | "summary";
+  number: string;
+  // the profile items it appears in
+  itemIds: string[];
+  inNotes: boolean;
+}
+
 type Path = FactWarning["path"];
 
 // a digit right after a letter is part of a name (S3, ES2023, HTML5), not a claim
@@ -91,6 +99,34 @@ function knownNumbers(texts: string[]): Set<string> {
   ]);
 }
 
+function hasNumber(known: ReadonlySet<string>, token: string): boolean {
+  return readings(token).some((reading) => known.has(reading));
+}
+
+// Where each number in the headline and summary comes from. They speak for the whole
+// profile, so a number can be real and still be about something else.
+export function numberSources(
+  draft: Pick<CvDraft, "headline" | "summary">,
+  profile: Profile,
+): NumberSource[] {
+  const { notes, ...lists } = profileForAi(profile);
+  const items = Object.values(lists)
+    .flat()
+    .map((item) => ({ id: item.id, known: knownNumbers(textOf(item)) }));
+  const inNotes = knownNumbers([notes]);
+
+  return (["headline", "summary"] as const).flatMap((field) =>
+    numberTokens(draft[field] ?? "").map((number) => ({
+      field,
+      number,
+      itemIds: items
+        .filter(({ known }) => hasNumber(known, number))
+        .map(({ id }) => id),
+      inNotes: hasNumber(inNotes, number),
+    })),
+  );
+}
+
 // skill names match ignoring case and spacing
 export function normalizeSkill(skill: string): string {
   return skill.trim().replace(/\s+/g, " ").toLowerCase();
@@ -102,21 +138,12 @@ export function factCheck(draft: CvDraft, profile: Profile): FactWarning[] {
   const warnings: FactWarning[] = [];
   const seen = new Set<string>();
 
-  function checkNumbers(
-    text: string,
-    known: Set<string>,
-    path: Path,
-    where: string,
-  ) {
-    for (const token of numberTokens(text)) {
-      if (!readings(token).some((reading) => known.has(reading))) {
-        warnings.push({
-          kind: "unsupported-number",
-          path,
-          message: `The number ${token} doesn't appear ${where}`,
-        });
-      }
-    }
+  function unsupported(number: string, path: Path, where: string) {
+    warnings.push({
+      kind: "unsupported-number",
+      path,
+      message: `The number ${number} doesn't appear ${where}`,
+    });
   }
 
   function findItem<Item extends { id: string }>(
@@ -143,11 +170,12 @@ export function factCheck(draft: CvDraft, profile: Profile): FactWarning[] {
     return item;
   }
 
-  const wholeProfile = knownNumbers(textOf(source));
-  for (const field of ["headline", "summary"] as const) {
-    const text = draft[field];
-    if (text !== undefined) {
-      checkNumbers(text, wholeProfile, [field], "anywhere in the profile");
+  for (const { field, number, itemIds, inNotes } of numberSources(
+    draft,
+    profile,
+  )) {
+    if (itemIds.length === 0 && !inNotes) {
+      unsupported(number, [field], "anywhere in the profile");
     }
   }
 
@@ -189,12 +217,15 @@ export function factCheck(draft: CvDraft, profile: Profile): FactWarning[] {
       // skill names may carry versions (WCAG 2.2) that a bullet can repeat
       const known = knownNumbers([...textOf(found), ...skillNames]);
       bullets.forEach((bullet, bulletIndex) => {
-        checkNumbers(
-          bullet,
-          known,
-          [...path, "bullets", bulletIndex],
-          "in this item in the profile",
-        );
+        for (const number of numberTokens(bullet)) {
+          if (!hasNumber(known, number)) {
+            unsupported(
+              number,
+              [...path, "bullets", bulletIndex],
+              "in this item in the profile",
+            );
+          }
+        }
       });
     });
   });
