@@ -3,7 +3,7 @@ import type { CvDraft } from "../../schemas/draft.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
 import type { Profile } from "../../schemas/profile.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
-import { generateSchemaFor } from "../known-ids.ts";
+import { generateSchemaFor, withSkillsInTheirGroups } from "../known-ids.ts";
 import { fromGenerateWire, type DraftBase } from "../map.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
 import {
@@ -65,7 +65,11 @@ export async function generate(
     ...(temperature === undefined ? {} : { temperature }),
     ...(signal === undefined ? {} : { signal }),
   });
-  const draft = fromGenerateWire(data, input.draft, now);
+  const draft = fromGenerateWire(
+    withSkillsInTheirGroups(data, input.profile),
+    input.draft,
+    now,
+  );
   return {
     draft,
     warnings: factCheck(draft, input.profile, new Date(now)),

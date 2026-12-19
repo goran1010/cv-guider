@@ -119,6 +119,34 @@ describe("generate", () => {
     });
   });
 
+  it("puts a skill in the group the profile has it in", async () => {
+    const input = inputFor("self-taught-developer");
+    const wire = wireFromDraft(input.draft);
+    const skills = wire.sections.find(({ kind }) => kind === "skills");
+    if (!skills) throw new Error("Not in the fixture");
+    skills.items = [
+      {
+        profileItemId: "skill_je000001",
+        bullets: [],
+        skillNames: ["TypeScript", "react", "Code review", "Cobol", "React"],
+      },
+    ];
+    const client = mockLlmClient({ generate: () => wire });
+
+    const { draft, warnings } = await generate(client, input);
+
+    expect(draft.sections.find(({ kind }) => kind === "skills")).toMatchObject({
+      groups: [
+        { profileItemId: "skill_je000001", items: ["TypeScript", "Cobol"] },
+        { profileItemId: "skill_je000002", items: ["React"] },
+        { profileItemId: "skill_je000003", items: ["Code review"] },
+      ],
+    });
+    expect(warnings.map(({ message }) => message)).toEqual([
+      `"Cobol" isn't in the profile's "Languages" skills`,
+    ]);
+  });
+
   it("fact-checks the reply", async () => {
     const input = inputFor("career-changer");
     const wire = wireFromDraft(input.draft);

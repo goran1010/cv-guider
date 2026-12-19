@@ -1,3 +1,4 @@
+import { normalizeSkill } from "../fact-check.ts";
 import { idsIn, replaceIds } from "../id.ts";
 import { profileItemNames } from "../profile-items.ts";
 import type { Guideline } from "../schemas/guideline.ts";
@@ -5,6 +6,7 @@ import type { Profile } from "../schemas/profile.ts";
 import {
   generateWireSchema,
   proposeApproachWireSchema,
+  type GenerateWire,
   type ProposeApproachWire,
 } from "./wire.ts";
 
@@ -139,4 +141,49 @@ export function generateSchemaFor(profile: Profile) {
       });
     });
   });
+}
+
+type SkillItem = GenerateWire["sections"][number]["items"][number];
+
+function inTheirGroups(
+  items: readonly SkillItem[],
+  groups: Profile["skills"],
+): SkillItem[] {
+  const picked = new Map<string, Set<string>>();
+  const pick = (groupId: string, skill: string) => {
+    picked.set(groupId, (picked.get(groupId) ?? new Set()).add(skill));
+  };
+  for (const { profileItemId, skillNames } of items) {
+    const itsOwnFirst = groups.toSorted(
+      (a, b) => Number(b.id === profileItemId) - Number(a.id === profileItemId),
+    );
+    for (const skill of skillNames) {
+      const isIt = (other: string) =>
+        normalizeSkill(other) === normalizeSkill(skill);
+      const home = itsOwnFirst.find((group) => group.items.some(isIt));
+      pick(home?.id ?? profileItemId, home?.items.find(isIt) ?? skill);
+    }
+  }
+  return [...picked].map(([profileItemId, skills]) => ({
+    profileItemId,
+    bullets: [],
+    skillNames: [...skills],
+  }));
+}
+
+// Models list skills of several groups under one. Which group a skill is in is the
+// profile's to say, so it's put right here; a skill the profile doesn't have stays where
+// it is, for the fact check to report.
+export function withSkillsInTheirGroups(
+  wire: GenerateWire,
+  profile: Profile,
+): GenerateWire {
+  return {
+    ...wire,
+    sections: wire.sections.map((section) =>
+      section.kind === "skills"
+        ? { ...section, items: inTheirGroups(section.items, profile.skills) }
+        : section,
+    ),
+  };
 }
