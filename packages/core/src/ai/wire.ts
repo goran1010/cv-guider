@@ -19,6 +19,23 @@ const guidelineIds = z
   .describe("IDs of the guidelines this draws on, copied exactly");
 
 export const analyzeResourceWireSchema = z.strictObject({
+  // copied out before anything is sorted: a small model otherwise sets the main point of
+  // a text about applying aside, along with the advice on letters around it
+  aboutTheCv: z
+    .array(
+      z.strictObject({
+        sentence: z.string().describe("Copied exactly"),
+        advice: z
+          .string()
+          .nullable()
+          .describe(
+            "What it tells someone writing a CV to do, or null if it only states something",
+          ),
+      }),
+    )
+    .describe(
+      "The source's sentences that say what makes a CV or résumé good or gets it read, or how to present yourself to an employer, the most important first",
+    ),
   ignored: z
     .array(z.strictObject({ advice: textSchema, reason: textSchema }))
     .describe(

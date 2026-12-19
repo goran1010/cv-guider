@@ -21,6 +21,7 @@ const TEXT =
 
 function wire(quote: string | null): AnalyzeResourceWire {
   return {
+    aboutTheCv: [],
     guidelines: [
       {
         quote,

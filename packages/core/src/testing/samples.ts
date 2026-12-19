@@ -283,6 +283,13 @@ export function sampleWorkspace(): Workspace {
 
 export function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
   return {
+    aboutTheCv: [
+      {
+        sentence:
+          "The best way to get your resume read: come across as a human being",
+        advice: "Write in a human voice",
+      },
+    ],
     guidelines: [
       {
         quote: "come across as a human being",

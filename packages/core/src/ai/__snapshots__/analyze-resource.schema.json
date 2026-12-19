@@ -1,6 +1,31 @@
 {
   "type": "object",
   "properties": {
+    "aboutTheCv": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "description": "Copied exactly"
+          },
+          "advice": {
+            "description": "What it tells someone writing a CV to do, or null if it only states something",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sentence",
+          "advice"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The source's sentences that say what makes a CV or résumé good or gets it read, or how to present yourself to an employer, the most important first"
+    },
     "ignored": {
       "type": "array",
       "items": {
@@ -73,6 +98,7 @@
     }
   },
   "required": [
+    "aboutTheCv",
     "ignored",
     "guidelines",
     "summary"
