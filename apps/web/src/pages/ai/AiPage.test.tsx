@@ -50,6 +50,31 @@ describe("AiPage", () => {
     expect(screen.queryByText(/gsk_test/)).not.toBeInTheDocument();
   });
 
+  it("explains getting a key and what happens to the data, per provider", async () => {
+    renderApp({ path: "/ai" });
+
+    expect(
+      screen.getByRole("link", { name: "Groq's API keys page" }),
+    ).toHaveAttribute("href", "https://console.groq.com/keys");
+    expect(
+      screen.getByText(/Your name, contact details and photo are left out/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Groq doesn't keep what you send by default/),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Gemini" }));
+
+    expect(
+      screen.getByRole("link", {
+        name: "the API keys page in Google AI Studio",
+      }),
+    ).toHaveAttribute("href", "https://aistudio.google.com/apikey");
+    expect(
+      screen.getByText(/ask you not to send personal information/),
+    ).toBeInTheDocument();
+  });
+
   it("never shows a key in the open", () => {
     renderApp({ path: "/ai" });
 

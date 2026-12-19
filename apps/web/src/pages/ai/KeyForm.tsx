@@ -9,6 +9,7 @@ import { useState } from "react";
 import { otherProviderOf } from "../../ai/key-format.ts";
 import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { Button } from "../../ui/Button.tsx";
+import { KeyGuide } from "./KeyGuide.tsx";
 
 const OTHER_MODEL = "other";
 
@@ -127,6 +128,8 @@ export function KeyForm({
           ))}
         </div>
       </fieldset>
+
+      <KeyGuide provider={provider} />
 
       <FieldFrame
         label={`${name} key`}
