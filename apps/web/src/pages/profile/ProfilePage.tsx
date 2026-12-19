@@ -33,7 +33,8 @@ export function ProfilePage() {
       </PageHeading>
       <div className="flex flex-col gap-6 md:flex-row">
         <nav aria-label="Profile sections" className="md:w-48 md:shrink-0">
-          <ul className="flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0">
+          {/* relative keeps the hidden badge labels inside the scrolling list */}
+          <ul className="relative flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0">
             {PROFILE_SECTIONS.map(({ id, label, count }) => {
               const issueCount = issues.countUnder(["profile", id]);
               const itemCount = count?.(profile) ?? 0;
