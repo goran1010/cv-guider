@@ -16,8 +16,8 @@ export function GuidancePage() {
     <div className="max-w-3xl space-y-6">
       <PageHeading title="Guidance">
         The advice the AI follows when it works on your CVs, and where each
-        piece comes from. It uses the guidelines that are on and nothing else
-        from a source.
+        piece comes from. Only the guidelines that are on reach it: turn off
+        what doesn't fit you, or put it in your own words.
       </PageHeading>
 
       {guidelines.length === 0 ? (

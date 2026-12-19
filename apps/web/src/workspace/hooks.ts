@@ -1,6 +1,7 @@
 import {
   readWorkspace,
   type CvDraft,
+  type Guideline,
   type Profile,
   type Workspace,
   type WorkspaceIssue,
@@ -82,6 +83,18 @@ export function useUpdateProfile(): (
     store.update((workspace) => ({
       ...workspace,
       profile: recipe(workspace.profile),
+    }));
+  };
+}
+
+export function useUpdateGuideline(guidelineId: string): Update<Guideline> {
+  const store = useWorkspaceStore();
+  return (recipe) => {
+    store.update((workspace) => ({
+      ...workspace,
+      guidelines: workspace.guidelines.map((guideline) =>
+        guideline.id === guidelineId ? recipe(guideline) : guideline,
+      ),
     }));
   };
 }
