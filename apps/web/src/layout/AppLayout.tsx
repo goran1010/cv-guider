@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 import { Notice } from "../ui/Notice.tsx";
 import { useWorkspaceState, useWorkspaceStore } from "../workspace/hooks.ts";
 import { UnreadableData } from "./UnreadableData.tsx";
@@ -83,6 +83,7 @@ export function AppLayout() {
           .
         </div>
       </footer>
+      <ScrollRestoration />
     </div>
   );
 }
