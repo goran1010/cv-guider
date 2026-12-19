@@ -8,8 +8,8 @@ import {
   type ProposeApproachWire,
 } from "./wire.ts";
 
-// The wire schemas check that an ID is well formed. These also check that it belongs to
-// something that was sent, so a made-up one goes back to the model on the retry.
+// The wire schemas check a reply on its own. These check it against what was sent, such as
+// whether an ID belongs to something, so a made-up one goes back to the model on the retry.
 
 type Path = (string | number)[];
 
@@ -40,7 +40,11 @@ export function proposeApproachSchemaFor({ profile, guidelines }: Sent) {
   const sent = guidelineNames(guidelines);
 
   return proposeApproachWireSchema.check((ctx) => {
-    const { recommendations, conflicts, missingInfo } = ctx.value;
+    const { requestsToApplicants, recommendations, conflicts, missingInfo } =
+      ctx.value;
+    const askedWords = requestsToApplicants
+      .map(({ exactWords }) => exactWords?.trim() ?? "")
+      .filter((words) => words !== "");
     const checkGuidelines = (ids: string[], path: Path) => {
       ids.forEach((id, index) => {
         if (!sent.has(id)) {
@@ -59,6 +63,16 @@ export function proposeApproachSchemaFor({ profile, guidelines }: Sent) {
       const path = ["recommendations", index];
       checkGuidelines(basis.guidelineIds, [...path, "basis", "guidelineIds"]);
       checkText(text, [...path, "text"]);
+      for (const word of askedWords) {
+        if (text.toLowerCase().includes(word.toLowerCase())) {
+          ctx.issues.push({
+            code: "custom",
+            message: `"${word}" is something the job description asks applicants to write. The person decides on that: leave it out of the recommendations`,
+            path: [...path, "text"],
+            input: text,
+          });
+        }
+      }
     });
     conflicts.forEach(({ guidelineIds, description, suggestion }, index) => {
       const path = ["conflicts", index];

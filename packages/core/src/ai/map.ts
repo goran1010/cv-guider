@@ -63,6 +63,20 @@ export function fromAnalyzeResourceWire(
   return { resource: analyzed, guidelines };
 }
 
+function toQuestion({
+  request,
+  exactWords,
+}: ProposeApproachWire["requestsToApplicants"][number]) {
+  const words = presentText(exactWords);
+  const named =
+    words === null || request.includes(words)
+      ? request
+      : `${request} (${words})`;
+  return {
+    question: `The job description asks applicants: "${named}" Do you want to do that? If so, add it to this CV's instructions.`,
+  };
+}
+
 export function fromProposeApproachWire(
   wire: ProposeApproachWire,
   now = new Date().toISOString(),
@@ -76,9 +90,7 @@ export function fromProposeApproachWire(
     })),
     conflicts: wire.conflicts,
     missingInfo: [
-      ...wire.requestsToApplicants.map((request) => ({
-        question: `The job description asks applicants: "${request}" Do you want to do that? If so, add it to this CV's instructions.`,
-      })),
+      ...wire.requestsToApplicants.map(toQuestion),
       ...wire.missingInfo.map(({ profileItemId, question }) => ({
         question,
         ...optionalField("profileItemId", profileItemId),

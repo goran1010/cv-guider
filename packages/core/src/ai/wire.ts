@@ -43,10 +43,25 @@ export const analyzeResourceWireSchema = z.strictObject({
 
 export const proposeApproachWireSchema = z.strictObject({
   requestsToApplicants: z
-    .array(textSchema)
+    .array(
+      z.strictObject({
+        request: textSchema.describe("As an instruction"),
+        exactWords: z
+          .string()
+          .nullable()
+          .describe("The word or phrase to write, if the request names one"),
+      }),
+    )
     .describe(
-      "What the job description asks applicants to write in their CV, such as a certain word; each as an instruction. Empty when there's nothing",
+      "What the job description asks applicants to write in their CV; empty when there's nothing",
     ),
+  conflicts: z.array(
+    z.strictObject({
+      guidelineIds,
+      description: textSchema,
+      suggestion: textSchema,
+    }),
+  ),
   recommendations: z.array(
     z.strictObject({
       basis: requireBasis(
@@ -54,20 +69,17 @@ export const proposeApproachWireSchema = z.strictObject({
           guidelineIds,
           preferences: z
             .boolean()
-            .describe("True if it follows from the CV's preferences"),
+            .describe(
+              "True only if a preference asks for it, such as the length, the tone or a custom instruction",
+            ),
           general: z
             .boolean()
-            .describe("True if it draws on general CV-writing knowledge"),
+            .describe(
+              "True only if it needs CV-writing knowledge the guidelines don't give",
+            ),
         }),
       ),
       text: textSchema,
-    }),
-  ),
-  conflicts: z.array(
-    z.strictObject({
-      guidelineIds,
-      description: textSchema,
-      suggestion: textSchema,
     }),
   ),
   missingInfo: z.array(

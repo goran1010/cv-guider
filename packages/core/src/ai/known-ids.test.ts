@@ -78,6 +78,26 @@ describe("proposeApproachSchemaFor", () => {
     ]);
   });
 
+  it("doesn't take a recommendation to write what the employer asks for", () => {
+    const reply = withChange(structuredClone(approach), (draft) => {
+      draft.requestsToApplicants = [
+        {
+          request: "Start with Pineapple if you've used AI",
+          exactWords: "Pineapple",
+        },
+        { request: "Say what you've built", exactWords: null },
+        { request: "Name your notice period", exactWords: " " },
+      ];
+      itemAt(draft.recommendations).text = "Begin with 'pineapple', as asked";
+    });
+
+    expect(problems(schema, reply)).toEqual([
+      expect.stringMatching(
+        /^recommendations\.0\.text: "Pineapple" is something the job/,
+      ),
+    ]);
+  });
+
   it("doesn't take a guideline that's off, which was never sent", () => {
     const reply = withChange(structuredClone(approach), (draft) => {
       itemAt(draft.recommendations).basis.guidelineIds = ["gl_fx000010"];

@@ -93,20 +93,30 @@ describe("proposeApproach", () => {
 });
 
 describe("a request the job description makes of applicants", () => {
-  it("becomes the first question, for the person to decide", async () => {
+  it("becomes a question, before the others, for the person to decide", async () => {
     const input = inputFor("graduate");
     const reply = {
       ...replyFor(input),
-      requestsToApplicants: ["Start with the word Pineapple if you used AI."],
+      requestsToApplicants: [
+        {
+          request: "Start with the word Pineapple if you used AI.",
+          exactWords: "Pineapple",
+        },
+        { request: "End with this word.", exactWords: "Mango" },
+        { request: "Name your notice period.", exactWords: null },
+      ],
     };
     const client = mockLlmClient({ proposeApproach: () => reply });
 
     const { approach } = await proposeApproach(client, input);
 
-    expect(approach.missingInfo).toHaveLength(3);
-    expect(itemAt(approach.missingInfo).question).toBe(
+    const asked = approach.missingInfo.map(({ question }) => question);
+    expect(asked).toHaveLength(5);
+    expect(asked[0]).toBe(
       'The job description asks applicants: "Start with the word Pineapple if you used AI." Do you want to do that? If so, add it to this CV\'s instructions.',
     );
+    expect(asked[1]).toContain('"End with this word. (Mango)"');
+    expect(asked[2]).toContain('"Name your notice period."');
   });
 });
 
