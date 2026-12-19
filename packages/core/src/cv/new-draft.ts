@@ -14,6 +14,14 @@ export const DEFAULT_PREFERENCES: CvPreferences = {
   templateId: "classic",
 };
 
+// a one-sentence description, with a full stop only if the bullets beside it have one
+function asBullet(description: string, others: readonly string[] = []): string {
+  const text = description.trim();
+  const keepsStop =
+    /[.!?]\s/.test(text) || others.some((bullet) => bullet.endsWith("."));
+  return keepsStop ? text : text.replace(/\.$/, "");
+}
+
 // what a CV says about an item before the user rewrites it
 export function startingBullets(
   profile: Profile,
@@ -25,13 +33,20 @@ export function startingBullets(
   switch (kind) {
     case "work":
       return byId(profile.work)?.highlights ?? [];
-    case "projects":
-      return byId(profile.projects)?.highlights ?? [];
+    case "projects": {
+      // results mean little until the reader knows what the project is
+      const project = byId(profile.projects);
+      if (project === undefined) return [];
+      const { description, highlights } = project;
+      return description.trim() === ""
+        ? highlights
+        : [asBullet(description, highlights), ...highlights];
+    }
     case "volunteer":
       return byId(profile.volunteer)?.highlights ?? [];
     case "awards": {
       const description = byId(profile.awards)?.description;
-      return description === undefined ? [] : [description];
+      return description === undefined ? [] : [asBullet(description)];
     }
     case "education":
     case "certificates":
@@ -90,11 +105,11 @@ export const USUAL_SECTION_ORDER: readonly DraftSectionKind[] = [
   "work",
   "projects",
   "education",
-  "skills",
-  "languages",
-  "certificates",
   "awards",
   "volunteer",
+  "skills",
+  "certificates",
+  "languages",
 ];
 
 export function defaultSections(profile: Profile): DraftSection[] {

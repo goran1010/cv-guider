@@ -60,15 +60,15 @@ describe("newDraft", () => {
     expect(draft.sections.map(({ kind }) => kind)).toEqual([
       "projects",
       "education",
-      "skills",
-      "languages",
-      "certificates",
       "awards",
       "volunteer",
+      "skills",
+      "certificates",
+      "languages",
     ]);
   });
 
-  it("starts bullets from highlights and an award's description", () => {
+  it("starts bullets from highlights, after what a project or award is", () => {
     const profile = fixtureProfile("graduate");
 
     const draft = newDraft(profile, { name: "x", now: NOW });
@@ -76,11 +76,36 @@ describe("newDraft", () => {
     const projects = draft.sections.find(({ kind }) => kind === "projects");
     const awards = draft.sections.find(({ kind }) => kind === "awards");
     expect(projects?.kind === "projects" && projects.items[0]?.bullets).toEqual(
-      profile.projects[0]?.highlights,
+      [
+        "Final-year project: a web app that shows free study rooms on campus in real time",
+        "Used by 300 students in a two-week trial",
+        "Graded 78%, a first-class mark",
+      ],
     );
     expect(awards?.kind === "awards" && awards.items[0]?.bullets).toEqual([
-      "For Bus Stop Buddy.",
+      "For Bus Stop Buddy",
     ]);
+  });
+
+  it("ends a project's description the way its highlights end", () => {
+    const profile = fixtureProfile("graduate");
+    const [project] = profile.projects;
+    if (!project) throw new Error("no project");
+    const firstBullet = (description: string, highlights: string[]) => {
+      const draft = newDraft(
+        { ...profile, projects: [{ ...project, description, highlights }] },
+        { name: "x", now: NOW },
+      );
+      const section = draft.sections.find(({ kind }) => kind === "projects");
+      return section?.kind === "projects" && section.items[0]?.bullets[0];
+    };
+
+    expect(firstBullet("A map.", ["Used daily"])).toBe("A map");
+    expect(firstBullet("A map.", ["Used daily."])).toBe("A map.");
+    expect(firstBullet("A map. For hikers.", ["Used daily"])).toBe(
+      "A map. For hikers.",
+    );
+    expect(firstBullet(" ", ["Used daily"])).toBe("Used daily");
   });
 
   it("names and stamps the draft, with no headline of its own", () => {

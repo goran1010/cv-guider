@@ -189,10 +189,10 @@ describe("CvPage", () => {
     expect(kinds()).toEqual([
       "work",
       "projects",
-      "skills",
-      "languages",
-      "certificates",
       "volunteer",
+      "skills",
+      "certificates",
+      "languages",
     ]);
 
     await userEvent.type(
@@ -212,10 +212,10 @@ describe("CvPage", () => {
     expect(kinds()).toEqual([
       "projects",
       "work",
-      "skills",
-      "languages",
-      "certificates",
       "volunteer",
+      "skills",
+      "certificates",
+      "languages",
     ]);
 
     await userEvent.click(
