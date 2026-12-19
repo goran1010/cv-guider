@@ -11,6 +11,7 @@ import { OPS, getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CvPdf } from "./CvPdf.tsx";
 import { registerFonts } from "./fonts.ts";
+import { pdfPageCount } from "./page-count.ts";
 
 function fontPath(file: string): string {
   return decodeURIComponent(
@@ -22,7 +23,6 @@ beforeAll(() => {
   registerFonts({
     regular: fontPath("Carlito-Regular.ttf"),
     bold: fontPath("Carlito-Bold.ttf"),
-    italic: fontPath("Carlito-Italic.ttf"),
   });
 });
 
@@ -65,6 +65,7 @@ async function readPdf(cv: CvDocument) {
   const { info } = (await document.getMetadata()) as {
     info: Record<string, unknown>;
   };
+  expect(await pdfPageCount(blob)).toBe(document.numPages);
   return {
     text: squeeze(text),
     links,
@@ -106,8 +107,9 @@ describe("CvPdf", () => {
     async (persona) => {
       const cv = mergeCv(fixtureDraft(persona), fixtureProfile(persona));
 
-      const { text, links, info } = await readPdf(cv);
+      const { text, links, info, pages } = await readPdf(cv);
 
+      expect(pages).toBe(1);
       expect(factsOf(cv).filter((fact) => !text.includes(fact))).toEqual([]);
       // readers normalize a bare domain to end in "/", as browsers do
       for (const { url } of cv.contact.links) {
@@ -180,6 +182,20 @@ describe("CvPdf", () => {
     ]);
     expect(text).toContain("alex.example.com");
     expect(text).toContain("javascript:alert(1)");
+  }, 30_000);
+
+  it("shows the employer beside the role, and a project's address in full", async () => {
+    const cv = mergeCv(
+      fixtureDraft("self-taught-developer"),
+      fixtureProfile("self-taught-developer"),
+    );
+
+    const { text, pageLines } = await readPdf(cv);
+
+    expect(pageLines.flat()).toContainEqual(
+      expect.stringMatching(/^Frontend developer, Maple Street Digital/),
+    );
+    expect(text).toContain("git.example.com/jordan-ellis/note-weaver");
   }, 30_000);
 
   it("puts the photo in the header and changes no text", async () => {

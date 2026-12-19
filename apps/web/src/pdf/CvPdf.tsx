@@ -1,6 +1,7 @@
 import {
   cvLabels,
   isPhoto,
+  type BulletSectionKind,
   type CvDocument,
   type CvEntry,
   type CvLink,
@@ -33,8 +34,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILY,
     fontSize: BODY_SIZE,
     color: INK,
-    paddingTop: 40,
-    paddingBottom: 48,
+    paddingTop: 36,
+    paddingBottom: 44,
     paddingHorizontal: 50,
   },
   header: {
@@ -109,12 +110,7 @@ const styles = StyleSheet.create({
     lineHeight: LEADING,
     color: MUTED,
   },
-  details: {
-    fontSize: 9.5,
-    fontStyle: "italic",
-    lineHeight: LEADING,
-    color: MUTED,
-  },
+  links: { fontSize: 9.5, lineHeight: LEADING, color: MUTED },
   technologies: { fontSize: 9.5, lineHeight: LEADING, color: MUTED },
   bullet: { flexDirection: "row", marginTop: 2 },
   bulletMark: {
@@ -207,33 +203,29 @@ function Header({ cv }: { cv: CvDocument }) {
   );
 }
 
-function entryLinks(links: CvLink[]): ReactNode[] {
+// a project's address is worth reading, on paper too; a certificate's is an opaque one
+function entryLinks(links: CvLink[], kind: BulletSectionKind): ReactNode[] {
   return links.map(({ label, url }) => (
     <WebLink key={url} url={url}>
-      {label}
+      {kind === "projects" ? displayUrl(url) : label}
     </WebLink>
   ));
 }
 
 function Entry({
   entry,
+  kind,
   heading,
   technologies,
 }: {
   entry: CvEntry;
+  kind: BulletSectionKind;
   heading?: ReactNode;
   technologies: string;
 }) {
-  const details: ReactNode[] = [
-    ...(entry.subtitle === undefined ? [] : [entry.subtitle]),
-    ...(entry.location === undefined ? [] : [entry.location]),
-    ...entryLinks(entry.links),
-  ];
-  const compact =
-    entry.bullets.length === 0 &&
-    entry.links.length === 0 &&
-    entry.technologies.length === 0 &&
-    entry.location === undefined;
+  const whereAndWhen = [entry.location, entry.period].filter(
+    (part) => part !== undefined,
+  );
 
   const [firstBullet, ...otherBullets] = entry.bullets;
   const bullet = (text: string, index: number) => (
@@ -252,16 +244,18 @@ function Entry({
         <View style={styles.entryHead}>
           <Text style={styles.entryTitle}>
             {entry.title}
-            {compact && entry.subtitle !== undefined && (
+            {entry.subtitle !== undefined && (
               <Text style={styles.entrySubtitle}>, {entry.subtitle}</Text>
             )}
           </Text>
-          {entry.period !== undefined && (
-            <Text style={styles.period}>{entry.period}</Text>
+          {whereAndWhen.length > 0 && (
+            <Text style={styles.period}>{whereAndWhen.join("  ·  ")}</Text>
           )}
         </View>
-        {!compact && details.length > 0 && (
-          <Text style={styles.details}>{joined(details, "  ·  ")}</Text>
+        {entry.links.length > 0 && (
+          <Text style={styles.links}>
+            {joined(entryLinks(entry.links, kind), "  ·  ")}
+          </Text>
         )}
         {entry.technologies.length > 0 && (
           <Text style={styles.technologies}>
@@ -327,6 +321,7 @@ function SectionBody({
             <Entry
               key={entry.id}
               entry={entry}
+              kind={section.kind}
               heading={index === 0 ? heading : undefined}
               technologies={technologies}
             />
