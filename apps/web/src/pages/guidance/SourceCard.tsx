@@ -1,0 +1,107 @@
+import { httpUrlSchema, type GuidanceSource } from "@cv-guider/core";
+import { formatPublished } from "../../format.ts";
+import { Notice } from "../../ui/Notice.tsx";
+import { GuidelineItem } from "./GuidelineItem.tsx";
+
+type Resource = GuidanceSource["resource"];
+
+function describeSource(resource: Resource): string {
+  const { kind, author, published } = resource;
+  if (kind === "note") return "Your note";
+  if (kind === "file") return `Your file ${resource.fileName}`;
+  return [
+    author,
+    published === undefined ? undefined : formatPublished(published),
+  ]
+    .filter((part) => part !== undefined)
+    .join(", ");
+}
+
+// a restored backup can hold any text here, so only a web address becomes a link
+function SourceLink({ url }: { url: string }) {
+  if (!httpUrlSchema.safeParse(url).success) return null;
+  return (
+    <a
+      className="text-sm font-medium text-accent-700 underline hover:text-accent-800"
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+    >
+      Read it on {new URL(url).hostname.replace(/^www\./, "")}
+    </a>
+  );
+}
+
+function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
+  return (
+    <details className="text-sm text-stone-600">
+      <summary className="cursor-pointer">
+        Set aside from this source ({ignored.length})
+      </summary>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {ignored.map(({ advice, reason }) => (
+          <li key={`${advice} ${reason}`}>
+            {advice}
+            <span className="block text-stone-500">{reason}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+export function SourceCard({ source }: { source: GuidanceSource }) {
+  const { resource, guidelines, linked } = source;
+  const { title, summary, ignored = [], error } = resource;
+  const on = guidelines.filter(({ enabled }) => enabled).length;
+  const description = describeSource(resource);
+
+  return (
+    <li className="space-y-3">
+      <details className="group rounded-lg border border-stone-200 bg-white">
+        <summary className="flex cursor-pointer gap-x-3 px-4 py-3">
+          <span
+            aria-hidden="true"
+            className="inline-block self-start text-stone-400 transition-transform group-open:rotate-90"
+          >
+            ▸
+          </span>
+          <span className="flex flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="font-medium">{title}</span>
+            {description !== "" && (
+              <span className="text-sm text-stone-500">{description}</span>
+            )}
+            <span className="ml-auto text-sm text-stone-500">
+              {on} of {guidelines.length} on
+            </span>
+          </span>
+        </summary>
+        <div className="space-y-3 border-t border-stone-200 px-4 py-4">
+          {error !== undefined && <Notice tone="warning">{error}</Notice>}
+          {summary !== undefined && <p className="text-stone-700">{summary}</p>}
+          {resource.kind === "url" && <SourceLink url={resource.url} />}
+          {guidelines.length === 0 ? (
+            <p className="text-sm text-stone-600">No guidelines from it.</p>
+          ) : (
+            <ul className="divide-y divide-stone-100">
+              {guidelines.map((guideline) => (
+                <GuidelineItem key={guideline.id} guideline={guideline} />
+              ))}
+            </ul>
+          )}
+          {ignored.length > 0 && <SetAside ignored={ignored} />}
+        </div>
+      </details>
+      {linked.length > 0 && (
+        <div className="ml-4 space-y-2 border-l-2 border-stone-200 pl-4">
+          <p className="text-sm text-stone-600">Linked from {title}</p>
+          <ul aria-label={`Linked from ${title}`} className="space-y-3">
+            {linked.map((entry) => (
+              <SourceCard key={entry.resource.id} source={entry} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </li>
+  );
+}

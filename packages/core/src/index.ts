@@ -18,6 +18,7 @@ export * from "./cv/new-draft.ts";
 export * from "./cv/text.ts";
 export * from "./fact-check.ts";
 export * from "./file-name.ts";
+export * from "./guidance.ts";
 export * from "./id.ts";
 export * from "./profile-for-ai.ts";
 export * from "./schemas/ai-settings.ts";
