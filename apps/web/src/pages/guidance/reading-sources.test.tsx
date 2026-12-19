@@ -38,13 +38,16 @@ function heldReply() {
     });
 }
 
-function renderGuidance({ withKey = true } = {}) {
+function renderGuidance({
+  withKey = true,
+  model = PROVIDERS.groq.defaultModel,
+} = {}) {
   const aiSettingsStore = memoryAiSettingsStore();
   if (withKey) {
     aiSettingsStore.save({
       provider: "groq",
       apiKey: "gsk_test1234",
-      model: PROVIDERS.groq.defaultModel,
+      model,
       remember: false,
     });
   }
@@ -136,6 +139,33 @@ describe("reading a note with AI", () => {
     await waitFor(() => {
       expect(workspaceOf(store).guidelines).toHaveLength(2);
     });
+  });
+
+  it("offers the larger model for a note that's too long for this one", async () => {
+    const { defaultModel, fallbackModel } = PROVIDERS.groq;
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            error: {
+              message:
+                "Request too large for model on output tokens per minute: Limit 1000, Requested 1261.",
+            },
+          }),
+          { status: 429 },
+        ),
+      ),
+    );
+    renderGuidance({ model: fallbackModel });
+
+    await addNote("My mentor");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      `This is more than Groq takes at once with ${fallbackModel}. Add it as two or three shorter notes.`,
+    );
+    expect(
+      screen.getByRole("button", { name: `Switch to ${defaultModel}` }),
+    ).toBeInTheDocument();
   });
 
   it("keeps the note when it's cancelled", async () => {

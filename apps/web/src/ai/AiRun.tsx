@@ -92,6 +92,7 @@ export function AiRun<Result>({
       <AiProgress
         status={status}
         disabled={disabled}
+        howToShorten="Shorten the job description or turn off some guidelines, and try again."
         onCancel={cancel}
         onRetry={(chosen) => {
           start(alternative, chosen);

@@ -389,6 +389,19 @@ describe("completeJson errors", () => {
       { kind: "too-large", status: 413 },
     ],
     [
+      "a request that's over the model's limit for a minute",
+      jsonResponse(
+        {
+          error: {
+            message:
+              "Request too large for model `qwen` on output tokens per minute: Limit 1000, Requested 1261.",
+          },
+        },
+        { status: 429 },
+      ),
+      { kind: "too-large", status: 429 },
+    ],
+    [
       "a 404 for an unknown model",
       jsonResponse(
         { error: { message: "models/gemini-nope is not found" } },

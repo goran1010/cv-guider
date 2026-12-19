@@ -20,6 +20,7 @@ export function ReadSource({ resource, reader }: ReadSourceProps) {
       <AiProgress
         status={status}
         disabled={reader.isBusy}
+        howToShorten="Add it as two or three shorter notes."
         onCancel={reader.cancel}
         onRetry={(chosen) => {
           reader.read(resource, chosen);

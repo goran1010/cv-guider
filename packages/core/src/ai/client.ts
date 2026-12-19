@@ -227,10 +227,12 @@ export function createLlmClient({
         details,
       );
     }
-    if (status === 413) {
+    // Groq refuses a request over a model's limit for a minute with 429 as well, though
+    // waiting won't help
+    if (status === 413 || /request too large/i.test(message)) {
       throw llmError(
         "too-large",
-        `This is more than ${name} takes at once. Shorten the job description or turn off some guidelines, and try again.`,
+        `This is more than ${name} takes at once with ${model}.`,
         details,
       );
     }

@@ -52,6 +52,7 @@ function Running({
 interface AiProgressProps {
   status: Exclude<AiTaskStatus, { state: "idle" }>;
   disabled?: boolean;
+  howToShorten: string;
   onCancel: () => void;
   onRetry: (settings: AiSettings) => void;
 }
@@ -60,6 +61,7 @@ interface AiProgressProps {
 export function AiProgress({
   status,
   disabled = false,
+  howToShorten,
   onCancel,
   onRetry,
 }: AiProgressProps) {
@@ -76,12 +78,12 @@ export function AiProgress({
       />
     );
   }
-  const next = nextSteps(status.error);
+  const next = nextSteps(status.error, status.settings);
   const other = otherModel(settings ?? status.settings);
   return (
     <div className="space-y-3">
       <Notice tone="warning">
-        {errorMessage(status.error, status.settings)}
+        {errorMessage(status.error, status.settings, howToShorten)}
       </Notice>
       <div className="flex flex-wrap gap-2">
         {next.tryAgain && settings && (
