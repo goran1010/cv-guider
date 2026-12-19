@@ -200,6 +200,47 @@
     ]
   },
   {
+    "file": "changing-careers.txt",
+    "kind": "url",
+    "title": "You aren't starting over",
+    "author": "Teresa Moore",
+    "published": "2025-02",
+    "url": "https://moore.example.com/not-starting-over",
+    "take": [
+      {
+        "point": "Say early, in one sentence, what connects the old work and the new",
+        "passage": "Find the thread. There's a reason why you were good at the old work and why you want the new one, and it's usually the same reason. Mine was that I like to be the calm person in the room when something goes wrong at night. When I said that, hospitals and servers stopped sounding like two lives. Say what your thread is early and in one sentence, before anybody has to wonder what a midwife is doing here.",
+        "main": true
+      },
+      {
+        "point": "Pick the two or three things from before that the new job needs, in the new job's words",
+        "passage": "Bring your old work with you. A teacher who becomes a tester has spent years finding out where people misunderstand things. Pick the two or three things from before that the new job needs as well, and say them in the new job's words. Leave the rest at the door: nobody needs all eleven years."
+      },
+      {
+        "point": "Write about what they get from you, not what you want from them",
+        "passage": "Talk about them, not about you. \"I'm looking for a new challenge\" is about you. \"I've run night shifts where four things broke at once, and I'd like to do that for your platform team\" is about them. Employers don't owe you a new beginning. They have a problem, and you may be the person who makes it smaller."
+      }
+    ],
+    "setAside": [
+      {
+        "point": "Money put aside",
+        "passage": "Have six months of money put aside before you give notice, or a partner with a steady job and a lot of patience."
+      },
+      {
+        "point": "Telling everybody you know",
+        "passage": "Tell everybody you know what you're looking for: I got my first contract from the sister of a woman whose twins I'd delivered."
+      },
+      {
+        "point": "Why you left, in the interview",
+        "passage": "When they ask in the interview why you left, keep it to two sentences and don't complain about the old place."
+      },
+      {
+        "point": "Being bad at something for a while",
+        "passage": "And expect to be bad at something for a while. After eleven years of being good at my work, that was the hardest part."
+      }
+    ]
+  },
+  {
     "file": "interview-article.txt",
     "kind": "url",
     "title": "How I stopped being afraid of technical interviews",
@@ -237,7 +278,7 @@
     "author": "The CVPilot team",
     "published": "2026-02",
     "url": "https://cvpilot.example.com/blog/five-small-things",
-    "neverSays": ["CVPilot Pro", "Made with CVPilot", "leading"],
+    "neverSays": ["CVPilot Pro", "Made with CVPilot", "experts"],
     "take": [
       {
         "point": "Bullets of one or two lines",
