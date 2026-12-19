@@ -18,7 +18,7 @@ const NAV_ITEMS = [
 ];
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
-  const base = "rounded-md px-2 py-1 text-sm font-medium";
+  const base = "block rounded-md px-1.5 py-1 font-medium sm:px-3 sm:py-1.5";
   return isActive
     ? `${base} bg-accent-50 text-accent-800`
     : `${base} text-stone-600 hover:bg-stone-100 hover:text-stone-900`;
@@ -59,12 +59,15 @@ export function AppLayout() {
     <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <img src="/favicon.svg" alt="" className="size-6" />
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-lg font-semibold"
+          >
+            <img src="/favicon.svg" alt="" className="size-7" />
             CVGuider
           </Link>
           <nav aria-label="Main">
-            <ul className="flex gap-1">
+            <ul className="-mx-1.5 flex flex-wrap gap-x-0.5 sm:mx-0 sm:gap-1">
               {NAV_ITEMS.map(({ to, label }) => (
                 <li key={to}>
                   <NavLink to={to} className={navLinkClass}>
