@@ -24,6 +24,7 @@ import {
   useWorkspace,
   type IssuePath,
 } from "../../workspace/hooks.ts";
+import { ApproachPanel } from "./ApproachPanel.tsx";
 import { CvPreview } from "./CvPreview.tsx";
 import { PreferencesForm } from "./PreferencesForm.tsx";
 import { SectionCard } from "./SectionCard.tsx";
@@ -194,6 +195,11 @@ export function CvPage() {
             preferences={draft.preferences}
             updateDraft={updateDraft}
             path={[...path, "preferences"]}
+          />
+          <ApproachPanel
+            draft={draft}
+            draftIndex={index}
+            updateDraft={updateDraft}
           />
           <section
             aria-labelledby="cv-sections"

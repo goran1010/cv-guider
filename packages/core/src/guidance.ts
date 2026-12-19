@@ -57,6 +57,23 @@ export function groupGuidance({
   };
 }
 
+function nameOf({ author, title }: Resource): string {
+  return author === undefined ? title : `${author}, ${title}`;
+}
+
+// where a guideline comes from, down to the lesson that links an article
+export function describeOrigin(
+  { resourceId }: Guideline,
+  resources: readonly Resource[],
+): string {
+  const source = resources.find(({ id }) => id === resourceId);
+  if (source === undefined) return "Your own guideline";
+  const parent = resources.find(({ id }) => id === source.linkedFrom);
+  return parent === undefined
+    ? nameOf(source)
+    : `${nameOf(source)} - linked from ${nameOf(parent)}`;
+}
+
 // Every source found through this one, however far down.
 export function sourcesLinkedFrom(
   resources: readonly Resource[],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  describeOrigin,
   groupGuidance,
   removeGuideline,
   removeSource,
@@ -66,6 +67,29 @@ describe("groupGuidance", () => {
       "My own rule",
       ["Project: Building Your Resume", ["Getting Your Résumé Read"]],
     ]);
+  });
+});
+
+describe("describeOrigin", () => {
+  const { resources, guidelines } = fixtureGuidance();
+  const originOf = (text: string) => {
+    const guideline = guidelines.find((entry) => entry.text.startsWith(text));
+    if (!guideline) throw new Error(`No guideline "${text}"`);
+    return describeOrigin(guideline, resources);
+  };
+
+  it("names the source, and the lesson that links it", () => {
+    expect(originOf("Keep the CV to one page")).toBe(
+      "The Odin Project, Project: Building Your Resume",
+    );
+    expect(originOf("Write in a human voice")).toBe(
+      "Joel Spolsky, Getting Your Résumé Read - linked from The Odin Project, Project: Building Your Resume",
+    );
+  });
+
+  it("names the user's own", () => {
+    expect(originOf("Start each bullet")).toBe("Careers office CV checklist");
+    expect(originOf("Leave out hobbies")).toBe("Your own guideline");
   });
 });
 
