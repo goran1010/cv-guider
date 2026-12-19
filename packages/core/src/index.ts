@@ -14,6 +14,7 @@ export * from "./ai/tasks/generate.ts";
 export * from "./ai/tasks/propose-approach.ts";
 export * from "./ai/tasks/revise-section.ts";
 export * from "./ai/wire.ts";
+export * from "./contact-details.ts";
 export * from "./cv/dates.ts";
 export * from "./cv/labels.ts";
 export * from "./cv/json.ts";
