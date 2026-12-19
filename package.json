@@ -33,7 +33,7 @@
     "spell": "cspell --no-progress",
     "ping": "node --env-file-if-exists=.env scripts/ping-providers.ts",
     "build-pack": "node --env-file-if-exists=.env scripts/build-pack.ts",
-    "spike": "node --env-file-if-exists=.env scripts/spike-generate.ts"
+    "evaluate": "node --env-file-if-exists=.env scripts/evaluate.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

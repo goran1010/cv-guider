@@ -1,14 +1,16 @@
-// Generates a CV draft for each fixture persona on each candidate model, fact-checks
-// it and saves it for review.
-//   npm run spike -- gemini:<model> groq:<model>
-// Options: --persona <name> (repeatable; all by default), --mode json_schema|json_object,
-// --temperature <n>, --reasoning-effort low|medium|high, --max-tokens <n> (the preset's
-// settings by default), --pause <seconds> between requests.
-// Writes spike-output/<run>/: a .json per draft with the raw replies, a .md to read,
-// the hand-written fixture drafts for comparison, and summary.md.
+// Runs the AI steps on the fixture personas with real models, for review by eye: an
+// approach, then a draft written with every recommendation accepted.
+//   npm run evaluate -- gemini:<model> groq:<model>
+// Options: --persona <name> (repeatable; all by default), --job <file> (a job ad to put
+// in the preferences), --guideline <text> (repeatable; added as the person's own),
+// --only approach|draft (a draft then has no approach), --mode json_schema|json_object,
+// --reasoning-effort low|medium|high, --max-tokens <n> (the preset's settings by default).
+// Models run side by side; a model that's out of quota for the minute is waited for.
+// Writes eval-output/<run>/: a .md to read and a .json with the raw replies per persona
+// and model, the hand-written drafts for comparison, and summary.md.
 // Prints results only, never a key.
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
@@ -20,15 +22,22 @@ import {
   LlmError,
   mergeCv,
   modelSettings,
+  profileItemNames,
+  proposeApproach,
+  PROPOSE_APPROACH_PROMPT_VERSION,
+  REASONING_EFFORTS,
+  type CvApproach,
   type CvDraft,
   type FactWarning,
+  newId,
+  type Guideline,
   type ModelSettings,
   type Profile,
-  REASONING_EFFORTS,
   type TokenUsage,
 } from "@cv-guider/core";
 import {
   FIXTURE_PERSONAS,
+  fixtureGuidance,
   fixtureWorkspace,
   type FixturePersona,
 } from "../packages/core/src/testing/fixtures.ts";
@@ -41,17 +50,9 @@ import {
   type Candidate,
 } from "./providers.ts";
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    persona: { type: "string", multiple: true },
-    mode: { type: "string" },
-    temperature: { type: "string" },
-    "reasoning-effort": { type: "string" },
-    "max-tokens": { type: "string" },
-    pause: { type: "string", default: "15" },
-  },
-});
+const MAX_WAITS = 8;
+const LONGEST_WAIT_SECONDS = 90;
+const OVERLOAD_WAIT_SECONDS = 10;
 
 interface Reply {
   status: number;
@@ -59,21 +60,23 @@ interface Reply {
   content: unknown;
 }
 
-interface Run {
-  persona: FixturePersona;
-  provider: Candidate["provider"];
-  model: string;
-  settings: ModelSettings;
-  temperature: number | null;
-  promptVersion: string;
-  seconds: number;
+interface Step<Result> {
   outcome: string;
-  error: { message: string; detail: string | null } | null;
+  detail: string | null;
+  // of the last try, without the waiting before it
+  seconds: number;
   attempts: number | null;
   usage: TokenUsage | null;
-  warnings: FactWarning[];
-  draft: CvDraft | null;
+  result: Result | null;
   replies: Reply[];
+}
+
+interface Run {
+  persona: FixturePersona;
+  candidate: Candidate;
+  settings: ModelSettings;
+  approach: Step<CvApproach> | null;
+  draft: Step<{ draft: CvDraft; warnings: FactWarning[] }> | null;
 }
 
 function isPersona(value: string): value is FixturePersona {
@@ -104,88 +107,8 @@ function replyContent(text: string): unknown {
   return typeof content === "string" ? parsed(content) : body;
 }
 
-function renderDraft(draft: CvDraft, profile: Profile): string {
-  return cvToMarkdown(mergeCv(draft, profile));
-}
-
-function bulletCount(draft: CvDraft): number {
-  return draft.sections.reduce(
-    (count, section) =>
-      section.kind === "skills" || section.kind === "languages"
-        ? count
-        : count +
-          section.items.reduce((sum, { bullets }) => sum + bullets.length, 0),
-    0,
-  );
-}
-
-function renderRun(run: Run, profile: Profile): string {
-  const about = [
-    "---",
-    "",
-    `Model: ${run.provider} \`${run.model}\` (${settingsLabel(run.settings)}${run.temperature === null ? "" : `, temperature ${String(run.temperature)}`}), prompt ${run.promptVersion}`,
-    `Result: ${run.outcome}, attempts ${String(run.attempts ?? "-")}, ${run.seconds.toFixed(1)} s, tokens ${String(run.usage?.inputTokens ?? "-")} in, ${String(run.usage?.outputTokens ?? "-")} out`,
-  ];
-  if (run.draft === null) {
-    return [
-      ...about,
-      `Error: ${run.error?.message ?? ""}`,
-      "",
-      "```text",
-      run.error?.detail ?? "",
-      "```",
-    ].join("\n");
-  }
-  const warnings =
-    run.warnings.length === 0
-      ? ["Fact check: no warnings"]
-      : [
-          "Fact check:",
-          "",
-          ...run.warnings.map(
-            ({ path, message }) => `- \`${path.join(".")}\`: ${message}`,
-          ),
-        ];
-  return [
-    renderDraft(run.draft, profile),
-    "",
-    ...about,
-    `Bullets: ${String(bulletCount(run.draft))}`,
-    ...warnings,
-  ].join("\n");
-}
-
-function settingsLabel({
-  mode,
-  reasoningEffort,
-  maxOutputTokens,
-}: ModelSettings): string {
-  return [
-    mode,
-    reasoningEffort === undefined ? "" : `effort ${reasoningEffort}`,
-    maxOutputTokens === undefined ? "" : `max ${String(maxOutputTokens)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
-function fileName(run: Pick<Run, "persona" | "provider" | "model">): string {
-  return `${run.persona}.${run.provider}.${run.model.replaceAll(/[^\w.-]+/g, "-")}`;
-}
-
-async function runOne(
-  persona: FixturePersona,
-  { provider, model }: Candidate,
-  apiKey: string,
-  settings: ModelSettings,
-  temperature: number | undefined,
-): Promise<Run> {
-  const { profile, guidelines, drafts } = fixtureWorkspace(persona);
-  const [draft] = drafts;
-  if (draft === undefined) throw new Error(`No fixture draft for ${persona}`);
-
-  const replies: Reply[] = [];
-  const recordingFetch: typeof fetch = async (input, init) => {
+function recordingFetch(replies: Reply[], apiKey: string): typeof fetch {
+  return async (input, init) => {
     const response = await fetch(input, init);
     const text = redact(await response.clone().text(), apiKey);
     replies.push({
@@ -197,79 +120,267 @@ async function runOne(
     });
     return response;
   };
-  const client = createLlmClient({
-    provider,
-    apiKey,
-    model,
-    settings,
-    fetch: recordingFetch,
-  });
+}
 
-  const base = {
-    persona,
-    provider,
-    model,
-    settings,
-    temperature: temperature ?? null,
-    promptVersion: GENERATE_PROMPT_VERSION,
-    replies,
+function waitFor({ kind, retryAfterSeconds }: LlmError): number | null {
+  if (kind === "provider") return OVERLOAD_WAIT_SECONDS;
+  return kind === "rate-limit" &&
+    retryAfterSeconds !== undefined &&
+    retryAfterSeconds <= LONGEST_WAIT_SECONDS
+    ? retryAfterSeconds + 1
+    : null;
+}
+
+async function runStep<Result>(
+  label: string,
+  replies: Reply[],
+  task: () => Promise<{ result: Result; usage: TokenUsage; attempts: number }>,
+): Promise<Step<Result>> {
+  for (let waits = 0; ; waits++) {
+    const started = performance.now();
+    const seconds = () => (performance.now() - started) / 1000;
+    try {
+      const done = await task();
+      const step = { ...done, seconds: seconds(), replies };
+      return { ...step, outcome: "ok", detail: null };
+    } catch (error) {
+      if (!(error instanceof LlmError)) throw error;
+      const wait = waitFor(error);
+      if (wait === null || waits === MAX_WAITS) {
+        return {
+          outcome: error.kind,
+          detail: error.detail ?? error.message,
+          seconds: seconds(),
+          attempts: null,
+          usage: null,
+          result: null,
+          replies,
+        };
+      }
+      const numbers = /Limit \d+.*?Requested \d+/.exec(error.detail ?? "");
+      console.log(
+        `${label}: ${error.kind}, waiting ${String(wait)} s${numbers ? ` (${numbers[0]})` : ""}`,
+      );
+      await sleep(wait * 1000);
+    }
+  }
+}
+
+function allAccepted(approach: CvApproach): CvApproach {
+  return {
+    ...approach,
+    recommendations: approach.recommendations.map((recommendation) => ({
+      ...recommendation,
+      decision: "accepted",
+    })),
   };
-  const started = performance.now();
-  const seconds = () => (performance.now() - started) / 1000;
-  try {
-    const result = await generate(
-      client,
-      { profile, guidelines, draft },
-      temperature === undefined ? {} : { temperature },
-    );
-    return {
-      ...base,
-      seconds: seconds(),
-      outcome: "ok",
-      error: null,
-      attempts: result.attempts,
-      usage: result.usage,
-      warnings: result.warnings,
-      draft: result.draft,
-    };
-  } catch (error) {
-    if (!(error instanceof LlmError)) throw error;
-    return {
-      ...base,
-      seconds: seconds(),
-      outcome: error.kind,
-      error: { message: error.message, detail: error.detail ?? null },
-      attempts: null,
-      usage: null,
-      warnings: [],
-      draft: null,
-    };
-  }
 }
 
-function summaryRow(run: Run): string {
+async function evaluate(
+  persona: FixturePersona,
+  candidate: Candidate,
+  apiKey: string,
+  settings: ModelSettings,
+  jobDescription: string | undefined,
+  guidelines: Guideline[],
+): Promise<Run> {
+  const { profile, drafts } = fixtureWorkspace(persona);
+  const [handwritten] = drafts;
+  if (handwritten === undefined) throw new Error(`No draft for ${persona}`);
+  const { id, name } = handwritten;
+  const preferences = {
+    ...handwritten.preferences,
+    ...(jobDescription === undefined ? {} : { jobDescription }),
+  };
+  const label = `${persona} ${candidate.model}`;
+  const clientWith = (replies: Reply[]) =>
+    createLlmClient({
+      ...candidate,
+      apiKey,
+      settings,
+      fetch: recordingFetch(replies, apiKey),
+    });
+
+  const run: Run = {
+    persona,
+    candidate,
+    settings,
+    approach: null,
+    draft: null,
+  };
+  if (values.only !== "draft") {
+    const replies: Reply[] = [];
+    run.approach = await runStep(`${label} approach`, replies, async () => {
+      const { approach, ...rest } = await proposeApproach(clientWith(replies), {
+        profile,
+        guidelines,
+        preferences,
+      });
+      return { result: approach, ...rest };
+    });
+    if (run.approach.result === null) return run;
+  }
+  if (values.only === "approach") return run;
+  const approach = run.approach?.result;
+  const replies: Reply[] = [];
+  run.draft = await runStep(`${label} draft`, replies, async () => {
+    const { draft, warnings, ...rest } = await generate(clientWith(replies), {
+      profile,
+      guidelines,
+      draft: {
+        id,
+        name,
+        preferences,
+        ...(approach ? { approach: allAccepted(approach) } : {}),
+      },
+    });
+    return { result: { draft, warnings }, ...rest };
+  });
+  return run;
+}
+
+function bulletCount({ sections }: CvDraft): number {
+  return sections.reduce(
+    (count, section) =>
+      section.kind === "skills" || section.kind === "languages"
+        ? count
+        : count +
+          section.items.reduce((sum, { bullets }) => sum + bullets.length, 0),
+    0,
+  );
+}
+
+function renderApproach(
+  { recommendations, conflicts, missingInfo }: CvApproach,
+  profile: Profile,
+  guidelines: Guideline[],
+): string {
+  const quoted = (ids: string[]) =>
+    ids.map((id) => {
+      const guideline = guidelines.find((entry) => entry.id === id);
+      return guideline ? `"${guideline.text}" (${guideline.origin})` : id;
+    });
+  const names = profileItemNames(profile);
   return [
-    run.persona,
-    `${run.provider} \`${run.model}\``,
-    settingsLabel(run.settings),
-    run.outcome,
-    String(run.attempts ?? "-"),
-    run.draft === null ? "-" : String(run.warnings.length),
-    run.draft === null ? "-" : String(bulletCount(run.draft)),
-    run.seconds.toFixed(1),
-    String(run.usage?.inputTokens ?? "-"),
-    String(run.usage?.outputTokens ?? "-"),
-  ].join(" | ");
+    "## Approach",
+    "",
+    ...recommendations.flatMap(({ text, basis }, index) => [
+      `${String(index + 1)}. ${text}`,
+      ...[
+        ...quoted(basis.guidelineIds),
+        ...(basis.preferences ? ["the preferences"] : []),
+        ...(basis.general ? ["general knowledge"] : []),
+      ].map((source) => `   - ${source}`),
+    ]),
+    "",
+    "Conflicts:",
+    "",
+    ...(conflicts.length === 0 ? ["none"] : []),
+    ...conflicts.flatMap(({ description, suggestion, guidelineIds }) => [
+      `- ${description} -> ${suggestion}`,
+      ...quoted(guidelineIds).map((source) => `  - ${source}`),
+    ]),
+    "",
+    "Missing information:",
+    "",
+    ...(missingInfo.length === 0 ? ["none"] : []),
+    ...missingInfo.map(
+      ({ question, profileItemId }) =>
+        `- ${question}${profileItemId === undefined ? "" : ` (${names.get(profileItemId) ?? profileItemId})`}`,
+    ),
+  ].join("\n");
 }
 
-async function main() {
-  const candidates = parseCandidates(positionals);
-  if (candidates.length === 0) {
-    console.log(
-      "Usage: npm run spike -- <provider:model>... [--persona <name>]",
-    );
-    return;
-  }
+function renderFailure(title: string, step: Step<unknown>): string {
+  return `## ${title}\n\n${step.outcome}\n\n\`\`\`text\n${step.detail ?? ""}\n\`\`\``;
+}
+
+function renderRun(run: Run, guidelines: Guideline[]): string {
+  const { profile } = fixtureWorkspace(run.persona);
+  const { approach, draft } = run;
+  return [
+    `# ${run.persona}, ${run.candidate.provider} ${run.candidate.model}`,
+    ...(approach === null
+      ? []
+      : [
+          approach.result === null
+            ? renderFailure("Approach", approach)
+            : renderApproach(approach.result, profile, guidelines),
+        ]),
+    ...(draft === null
+      ? []
+      : draft.result === null
+        ? [renderFailure("Draft", draft)]
+        : [
+            "## Draft",
+            cvToMarkdown(mergeCv(draft.result.draft, profile)),
+            [
+              "## Fact check",
+              "",
+              ...(draft.result.warnings.length === 0 ? ["no warnings"] : []),
+              ...draft.result.warnings.map(
+                ({ path, message }) => `- \`${path.join(".")}\`: ${message}`,
+              ),
+            ].join("\n"),
+          ]),
+  ].join("\n\n");
+}
+
+function summaryRows({ persona, candidate, approach, draft }: Run): string[] {
+  const row = (name: string, step: Step<unknown>, size: string) =>
+    [
+      persona,
+      `${candidate.provider} \`${candidate.model}\``,
+      name,
+      step.outcome,
+      size,
+      String(step.attempts ?? "-"),
+      step.seconds.toFixed(1),
+      String(step.usage?.inputTokens ?? "-"),
+      String(step.usage?.outputTokens ?? "-"),
+    ].join(" | ");
+  const counts = approach?.result;
+  const drafted = draft?.result;
+  return [
+    ...(approach === null
+      ? []
+      : [
+          row(
+            "approach",
+            approach,
+            counts
+              ? `${String(counts.recommendations.length)} recommendations, ${String(counts.conflicts.length)} conflicts, ${String(counts.missingInfo.length)} questions`
+              : "-",
+          ),
+        ]),
+    ...(draft === null
+      ? []
+      : [
+          row(
+            "draft",
+            draft,
+            drafted
+              ? `${String(bulletCount(drafted.draft))} bullets, ${String(drafted.warnings.length)} warnings`
+              : "-",
+          ),
+        ]),
+  ];
+}
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    persona: { type: "string", multiple: true },
+    job: { type: "string" },
+    guideline: { type: "string", multiple: true, default: [] },
+    only: { type: "string" },
+    mode: { type: "string" },
+    "reasoning-effort": { type: "string" },
+    "max-tokens": { type: "string" },
+  },
+});
+
+function settingsOverrides(): Partial<ModelSettings> {
   const mode = parseMode(values.mode);
   const reasoningEffort = REASONING_EFFORTS.find(
     (effort) => effort === values["reasoning-effort"],
@@ -279,17 +390,27 @@ async function main() {
       `--reasoning-effort must be one of ${REASONING_EFFORTS.join(", ")}`,
     );
   }
-  const maxOutputTokens = Number(values["max-tokens"]);
-  const overrides: Partial<ModelSettings> = {
+  return {
     ...(mode === undefined ? {} : { mode }),
     ...(reasoningEffort === undefined ? {} : { reasoningEffort }),
-    ...(values["max-tokens"] === undefined ? {} : { maxOutputTokens }),
+    ...(values["max-tokens"] === undefined
+      ? {}
+      : { maxOutputTokens: Number(values["max-tokens"]) }),
   };
-  const temperature =
-    values.temperature === undefined ? undefined : Number(values.temperature);
-  if (temperature !== undefined && !Number.isFinite(temperature)) {
-    throw new Error("--temperature must be a number");
+}
+
+async function main() {
+  const candidates = parseCandidates(positionals);
+  if (candidates.length === 0) {
+    console.log(
+      "Usage: npm run evaluate -- <provider:model>... [--persona <name>]",
+    );
+    return;
   }
+  if (!["approach", "draft", undefined].includes(values.only)) {
+    throw new Error("--only must be approach or draft");
+  }
+  const overrides = settingsOverrides();
   const personas = (values.persona ?? [...FIXTURE_PERSONAS]).map((persona) => {
     if (!isPersona(persona)) {
       throw new Error(
@@ -298,10 +419,21 @@ async function main() {
     }
     return persona;
   });
-  const pauseMs = Number(values.pause) * 1000;
+  const guidelines: Guideline[] = [
+    ...fixtureGuidance().guidelines,
+    ...values.guideline.map((text): Guideline => ({
+      id: newId("gl"),
+      text,
+      category: "other",
+      origin: "user",
+      enabled: true,
+    })),
+  ];
+  const jobDescription =
+    values.job === undefined ? undefined : await readFile(values.job, "utf8");
 
   const runId = new Date().toISOString().replaceAll(/[:.]/g, "-");
-  const outDir = join(import.meta.dirname, "..", "spike-output", runId);
+  const outDir = join(import.meta.dirname, "..", "eval-output", runId);
   await mkdir(outDir, { recursive: true });
   for (const persona of personas) {
     const { profile, drafts } = fixtureWorkspace(persona);
@@ -309,58 +441,60 @@ async function main() {
     if (handwritten !== undefined) {
       await writeFile(
         join(outDir, `${persona}.handwritten.md`),
-        `${renderDraft(handwritten, profile)}\n`,
+        `${cvToMarkdown(mergeCv(handwritten, profile))}\n`,
       );
     }
   }
 
-  const runs: Run[] = [];
-  let first = true;
-  for (const candidate of candidates) {
-    const apiKey = keyFor(candidate.provider);
-    if (apiKey === undefined) {
-      console.log(
-        `${candidate.provider} ${candidate.model}: skipped, no ${KEY_VARIABLES[candidate.provider]} in .env`,
-      );
-      continue;
-    }
-    const settings = {
-      ...modelSettings(candidate.provider, candidate.model),
-      ...overrides,
-    };
-    for (const persona of personas) {
-      // free tiers allow only a few requests and tokens a minute
-      if (!first) await sleep(pauseMs);
-      first = false;
-      const run = await runOne(
-        persona,
-        candidate,
-        apiKey,
-        settings,
-        temperature,
-      );
-      runs.push(run);
-      const name = fileName(run);
-      await writeFile(
-        join(outDir, `${name}.json`),
-        `${JSON.stringify(run, null, 2)}\n`,
-      );
-      await writeFile(
-        join(outDir, `${name}.md`),
-        `${renderRun(run, fixtureWorkspace(persona).profile)}\n`,
-      );
-      console.log(summaryRow(run));
-    }
-  }
+  // quotas are per model, so models don't slow each other down
+  const runs = await Promise.all(
+    candidates.map(async (candidate) => {
+      const { provider, model } = candidate;
+      const apiKey = keyFor(provider);
+      if (apiKey === undefined) {
+        console.log(
+          `${provider} ${model}: skipped, no ${KEY_VARIABLES[provider]} in .env`,
+        );
+        return [];
+      }
+      const settings = { ...modelSettings(provider, model), ...overrides };
+      const runPersona = async (persona: FixturePersona) => {
+        const run = await evaluate(
+          persona,
+          candidate,
+          apiKey,
+          settings,
+          jobDescription,
+          guidelines,
+        );
+        const name = `${persona}.${provider}.${model.replaceAll(/[^\w.-]+/g, "-")}`;
+        await writeFile(
+          join(outDir, `${name}.json`),
+          `${JSON.stringify(run, null, 2)}\n`,
+        );
+        await writeFile(
+          join(outDir, `${name}.md`),
+          `${renderRun(run, guidelines)}\n`,
+        );
+        for (const row of summaryRows(run)) console.log(row);
+        return run;
+      };
+      if (provider !== "groq") return Promise.all(personas.map(runPersona));
+      // Groq's free tokens per minute fit one persona at a time
+      const done: Run[] = [];
+      for (const persona of personas) done.push(await runPersona(persona));
+      return done;
+    }),
+  );
 
   const summary = [
-    `# Spike ${runId}`,
+    `# Evaluation ${runId}`,
     "",
-    `Prompt ${GENERATE_PROMPT_VERSION}`,
+    `Prompts ${PROPOSE_APPROACH_PROMPT_VERSION} and ${GENERATE_PROMPT_VERSION}${values.job === undefined ? "" : `, with the job ad ${values.job}`}`,
     "",
-    "Persona | Model | Mode | Result | Attempts | Warnings | Bullets | Seconds | Tokens in | Tokens out",
-    "--- | --- | --- | --- | --- | --- | --- | --- | --- | ---",
-    ...runs.map(summaryRow),
+    "Persona | Model | Step | Result | What | Attempts | Seconds | Tokens in | Tokens out",
+    "--- | --- | --- | --- | --- | --- | --- | --- | ---",
+    ...runs.flat().flatMap(summaryRows),
   ].join("\n");
   await writeFile(join(outDir, "summary.md"), `${summary}\n`);
   console.log(`\nSaved to ${outDir}`);

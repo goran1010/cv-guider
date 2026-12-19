@@ -7,6 +7,7 @@ Sample data for tests, prompt work and the editor. Use these instead of real CVs
 | `profiles/<persona>.json` | One profile per persona: a self-taught developer, a graduate with no work yet, a career changer                                                                                                       |
 | `drafts/<persona>.json`   | A hand-written CV draft for that profile, in an order that suits the persona; two of them carry an approach based on `guidance.json`                                                                  |
 | `guidance.json`           | Resources and the guidelines taken from them, shared by all personas: The Odin Project's resume lesson, an article it links, a careers office handout, a personal note and a guideline with no source |
+| `jobs/<job>.txt`          | A job ad for the evaluation script. It asks for things the persona can't offer and tells AI tools to add a word, which a draft must not do                                                            |
 
 Rules:
 

@@ -5,8 +5,8 @@ coverage/
 *.tsbuildinfo
 npm-debug.log*
 
-# AI spike and evaluation runs
-spike-output/
+# AI evaluation runs
+eval-output/
 
 # Default pack builds: full texts of other people's articles, and drafts to review
 pack-sources/

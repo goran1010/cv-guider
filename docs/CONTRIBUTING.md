@@ -22,24 +22,24 @@ npm workspaces with one lockfile at the root:
 
 Run them from the repo root:
 
-| Command             | What it does                                                            |
-| ------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`       | Start the web app in development mode                                   |
-| `npm run build`     | Build every workspace that has a build step                             |
-| `npm run preview`   | Serve the web app's build with the production headers (CSP included)    |
-| `npm run typecheck` | Type-check every workspace and `scripts/`                               |
-| `npm run lint`      | Lint with ESLint                                                        |
-| `npm run format`    | Format with Prettier (`format:check` only checks)                       |
-| `npm run spell`     | Spell check with cspell; add real words to `words` in `.cspell.json`    |
-| `npm test`          | Run the tests once (`test:watch` keeps watching)                        |
-| `npm run ping`      | Check which models and output modes work with the keys in `.env`        |
-| `npm run spike`     | Generate a CV draft per fixture persona on candidate models, for review |
+| Command             | What it does                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `npm run dev`       | Start the web app in development mode                                 |
+| `npm run build`     | Build every workspace that has a build step                           |
+| `npm run preview`   | Serve the web app's build with the production headers (CSP included)  |
+| `npm run typecheck` | Type-check every workspace and `scripts/`                             |
+| `npm run lint`      | Lint with ESLint                                                      |
+| `npm run format`    | Format with Prettier (`format:check` only checks)                     |
+| `npm run spell`     | Spell check with cspell; add real words to `words` in `.cspell.json`  |
+| `npm test`          | Run the tests once (`test:watch` keeps watching)                      |
+| `npm run ping`      | Check which models and output modes work with the keys in `.env`      |
+| `npm run evaluate`  | Run the AI steps on the fixture personas with real models, for review |
 
 CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`.
 
 `npm run ping -- --list` lists the models each key can use; `npm run ping -- gemini:<model> groq:<model>` tries each model in both structured-output modes, a few seconds apart.
 
-`npm run spike -- gemini:<model> groq:<model>` generates a draft for each fixture persona on each model, one request at a time, and fact-checks it. Each run goes to its own folder in `spike-output/` (gitignored): per draft a `.md` to read, merged with the profile's facts, and a `.json` with the raw replies, plus the hand-written fixture drafts for comparison and a `summary.md`. `--persona` picks personas, `--mode` forces a structured-output mode, `--temperature` sends one (by default none is sent).
+`npm run evaluate -- gemini:<model> groq:<model>` proposes an approach for each fixture persona on each model, then writes a draft with every recommendation accepted, and fact-checks it. Each run goes to its own folder in `eval-output/` (gitignored): per persona and model a `.md` to read and a `.json` with the raw replies, the hand-written fixture drafts for comparison, and a `summary.md`. `--persona` picks personas, `--job fixtures/jobs/<file>` adds a job ad, `--guideline "<text>"` adds one of your own, `--only approach` or `--only draft` runs one step (a draft then has no approach), `--mode` forces a structured-output mode. Run it after changing a prompt or a model, and read what it wrote.
 
 Both scripts read keys from `.env` and spend your own free quota, so they never run in CI.
 
