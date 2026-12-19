@@ -3,13 +3,65 @@ import {
   proposeApproach,
   type CvApproach,
   type CvDraft,
+  type Recommendation,
 } from "@cv-guider/core";
 import { AiRun } from "../../ai/AiRun.tsx";
 import type { Update } from "../../fields/update.ts";
+import { Button } from "../../ui/Button.tsx";
 import { Section } from "../../ui/Section.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { RecommendationItem } from "./RecommendationItem.tsx";
 import { useAiInputProblems } from "./use-ai-input-problems.ts";
+
+interface RecommendationsProps {
+  recommendations: readonly Recommendation[];
+  // changes the ones it's given for, and leaves the rest alone
+  decide: (
+    which: (recommendation: Recommendation) => boolean,
+    recipe: (recommendation: Recommendation) => Recommendation,
+  ) => void;
+}
+
+function Recommendations({ recommendations, decide }: RecommendationsProps) {
+  const pending = recommendations.filter(
+    ({ decision }) => decision === "pending",
+  ).length;
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-sm">
+          Accept what you agree with. Only that counts when the AI writes the
+          CV.
+        </p>
+        {pending > 0 && (
+          <Button
+            onClick={() => {
+              decide(
+                ({ decision }) => decision === "pending",
+                (current) => ({ ...current, decision: "accepted" }),
+              );
+            }}
+          >
+            {pending === recommendations.length
+              ? "Accept all"
+              : "Accept the rest"}
+          </Button>
+        )}
+      </div>
+      <ol className="divide-y divide-stone-100">
+        {recommendations.map((recommendation) => (
+          <RecommendationItem
+            key={recommendation.id}
+            recommendation={recommendation}
+            update={(recipe) => {
+              decide(({ id }) => id === recommendation.id, recipe);
+            }}
+          />
+        ))}
+      </ol>
+    </>
+  );
+}
 
 interface ApproachPanelProps {
   draft: CvDraft;
@@ -36,18 +88,28 @@ export function ApproachPanel({
           the guidelines that are on, and it changes nothing by itself.
         </p>
       ) : (
-        <ol className="divide-y divide-stone-100">
-          {approach.recommendations.map((recommendation) => (
-            <RecommendationItem
-              key={recommendation.id}
-              recommendation={recommendation}
-            />
-          ))}
-        </ol>
+        <Recommendations
+          recommendations={approach.recommendations}
+          decide={(which, recipe) => {
+            updateDraft((current) =>
+              current.approach
+                ? {
+                    ...current,
+                    approach: {
+                      ...current.approach,
+                      recommendations: current.approach.recommendations.map(
+                        (entry) => (which(entry) ? recipe(entry) : entry),
+                      ),
+                    },
+                  }
+                : current,
+            );
+          }}
+        />
       )}
       <AiRun
         label={approach ? "Propose another approach" : "Propose an approach"}
-        confirmLabel={approach && "Replace this approach"}
+        confirmLabel={approach && "Replace this approach and your decisions"}
         problems={problems}
         warning={({ provider }) => inputIssue(provider, input)?.message}
         work={async (client, signal) =>

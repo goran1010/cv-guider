@@ -92,7 +92,12 @@ function renderPanel(change: (workspace: Workspace) => void = () => undefined) {
       </AiSettingsStoreContext>
     </WorkspaceStoreContext>,
   );
-  return { approach: () => workspaceOf(store).drafts[0]?.approach, store };
+  const approach = () => workspaceOf(store).drafts[0]?.approach;
+  return {
+    approach,
+    decisions: () =>
+      approach()?.recommendations.map(({ decision }) => decision),
+  };
 }
 
 const press = (name: string) =>
@@ -151,6 +156,106 @@ describe("ApproachPanel", () => {
     ).toBeInTheDocument();
   });
 
+  describe("deciding", () => {
+    // the fixture's approach, with everything still open
+    const renderUndecided = () =>
+      renderPanel(({ drafts }) => {
+        const approach = fixtureWorkspace("self-taught-developer").drafts[0]
+          ?.approach;
+        if (!drafts[0] || !approach) throw new Error("Not in the fixture");
+        for (const entry of approach.recommendations) {
+          entry.decision = "pending";
+        }
+        drafts[0].approach = approach;
+      });
+    const OPENING =
+      "Open with Note Weaver and the open source work, then the agency job";
+    const LEAVE_OUT = "Leave out Pocket Ledger, the smallest project";
+
+    it("accepts, rejects and takes it back", async () => {
+      const { decisions } = renderUndecided();
+
+      await press(`Accept: ${OPENING}`);
+      await press(`Reject: ${LEAVE_OUT}`);
+      expect(decisions()).toEqual([
+        "accepted",
+        "pending",
+        "pending",
+        "rejected",
+      ]);
+      expect(
+        screen.getByRole("button", { name: `Accept: ${OPENING}` }),
+      ).toHaveAttribute("aria-pressed", "true");
+
+      await press(`Accept: ${LEAVE_OUT}`);
+      await press(`Accept: ${OPENING}`);
+      expect(decisions()).toEqual([
+        "pending",
+        "pending",
+        "pending",
+        "accepted",
+      ]);
+    });
+
+    it("accepts all, or all that's still open", async () => {
+      const { decisions } = renderUndecided();
+      expect(
+        screen.getByRole("button", { name: "Accept all" }),
+      ).toBeInTheDocument();
+
+      await press(`Reject: ${LEAVE_OUT}`);
+      await press("Accept the rest");
+
+      expect(decisions()).toEqual([
+        "accepted",
+        "accepted",
+        "accepted",
+        "rejected",
+      ]);
+      expect(
+        screen.queryByRole("button", { name: /^Accept (all|the rest)$/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("rewords a recommendation, which accepts it", async () => {
+      const { approach } = renderUndecided();
+
+      await press(`Edit: ${LEAVE_OUT}`);
+      const field = screen.getByRole("textbox", { name: "Recommendation" });
+      await userEvent.clear(field);
+      await press("Save and accept");
+      expect(field).toHaveAccessibleDescription(/Write something/);
+      await userEvent.type(field, "Keep Pocket Ledger to one line");
+      await press("Save and accept");
+
+      expect(
+        screen.getByText("Keep Pocket Ledger to one line"),
+      ).toBeInTheDocument();
+      expect(approach()?.recommendations[3]).toMatchObject({
+        text: LEAVE_OUT,
+        userEdit: "Keep Pocket Ledger to one line",
+        decision: "accepted",
+      });
+    });
+
+    it("goes back to the AI's wording", async () => {
+      const { approach } = renderUndecided();
+      await press(`Edit: ${LEAVE_OUT}`);
+      await userEvent.type(
+        screen.getByRole("textbox", { name: "Recommendation" }),
+        " of mine",
+      );
+      await press("Save and accept");
+
+      await press(`Edit: ${LEAVE_OUT} of mine`);
+      await press("Use the AI's wording");
+      await press("Save and accept");
+
+      expect(approach()?.recommendations[3]).not.toHaveProperty("userEdit");
+      expect(screen.getByText(LEAVE_OUT)).toBeInTheDocument();
+    });
+  });
+
   it("asks before it replaces an approach", async () => {
     const { approach } = renderPanel();
     await press("Propose an approach");
@@ -161,7 +266,7 @@ describe("ApproachPanel", () => {
 
     await press("Propose another approach");
     expect(fetchMock).toHaveBeenCalledOnce();
-    await press("Replace this approach");
+    await press("Replace this approach and your decisions");
 
     expect(approach()?.recommendations).toMatchObject([{ text: "Start over" }]);
   });
