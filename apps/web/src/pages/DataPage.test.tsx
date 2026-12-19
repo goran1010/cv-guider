@@ -114,17 +114,28 @@ describe("DataPage", () => {
   it("deletes all data only after confirmation", async () => {
     const storage = memoryStorage();
     storage.setItem(STORAGE_KEY, JSON.stringify(fixtureWorkspace("graduate")));
-    renderApp({ path: "/data", store: createWorkspaceStore(storage) });
+    const { aiSettingsStore } = renderApp({
+      path: "/data",
+      store: createWorkspaceStore(storage),
+    });
+    aiSettingsStore.save({
+      provider: "groq",
+      apiKey: "gsk_test",
+      model: "openai/gpt-oss-120b",
+      remember: true,
+    });
 
     await userEvent.click(
       screen.getByRole("button", { name: "Delete all my data" }),
     );
     expect(storage.getItem(STORAGE_KEY)).not.toBeNull();
+    expect(aiSettingsStore.getState()).not.toBeNull();
     await userEvent.click(
       screen.getByRole("button", { name: "Yes, delete all my data" }),
     );
 
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    expect(aiSettingsStore.getState()).toBeNull();
     expect(
       screen.getByText(/^Profile of no name yet, 0 CVs/),
     ).toBeInTheDocument();

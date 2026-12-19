@@ -14,6 +14,7 @@ import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { Section } from "../ui/Section.tsx";
+import { useAiSettingsStore } from "../ai/hooks.ts";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
 
 const SAMPLES: { persona: FixturePersona; label: string }[] = [
@@ -79,6 +80,7 @@ async function readBackup(file: File): Promise<Restore> {
 
 export function DataPage() {
   const store = useWorkspaceStore();
+  const aiSettingsStore = useAiSettingsStore();
   const workspace = useWorkspace();
   const [restore, setRestore] = useState<Restore>({ step: "idle" });
   const [sampleFailed, setSampleFailed] = useState(false);
@@ -106,8 +108,8 @@ export function DataPage() {
 
       <Section title="Back up">
         <p>
-          A backup is one file with your profile, CVs and guidance. Keep it
-          somewhere safe, or restore it in another browser.
+          A backup is one file with your profile, CVs and guidance, but not your
+          AI key. Keep it somewhere safe, or restore it in another browser.
         </p>
         <p className="text-sm text-stone-500">{summarize(workspace)}</p>
         <Button
@@ -211,14 +213,16 @@ export function DataPage() {
 
       <Section title="Delete everything">
         <p>
-          Removes your profile, CVs and guidance from this browser. Download a
-          backup first if you may want them back.
+          Removes your profile, CVs, guidance and AI key from this browser.
+          Download a backup first if you may want them back. The key isn't in
+          it.
         </p>
         <ConfirmButton
           variant="danger"
           confirmLabel="Yes, delete all my data"
           onConfirm={() => {
             store.reset();
+            aiSettingsStore.forget();
             setRestore({ step: "idle" });
           }}
         >
