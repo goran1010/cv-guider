@@ -11,6 +11,7 @@ interface ConfirmButtonProps {
   // a second way to go through with it
   alternative?: { label: string; onConfirm: () => void } | undefined;
   variant?: ButtonVariant;
+  disabled?: boolean;
   "aria-label"?: string;
 }
 
@@ -22,6 +23,7 @@ export function ConfirmButton({
   note,
   alternative,
   variant = "secondary",
+  disabled = false,
   "aria-label": ariaLabel,
 }: ConfirmButtonProps) {
   const [confirming, setConfirming] = useState(false);
@@ -30,6 +32,7 @@ export function ConfirmButton({
     return (
       <Button
         variant={variant}
+        disabled={disabled}
         aria-label={ariaLabel}
         onClick={() => {
           setConfirming(true);

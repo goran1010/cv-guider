@@ -54,11 +54,18 @@ function Running({
 interface FailedProps {
   settings: AiSettings;
   error: unknown;
+  disabled: boolean;
   onTryAgain: () => void;
   onOtherModel: (model: string) => void;
 }
 
-function Failed({ settings, error, onTryAgain, onOtherModel }: FailedProps) {
+function Failed({
+  settings,
+  error,
+  disabled,
+  onTryAgain,
+  onOtherModel,
+}: FailedProps) {
   const next = nextSteps(error);
   const other = otherModel(settings);
   return (
@@ -66,12 +73,13 @@ function Failed({ settings, error, onTryAgain, onOtherModel }: FailedProps) {
       <Notice tone="warning">{errorMessage(error, settings)}</Notice>
       <div className="flex flex-wrap gap-2">
         {next.tryAgain && (
-          <Button variant="primary" onClick={onTryAgain}>
+          <Button variant="primary" disabled={disabled} onClick={onTryAgain}>
             Try again
           </Button>
         )}
         {next.otherModel && (
           <Button
+            disabled={disabled}
             onClick={() => {
               onOtherModel(other);
             }}
@@ -126,6 +134,8 @@ interface Confirm {
 
 interface AiRunProps<Result> {
   label: string;
+  // while what it needs isn't filled in
+  disabled?: boolean;
   // set when running it replaces something
   confirm?: Confirm | undefined;
   // what stands in the way of running it
@@ -140,6 +150,7 @@ interface AiRunProps<Result> {
 // what went wrong
 export function AiRun<Result>({
   label,
+  disabled = false,
   confirm,
   problems = [],
   warning,
@@ -189,6 +200,7 @@ export function AiRun<Result>({
       <Failed
         settings={status.settings}
         error={status.error}
+        disabled={disabled}
         onTryAgain={() => {
           start(alternative);
         }}
@@ -207,6 +219,7 @@ export function AiRun<Result>({
       {confirm === undefined ? (
         <Button
           variant="primary"
+          disabled={disabled}
           onClick={() => {
             start(false);
           }}
@@ -216,6 +229,7 @@ export function AiRun<Result>({
       ) : (
         <ConfirmButton
           confirmLabel={confirm.label}
+          disabled={disabled}
           note={confirm.note}
           onConfirm={() => {
             start(false);

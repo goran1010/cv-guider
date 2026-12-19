@@ -227,6 +227,7 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
                 <li key={sectionKey(draft.sections, sectionIndex)}>
                   <SectionCard
                     draft={draft}
+                    draftIndex={index}
                     index={sectionIndex}
                     updateDraft={updateDraft}
                     profile={profile}

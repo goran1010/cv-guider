@@ -17,6 +17,7 @@ import { StringListField } from "../../fields/StringListField.tsx";
 import type { Update } from "../../fields/update.ts";
 import type { IssuePath } from "../../workspace/hooks.ts";
 import { PickList, type PickOption } from "./PickList.tsx";
+import { sameTexts } from "./section-entries.ts";
 
 type SkillsSection = Extract<DraftSection, { kind: "skills" }>;
 type LanguagesSection = Extract<DraftSection, { kind: "languages" }>;
@@ -53,10 +54,6 @@ function EmptyText({ kind, any }: { kind: DraftSectionKind; any: boolean }) {
       .
     </>
   );
-}
-
-function sameTexts(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((text, index) => text === b[index]);
 }
 
 function plural(count: number, one: string, many: string): string {
