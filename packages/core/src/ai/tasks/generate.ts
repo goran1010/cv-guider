@@ -3,9 +3,9 @@ import type { CvDraft } from "../../schemas/draft.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
 import type { Profile } from "../../schemas/profile.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
+import { generateSchemaFor } from "../known-ids.ts";
 import { fromGenerateWire, type DraftBase } from "../map.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
-import { generateWireSchema } from "../wire.ts";
 import {
   dataBlock,
   guidelinesBlock,
@@ -62,7 +62,7 @@ export async function generate(
     task: "generate",
     system: GENERATE_SYSTEM_PROMPT,
     user: generateUserMessage(input),
-    schema: generateWireSchema,
+    schema: generateSchemaFor(input.profile),
     ...(temperature === undefined ? {} : { temperature }),
     ...(signal === undefined ? {} : { signal }),
   });

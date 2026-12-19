@@ -11,7 +11,7 @@ import {
 import { mockLlmClient } from "../../testing/mock-llm-client.ts";
 import { itemAt } from "../../testing/samples.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
-import { generateWireSchema, type GenerateWire } from "../wire.ts";
+import type { GenerateWire } from "../wire.ts";
 import {
   generate,
   generateUserMessage,
@@ -76,7 +76,6 @@ describe("generate", () => {
 
     const request = itemAt(client.requests);
     expect(request.task).toBe("generate");
-    expect(request.schema).toBe(generateWireSchema);
     expect(request.system).toBe(GENERATE_SYSTEM_PROMPT);
     expect(request.user).toBe(generateUserMessage(input));
     expect("temperature" in request).toBe(false);
@@ -107,6 +106,18 @@ describe("generate", () => {
       expect(result.attempts).toBe(1);
     },
   );
+
+  it("doesn't take a draft with a made-up item", async () => {
+    const input = inputFor("graduate");
+    const wire = wireFromDraft(input.draft);
+    itemAt(itemAt(wire.sections).items).profileItemId = "edu_zz000001";
+    const client = mockLlmClient({ generate: () => wire });
+
+    await expect(generate(client, input)).rejects.toMatchObject({
+      kind: "invalid-output",
+      detail: expect.stringContaining("edu_zz000001") as string,
+    });
+  });
 
   it("fact-checks the reply", async () => {
     const input = inputFor("career-changer");

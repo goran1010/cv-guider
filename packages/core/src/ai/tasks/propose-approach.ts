@@ -3,9 +3,9 @@ import type { Guideline } from "../../schemas/guideline.ts";
 import type { CvPreferences } from "../../schemas/preferences.ts";
 import type { Profile } from "../../schemas/profile.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
+import { proposeApproachSchemaFor } from "../known-ids.ts";
 import { fromProposeApproachWire } from "../map.ts";
 import { PROPOSE_APPROACH_SYSTEM_PROMPT } from "../prompts/propose-approach.ts";
-import { proposeApproachWireSchema } from "../wire.ts";
 import { guidelinesBlock, preferencesBlock, profileBlock } from "./blocks.ts";
 
 export interface ProposeApproachInput {
@@ -48,7 +48,7 @@ export async function proposeApproach(
     task: "proposeApproach",
     system: PROPOSE_APPROACH_SYSTEM_PROMPT,
     user: proposeApproachUserMessage(input),
-    schema: proposeApproachWireSchema,
+    schema: proposeApproachSchemaFor(input),
     ...(signal === undefined ? {} : { signal }),
   });
   return { approach: fromProposeApproachWire(data, now), usage, attempts };

@@ -91,6 +91,20 @@ describe("proposeApproach", () => {
   });
 });
 
+describe("a made-up guideline ID", () => {
+  it("isn't taken", async () => {
+    const input = inputFor("graduate");
+    const reply = replyFor(input);
+    itemAt(reply.recommendations).basis.guidelineIds = ["gl_zz000001"];
+    const client = mockLlmClient({ proposeApproach: () => reply });
+
+    await expect(proposeApproach(client, input)).rejects.toMatchObject({
+      kind: "invalid-output",
+      detail: expect.stringContaining("gl_zz000001") as string,
+    });
+  });
+});
+
 describe("proposeApproachUserMessage", () => {
   it.each(FIXTURE_PERSONAS)(
     "keeps the contact details and other basics of %s out",
