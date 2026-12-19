@@ -55,13 +55,10 @@ function Content() {
 export function AppLayout() {
   // a CV's editor shares its page with the PDF preview
   const isCv = useMatch("/cvs/:draftId") !== null;
-  const width = isCv ? "max-w-[100rem]" : "max-w-4xl";
   return (
     <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
-        <div
-          className={`mx-auto flex ${width} flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3`}
-        >
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-semibold">
             <img src="/favicon.svg" alt="" className="size-6" />
             CVGuider
@@ -79,11 +76,13 @@ export function AppLayout() {
           </nav>
         </div>
       </header>
-      <main className={`mx-auto w-full ${width} flex-1 px-4 py-8`}>
+      <main
+        className={`mx-auto w-full flex-1 px-4 py-8 ${isCv ? "max-w-[100rem]" : "max-w-4xl"}`}
+      >
         <Content />
       </main>
       <footer className="border-t border-stone-200 text-sm text-stone-500">
-        <div className={`mx-auto ${width} px-4 py-4`}>
+        <div className="mx-auto max-w-4xl px-4 py-4">
           Open source under AGPL-3.0, on{" "}
           <a
             className="underline hover:text-stone-800"

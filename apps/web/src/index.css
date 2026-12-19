@@ -9,6 +9,11 @@
 }
 
 @layer base {
+  /* keeps centred content in place between pages with and without a scrollbar */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent-700;
   }
