@@ -37,6 +37,9 @@ export interface LlmClientOptions {
   settings?: Partial<ModelSettings>;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  // how long one call may wait, in all, for a rate limit to pass; by default it doesn't
+  maxWaitSeconds?: number;
+  onWait?: (seconds: number) => void;
 }
 
 // thinking models can take a while on a long draft
@@ -114,6 +117,20 @@ function retryAfterSeconds(
     : undefined;
 }
 
+function sleep(seconds: number, signal: AbortSignal | undefined) {
+  return new Promise<void>((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal?.reason as Error);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", stop);
+      resolve();
+    }, seconds * 1000);
+    signal?.addEventListener("abort", stop, { once: true });
+  });
+}
+
 function waitInWords(seconds: number): string {
   if (seconds < 120) return `${String(seconds)} seconds`;
   const minutes = Math.ceil(seconds / 60);
@@ -167,6 +184,8 @@ export function createLlmClient({
   fetch: fetchFn = (input, init) => fetch(input, init),
   settings: settingsOverride = {},
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  maxWaitSeconds = 0,
+  onWait,
 }: LlmClientOptions): LlmClient {
   const { name, baseUrl } = PROVIDERS[provider];
   const { mode, reasoningEffort, maxOutputTokens } = {
@@ -301,6 +320,26 @@ export function createLlmClient({
     };
   }
 
+  async function postWhenAllowed(
+    body: object,
+    signal: AbortSignal | undefined,
+  ): Promise<Reply> {
+    for (let left = maxWaitSeconds; ;) {
+      try {
+        return await post(body, signal);
+      } catch (error) {
+        const seconds =
+          error instanceof LlmError && error.kind === "rate-limit"
+            ? error.retryAfterSeconds
+            : undefined;
+        if (seconds === undefined || seconds > left) throw error;
+        left -= seconds;
+        onWait?.(seconds);
+        await sleep(seconds, signal);
+      }
+    }
+  }
+
   return {
     async completeJson<T>({
       task,
@@ -342,7 +381,7 @@ export function createLlmClient({
       const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
       let problem = "";
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        const reply = await post({ ...request, messages }, signal);
+        const reply = await postWhenAllowed({ ...request, messages }, signal);
         if (reply.ok) {
           usage.inputTokens += reply.usage.inputTokens;
           usage.outputTokens += reply.usage.outputTokens;

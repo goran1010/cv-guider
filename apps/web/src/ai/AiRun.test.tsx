@@ -1,5 +1,5 @@
 import { PROVIDERS, checkKey, type AiSettings } from "@cv-guider/core";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -177,19 +177,85 @@ describe("AiRun", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("says what went wrong, and can be run again", async () => {
+  describe("when it fails", () => {
+    const failWith = (status: number, headers: HeadersInit = {}) => {
+      fetchMock.mockResolvedValueOnce(new Response("{}", { status, headers }));
+    };
+
+    it("can be tried again without asking first", async () => {
+      failWith(503);
+      const { onDone } = renderRun({ confirmLabel: "Replace the old thought" });
+
+      await press("Think");
+      await press("Replace the old thought");
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Groq had a problem on its side (503)",
+      );
+      await press("Try again");
+
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    it("can switch to the other model, which stays chosen", async () => {
+      failWith(429, { "retry-after": "40000" });
+      const { onDone, store } = renderRun();
+
+      await press("Think");
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Try again in about 11 hours.",
+      );
+      await press(`Switch to ${PROVIDERS.groq.fallbackModel}`);
+
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(store.getState()?.model).toBe(PROVIDERS.groq.fallbackModel);
+      expect(fetchMock.mock.calls[1]?.[1]?.body).toContain(
+        PROVIDERS.groq.fallbackModel,
+      );
+    });
+
+    it("offers the default model to somebody on another one", async () => {
+      failWith(503);
+      renderRun({ settings: { ...SETTINGS, model: "my-own-choice" } });
+
+      await press("Think");
+
+      expect(
+        screen.getByRole("button", {
+          name: `Switch to ${PROVIDERS.groq.defaultModel}`,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it("leads to the settings when the key is refused", async () => {
+      failWith(401);
+      renderRun();
+
+      await press("Think");
+
+      expect(
+        screen.getByRole("link", { name: "Check your AI settings" }),
+      ).toHaveAttribute("href", "/ai");
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+  });
+
+  it("waits out a short rate limit by itself", async () => {
     fetchMock.mockResolvedValueOnce(
-      new Response("{}", { status: 429, headers: { "retry-after": "17" } }),
+      new Response("{}", { status: 429, headers: { "retry-after": "1" } }),
     );
     const { onDone } = renderRun();
 
     await press("Think");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Try again in 17 seconds",
+      "This carries on by itself",
     );
 
-    await press("Think");
-    expect(onDone).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(onDone).toHaveBeenCalledOnce();
+      },
+      { timeout: 3_000 },
+    );
   });
 });

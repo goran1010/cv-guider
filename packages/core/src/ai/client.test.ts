@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as z from "zod";
 import { textSchema } from "../schemas/common.ts";
 import { createLlmClient, type LlmClientOptions } from "./client.ts";
@@ -416,6 +416,69 @@ describe("completeJson errors", () => {
 
     await expect(promise).rejects.toBeInstanceOf(LlmError);
     await expect(promise).rejects.toMatchObject(expected);
+  });
+
+  describe("when a rate limit passes soon", () => {
+    const limited = (seconds: number) =>
+      jsonResponse(
+        { error: { message: "Rate limit reached" } },
+        { status: 429, headers: { "Retry-After": String(seconds) } },
+      );
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("waits and carries on, if it may", async () => {
+      const { fetch, sent } = stubFetch(limited(20), completion(VALID));
+      const onWait = vi.fn();
+      const promise = client(fetch, {
+        maxWaitSeconds: 60,
+        onWait,
+      }).completeJson(request);
+
+      await vi.advanceTimersByTimeAsync(19_000);
+      expect(onWait).toHaveBeenCalledExactlyOnceWith(20);
+      expect(sent).toHaveLength(1);
+
+      await vi.advanceTimersByTimeAsync(1_000);
+      await expect(promise).resolves.toMatchObject({ attempts: 1 });
+      expect(sent).toHaveLength(2);
+    });
+
+    it("gives up when the waits add up to too much", async () => {
+      const { fetch, sent } = stubFetch(limited(40), limited(40));
+      const promise = client(fetch, { maxWaitSeconds: 60 }).completeJson(
+        request,
+      );
+      const failed = expect(promise).rejects.toMatchObject({
+        kind: "rate-limit",
+        retryAfterSeconds: 40,
+      });
+
+      await vi.advanceTimersByTimeAsync(40_000);
+      await failed;
+      expect(sent).toHaveLength(2);
+    });
+
+    it("stops waiting when it's cancelled", async () => {
+      const { fetch, sent } = stubFetch(limited(20), completion(VALID));
+      const controller = new AbortController();
+      const promise = client(fetch, { maxWaitSeconds: 60 }).completeJson({
+        ...request,
+        signal: controller.signal,
+      });
+      const failed = expect(promise).rejects.toThrow("Not needed");
+
+      await vi.advanceTimersByTimeAsync(5_000);
+      controller.abort(new Error("Not needed"));
+      await failed;
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(sent).toHaveLength(1);
+    });
   });
 
   it("keeps the key out of error messages and details", async () => {
