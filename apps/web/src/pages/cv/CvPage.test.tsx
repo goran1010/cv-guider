@@ -102,6 +102,50 @@ describe("CvPage", () => {
     expect(firstJob()).toHaveAttribute("aria-expanded", "false");
   });
 
+  describe("checking the texts", () => {
+    it("marks a number the profile doesn't have, until it's fixed", async () => {
+      openCv({ view: "Plain text" });
+      await userEvent.click(
+        screen.getByRole("button", { name: /^Frontend developer, Maple/ }),
+      );
+      expect(screen.queryByText(/to check/)).not.toBeInTheDocument();
+      const bullet = screen.getByRole("textbox", { name: "Bullet 1" });
+      const original = (bullet as HTMLTextAreaElement).value;
+
+      await userEvent.clear(bullet);
+      await userEvent.type(bullet, "Significantly sped up 75 sites");
+
+      expect(bullet).toHaveAccessibleDescription(
+        /The number 75 doesn't appear in this item.*"significantly" isn't in your profile/,
+      );
+      expect(bullet).toBeValid();
+      expect(screen.getByText("2 to check")).toBeInTheDocument();
+      expect(
+        screen.getByText(/^2 things to check before you send it/),
+      ).toBeInTheDocument();
+
+      await userEvent.clear(bullet);
+      await userEvent.type(bullet, original);
+
+      expect(bullet).not.toHaveAccessibleDescription();
+      expect(screen.queryByText(/to check/)).not.toBeInTheDocument();
+    });
+
+    it("says where a number in the summary comes from", async () => {
+      openCv({ view: "Plain text" });
+      const summary = screen.getByLabelText("Summary (optional)");
+
+      await userEvent.type(summary, "Handled 60 chats a day, then 987.");
+
+      expect(summary).toHaveAccessibleDescription(
+        /60 is in Hilltop Outdoor Supply/,
+      );
+      expect(summary).toHaveAccessibleDescription(
+        /The number 987 doesn't appear anywhere in the profile/,
+      );
+    });
+  });
+
   it("names the CV and writes its headline and summary", async () => {
     const { draft, preview } = openCv({ view: "Plain text" });
     const headline = screen.getByLabelText("Headline (optional)");

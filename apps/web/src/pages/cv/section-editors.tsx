@@ -12,6 +12,7 @@ import {
   type Profile,
 } from "@cv-guider/core";
 import { Link } from "react-router";
+import { useFieldNotes } from "../../fields/notes.ts";
 import { StringListField } from "../../fields/StringListField.tsx";
 import type { Update } from "../../fields/update.ts";
 import type { IssuePath } from "../../workspace/hooks.ts";
@@ -71,6 +72,7 @@ export function BulletSectionEditor({
   path,
 }: SectionEditorProps<BulletDraftSection>) {
   const { kind } = section;
+  const notes = useFieldNotes();
   const used = usedElsewhere(others, kind);
   const entries = profileEntries(profile, kind);
   const present = cvLabels(language).present;
@@ -106,6 +108,9 @@ export function BulletSectionEditor({
         bullets.length > 0
           ? plural(bullets.length, "bullet", "bullets")
           : undefined
+      }
+      checks={(entry) =>
+        notes.checksUnder([...path, "items", section.items.indexOf(entry)])
       }
       emptyText={<EmptyText kind={kind} any={entries.length > 0} />}
     >

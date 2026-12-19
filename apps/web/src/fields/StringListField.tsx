@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "../ui/Button.tsx";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
 import { inputClass } from "./FieldFrame.tsx";
+import { NoteList } from "./NoteList.tsx";
+import { useFieldNotes } from "./notes.ts";
 import { moveItem, type Update } from "./update.ts";
 
 interface StringListFieldProps {
@@ -25,6 +27,8 @@ export function StringListField({
   path,
 }: StringListFieldProps) {
   const issues = useIssues();
+  const fieldNotes = useFieldNotes();
+  const id = useId();
   const [added, setAdded] = useState<number | null>(null);
 
   return (
@@ -39,6 +43,8 @@ export function StringListField({
           const blank = item.trim() === "" && index !== added;
           const invalid = blank && issues.at([...path, index]).length > 0;
           const name = `${itemLabel} ${String(index + 1)}`;
+          const notes = fieldNotes.at([...path, index]);
+          const notesId = `${id}-${String(index)}-notes`;
           return (
             // entries have no identity of their own; they're controlled inputs
             // eslint-disable-next-line react-x/no-array-index-key
@@ -51,6 +57,7 @@ export function StringListField({
                   className={`${inputClass} field-sizing-content`}
                   value={item}
                   aria-invalid={invalid}
+                  aria-describedby={notes.length > 0 ? notesId : undefined}
                   onBlur={() => {
                     setAdded(null);
                   }}
@@ -100,6 +107,7 @@ export function StringListField({
                   Empty: write something or remove it.
                 </p>
               )}
+              <NoteList id={notesId} notes={notes} />
             </li>
           );
         })}

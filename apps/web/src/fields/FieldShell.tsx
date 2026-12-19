@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
 import { FieldFrame, type FieldControl } from "./FieldFrame.tsx";
+import { useFieldNotes } from "./notes.ts";
 
 export interface FieldProps {
   label: string;
@@ -25,6 +26,7 @@ export function FieldShell({
 }: FieldShellProps) {
   const [touched, setTouched] = useState(false);
   const blank = (value ?? "").trim() === "";
+  const notes = useFieldNotes().at(path);
   const messages = useIssues()
     .at(path)
     .map((issue) => (blank ? "Required" : issue.message));
@@ -33,6 +35,7 @@ export function FieldShell({
     <FieldFrame
       {...frame}
       messages={!blank || touched ? [...new Set(messages)] : []}
+      notes={notes}
     >
       {(control) =>
         children({

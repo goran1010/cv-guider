@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from "react";
+import { NoteList } from "./NoteList.tsx";
+import type { FieldNote } from "./notes.ts";
 
 export interface FieldControl {
   id: string;
@@ -11,6 +13,7 @@ interface FieldFrameProps {
   hint?: string | undefined;
   required?: boolean;
   messages?: readonly string[];
+  notes?: readonly FieldNote[];
   children: (control: FieldControl) => ReactNode;
 }
 
@@ -20,12 +23,15 @@ export function FieldFrame({
   hint,
   required = false,
   messages = [],
+  notes = [],
   children,
 }: FieldFrameProps) {
   const id = useId();
   const hintId = hint === undefined ? undefined : `${id}-hint`;
   const issueId = messages.length > 0 ? `${id}-issues` : undefined;
-  const describedBy = [hintId, issueId].filter(Boolean).join(" ") || undefined;
+  const notesId = notes.length > 0 ? `${id}-notes` : undefined;
+  const describedBy =
+    [hintId, issueId, notesId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-1">
@@ -46,6 +52,7 @@ export function FieldFrame({
           {messages.join(" ")}
         </p>
       )}
+      <NoteList id={`${id}-notes`} notes={notes} />
     </div>
   );
 }

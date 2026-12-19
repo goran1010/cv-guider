@@ -11,6 +11,7 @@ import {
 import { useId } from "react";
 import { Link, useParams } from "react-router";
 import { TextAreaField } from "../../fields/TextAreaField.tsx";
+import { FieldNotesContext } from "../../fields/notes.ts";
 import { TextField } from "../../fields/TextField.tsx";
 import {
   emptyAsAbsent,
@@ -26,6 +27,7 @@ import {
 } from "../../workspace/hooks.ts";
 import { ApproachPanel } from "./ApproachPanel.tsx";
 import { CvPreview } from "./CvPreview.tsx";
+import { draftNotes } from "./draft-notes.ts";
 import { PreferencesForm } from "./PreferencesForm.tsx";
 import { SectionCard } from "./SectionCard.tsx";
 import { WritePanel } from "./WritePanel.tsx";
@@ -180,9 +182,10 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
   const updateDraft = useUpdateDraft(draft.id);
   const path = ["drafts", index];
   const parts = { draft, updateDraft, profile, path };
+  const notes = draftNotes(draft, profile, path);
 
   return (
-    <>
+    <FieldNotesContext value={notes}>
       <p className="mb-2 text-sm">
         <Link to="/cvs" className="text-accent-800 hover:underline">
           ← All CVs
@@ -238,8 +241,9 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
         <CvPreview
           cv={mergeCv(draft, profile)}
           length={draft.preferences.length}
+          checks={notes.checksUnder(path)}
         />
       </div>
-    </>
+    </FieldNotesContext>
   );
 }

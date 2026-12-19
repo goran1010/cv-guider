@@ -19,6 +19,8 @@ interface PickListProps<Entry extends { profileItemId: string }> {
   edited?: (entry: Entry) => boolean;
   emptyText: ReactNode;
   summary?: (entry: Entry) => string | undefined;
+  // how many things in the entry are for the person to check
+  checks?: (entry: Entry) => number;
   children?: (entry: Entry, update: Update<Entry>) => ReactNode;
 }
 
@@ -34,6 +36,7 @@ export function PickList<Entry extends { profileItemId: string }>({
   edited = () => false,
   emptyText,
   summary,
+  checks = () => 0,
   children,
 }: PickListProps<Entry>) {
   const baseId = useId();
@@ -67,6 +70,7 @@ export function PickList<Entry extends { profileItemId: string }>({
             const { label, detail } =
               options.find((option) => option.id === id) ?? MISSING;
             const note = summary?.(entry);
+            const toCheck = checks(entry);
             const isOpen = open.has(id);
             const bodyId = `${baseId}-${id}`;
             const updateEntry: Update<Entry> = (recipe) => {
@@ -121,6 +125,11 @@ export function PickList<Entry extends { profileItemId: string }>({
                 )}
                 {note !== undefined && (
                   <span className="text-xs text-stone-500">{note}</span>
+                )}
+                {toCheck > 0 && (
+                  <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">
+                    {toCheck} to check
+                  </span>
                 )}
               </>
             );

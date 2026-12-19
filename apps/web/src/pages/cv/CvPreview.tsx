@@ -109,9 +109,11 @@ const MAX_PAGES: Record<CvPreferences["length"], number> = {
 interface CvPreviewProps {
   cv: CvDocument;
   length: CvPreferences["length"];
+  // how many things in its texts are for the person to check
+  checks: number;
 }
 
-export function CvPreview({ cv, length }: CvPreviewProps) {
+export function CvPreview({ cv, length, checks }: CvPreviewProps) {
   // Android Chrome, for one, can only download a PDF
   const canShowPdf = navigator.pdfViewerEnabled;
   const downloadId = useId();
@@ -158,6 +160,13 @@ export function CvPreview({ cv, length }: CvPreviewProps) {
         <h2 id={downloadId} className={headingClass}>
           Download
         </h2>
+        {checks > 0 && (
+          <p className="mt-2 text-sm text-amber-900">
+            {checks === 1 ? "1 thing" : `${String(checks)} things`} to check
+            before you send it, marked where{" "}
+            {checks === 1 ? "it is" : "they are"}.
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap gap-2">
           <Button
             onClick={() => {
