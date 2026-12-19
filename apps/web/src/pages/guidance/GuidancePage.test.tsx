@@ -1,11 +1,19 @@
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
-import { readWorkspace, type Workspace } from "@cv-guider/core";
+import {
+  defaultPack,
+  readWorkspace,
+  shouldOfferDefaultPack,
+  type Workspace,
+} from "@cv-guider/core";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
 import { memoryStorage } from "../../workspace/memory-storage.ts";
 import { createWorkspaceStore } from "../../workspace/store.ts";
+
+const RESTORE = "Restore the default guidelines";
 
 function renderGuidance(change?: (workspace: Workspace) => void) {
   const store = createWorkspaceStore(memoryStorage());
@@ -36,18 +44,73 @@ describe("GuidancePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("says so when there's no guidance", () => {
+  it("starts with the default guidelines, and says whose they are", () => {
     renderApp({ path: "/guidance" });
+    const count = String(defaultPack().guidelines.length);
 
-    expect(screen.getByText(/No guidelines yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${count} of ${count} guidelines are on.`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "CC BY-NC-SA 4.0" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: RESTORE }),
+    ).not.toBeInTheDocument();
+  });
+
+  describe("in a workspace from before the default guidelines", () => {
+    const offer = { name: "Add the default guidelines?" };
+
+    it("offers them, and adds them next to what's there", async () => {
+      const { store } = renderApp({ path: "/guidance", store: storeWith() });
+      expect(screen.getByText(/^No guidelines, so/)).toBeInTheDocument();
+
+      await press("Add them");
+
+      expect(screen.queryByRole("heading", offer)).toBeNull();
+      expect(workspaceOf(store)).toMatchObject(defaultPack());
+    });
+
+    it("doesn't ask again after a no, and can still add them", async () => {
+      const { store } = renderApp({ path: "/guidance", store: storeWith() });
+
+      await press("No thanks");
+      expect(screen.queryByRole("heading", offer)).toBeNull();
+      expect(workspaceOf(store).guidelines).toEqual([]);
+      expect(shouldOfferDefaultPack(workspaceOf(store))).toBe(false);
+
+      await press(RESTORE);
+      await press("Yes, restore them");
+      expect(workspaceOf(store)).toMatchObject(defaultPack());
+    });
+  });
+
+  it("restores the default guidelines after saying what changes", async () => {
+    const { store } = renderApp({ path: "/guidance" });
+    await press("Delete: Keep the CV to one page");
+    await press("Yes, delete it");
+
+    await press(RESTORE);
+    expect(
+      screen.getByText(
+        "This brings back 1 guideline. Your own guidelines stay as they are.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Keep the CV to one page")).toBeNull();
+    await press("Yes, restore them");
+
+    expect(screen.getByText("Keep the CV to one page")).toBeInTheDocument();
+    expect(workspaceOf(store)).toMatchObject(defaultPack());
+    expect(screen.queryByRole("button", { name: RESTORE })).toBeNull();
   });
 
   it("says how many guidelines are on, in all and per source", () => {
     renderGuidance();
 
-    expect(screen.getByText("14 of 16 guidelines are on.")).toBeInTheDocument();
+    expect(screen.getByText("15 of 16 guidelines are on.")).toBeInTheDocument();
     expect(
-      within(card("Getting Your Résumé Read")).getByText("4 of 5 on"),
+      within(card("Careers office CV checklist")).getByText("3 of 4 on"),
     ).toBeInTheDocument();
   });
 
@@ -63,9 +126,9 @@ describe("GuidancePage", () => {
       "https://www.joelonsoftware.com/2004/01/26/getting-your-resume-read/",
     );
     expect(spolsky.getByText(/Write like a person/)).toBeInTheDocument();
-    expect(spolsky.getByText("Cover letter tips")).toHaveTextContent(
-      "About applying, not the CV",
-    );
+    expect(
+      spolsky.getByText(/^How to write cover letters and emails/),
+    ).toHaveTextContent("About applying, not about the CV");
   });
 
   it("lists an article under the lesson that links it", () => {
@@ -95,15 +158,15 @@ describe("GuidancePage", () => {
   it("shows a guideline with its category, quote and caveat", () => {
     renderGuidance();
     const guideline = screen
-      .getByText("Use a professional email address")
+      .getByText("Leave out a photo, date of birth and marital status")
       .closest("li");
 
-    expect(guideline).toHaveTextContent("Other");
+    expect(guideline).toHaveTextContent("Country or market");
     expect(guideline).toHaveTextContent(
-      '"anonymous email accounts and AOL accounts"',
+      '"Leave out your photo, date of birth and marital status."',
     );
     expect(guideline).toHaveTextContent(
-      "Off at first: it may not fit you. Dated: the AOL example is from 2004",
+      "Off at first: it may not fit you. Market-specific: a photo",
     );
   });
 
@@ -111,17 +174,17 @@ describe("GuidancePage", () => {
     renderGuidance();
     const checkbox = () =>
       screen.getByRole("checkbox", {
-        name: "Use a professional email address",
+        name: "Leave out a photo, date of birth and marital status",
         hidden: true,
       });
     expect(checkbox()).not.toBeChecked();
 
     await userEvent.click(checkbox());
     expect(checkbox()).toBeChecked();
-    expect(screen.getByText("15 of 16 guidelines are on.")).toBeInTheDocument();
+    expect(screen.getByText("16 of 16 guidelines are on.")).toBeInTheDocument();
 
     await userEvent.click(checkbox());
-    expect(screen.getByText("14 of 16 guidelines are on.")).toBeInTheDocument();
+    expect(screen.getByText("15 of 16 guidelines are on.")).toBeInTheDocument();
   });
 
   describe("editing a guideline", () => {
@@ -185,7 +248,7 @@ describe("GuidancePage", () => {
     ).not.toBeInTheDocument();
     await press("Cancel");
     await press(
-      "Delete: Write in a human voice instead of listing jobs and technologies",
+      "Delete: Write like a person with a story of your own, not a list of jobs and technologies",
     );
 
     expect(
@@ -201,7 +264,7 @@ describe("GuidancePage", () => {
     await press("Yes, delete it");
 
     expect(screen.queryByText("Keep the CV to one page")).toBeNull();
-    expect(screen.getByText("13 of 15 guidelines are on.")).toBeInTheDocument();
+    expect(screen.getByText("14 of 15 guidelines are on.")).toBeInTheDocument();
   });
 
   describe("deleting a source", () => {
@@ -213,7 +276,7 @@ describe("GuidancePage", () => {
 
       expect(screen.queryByText("Careers office CV checklist")).toBeNull();
       expect(
-        screen.getByText("11 of 12 guidelines are on."),
+        screen.getByText("12 of 12 guidelines are on."),
       ).toBeInTheDocument();
     });
 
@@ -262,7 +325,7 @@ describe("GuidancePage", () => {
     });
 
     it("adds one, turned on", async () => {
-      const { store } = renderApp({ path: "/guidance" });
+      const { store } = renderApp({ path: "/guidance", store: storeWith() });
 
       await press("Write your own");
       await userEvent.type(

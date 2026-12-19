@@ -124,7 +124,7 @@ function uses(approach: CvApproach, removed: ReadonlySet<string>): boolean {
   ].some(({ guidelineIds }) => guidelineIds.some((id) => removed.has(id)));
 }
 
-function withoutGuidelines(
+export function withoutGuidelines(
   workspace: Workspace,
   removed: ReadonlySet<string>,
   now: Date,

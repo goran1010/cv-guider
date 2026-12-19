@@ -1,4 +1,4 @@
-import { emptyWorkspace, type Workspace } from "@cv-guider/core";
+import { emptyWorkspace, newWorkspace, type Workspace } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { describe, expect, it, vi } from "vitest";
 import { memoryStorage } from "./memory-storage.ts";
@@ -38,13 +38,13 @@ function readyWorkspace(store: ReturnType<typeof createWorkspaceStore>) {
 }
 
 describe("createWorkspaceStore", () => {
-  it("starts empty and writes nothing until a change", () => {
+  it("starts with the default guidelines and writes nothing until a change", () => {
     const storage = memoryStorage();
     const store = createWorkspaceStore(storage, { now });
 
     expect(store.getState()).toEqual({
       status: "ready",
-      workspace: emptyWorkspace(NOW),
+      workspace: newWorkspace(NOW),
       saveFailed: false,
     });
     expect(storage.length).toBe(0);
@@ -115,7 +115,7 @@ describe("createWorkspaceStore", () => {
 
       store.reset();
 
-      expect(readyWorkspace(store)).toEqual(emptyWorkspace(NOW));
+      expect(readyWorkspace(store)).toEqual(newWorkspace(NOW));
       expect(storage.length).toBe(0);
     });
 
@@ -137,7 +137,7 @@ describe("createWorkspaceStore", () => {
 
     store.reset();
 
-    expect(readyWorkspace(store)).toEqual(emptyWorkspace(NOW));
+    expect(readyWorkspace(store)).toEqual(newWorkspace(NOW));
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 

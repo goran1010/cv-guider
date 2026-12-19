@@ -25,6 +25,7 @@ import {
   modelSettings,
   profileItemNames,
   proposeApproach,
+  restoreDefaultPack,
   reviseSection,
   REVISE_SECTION_PROMPT_VERSION,
   PROPOSE_APPROACH_PROMPT_VERSION,
@@ -44,7 +45,6 @@ import {
 } from "@cv-guider/core";
 import {
   FIXTURE_PERSONAS,
-  fixtureGuidance,
   fixtureWorkspace,
   type FixturePersona,
 } from "../packages/core/src/testing/fixtures.ts";
@@ -526,7 +526,7 @@ async function main() {
     return persona;
   });
   const guidelines: Guideline[] = [
-    ...fixtureGuidance().guidelines,
+    ...restoreDefaultPack(fixtureWorkspace("graduate")).guidelines,
     ...values.guideline.map((text): Guideline => ({
       id: newId("gl"),
       text,

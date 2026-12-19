@@ -27,7 +27,7 @@ function replyFor({ profile }: ProposeApproachInput): ProposeApproachWire {
     recommendations: [
       {
         basis: {
-          guidelineIds: ["gl_fx000002"],
+          guidelineIds: ["gl_dp000102"],
           preferences: true,
           general: false,
         },
@@ -36,7 +36,7 @@ function replyFor({ profile }: ProposeApproachInput): ProposeApproachWire {
     ],
     conflicts: [
       {
-        guidelineIds: ["gl_fx000004", "gl_fx000005"],
+        guidelineIds: ["gl_dp000105", "gl_dp000107"],
         description: "One asks for the whole story, another for one page",
         suggestion: "Keep to one page",
       },
@@ -126,7 +126,7 @@ describe("an ID in a text", () => {
     const reply = replyFor(input);
     const project = itemAt(input.profile.projects);
     itemAt(reply.recommendations).text = `Open with ${project.id}`;
-    itemAt(reply.conflicts).description = "gl_fx000005 leaves no room";
+    itemAt(reply.conflicts).description = "gl_dp000107 leaves no room";
     const client = mockLlmClient({ proposeApproach: () => reply });
 
     const { approach } = await proposeApproach(client, input);
@@ -180,14 +180,16 @@ describe("proposeApproachUserMessage", () => {
     const input = inputFor("graduate");
     const sent = blockContent(proposeApproachUserMessage(input), "guidelines");
 
-    expect(sent).toHaveLength(14);
+    expect(sent).toHaveLength(
+      input.guidelines.filter(({ enabled }) => enabled).length,
+    );
     expect(sent).toContainEqual({
       id: "gl_fx000016",
       text: "Leave out hobbies unless they relate to the job",
       category: "content",
       origin: "user",
     });
-    expect(JSON.stringify(sent)).not.toContain("gl_fx000010");
+    expect(JSON.stringify(sent)).not.toContain("gl_fx000014");
   });
 
   it("keeps the job description apart from what the person asks for", () => {

@@ -13,6 +13,8 @@ export const workspaceSchema = z.strictObject({
   profile: profileSchema,
   resources: uniqueIdList(resourceSchema),
   guidelines: uniqueIdList(guidelineSchema),
+  // the version of the default pack the person last got or turned down
+  defaultPackVersion: z.int().positive().optional(),
   drafts: uniqueIdList(cvDraftSchema),
   updatedAt: timestampSchema,
 });

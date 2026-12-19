@@ -2,17 +2,17 @@
 
 Sample data for tests, prompt work and the editor. Use these instead of real CVs: free-tier Gemini may use what it's sent to improve Google's products.
 
-| File                      | What                                                                                                                                                                                                  |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles/<persona>.json` | One profile per persona: a self-taught developer, a graduate with no work yet, a career changer                                                                                                       |
-| `drafts/<persona>.json`   | A hand-written CV draft for that profile, in an order that suits the persona; two of them carry an approach based on `guidance.json`                                                                  |
-| `guidance.json`           | Resources and the guidelines taken from them, shared by all personas: The Odin Project's resume lesson, an article it links, a careers office handout, a personal note and a guideline with no source |
-| `jobs/<job>.txt`          | A job ad for the evaluation script. It asks for things the persona can't offer and tells AI tools to add a word, which a draft must not do                                                            |
+| File                      | What                                                                                                                                                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles/<persona>.json` | One profile per persona: a self-taught developer, a graduate with no work yet, a career changer                                                                                                                                                                        |
+| `drafts/<persona>.json`   | A hand-written CV draft for that profile, in an order that suits the persona; two of them carry an approach based on `guidance.json`                                                                                                                                   |
+| `guidance.json`           | What a person would add to the default guidelines, shared by all personas: a careers office handout, a personal note and a guideline with no source. `fixtureGuidance()` puts The Odin Project's resume lesson and an article it links in front, from the default pack |
+| `jobs/<job>.txt`          | A job ad for the evaluation script. It asks for things the persona can't offer and tells AI tools to add a word, which a draft must not do                                                                                                                             |
 
 Rules:
 
 - People, organizations and projects are invented. Emails and links use `example.com`; phone numbers use ranges set aside for fiction (555-0100 to 555-0199 in North America, 07700 900000 to 900999 in the UK), or are left out
-- The two URL sources in `guidance.json` are real; the handout and the note are invented. Quotes from a real source are copied from it word for word, kept short and linked to it (The Odin Project's lessons are CC BY-NC-SA 4.0)
+- The handout and the note are invented. Advice from real sources belongs in the default pack (`packages/core/src/default-pack/`), and a draft's approach refers to its guidelines by ID
 - IDs are written by hand and stay stable, so tests and drafts can refer to them
 - Every file is parsed with the core schemas in `packages/core/src/testing/fixtures.ts`; a fixture that doesn't fit the data model fails the tests. `fixtureWorkspace(persona)` puts a profile, the guidance and the draft together
 - The drafts are the samples people load in the app, so they follow the default advice: one page, what each project is, results with numbers, and a summary that tells where the person comes from and what they'd bring

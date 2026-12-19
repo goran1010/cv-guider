@@ -5,6 +5,7 @@ import {
   type CvDraft,
   type Recommendation,
 } from "@cv-guider/core";
+import { Link } from "react-router";
 import { AiRun } from "../../ai/AiRun.tsx";
 import type { Update } from "../../fields/update.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -116,6 +117,15 @@ export function ApproachPanel({
           />
           <MissingInfoList questions={approach.missingInfo} />
         </>
+      )}
+      {!guidelines.some(({ enabled }) => enabled) && (
+        <p className="text-sm">
+          No guidelines are on, so it would go by common practice. See{" "}
+          <Link className="underline" to="/guidance">
+            Guidance
+          </Link>
+          .
+        </p>
       )}
       <AiRun
         label={approach ? "Propose another approach" : "Propose an approach"}

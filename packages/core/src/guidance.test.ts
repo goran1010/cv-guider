@@ -14,12 +14,27 @@ import { itemAt, sampleWorkspace } from "./testing/samples.ts";
 import { readWorkspace } from "./workspace.ts";
 
 const NOW = new Date("2026-12-20T12:00:00.000Z");
-const LESSON = "res_fx000001";
-const ARTICLE = "res_fx000002";
+const LESSON = "res_dp000001";
+const ARTICLE = "res_dp000005";
 
 function recommendationIds({ drafts }: Workspace): string[] {
   return (itemAt(drafts).approach?.recommendations ?? []).map(({ id }) => id);
 }
+
+const idsOf = (entries: { id: string }[]) => entries.map(({ id }) => id);
+
+const guidelineIdsOf = (...sources: string[]) =>
+  idsOf(
+    fixtureGuidance().guidelines.filter(
+      ({ resourceId }) =>
+        resourceId !== undefined && sources.includes(resourceId),
+    ),
+  );
+
+const guidelineIdsWithout = (...sources: string[]) => {
+  const gone = guidelineIdsOf(...sources);
+  return idsOf(fixtureGuidance().guidelines).filter((id) => !gone.includes(id));
+};
 
 function outline({ resource, linked }: GuidanceSource): unknown {
   return linked.length === 0
@@ -39,8 +54,12 @@ describe("groupGuidance", () => {
   it("puts each guideline under its source, and the rest apart", () => {
     const { sources, withoutSource } = groupGuidance(fixtureGuidance());
 
-    expect(itemAt(sources, 0).guidelines).toHaveLength(5);
-    expect(itemAt(itemAt(sources, 0).linked, 0).guidelines).toHaveLength(5);
+    expect(idsOf(itemAt(sources, 0).guidelines)).toEqual(
+      guidelineIdsOf(LESSON),
+    );
+    expect(idsOf(itemAt(itemAt(sources, 0).linked, 0).guidelines)).toEqual(
+      guidelineIdsOf(ARTICLE),
+    );
     expect(withoutSource.map(({ text }) => text)).toEqual([
       "Leave out hobbies unless they relate to the job",
     ]);
@@ -56,7 +75,10 @@ describe("groupGuidance", () => {
     });
 
     expect(outline(itemAt(sources, 0))).toBe("Getting Your Résumé Read");
-    expect(withoutSource).toHaveLength(6);
+    expect(idsOf(withoutSource)).toEqual([
+      ...guidelineIdsOf(LESSON),
+      "gl_fx000016",
+    ]);
   });
 
   it("shows sources that point at each other once", () => {
@@ -83,7 +105,7 @@ describe("describeOrigin", () => {
     expect(originOf("Keep the CV to one page")).toBe(
       "The Odin Project, Project: Building Your Resume",
     );
-    expect(originOf("Write in a human voice")).toBe(
+    expect(originOf("Write like a person")).toBe(
       "Joel Spolsky, Getting Your Résumé Read - linked from The Odin Project, Project: Building Your Resume",
     );
   });
@@ -97,10 +119,10 @@ describe("describeOrigin", () => {
 describe("removeGuideline", () => {
   it("removes it from the list and from saved plans", () => {
     const before = fixtureWorkspace("self-taught-developer");
-    const result = removeGuideline(before, "gl_fx000002", NOW);
+    const result = removeGuideline(before, "gl_dp000102", NOW);
 
     expect(readWorkspace(result).issues).toEqual([]);
-    expect(JSON.stringify(result)).not.toContain("gl_fx000002");
+    expect(JSON.stringify(result)).not.toContain("gl_dp000102");
     expect(recommendationIds(result)).toContain("rec_je000001");
     expect(recommendationsLost(before, result)).toBe(0);
     expect(itemAt(result.drafts).updatedAt).toBe(NOW.toISOString());
@@ -110,7 +132,7 @@ describe("removeGuideline", () => {
     const before = fixtureWorkspace("self-taught-developer");
     expect(recommendationIds(before)).toContain("rec_je000002");
 
-    const result = removeGuideline(before, "gl_fx000006", NOW);
+    const result = removeGuideline(before, "gl_dp000501", NOW);
 
     expect(readWorkspace(result).issues).toEqual([]);
     expect(recommendationIds(result)).not.toContain("rec_je000002");
@@ -157,7 +179,7 @@ describe("removeSource", () => {
 
     expect(readWorkspace(result).issues).toEqual([]);
     expect(JSON.stringify(result)).not.toContain(LESSON);
-    expect(result.guidelines).toHaveLength(11);
+    expect(idsOf(result.guidelines)).toEqual(guidelineIdsWithout(LESSON));
     expect(groupGuidance(result).sources.map(outline)).toEqual([
       "Getting Your Résumé Read",
       "Careers office CV checklist",
@@ -174,7 +196,9 @@ describe("removeSource", () => {
 
     expect(readWorkspace(result).issues).toEqual([]);
     expect(JSON.stringify(result)).not.toContain(ARTICLE);
-    expect(result.guidelines).toHaveLength(6);
+    expect(idsOf(result.guidelines)).toEqual(
+      guidelineIdsWithout(LESSON, ARTICLE),
+    );
   });
 
   it("leaves the lesson when only its article goes", () => {
@@ -185,7 +209,7 @@ describe("removeSource", () => {
     );
 
     expect(result.resources.map(({ id }) => id)).toContain(LESSON);
-    expect(result.guidelines).toHaveLength(11);
+    expect(idsOf(result.guidelines)).toEqual(guidelineIdsWithout(ARTICLE));
   });
 });
 

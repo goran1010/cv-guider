@@ -1,4 +1,8 @@
-import { emptyWorkspace, type Workspace } from "@cv-guider/core";
+import {
+  DEFAULT_PACK_VERSION,
+  emptyWorkspace,
+  type Workspace,
+} from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -150,9 +154,10 @@ describe("DataPage", () => {
       expect(
         await screen.findByText(/^Profile of Sam Carter/),
       ).toBeInTheDocument();
-      expect(workspaceOf(store).drafts).toEqual(
-        fixtureWorkspace("graduate").drafts,
-      );
+      expect(workspaceOf(store)).toMatchObject({
+        drafts: fixtureWorkspace("graduate").drafts,
+        defaultPackVersion: DEFAULT_PACK_VERSION,
+      });
     });
 
     it("ask before replacing data", async () => {

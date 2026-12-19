@@ -1,7 +1,9 @@
 import {
   WORKSPACE_SCHEMA_VERSION,
+  hasOwnGuidance,
   isEmptyProfile,
   readWorkspace,
+  restoreDefaultPack,
   type Workspace,
 } from "@cv-guider/core";
 import type { FixturePersona } from "@cv-guider/core/testing/fixtures.ts";
@@ -32,8 +34,7 @@ type Restore =
 function hasData(workspace: Workspace): boolean {
   return (
     workspace.drafts.length > 0 ||
-    workspace.resources.length > 0 ||
-    workspace.guidelines.length > 0 ||
+    hasOwnGuidance(workspace) ||
     !isEmptyProfile(workspace.profile)
   );
 }
@@ -90,7 +91,7 @@ export function DataPage() {
       const { fixtureWorkspace } =
         await import("@cv-guider/core/testing/fixtures.ts");
       store.replace({
-        ...fixtureWorkspace(persona),
+        ...restoreDefaultPack(fixtureWorkspace(persona)),
         updatedAt: new Date().toISOString(),
       });
       setSampleFailed(false);
@@ -213,9 +214,9 @@ export function DataPage() {
 
       <Section title="Delete everything">
         <p>
-          Removes your profile, CVs, guidance and AI key from this browser.
-          Download a backup first if you may want them back. The key isn't in
-          it.
+          Removes your profile, CVs, guidance and AI key from this browser, and
+          starts again with the default guidelines. Download a backup first if
+          you may want them back. The key isn't in it.
         </p>
         <ConfirmButton
           variant="danger"

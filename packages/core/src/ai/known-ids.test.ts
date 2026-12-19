@@ -30,7 +30,7 @@ describe("proposeApproachSchemaFor", () => {
     recommendations: [
       {
         basis: {
-          guidelineIds: ["gl_fx000002", "gl_fx000005"],
+          guidelineIds: ["gl_dp000102", "gl_dp000107"],
           preferences: false,
           general: false,
         },
@@ -39,7 +39,7 @@ describe("proposeApproachSchemaFor", () => {
     ],
     conflicts: [
       {
-        guidelineIds: ["gl_fx000005"],
+        guidelineIds: ["gl_dp000107"],
         description: "One page or more",
         suggestion: "One page",
       },
@@ -71,7 +71,7 @@ describe("proposeApproachSchemaFor", () => {
   it("takes an ID in a text only when it was sent", () => {
     const reply = withChange(structuredClone(approach), (draft) => {
       itemAt(draft.recommendations).text = `Open with ${project}`;
-      itemAt(draft.conflicts).description = "gl_fx000005 or gl_zz000001";
+      itemAt(draft.conflicts).description = "gl_dp000107 or gl_zz000001";
     });
 
     expect(problems(schema, reply)).toEqual([
@@ -101,7 +101,7 @@ describe("proposeApproachSchemaFor", () => {
 
   it("doesn't take a guideline that's off, which was never sent", () => {
     const reply = withChange(structuredClone(approach), (draft) => {
-      itemAt(draft.recommendations).basis.guidelineIds = ["gl_fx000010"];
+      itemAt(draft.recommendations).basis.guidelineIds = ["gl_fx000014"];
     });
 
     expect(problems(schema, reply)).toHaveLength(1);

@@ -23,7 +23,7 @@ function guidelineWith(
 }
 
 const fixture = fixtureWorkspace("self-taught-developer");
-const HUMAN_VOICE = guidelineWith(fixture, "Write in a human voice").id;
+const HUMAN_VOICE = guidelineWith(fixture, "Write like a person").id;
 const NO_HOBBIES = guidelineWith(fixture, "Leave out hobbies").id;
 
 const recommendation = (
@@ -135,6 +135,14 @@ describe("ApproachPanel", () => {
     ]);
   });
 
+  it("says when no guideline is on", () => {
+    renderPanel(({ guidelines }) => {
+      for (const guideline of guidelines) guideline.enabled = false;
+    });
+
+    expect(screen.getByText(/^No guidelines are on/)).toBeInTheDocument();
+  });
+
   it("shows what each recommendation rests on", async () => {
     renderPanel();
     await press("Propose an approach");
@@ -144,7 +152,7 @@ describe("ApproachPanel", () => {
       opening.getByText("Based on 2 guidelines and what this CV is for"),
     ).toBeInTheDocument();
     const [voice, hobbies] = opening.getAllByRole("listitem", { hidden: true });
-    expect(voice).toHaveTextContent(/Write in a human voice/);
+    expect(voice).toHaveTextContent(/Write like a person/);
     expect(voice).toHaveTextContent(
       "Joel Spolsky, Getting Your Résumé Read - linked from The Odin Project, Project: Building Your Resume",
     );

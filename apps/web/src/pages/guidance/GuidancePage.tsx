@@ -1,13 +1,15 @@
-import { groupGuidance } from "@cv-guider/core";
-import { Link } from "react-router";
+import { groupGuidance, shouldOfferDefaultPack } from "@cv-guider/core";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
+import { DefaultPackOffer } from "./DefaultPackOffer.tsx";
+import { OdinProjectCredit } from "./OdinProjectCredit.tsx";
 import { OwnGuidelines } from "./OwnGuidelines.tsx";
+import { RestoreDefaults } from "./RestoreDefaults.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 
 export function GuidancePage() {
   const workspace = useWorkspace();
-  const { guidelines } = workspace;
+  const { guidelines, resources } = workspace;
   const { sources, withoutSource } = groupGuidance(workspace);
   const on = guidelines.filter(({ enabled }) => enabled).length;
 
@@ -19,13 +21,12 @@ export function GuidancePage() {
         what doesn't fit you, or put it in your own words.
       </PageHeading>
 
+      {shouldOfferDefaultPack(workspace) && <DefaultPackOffer />}
+
       {guidelines.length === 0 ? (
         <p className="text-stone-600">
-          No guidelines yet. Write your own below, or load a sample from{" "}
-          <Link className="underline" to="/data">
-            Your data
-          </Link>{" "}
-          to see some.
+          No guidelines, so the AI goes by common practice. Write your own
+          below.
         </p>
       ) : (
         <p className="font-medium">
@@ -43,8 +44,13 @@ export function GuidancePage() {
               <SourceCard key={source.resource.id} source={source} />
             ))}
           </ul>
+          {resources.some(({ origin }) => origin === "default-pack") && (
+            <OdinProjectCredit />
+          )}
         </section>
       )}
+
+      {!shouldOfferDefaultPack(workspace) && <RestoreDefaults />}
 
       <OwnGuidelines guidelines={withoutSource} />
     </div>

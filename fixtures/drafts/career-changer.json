@@ -26,7 +26,7 @@
         "id": "rec_ms000002",
         "text": "Keep teaching to two bullets that show skills a QA team uses",
         "basis": {
-          "guidelineIds": ["gl_fx000004", "gl_fx000005"],
+          "guidelineIds": ["gl_dp000105", "gl_dp000107"],
           "preferences": true,
           "general": false
         },
@@ -37,7 +37,7 @@
         "id": "rec_ms000003",
         "text": "Add a short summary that names the career change",
         "basis": {
-          "guidelineIds": ["gl_fx000006"],
+          "guidelineIds": ["gl_dp000501"],
           "preferences": true,
           "general": true
         },
@@ -47,7 +47,7 @@
     "conflicts": [
       {
         "description": "Telling the career change as a story needs the teaching years, which competes with fitting everything on one page",
-        "guidelineIds": ["gl_fx000004", "gl_fx000005"],
+        "guidelineIds": ["gl_dp000105", "gl_dp000107"],
         "suggestion": "Keep the teaching job, cut it to the bullets that show transferable skills"
       }
     ],

@@ -6,6 +6,7 @@ import guidance from "../../../../fixtures/guidance.json" with { type: "json" };
 import careerChanger from "../../../../fixtures/profiles/career-changer.json" with { type: "json" };
 import graduate from "../../../../fixtures/profiles/graduate.json" with { type: "json" };
 import selfTaughtDeveloper from "../../../../fixtures/profiles/self-taught-developer.json" with { type: "json" };
+import { defaultPack } from "../default-pack/default-pack.ts";
 import { uniqueIdList } from "../id.ts";
 import { cvDraftSchema, type CvDraft } from "../schemas/draft.ts";
 import { guidelineSchema } from "../schemas/guideline.ts";
@@ -43,6 +44,8 @@ const guidanceSchema = z.strictObject({
 
 export type FixtureGuidance = z.infer<typeof guidanceSchema>;
 
+const PACK_SOURCES = new Set(["res_dp000001", "res_dp000005"]);
+
 export function fixtureProfile(persona: FixturePersona): Profile {
   return profileSchema.parse(structuredClone(personas[persona].profile));
 }
@@ -51,8 +54,22 @@ export function fixtureDraft(persona: FixturePersona): CvDraft {
   return cvDraftSchema.parse(structuredClone(personas[persona].draft));
 }
 
+// a lesson, the article it links, and the made-up sources and guidelines of a person
 export function fixtureGuidance(): FixtureGuidance {
-  return guidanceSchema.parse(structuredClone(guidance));
+  const pack = defaultPack();
+  const own = guidanceSchema.parse(structuredClone(guidance));
+  return guidanceSchema.parse({
+    resources: [
+      ...pack.resources.filter(({ id }) => PACK_SOURCES.has(id)),
+      ...own.resources,
+    ],
+    guidelines: [
+      ...pack.guidelines.filter(({ resourceId = "" }) =>
+        PACK_SOURCES.has(resourceId),
+      ),
+      ...own.guidelines,
+    ],
+  });
 }
 
 export function fixtureWorkspace(persona: FixturePersona): Workspace {

@@ -1,5 +1,5 @@
 import {
-  emptyWorkspace,
+  newWorkspace,
   readWorkspace,
   type Workspace,
   type WorkspaceIssue,
@@ -42,7 +42,7 @@ function load(storage: Storage, now: () => Date): WorkspaceState {
   if (raw === null) {
     return {
       status: "ready",
-      workspace: emptyWorkspace(now()),
+      workspace: newWorkspace(now()),
       saveFailed: false,
     };
   }
@@ -103,7 +103,7 @@ export function createWorkspaceStore(
       storage.removeItem(STORAGE_KEY);
       set({
         status: "ready",
-        workspace: emptyWorkspace(now()),
+        workspace: newWorkspace(now()),
         saveFailed: false,
       });
     },

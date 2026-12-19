@@ -196,7 +196,7 @@ describe("WritePanel", () => {
 
     expect(
       screen.getByText(
-        /^Written by the AI on .*, going by 3 recommendations and 14 guidelines$/,
+        /^Written by the AI on .*, going by 3 recommendations and 15 guidelines$/,
       ),
     ).toBeInTheDocument();
     const list = (name: string) =>
@@ -246,7 +246,7 @@ describe("WritePanel", () => {
 
     expect(
       screen.getByText(
-        /from your profile, what this CV is for, the 2 recommendations you accepted, and the 14 guidelines that are on\./,
+        /from your profile, what this CV is for, the 2 recommendations you accepted, and the 15 guidelines that are on\./,
       ),
     ).toBeInTheDocument();
     expect(

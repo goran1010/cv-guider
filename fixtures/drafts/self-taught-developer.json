@@ -13,7 +13,7 @@
         "id": "rec_je000001",
         "text": "Open with Note Weaver and the open source work, then the agency job",
         "basis": {
-          "guidelineIds": ["gl_fx000002", "gl_fx000007"],
+          "guidelineIds": ["gl_dp000102", "gl_dp000502"],
           "preferences": true,
           "general": false
         },
@@ -23,7 +23,7 @@
         "id": "rec_je000002",
         "text": "Write the summary in plain words about the work, not as a list of technologies",
         "basis": {
-          "guidelineIds": ["gl_fx000006"],
+          "guidelineIds": ["gl_dp000501"],
           "preferences": false,
           "general": false
         },
@@ -33,7 +33,7 @@
         "id": "rec_je000003",
         "text": "Keep the support job to two bullets so the CV fits on one page",
         "basis": {
-          "guidelineIds": ["gl_fx000005"],
+          "guidelineIds": ["gl_dp000107"],
           "preferences": true,
           "general": false
         },
