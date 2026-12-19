@@ -100,7 +100,7 @@ export function DataPage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <PageHeading title="Your data">
         Everything you enter is saved in this browser and nowhere else. Clearing
         the browser's site data deletes it, so keep a backup.

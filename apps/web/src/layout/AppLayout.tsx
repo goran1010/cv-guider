@@ -55,7 +55,7 @@ function Content() {
 export function AppLayout() {
   // a CV's editor shares its page with the PDF preview
   const isCv = useMatch("/cvs/:draftId") !== null;
-  const width = isCv ? "max-w-[100rem]" : "max-w-6xl";
+  const width = isCv ? "max-w-[100rem]" : "max-w-4xl";
   return (
     <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">

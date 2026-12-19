@@ -15,7 +15,7 @@ export function AiPage() {
   const { test, run, reset } = useKeyTest();
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <PageHeading title="AI setup">
         CVGuider's AI runs on your own free key. Your browser sends requests
         straight to the provider you choose. The key stays in this browser: it

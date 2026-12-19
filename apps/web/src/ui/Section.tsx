@@ -15,7 +15,9 @@ export function Section({ title, children }: SectionProps) {
       <h2 id={headingId} className="text-lg font-semibold">
         {title}
       </h2>
-      <div className="mt-2 space-y-3 text-stone-700">{children}</div>
+      <div className="mt-2 space-y-3 text-stone-700 [&_p]:max-w-[75ch]">
+        {children}
+      </div>
     </section>
   );
 }
