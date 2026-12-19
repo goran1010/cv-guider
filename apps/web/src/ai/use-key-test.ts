@@ -1,25 +1,12 @@
-import {
-  LlmError,
-  checkKey,
-  createLlmClient,
-  type AiSettings,
-} from "@cv-guider/core";
+import { checkKey, createLlmClient, type AiSettings } from "@cv-guider/core";
 import { useRef, useState } from "react";
+import { errorMessage } from "./messages.ts";
 
 export type KeyTest =
   | { state: "idle" }
   | { state: "running" }
   | { state: "works" }
   | { state: "failed"; message: string };
-
-function messageFor(error: unknown, { provider }: AiSettings): string {
-  if (!(error instanceof LlmError)) {
-    return "Something went wrong in the app. Reload the page and try again.";
-  }
-  return error.kind === "auth" && provider === "gemini"
-    ? `${error.message} If you've just made it, wait a minute and test again.`
-    : error.message;
-}
 
 export function useKeyTest() {
   const [test, setTest] = useState<KeyTest>({ state: "idle" });
@@ -41,7 +28,7 @@ export function useKeyTest() {
       await checkKey(createLlmClient(settings), { signal: controller.signal });
       result = { state: "works" };
     } catch (error) {
-      result = { state: "failed", message: messageFor(error, settings) };
+      result = { state: "failed", message: errorMessage(error, settings) };
     }
     if (!controller.signal.aborted) setTest(result);
   }
