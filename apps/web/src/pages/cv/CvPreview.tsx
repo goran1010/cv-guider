@@ -6,10 +6,12 @@ import {
   languageName,
   type CvDocument,
   type CvFileExtension,
+  type CvPreferences,
 } from "@cv-guider/core";
 import { useId, useState } from "react";
 import { downloadFile } from "../../files.ts";
 import { Button } from "../../ui/Button.tsx";
+import { Notice } from "../../ui/Notice.tsx";
 import { renderPdf, usePdfPreview } from "./use-pdf.ts";
 
 const FORMATS: {
@@ -45,7 +47,7 @@ const VIEWS: { value: View; label: string }[] = [
   { value: "text", label: "Plain text" },
 ];
 
-type Notice =
+type DownloadNotice =
   | { kind: "copied"; text: string }
   | { kind: "copy-failed" }
   | { kind: "preparing" }
@@ -98,7 +100,18 @@ function PdfPanel({ preview }: { preview: ReturnType<typeof usePdfPreview> }) {
   );
 }
 
-export function CvPreview({ cv }: { cv: CvDocument }) {
+const MAX_PAGES: Record<CvPreferences["length"], number> = {
+  "one-page": 1,
+  "two-pages": 2,
+  auto: Infinity,
+};
+
+interface CvPreviewProps {
+  cv: CvDocument;
+  length: CvPreferences["length"];
+}
+
+export function CvPreview({ cv, length }: CvPreviewProps) {
   // Android Chrome, for one, can only download a PDF
   const canShowPdf = navigator.pdfViewerEnabled;
   const downloadId = useId();
@@ -106,7 +119,8 @@ export function CvPreview({ cv }: { cv: CvDocument }) {
   const viewName = useId();
   const [view, setView] = useState<View>(canShowPdf ? "pdf" : "text");
   const preview = usePdfPreview(cv, view === "pdf" && canShowPdf);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const pages = preview.pdf?.pages ?? 0;
+  const [notice, setNotice] = useState<DownloadNotice | null>(null);
   const text = cvToText(cv);
   const fileName = (extension: CvFileExtension) =>
     cvFileName(cv.name, languageName(cv.language), extension);
@@ -211,6 +225,13 @@ export function CvPreview({ cv }: { cv: CvDocument }) {
             ))}
           </fieldset>
         </div>
+        {view === "pdf" && pages > MAX_PAGES[length] && (
+          <Notice tone="warning">
+            This CV runs to {pages} pages, and it's set to{" "}
+            {MAX_PAGES[length] === 1 ? "one" : MAX_PAGES[length]}. Leave out or
+            shorten what matters least for the role.
+          </Notice>
+        )}
         {view === "text" ? (
           <pre className="min-h-0 overflow-y-auto rounded-lg border border-stone-200 bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800">
             {text.trim() === "" ? "Nothing to show yet." : text}

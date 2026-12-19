@@ -379,6 +379,24 @@ describe("CvPage", () => {
     });
   });
 
+  it("says when the CV is longer than it's meant to be", async () => {
+    vi.mocked(renderCvPdf).mockResolvedValue(
+      new Blob(["<<\n/Type /Pages\n/Count 2\n/Kids [1 0 R]\n>>"]),
+    );
+    openCv();
+
+    expect(
+      await screen.findByText(/runs to 2 pages, and it's set to one/),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("heading", { name: "What this CV is for" }),
+    );
+    await userEvent.selectOptions(screen.getByLabelText("Length"), "Two pages");
+
+    expect(screen.queryByText(/runs to 2 pages/)).not.toBeInTheDocument();
+  });
+
   it("downloads the PDF on show, named after the person", async () => {
     const { draft, profile } = openCv();
     await screen.findByTitle("PDF preview");

@@ -1,5 +1,6 @@
 import type { CvDocument } from "@cv-guider/core";
 import { useEffect, useState } from "react";
+import { pdfPageCount } from "../../pdf/page-count.ts";
 
 // long enough to skip the renders between keystrokes
 const SETTLE_MS = 500;
@@ -15,6 +16,12 @@ export interface RenderedPdf {
   source: string;
   blob: Blob;
   url: string;
+  pages: number | undefined;
+}
+
+async function renderCounted(cv: CvDocument) {
+  const blob = await renderPdf(cv);
+  return { blob, pages: await pdfPageCount(blob) };
 }
 
 // While enabled, renders the CV to a PDF once edits settle. The last PDF stays
@@ -31,10 +38,10 @@ export function usePdfPreview(cv: CvDocument, enabled: boolean) {
     let cancelled = false;
     const timer = setTimeout(
       () => {
-        renderPdf(cv).then(
-          (blob) => {
+        renderCounted(cv).then(
+          ({ blob, pages }) => {
             if (cancelled) return;
-            setPdf({ source, blob, url: URL.createObjectURL(blob) });
+            setPdf({ source, blob, pages, url: URL.createObjectURL(blob) });
           },
           (error: unknown) => {
             console.error(error);

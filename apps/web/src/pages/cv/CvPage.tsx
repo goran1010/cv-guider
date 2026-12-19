@@ -77,7 +77,7 @@ function DraftDetails({ draft, updateDraft, profile, path }: DraftPartProps) {
       />
       <TextAreaField
         label="Summary"
-        hint="A few sentences at the top: who you are and what you're after."
+        hint="Two or three sentences in your own voice: who you are, how you got here and what you'd bring."
         rows={4}
         path={[...path, "summary"]}
         value={draft.summary}
@@ -223,7 +223,10 @@ export function CvPage() {
             <AddSection {...parts} />
           </section>
         </div>
-        <CvPreview cv={mergeCv(draft, profile)} />
+        <CvPreview
+          cv={mergeCv(draft, profile)}
+          length={draft.preferences.length}
+        />
       </div>
     </>
   );
