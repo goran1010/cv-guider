@@ -2,7 +2,7 @@ import * as z from "zod";
 import type { AiProvider } from "../schemas/ai-settings.ts";
 import { LlmError, type LlmErrorDetails, type LlmErrorKind } from "./errors.ts";
 import { toStructuredOutputSchema, type JsonSchema } from "./json-schema.ts";
-import { outputMode, PROVIDERS, type OutputMode } from "./providers.ts";
+import { modelSettings, PROVIDERS, type ModelSettings } from "./providers.ts";
 
 export interface JsonRequest<T> {
   // also names the schema in json_schema mode
@@ -33,8 +33,8 @@ export interface LlmClientOptions {
   provider: AiProvider;
   apiKey: string;
   model: string;
-  // overrides the preset's mode for this model, to compare modes
-  mode?: OutputMode;
+  // overrides the preset's settings for this model, to compare them
+  settings?: Partial<ModelSettings>;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }
@@ -128,10 +128,14 @@ export function createLlmClient({
   apiKey,
   model,
   fetch: fetchFn = (input, init) => fetch(input, init),
-  mode: modeOverride,
+  settings: settingsOverride = {},
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: LlmClientOptions): LlmClient {
   const { name, baseUrl } = PROVIDERS[provider];
+  const { mode, reasoningEffort, maxOutputTokens } = {
+    ...modelSettings(provider, model),
+    ...settingsOverride,
+  };
 
   // providers sometimes quote the key back in their error messages
   function redact(text: string): string {
@@ -263,7 +267,6 @@ export function createLlmClient({
       signal,
     }: JsonRequest<T>): Promise<JsonCompletion<T>> {
       const jsonSchema = toStructuredOutputSchema(schema);
-      const mode = modeOverride ?? outputMode(provider, model);
       const messages: Message[] = [
         {
           role: "system",
@@ -284,6 +287,12 @@ export function createLlmClient({
               }
             : { type: "json_object" },
         ...(temperature === undefined ? {} : { temperature }),
+        ...(reasoningEffort === undefined
+          ? {}
+          : { reasoning_effort: reasoningEffort }),
+        ...(maxOutputTokens === undefined
+          ? {}
+          : { max_completion_tokens: maxOutputTokens }),
       };
 
       const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };

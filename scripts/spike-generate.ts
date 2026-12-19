@@ -2,7 +2,8 @@
 // it and saves it for review.
 //   npm run spike -- gemini:<model> groq:<model>
 // Options: --persona <name> (repeatable; all by default), --mode json_schema|json_object,
-// --temperature <n> (none by default), --pause <seconds> between requests.
+// --temperature <n>, --reasoning-effort low|medium|high, --max-tokens <n> (the preset's
+// settings by default), --pause <seconds> between requests.
 // Writes spike-output/<run>/: a .json per draft with the raw replies, a .md to read,
 // the hand-written fixture drafts for comparison, and summary.md.
 // Prints results only, never a key.
@@ -18,11 +19,12 @@ import {
   GENERATE_PROMPT_VERSION,
   LlmError,
   mergeCv,
-  outputMode,
+  modelSettings,
   type CvDraft,
   type FactWarning,
-  type OutputMode,
+  type ModelSettings,
   type Profile,
+  REASONING_EFFORTS,
   type TokenUsage,
 } from "@cv-guider/core";
 import {
@@ -45,12 +47,15 @@ const { values, positionals } = parseArgs({
     persona: { type: "string", multiple: true },
     mode: { type: "string" },
     temperature: { type: "string" },
+    "reasoning-effort": { type: "string" },
+    "max-tokens": { type: "string" },
     pause: { type: "string", default: "15" },
   },
 });
 
 interface Reply {
   status: number;
+  limits: Record<string, string>;
   content: unknown;
 }
 
@@ -58,7 +63,7 @@ interface Run {
   persona: FixturePersona;
   provider: Candidate["provider"];
   model: string;
-  mode: OutputMode;
+  settings: ModelSettings;
   temperature: number | null;
   promptVersion: string;
   seconds: number;
@@ -118,7 +123,7 @@ function renderRun(run: Run, profile: Profile): string {
   const about = [
     "---",
     "",
-    `Model: ${run.provider} \`${run.model}\` (${run.mode}${run.temperature === null ? "" : `, temperature ${String(run.temperature)}`}), prompt ${run.promptVersion}`,
+    `Model: ${run.provider} \`${run.model}\` (${settingsLabel(run.settings)}${run.temperature === null ? "" : `, temperature ${String(run.temperature)}`}), prompt ${run.promptVersion}`,
     `Result: ${run.outcome}, attempts ${String(run.attempts ?? "-")}, ${run.seconds.toFixed(1)} s, tokens ${String(run.usage?.inputTokens ?? "-")} in, ${String(run.usage?.outputTokens ?? "-")} out`,
   ];
   if (run.draft === null) {
@@ -150,6 +155,20 @@ function renderRun(run: Run, profile: Profile): string {
   ].join("\n");
 }
 
+function settingsLabel({
+  mode,
+  reasoningEffort,
+  maxOutputTokens,
+}: ModelSettings): string {
+  return [
+    mode,
+    reasoningEffort === undefined ? "" : `effort ${reasoningEffort}`,
+    maxOutputTokens === undefined ? "" : `max ${String(maxOutputTokens)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 function fileName(run: Pick<Run, "persona" | "provider" | "model">): string {
   return `${run.persona}.${run.provider}.${run.model.replaceAll(/[^\w.-]+/g, "-")}`;
 }
@@ -158,7 +177,7 @@ async function runOne(
   persona: FixturePersona,
   { provider, model }: Candidate,
   apiKey: string,
-  mode: OutputMode,
+  settings: ModelSettings,
   temperature: number | undefined,
 ): Promise<Run> {
   const { profile, guidelines, drafts } = fixtureWorkspace(persona);
@@ -169,14 +188,20 @@ async function runOne(
   const recordingFetch: typeof fetch = async (input, init) => {
     const response = await fetch(input, init);
     const text = redact(await response.clone().text(), apiKey);
-    replies.push({ status: response.status, content: replyContent(text) });
+    replies.push({
+      status: response.status,
+      limits: Object.fromEntries(
+        [...response.headers].filter(([name]) => name.includes("ratelimit")),
+      ),
+      content: replyContent(text),
+    });
     return response;
   };
   const client = createLlmClient({
     provider,
     apiKey,
     model,
-    mode,
+    settings,
     fetch: recordingFetch,
   });
 
@@ -184,7 +209,7 @@ async function runOne(
     persona,
     provider,
     model,
-    mode,
+    settings,
     temperature: temperature ?? null,
     promptVersion: GENERATE_PROMPT_VERSION,
     replies,
@@ -226,7 +251,7 @@ function summaryRow(run: Run): string {
   return [
     run.persona,
     `${run.provider} \`${run.model}\``,
-    run.mode,
+    settingsLabel(run.settings),
     run.outcome,
     String(run.attempts ?? "-"),
     run.draft === null ? "-" : String(run.warnings.length),
@@ -245,7 +270,21 @@ async function main() {
     );
     return;
   }
-  const modeOverride = parseMode(values.mode);
+  const mode = parseMode(values.mode);
+  const reasoningEffort = REASONING_EFFORTS.find(
+    (effort) => effort === values["reasoning-effort"],
+  );
+  if (values["reasoning-effort"] !== undefined && !reasoningEffort) {
+    throw new Error(
+      `--reasoning-effort must be one of ${REASONING_EFFORTS.join(", ")}`,
+    );
+  }
+  const maxOutputTokens = Number(values["max-tokens"]);
+  const overrides: Partial<ModelSettings> = {
+    ...(mode === undefined ? {} : { mode }),
+    ...(reasoningEffort === undefined ? {} : { reasoningEffort }),
+    ...(values["max-tokens"] === undefined ? {} : { maxOutputTokens }),
+  };
   const temperature =
     values.temperature === undefined ? undefined : Number(values.temperature);
   if (temperature !== undefined && !Number.isFinite(temperature)) {
@@ -285,13 +324,21 @@ async function main() {
       );
       continue;
     }
-    const mode =
-      modeOverride ?? outputMode(candidate.provider, candidate.model);
+    const settings = {
+      ...modelSettings(candidate.provider, candidate.model),
+      ...overrides,
+    };
     for (const persona of personas) {
       // free tiers allow only a few requests and tokens a minute
       if (!first) await sleep(pauseMs);
       first = false;
-      const run = await runOne(persona, candidate, apiKey, mode, temperature);
+      const run = await runOne(
+        persona,
+        candidate,
+        apiKey,
+        settings,
+        temperature,
+      );
       runs.push(run);
       const name = fileName(run);
       await writeFile(

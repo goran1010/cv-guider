@@ -70,7 +70,7 @@ async function ping(
       provider,
       apiKey,
       model,
-      mode,
+      settings: { mode },
     }).completeJson({
       task: "analyzeResource",
       system: SYSTEM,

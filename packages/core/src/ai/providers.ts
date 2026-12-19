@@ -2,35 +2,61 @@ import type { AiProvider } from "../schemas/ai-settings.ts";
 
 export type OutputMode = "json_schema" | "json_object";
 
+export const REASONING_EFFORTS = ["low", "medium", "high"] as const;
+export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
+
+export interface ModelSettings {
+  mode: OutputMode;
+  // the model's own default when left out
+  reasoningEffort?: ReasoningEffort;
+  // reasoning included; the provider's own cap when left out
+  maxOutputTokens?: number;
+}
+
 export interface ProviderPreset {
   name: string;
   baseUrl: string;
-  defaultMode: OutputMode;
-  modes: Readonly<Partial<Record<string, OutputMode>>>;
+  // for models not listed in models
+  otherModels: ModelSettings;
+  models: Readonly<Partial<Record<string, ModelSettings>>>;
 }
+
+// Groq cuts gpt-oss replies at about 2,000 tokens, reasoning included. With a schema to
+// satisfy, a model near the cap closes the JSON early: a valid CV with half of it missing
+const GPT_OSS: ModelSettings = {
+  mode: "json_schema",
+  reasoningEffort: "low",
+  maxOutputTokens: 4096,
+};
 
 export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
   groq: {
     name: "Groq",
     baseUrl: "https://api.groq.com/openai/v1/",
-    // only these models decode against a schema; the rest get it in the prompt
-    defaultMode: "json_object",
-    modes: {
-      "openai/gpt-oss-20b": "json_schema",
-      "openai/gpt-oss-120b": "json_schema",
-      "qwen/qwen3.8-27b": "json_schema",
-      "meta-models/muse-spark-open": "json_schema",
+    // json_schema needs a model that decodes against one; qwen can, but then never sees
+    // the field descriptions, and does better with the schema in its prompt
+    otherModels: { mode: "json_object" },
+    models: {
+      "openai/gpt-oss-20b": GPT_OSS,
+      "openai/gpt-oss-120b": GPT_OSS,
+      "qwen/qwen3.8-27b": { mode: "json_object" },
+      "meta-models/muse-spark-open": { mode: "json_schema" },
     },
   },
   gemini: {
     name: "Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
-    defaultMode: "json_schema",
-    modes: {},
+    otherModels: { mode: "json_schema" },
+    models: {
+      "gemini-3.6-flash": { mode: "json_schema", reasoningEffort: "low" },
+    },
   },
 };
 
-export function outputMode(provider: AiProvider, model: string): OutputMode {
-  const preset = PROVIDERS[provider];
-  return preset.modes[model] ?? preset.defaultMode;
+export function modelSettings(
+  provider: AiProvider,
+  model: string,
+): ModelSettings {
+  const { models, otherModels } = PROVIDERS[provider];
+  return models[model] ?? otherModels;
 }

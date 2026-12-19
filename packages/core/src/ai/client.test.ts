@@ -153,9 +153,26 @@ describe("completeJson", () => {
     });
   });
 
-  it("lets a mode option override the preset", async () => {
+  it("sends a reasoning effort and a reply cap only when set", async () => {
+    const { fetch, sent } = stubFetch(completion(VALID), completion(VALID));
+    await client(fetch).completeJson(request);
+    await client(fetch, {
+      settings: { reasoningEffort: "low", maxOutputTokens: 4096 },
+    }).completeJson(request);
+
+    expect(sentAt(sent, 0).body).not.toHaveProperty("reasoning_effort");
+    expect(sentAt(sent, 0).body).not.toHaveProperty("max_completion_tokens");
+    expect(sentAt(sent, 1).body).toMatchObject({
+      reasoning_effort: "low",
+      max_completion_tokens: 4096,
+    });
+  });
+
+  it("lets settings override the preset", async () => {
     const { fetch, sent } = stubFetch(completion(VALID));
-    await client(fetch, { mode: "json_object" }).completeJson(request);
+    await client(fetch, { settings: { mode: "json_object" } }).completeJson(
+      request,
+    );
 
     expect(sentAt(sent, 0).body["response_format"]).toEqual({
       type: "json_object",
