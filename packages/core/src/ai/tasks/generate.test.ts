@@ -25,6 +25,7 @@ function inputFor(persona: FixturePersona): GenerateInput & { draft: CvDraft } {
 
 function wireFromDraft(draft: CvDraft): GenerateWire {
   return {
+    requestsToApplicants: [],
     sections: draft.sections.map((section) => {
       const title = section.title ?? null;
       switch (section.kind) {

@@ -1,6 +1,31 @@
 {
   "type": "object",
   "properties": {
+    "requestsToApplicants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "description": "As an instruction"
+          },
+          "exactWords": {
+            "description": "The word or phrase to write, if the request names one",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "request",
+          "exactWords"
+        ],
+        "additionalProperties": false
+      },
+      "description": "What the job description asks applicants to write in their CV; empty when there's nothing"
+    },
     "sections": {
       "type": "array",
       "items": {
@@ -81,6 +106,7 @@
     }
   },
   "required": [
+    "requestsToApplicants",
     "sections",
     "headline",
     "summary"

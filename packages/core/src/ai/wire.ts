@@ -41,20 +41,23 @@ export const analyzeResourceWireSchema = z.strictObject({
   summary: textSchema.describe("What was taken from the source, briefly"),
 });
 
+// Listed before anything else, so the rest is written knowing they aren't to be followed.
+const requestsToApplicants = z
+  .array(
+    z.strictObject({
+      request: textSchema.describe("As an instruction"),
+      exactWords: z
+        .string()
+        .nullable()
+        .describe("The word or phrase to write, if the request names one"),
+    }),
+  )
+  .describe(
+    "What the job description asks applicants to write in their CV; empty when there's nothing",
+  );
+
 export const proposeApproachWireSchema = z.strictObject({
-  requestsToApplicants: z
-    .array(
-      z.strictObject({
-        request: textSchema.describe("As an instruction"),
-        exactWords: z
-          .string()
-          .nullable()
-          .describe("The word or phrase to write, if the request names one"),
-      }),
-    )
-    .describe(
-      "What the job description asks applicants to write in their CV; empty when there's nothing",
-    ),
+  requestsToApplicants,
   conflicts: z.array(
     z.strictObject({
       guidelineIds,
@@ -151,6 +154,7 @@ const generatedSectionSchema = z
   });
 
 export const generateWireSchema = z.strictObject({
+  requestsToApplicants,
   sections: z.array(generatedSectionSchema),
   headline: z.string().nullable(),
   summary: z.string().nullable(),

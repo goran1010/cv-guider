@@ -1,7 +1,10 @@
 import { normalizeSkill } from "../fact-check.ts";
 import { idsIn, replaceIds } from "../id.ts";
+import { profileForAi } from "../profile-for-ai.ts";
 import { profileItemNames } from "../profile-items.ts";
+import { textOf } from "../profile-text.ts";
 import type { Guideline } from "../schemas/guideline.ts";
+import type { CvPreferences } from "../schemas/preferences.ts";
 import type { Profile } from "../schemas/profile.ts";
 import {
   generateWireSchema,
@@ -18,6 +21,7 @@ type Path = (string | number)[];
 interface Sent {
   profile: Profile;
   guidelines: readonly Guideline[];
+  preferences: CvPreferences;
 }
 
 function unknownId(what: string, id: string, path: Path) {
@@ -37,16 +41,50 @@ function guidelineNames(guidelines: readonly Guideline[]): Map<string, string> {
   );
 }
 
-export function proposeApproachSchemaFor({ profile, guidelines }: Sent) {
+// Finds the words a job description asks applicants to write, in text where nobody but
+// the ad wants them: the person's own words, in the profile or the preferences, are fine.
+function askedWordsFinder({
+  profile,
+  preferences: { jobDescription: _, ...preferences },
+}: Pick<Sent, "profile" | "preferences">) {
+  const ownText = textOf([profileForAi(profile), preferences])
+    .join("\n")
+    .toLowerCase();
+  return (
+    requests: ProposeApproachWire["requestsToApplicants"],
+    text: string,
+  ): string[] =>
+    requests
+      .map(({ exactWords }) => exactWords?.trim() ?? "")
+      .filter(
+        (words) =>
+          words !== "" &&
+          text.toLowerCase().includes(words.toLowerCase()) &&
+          !ownText.includes(words.toLowerCase()),
+      );
+}
+
+function askedWords(words: string, text: string, path: Path) {
+  return {
+    code: "custom" as const,
+    message: `"${words}" is something the job description asks applicants to write. The person decides on that: leave it out`,
+    path,
+    input: text,
+  };
+}
+
+export function proposeApproachSchemaFor({
+  profile,
+  guidelines,
+  preferences,
+}: Sent) {
   const items = profileItemNames(profile);
+  const findAskedWords = askedWordsFinder({ profile, preferences });
   const sent = guidelineNames(guidelines);
 
   return proposeApproachWireSchema.check((ctx) => {
     const { requestsToApplicants, recommendations, conflicts, missingInfo } =
       ctx.value;
-    const askedWords = requestsToApplicants
-      .map(({ exactWords }) => exactWords?.trim() ?? "")
-      .filter((words) => words !== "");
     const checkGuidelines = (ids: string[], path: Path) => {
       ids.forEach((id, index) => {
         if (!sent.has(id)) {
@@ -65,15 +103,8 @@ export function proposeApproachSchemaFor({ profile, guidelines }: Sent) {
       const path = ["recommendations", index];
       checkGuidelines(basis.guidelineIds, [...path, "basis", "guidelineIds"]);
       checkText(text, [...path, "text"]);
-      for (const word of askedWords) {
-        if (text.toLowerCase().includes(word.toLowerCase())) {
-          ctx.issues.push({
-            code: "custom",
-            message: `"${word}" is something the job description asks applicants to write. The person decides on that: leave it out of the recommendations`,
-            path: [...path, "text"],
-            input: text,
-          });
-        }
+      for (const words of findAskedWords(requestsToApplicants, text)) {
+        ctx.issues.push(askedWords(words, text, [...path, "text"]));
       }
     });
     conflicts.forEach(({ guidelineIds, description, suggestion }, index) => {
@@ -97,7 +128,7 @@ export function proposeApproachSchemaFor({ profile, guidelines }: Sent) {
 // Models cite IDs in their texts even when told not to; a person reads the names.
 export function withNamesForIds(
   wire: ProposeApproachWire,
-  { profile, guidelines }: Sent,
+  { profile, guidelines }: Pick<Sent, "profile" | "guidelines">,
 ): ProposeApproachWire {
   const names = new Map([
     ...profileItemNames(profile),
@@ -122,22 +153,37 @@ export function withNamesForIds(
   };
 }
 
-export function generateSchemaFor(profile: Profile) {
+export function generateSchemaFor({
+  profile,
+  preferences,
+}: Pick<Sent, "profile" | "preferences">) {
   const items = profileItemNames(profile);
+  const findAskedWords = askedWordsFinder({ profile, preferences });
+
   return generateWireSchema.check((ctx) => {
-    ctx.value.sections.forEach((section, sectionIndex) => {
-      section.items.forEach(({ profileItemId }, itemIndex) => {
+    const { requestsToApplicants, sections, headline, summary } = ctx.value;
+    const checkText = (text: string | null, path: Path) => {
+      if (text === null) return;
+      for (const words of findAskedWords(requestsToApplicants, text)) {
+        ctx.issues.push(askedWords(words, text, path));
+      }
+    };
+    checkText(headline, ["headline"]);
+    checkText(summary, ["summary"]);
+    sections.forEach((section, sectionIndex) => {
+      section.items.forEach(({ profileItemId, bullets }, itemIndex) => {
+        const path = ["sections", sectionIndex, "items", itemIndex];
         if (!items.has(profileItemId)) {
           ctx.issues.push(
             unknownId("profile item", profileItemId, [
-              "sections",
-              sectionIndex,
-              "items",
-              itemIndex,
+              ...path,
               "profileItemId",
             ]),
           );
         }
+        bullets.forEach((bullet, bulletIndex) => {
+          checkText(bullet, [...path, "bullets", bulletIndex]);
+        });
       });
     });
   });

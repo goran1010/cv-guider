@@ -61,7 +61,10 @@ export async function generate(
     task: "generate",
     system: GENERATE_SYSTEM_PROMPT,
     user: generateUserMessage(input, new Date(now)),
-    schema: generateSchemaFor(input.profile),
+    schema: generateSchemaFor({
+      profile: input.profile,
+      preferences: input.draft.preferences,
+    }),
     ...(temperature === undefined ? {} : { temperature }),
     ...(signal === undefined ? {} : { signal }),
   });

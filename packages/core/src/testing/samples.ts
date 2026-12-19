@@ -337,6 +337,7 @@ export function sampleProposeApproachWire(): ProposeApproachWire {
 
 export function sampleGenerateWire(): GenerateWire {
   return {
+    requestsToApplicants: [],
     sections: [
       {
         kind: "projects",
