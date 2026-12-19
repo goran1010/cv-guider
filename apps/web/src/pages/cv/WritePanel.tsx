@@ -10,10 +10,12 @@ import {
 import { useState } from "react";
 import { Link } from "react-router";
 import { AiRun } from "../../ai/AiRun.tsx";
+import { formatTimestamp } from "../../format.ts";
 import { Notice } from "../../ui/Notice.tsx";
 import { Section } from "../../ui/Section.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { counted, theCounted } from "./counted.ts";
+import { GuidelineList } from "./GuidelineList.tsx";
 import { useAiInputProblems } from "./use-ai-input-problems.ts";
 
 const LIST = new Intl.ListFormat("en");
@@ -52,6 +54,44 @@ function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
   );
 }
 
+function Record({
+  writtenBy: { at, recommendations, guidelineIds },
+}: {
+  writtenBy: NonNullable<CvDraft["writtenBy"]>;
+}) {
+  const wentBy = [
+    ...(recommendations.length > 0
+      ? [counted(recommendations.length, "recommendation")]
+      : []),
+    ...(guidelineIds.length > 0
+      ? [counted(guidelineIds.length, "guideline")]
+      : []),
+  ];
+  const written = `Written by the AI on ${formatTimestamp(at)}`;
+  if (wentBy.length === 0) return <p className="text-sm">{written}.</p>;
+  return (
+    <details className="text-sm text-stone-600">
+      <summary className="cursor-pointer">
+        {written}, going by {LIST.format(wentBy)}
+      </summary>
+      <div className="mt-2 space-y-2">
+        {recommendations.length > 0 && (
+          <ul aria-label="Recommendations" className="list-disc space-y-1 pl-5">
+            {recommendations.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        )}
+        {guidelineIds.length > 0 && (
+          <ul aria-label="Guidelines" className="list-disc space-y-1 pl-5">
+            <GuidelineList ids={guidelineIds} />
+          </ul>
+        )}
+      </div>
+    </details>
+  );
+}
+
 interface WritePanelProps {
   draft: CvDraft;
   draftIndex: number;
@@ -62,7 +102,9 @@ export function WritePanel({ draft, draftIndex }: WritePanelProps) {
   const { profile, guidelines } = useWorkspace();
   const problems = useAiInputProblems(draftIndex);
   const [copy, setCopy] = useState<CvDraft | null>(null);
-  const { preferences, approach } = draft;
+  const { preferences, approach, writtenBy } = draft;
+  // an approach lists these among its questions
+  const requests = approach === undefined ? (writtenBy?.requests ?? []) : [];
 
   function replaceContent(
     { before, written }: { before: CvDraft; written: CvDraft },
@@ -91,6 +133,10 @@ export function WritePanel({ draft, draftIndex }: WritePanelProps) {
   return (
     <Section title="Write with AI">
       <WhatItGoesBy approach={approach} />
+      {writtenBy !== undefined && <Record writtenBy={writtenBy} />}
+      {requests.map((request) => (
+        <Notice key={request}>{request}</Notice>
+      ))}
       {copy !== null && (
         <Notice>
           What was here is kept as{" "}

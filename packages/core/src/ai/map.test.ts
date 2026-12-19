@@ -119,6 +119,10 @@ describe("fromProposeApproachWire", () => {
 });
 
 describe("fromGenerateWire", () => {
+  const WENT_BY = {
+    recommendations: ["Open with the extension"],
+    guidelineIds: ["gl_a1b2c3d4"],
+  };
   const base = {
     id: "draft_a1b2c3d4",
     name: "Frontend roles",
@@ -127,8 +131,11 @@ describe("fromGenerateWire", () => {
   };
 
   it("builds a draft with one storage shape per section kind", () => {
-    expect(fromGenerateWire(sampleGenerateWire(), base, NOW)).toStrictEqual({
+    expect(
+      fromGenerateWire(sampleGenerateWire(), base, WENT_BY, NOW),
+    ).toStrictEqual({
       ...base,
+      writtenBy: { at: NOW, ...WENT_BY, requests: [] },
       createdAt: NOW,
       updatedAt: NOW,
       headline: "Frontend developer who ships accessible dashboards",
@@ -169,7 +176,7 @@ describe("fromGenerateWire", () => {
       o.headline = " ";
       itemAt(o.sections).title = "";
     });
-    const draft = fromGenerateWire(wire, withoutApproach, NOW);
+    const draft = fromGenerateWire(wire, withoutApproach, WENT_BY, NOW);
 
     expect(draft).not.toHaveProperty("approach");
     expect(draft).not.toHaveProperty("headline");
@@ -180,7 +187,7 @@ describe("fromGenerateWire", () => {
     const wire = withChange(sampleGenerateWire(), (o) => {
       o.headline = null;
     });
-    const draft = fromGenerateWire(wire, sampleDraft(), NOW);
+    const draft = fromGenerateWire(wire, sampleDraft(), WENT_BY, NOW);
 
     expect(draft).not.toHaveProperty("headline");
     expect(draft.sections.map(({ kind }) => kind)).toEqual([
@@ -191,12 +198,28 @@ describe("fromGenerateWire", () => {
     ]);
   });
 
+  it("keeps what the job ad asks of applicants, for the person", () => {
+    const wire = withChange(sampleGenerateWire(), (o) => {
+      o.requestsToApplicants = [
+        { request: "Start with a certain word", exactWords: "Pineapple" },
+      ];
+    });
+
+    expect(
+      fromGenerateWire(wire, base, WENT_BY, NOW).writtenBy?.requests,
+    ).toEqual([
+      expect.stringMatching(
+        /asks applicants: "Start with a certain word \(Pineapple\)"/,
+      ),
+    ]);
+  });
+
   it("throws on output that skipped wire validation", () => {
     const wire = withChange(sampleGenerateWire(), (o) => {
       itemAt(itemAt(o.sections, 1).items).profileItemId = "gl_a1b2c3d4";
     });
 
-    expect(() => fromGenerateWire(wire, base, NOW)).toThrow(
+    expect(() => fromGenerateWire(wire, base, WENT_BY, NOW)).toThrow(
       "Expected an ID starting with work_",
     );
   });

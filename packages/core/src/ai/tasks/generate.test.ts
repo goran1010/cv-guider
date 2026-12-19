@@ -102,7 +102,15 @@ describe("generate", () => {
 
       const result = await generate(client, input, { now: FIXTURE_TIME });
 
-      expect(result.draft).toEqual(expected);
+      const { writtenBy, ...draft } = result.draft;
+      expect(draft).toEqual(expected);
+      expect(writtenBy).toMatchObject({
+        at: FIXTURE_TIME,
+        guidelineIds: input.guidelines
+          .filter(({ enabled }) => enabled)
+          .map(({ id }) => id),
+        requests: [],
+      });
       expect(result.warnings).toEqual([]);
       expect(result.attempts).toBe(1);
     },
@@ -241,6 +249,19 @@ describe("generateUserMessage", () => {
         edited.userEdit,
         itemAt(recommendations, 2).text,
       ],
+    );
+  });
+
+  it("records the recommendations it sent", async () => {
+    const input = inputFor("career-changer");
+    const client = mockLlmClient({
+      generate: () => wireFromDraft(input.draft),
+    });
+
+    const { draft } = await generate(client, input);
+
+    expect(draft.writtenBy?.recommendations).toEqual(
+      blockContent(generateUserMessage(input), "recommendations"),
     );
   });
 

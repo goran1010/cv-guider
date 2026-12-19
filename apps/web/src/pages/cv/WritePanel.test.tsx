@@ -37,10 +37,10 @@ const WRITTEN = {
   summary: null,
 };
 
-const reply = () =>
+const reply = (written: object = WRITTEN) =>
   new Response(
     JSON.stringify({
-      choices: [{ message: { content: JSON.stringify(WRITTEN) } }],
+      choices: [{ message: { content: JSON.stringify(written) } }],
     }),
   );
 
@@ -187,6 +187,54 @@ describe("WritePanel", () => {
       undefined,
       "Typed in the meantime",
     ]);
+  });
+
+  it("keeps a record of what the AI went by", async () => {
+    const { draft } = renderPanel();
+    await press("Write this CV");
+    await press("Write over it");
+
+    expect(
+      screen.getByText(
+        /^Written by the AI on .*, going by 3 recommendations and 14 guidelines$/,
+      ),
+    ).toBeInTheDocument();
+    const list = (name: string) =>
+      screen.getByRole("list", { name, hidden: true });
+    expect(list("Recommendations")).toHaveTextContent(/Open with Note Weaver/);
+    expect(list("Guidelines")).toHaveTextContent(
+      /Keep the CV to one pageThe Odin Project/,
+    );
+    expect(draft().writtenBy?.recommendations).toHaveLength(3);
+  });
+
+  it("passes on what the job ad asks of applicants, unless the approach does", async () => {
+    const asking = {
+      ...WRITTEN,
+      requestsToApplicants: [
+        { request: "Start with the word Pineapple", exactWords: "Pineapple" },
+      ],
+    };
+    fetchMock.mockImplementation(() => Promise.resolve(reply(asking)));
+    const { store } = renderPanel(startOver);
+
+    await press("Write this CV");
+    expect(
+      screen.getByText(/asks applicants: "Start with the word Pineapple"/),
+    ).toBeInTheDocument();
+
+    act(() => {
+      store.update((workspace) => {
+        const { approach } =
+          fixtureWorkspace("self-taught-developer").drafts[0] ?? {};
+        if (!approach) throw new Error("Not in the fixture");
+        return {
+          ...workspace,
+          drafts: workspace.drafts.map((draft) => ({ ...draft, approach })),
+        };
+      });
+    });
+    expect(screen.queryByText(/asks applicants/)).not.toBeInTheDocument();
   });
 
   it("says what it goes by", () => {

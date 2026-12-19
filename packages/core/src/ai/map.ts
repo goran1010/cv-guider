@@ -66,15 +66,13 @@ export function fromAnalyzeResourceWire(
 function toQuestion({
   request,
   exactWords,
-}: ProposeApproachWire["requestsToApplicants"][number]) {
+}: ProposeApproachWire["requestsToApplicants"][number]): string {
   const words = presentText(exactWords);
   const named =
     words === null || request.includes(words)
       ? request
       : `${request} (${words})`;
-  return {
-    question: `The job description asks applicants: "${named}" Do you want to do that? If so, add it to this CV's instructions.`,
-  };
+  return `The job description asks applicants: "${named}" Do you want to do that? If so, add it to this CV's instructions.`;
 }
 
 export function fromProposeApproachWire(
@@ -90,7 +88,9 @@ export function fromProposeApproachWire(
     })),
     conflicts: wire.conflicts,
     missingInfo: [
-      ...wire.requestsToApplicants.map(toQuestion),
+      ...wire.requestsToApplicants.map((request) => ({
+        question: toQuestion(request),
+      })),
       ...wire.missingInfo.map(({ profileItemId, question }) => ({
         question,
         ...optionalField("profileItemId", profileItemId),
@@ -139,9 +139,16 @@ export type DraftBase = Pick<
   "id" | "name" | "preferences" | "approach"
 >;
 
+// what was sent along with the profile
+export interface WentBy {
+  recommendations: readonly string[];
+  guidelineIds: readonly string[];
+}
+
 export function fromGenerateWire(
   wire: GenerateWire,
   base: DraftBase,
+  { recommendations, guidelineIds }: WentBy,
   now = new Date().toISOString(),
 ): CvDraft {
   return cvDraftSchema.parse({
@@ -149,6 +156,12 @@ export function fromGenerateWire(
     name: base.name,
     preferences: base.preferences,
     ...optionalField("approach", base.approach),
+    writtenBy: {
+      at: now,
+      recommendations: [...recommendations],
+      guidelineIds: [...guidelineIds],
+      requests: wire.requestsToApplicants.map(toQuestion),
+    },
     createdAt: now,
     updatedAt: now,
     ...optionalField("headline", presentText(wire.headline)),

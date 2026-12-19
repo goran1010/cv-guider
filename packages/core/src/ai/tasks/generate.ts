@@ -38,6 +38,12 @@ export interface GenerateResult {
   attempts: number;
 }
 
+function acceptedRecommendations({ approach }: DraftBase): string[] {
+  return (approach?.recommendations ?? [])
+    .filter(({ decision }) => decision === "accepted")
+    .map(({ text, userEdit }) => userEdit ?? text);
+}
+
 export function generateUserMessage(
   { profile, guidelines, draft }: GenerateInput,
   now?: Date,
@@ -46,12 +52,7 @@ export function generateUserMessage(
     "Write the CV from these blocks.",
     ...preferencesBlocks(draft.preferences),
     guidelinesBlock(guidelines),
-    dataBlock(
-      "recommendations",
-      (draft.approach?.recommendations ?? [])
-        .filter(({ decision }) => decision === "accepted")
-        .map(({ text, userEdit }) => userEdit ?? text),
-    ),
+    dataBlock("recommendations", acceptedRecommendations(draft)),
     profileBlock(profile, now),
   ].join("\n\n");
 }
@@ -75,6 +76,12 @@ export async function generate(
   const draft = fromGenerateWire(
     withoutRepeats(withSkillsInTheirGroups(data, input.profile)),
     input.draft,
+    {
+      recommendations: acceptedRecommendations(input.draft),
+      guidelineIds: input.guidelines
+        .filter(({ enabled }) => enabled)
+        .map(({ id }) => id),
+    },
     now,
   );
   return {

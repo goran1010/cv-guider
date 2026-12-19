@@ -65,11 +65,22 @@ export const DRAFT_SECTION_KINDS = draftSectionSchema.options.map(
   (option) => option.shape.kind.value,
 );
 
+// what the AI went by when it wrote a CV, as it was at the time
+export const writtenBySchema = z.strictObject({
+  at: timestampSchema,
+  recommendations: z.array(textSchema),
+  // a guideline may have been deleted since
+  guidelineIds: z.array(idSchema("gl")),
+  // what the job description asks of applicants, for the person to decide on
+  requests: z.array(textSchema),
+});
+
 export const cvDraftSchema = z.strictObject({
   id: idSchema("draft"),
   name: textSchema,
   preferences: cvPreferencesSchema,
   approach: cvApproachSchema.optional(),
+  writtenBy: writtenBySchema.optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
   headline: textSchema.optional(),

@@ -160,12 +160,13 @@ export function isUntouched(draft: CvDraft, profile: Profile): boolean {
 
 // takes over what the AI wrote; everything else about the CV stays the person's
 export function withWrittenContent(draft: CvDraft, written: CvDraft): CvDraft {
-  const { headline: _, summary: __, ...rest } = draft;
-  const { headline, summary, sections, updatedAt } = written;
+  const { headline: _, summary: __, writtenBy: ___, ...rest } = draft;
+  const { headline, summary, sections, writtenBy, updatedAt } = written;
   return {
     ...rest,
     ...(headline === undefined ? {} : { headline }),
     ...(summary === undefined ? {} : { summary }),
+    ...(writtenBy === undefined ? {} : { writtenBy }),
     sections,
     updatedAt,
   };
