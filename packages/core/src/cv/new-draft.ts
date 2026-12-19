@@ -104,9 +104,10 @@ export function newSection(
   }
 }
 
+// projects lead: for a first developer job they say more than work in another field
 export const USUAL_SECTION_ORDER: readonly DraftSectionKind[] = [
-  "work",
   "projects",
+  "work",
   "education",
   "awards",
   "volunteer",

@@ -31,24 +31,25 @@ export const PROFILE_SECTIONS: ProfileSection[] = [
     isFilled: ({ basics }) => basics.name.trim() !== "",
   },
   {
-    id: "work",
-    label: "Work",
-    intro:
-      "Every job you might mention, newest first. A CV picks the ones that fit.",
-    editor: <WorkEditor />,
-    count: (profile) => profile.work.length,
-  },
-  {
     id: "projects",
     label: "Projects",
-    intro: "Things you built, on your own, in open source or at work.",
+    intro:
+      "What you've built, on your own, in a course, in open source or at work. For a first developer job, these say the most about you.",
     editor: <ProjectsEditor />,
     count: (profile) => profile.projects.length,
   },
   {
+    id: "work",
+    label: "Work",
+    intro:
+      "Every job, newest first, also outside tech: it shows that people have relied on you. A CV picks the ones that fit.",
+    editor: <WorkEditor />,
+    count: (profile) => profile.work.length,
+  },
+  {
     id: "education",
     label: "Education",
-    intro: "Degrees, bootcamps and courses.",
+    intro: "Degrees, bootcamps and courses, online ones too.",
     editor: <EducationEditor />,
     count: (profile) => profile.education.length,
   },
@@ -91,7 +92,7 @@ export const PROFILE_SECTIONS: ProfileSection[] = [
     id: "notes",
     label: "Notes",
     intro:
-      "Anything about your career that fits nowhere else: what you're looking for, constraints, context. Background for writing a CV.",
+      "What fits nowhere else: how you got into programming, what you're looking for, constraints. Background for writing a CV.",
     editor: <NotesEditor />,
     isFilled: ({ notes }) => notes.trim() !== "",
   },

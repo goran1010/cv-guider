@@ -79,7 +79,7 @@ export function PreferencesForm({
         </p>
         <TextField
           label="Target role"
-          hint="The job you're after, such as Frontend developer."
+          hint="The job you're after, such as Junior frontend developer."
           className="max-w-96"
           {...textField("targetRole")}
         />

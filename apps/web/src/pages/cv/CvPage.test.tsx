@@ -259,8 +259,8 @@ describe("CvPage", () => {
     const { draft, preview, section } = openCv({ view: "Plain text" });
     const kinds = () => draft().sections.map(({ kind }) => kind);
     expect(kinds()).toEqual([
-      "work",
       "projects",
+      "work",
       "volunteer",
       "skills",
       "certificates",
@@ -275,7 +275,7 @@ describe("CvPage", () => {
     );
 
     expect(preview()).toContain("PAID WORK");
-    expect(draft().sections[0]).toMatchObject({ title: "Paid work" });
+    expect(draft().sections[1]).toMatchObject({ title: "Paid work" });
 
     await userEvent.click(
       screen.getByRole("button", { name: "Move section Paid work down" }),
@@ -283,8 +283,8 @@ describe("CvPage", () => {
 
     expect(kinds()).toEqual([
       "projects",
-      "work",
       "volunteer",
+      "work",
       "skills",
       "certificates",
       "languages",

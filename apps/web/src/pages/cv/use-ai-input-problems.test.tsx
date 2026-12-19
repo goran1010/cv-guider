@@ -33,7 +33,7 @@ describe("useAiInputProblems", () => {
     expect(problems).toEqual([
       {
         text: expect.stringMatching(/nothing to work with yet/) as string,
-        to: "/profile/work",
+        to: "/profile/projects",
       },
     ]);
   });
@@ -51,8 +51,8 @@ describe("useAiInputProblems", () => {
     });
 
     expect(problems).toEqual([
-      { text: "Work in your profile: 2 to fix", to: "/profile/work" },
       { text: "Projects in your profile: 1 to fix", to: "/profile/projects" },
+      { text: "Work in your profile: 2 to fix", to: "/profile/work" },
       { text: "What this CV is for: 1 to fix" },
     ]);
   });

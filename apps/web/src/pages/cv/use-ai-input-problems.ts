@@ -14,8 +14,8 @@ export function useAiInputProblems(draftIndex: number): InputProblem[] {
   if (profileItemNames(profile).size === 0) {
     return [
       {
-        text: "Your profile has nothing to work with yet: add a job, a project or your education",
-        to: "/profile/work",
+        text: "Your profile has nothing to work with yet: add a project, a job or your education",
+        to: "/profile/projects",
       },
     ];
   }
