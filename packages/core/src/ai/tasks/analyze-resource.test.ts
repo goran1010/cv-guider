@@ -12,8 +12,10 @@ import {
   analyzeResource,
   analyzeResourceUserMessage,
   quoteAppears,
-  SOURCE_TEXT_LIMIT,
+  SOURCE_PART_LIMIT,
+  type AnalysisProgress,
 } from "./analyze-resource.ts";
+import { dataBlock } from "./blocks.ts";
 
 const resource = itemAt(
   fixtureWorkspace("graduate").resources.filter(({ kind }) => kind === "file"),
@@ -78,7 +80,7 @@ describe("analyzeResource", () => {
           enabled: true,
         },
       ],
-      charactersRead: TEXT.length,
+      parts: 1,
       droppedQuotes: [],
     });
   });
@@ -93,33 +95,103 @@ describe("analyzeResource", () => {
     expect(result.droppedQuotes).toEqual(["Always put experience at the top."]);
   });
 
-  it("reads a long source up to the limit, ending at a line", async () => {
-    const line = "Keep bullets short and concrete.";
-    const text = Array.from({ length: 50 }, () => line).join("\n");
-    const client = clientReturning(wire(null));
+  describe("a text that takes more than one part", () => {
+    const PARTS = ["Keep it short.", "Use verbs.", "Check the spelling."];
+    const input = { resource, text: PARTS.join("\n\n") };
+    const partOf = (user: string) =>
+      PARTS.findIndex((part) => user.includes(`<source>\n${part}\n</source>`));
+    const replyTo = (part: number): AnalyzeResourceWire => ({
+      ...wire(itemAt(PARTS, part)),
+      guidelines: [
+        "Lead with the most relevant experience",
+        `Point ${String(part)}`,
+      ].map((text) => ({
+        quote: itemAt(PARTS, part),
+        text,
+        category: "structure",
+        caveat: null,
+        mayBeOutOfDate: false,
+      })),
+      summary: `Summary up to part ${String(part)}.`,
+    });
+    const client = () =>
+      mockLlmClient({ analyzeResource: ({ user }) => replyTo(partOf(user)) });
+    const options = { now: FIXTURE_TIME, partLimit: 20 };
 
-    const result = await analyzeResource(client, {
-      resource,
-      text,
-      textLimit: 500,
+    it("reads them in order and puts what they gave together", async () => {
+      const reader = client();
+
+      const result = await analyzeResource(reader, input, options);
+
+      expect(reader.requests.map(({ user }) => partOf(user))).toEqual([
+        0, 1, 2,
+      ]);
+      expect(result.parts).toBe(3);
+      expect(result.guidelines.map(({ text }) => text)).toEqual([
+        "Lead with the most relevant experience",
+        "Point 0",
+        "Point 1",
+        "Point 2",
+      ]);
+      expect(result.droppedQuotes).toEqual([]);
+      expect(result.resource.ignored).toHaveLength(1);
+      expect(result.resource.summary).toBe("Summary up to part 2.");
+      expect(result.attempts).toBe(3);
     });
 
-    const sent = /<source>\n([\s\S]*)\n<\/source>/.exec(
-      itemAt(client.requests).user,
-    )?.[1];
-    expect(sent?.length).toBeLessThanOrEqual(500);
-    expect(result.charactersRead).toBe(sent?.length);
-    expect(sent?.endsWith(line)).toBe(true);
-  });
+    it("tells each part what the ones before it gave", async () => {
+      const reader = client();
 
-  it("reads a source of exactly the limit whole", async () => {
-    const result = await analyzeResource(clientReturning(wire(null)), {
-      resource,
-      text: TEXT,
-      textLimit: TEXT.length,
+      await analyzeResource(reader, input, options);
+
+      const [first = "", , last = ""] = reader.requests.map(({ user }) => user);
+      expect(first).toContain("part 1 of 3");
+      expect(first).not.toContain("earlier_parts");
+      expect(last).toContain("part 3 of 3");
+      expect(last).toContain(
+        dataBlock("earlier_parts", {
+          summary: "Summary up to part 1.",
+          guidelines: [
+            "Lead with the most relevant experience",
+            "Point 0",
+            "Lead with the most relevant experience",
+            "Point 1",
+          ],
+        }),
+      );
     });
 
-    expect(result.charactersRead).toBe(TEXT.length);
+    it("goes on from the part that failed", async () => {
+      const progress: AnalysisProgress[] = [];
+      const failing = mockLlmClient({
+        analyzeResource: ({ user }) => {
+          if (partOf(user) === 1) throw new Error("no connection");
+          return replyTo(partOf(user));
+        },
+      });
+      await expect(
+        analyzeResource(failing, input, {
+          ...options,
+          onPart: (step) => progress.push(step),
+        }),
+      ).rejects.toThrow("no connection");
+      expect(progress.map(({ read, parts }) => [read.length, parts])).toEqual([
+        [0, 3],
+        [1, 3],
+      ]);
+
+      const again = client();
+      const result = await analyzeResource(again, input, {
+        ...options,
+        read: itemAt(progress, 1).read,
+      });
+
+      expect(again.requests.map(({ user }) => partOf(user))).toEqual([1, 2]);
+      expect(result).toEqual(
+        expect.objectContaining({ parts: 3, attempts: 3 }),
+      );
+      expect(result.guidelines).toHaveLength(4);
+    });
   });
 
   it("doesn't let the source close its own block", () => {
@@ -140,7 +212,7 @@ it("leaves Groq room for the prompt and a reply in its free tokens a minute", ()
   const { freeTokensPerMinute = 0 } = PROVIDERS.groq;
 
   expect(
-    (SOURCE_TEXT_LIMIT + ANALYZE_RESOURCE_SYSTEM_PROMPT.length) / 4,
+    (SOURCE_PART_LIMIT + ANALYZE_RESOURCE_SYSTEM_PROMPT.length) / 4,
   ).toBeLessThan(freeTokensPerMinute - 1_500);
 });
 

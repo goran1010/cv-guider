@@ -4,7 +4,7 @@ import { Button, ButtonLink } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useAiSettings, useAiSettingsStore } from "./hooks.ts";
 import { errorMessage, nextSteps, otherModel } from "./messages.ts";
-import type { AiTaskStatus } from "./use-ai-task.ts";
+import type { AiTaskStatus, AiTaskStep } from "./use-ai-task.ts";
 
 function SecondsPassed() {
   const [seconds, setSeconds] = useState(0);
@@ -22,25 +22,37 @@ function SecondsPassed() {
   );
 }
 
+function runningText(
+  { provider, model }: AiSettings,
+  waiting: boolean,
+  step: AiTaskStep | undefined,
+): string {
+  const { name, freeTokensPerMinute } = PROVIDERS[provider];
+  if (step !== undefined && step.of > 1) {
+    return [
+      `Reading part ${String(step.number)} of ${String(step.of)} with ${name} (${model}).`,
+      freeTokensPerMinute === undefined
+        ? "Each part takes a few seconds, or longer when the model is busy."
+        : `${name}'s free plan takes about one part a minute, and it goes on by itself.`,
+      "Stay on this page until it's done.",
+    ].join(" ");
+  }
+  return waiting
+    ? `${name}'s free plan takes only so much a minute, and that's used up. This carries on by itself within a minute or so.`
+    : `Waiting for ${name} (${model}). It usually takes a few seconds, but can take a minute or two when the model is busy.`;
+}
+
 interface RunningProps {
   settings: AiSettings;
   waiting: boolean;
+  step: AiTaskStep | undefined;
   onCancel: () => void;
 }
 
-function Running({
-  settings: { provider, model },
-  waiting,
-  onCancel,
-}: RunningProps) {
-  const { name } = PROVIDERS[provider];
+function Running({ settings, waiting, step, onCancel }: RunningProps) {
   return (
     <div className="space-y-2">
-      <Notice>
-        {waiting
-          ? `${name}'s free plan takes only so much a minute, and that's used up. This carries on by itself within a minute or so.`
-          : `Waiting for ${name} (${model}). It usually takes a few seconds, but can take a minute or two when the model is busy.`}
-      </Notice>
+      <Notice>{runningText(settings, waiting, step)}</Notice>
       <div className="flex items-center gap-3">
         <Button onClick={onCancel}>Cancel</Button>
         <SecondsPassed />
@@ -74,16 +86,21 @@ export function AiProgress({
       <Running
         settings={status.settings}
         waiting={status.waiting}
+        step={status.step}
         onCancel={onCancel}
       />
     );
   }
   const next = nextSteps(status.error, status.settings);
   const other = otherModel(settings ?? status.settings);
+  const { step } = status;
   return (
     <div className="space-y-3">
       <Notice tone="warning">
         {errorMessage(status.error, status.settings, howToShorten)}
+        {step !== undefined &&
+          step.number > 1 &&
+          ` It stopped at part ${String(step.number)} of ${String(step.of)}, and goes on from there when you try again.`}
       </Notice>
       <div className="flex flex-wrap gap-2">
         {next.tryAgain && settings && (

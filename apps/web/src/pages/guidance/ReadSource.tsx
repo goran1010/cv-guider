@@ -1,4 +1,9 @@
-import { costOfReplacing, PROVIDERS } from "@cv-guider/core";
+import {
+  costOfReplacing,
+  partsOf,
+  PROVIDERS,
+  type AiSettings,
+} from "@cv-guider/core";
 import { AiProgress } from "../../ai/AiProgress.tsx";
 import { useAiSettings } from "../../ai/hooks.ts";
 import { NeedsKey } from "../../ai/NeedsKey.tsx";
@@ -7,6 +12,17 @@ import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { replaceNote } from "./loss-note.ts";
 import type { ReadableSource, SourceReader } from "./use-source-reader.ts";
+
+function whatHappens(text: string, { provider }: AiSettings): string {
+  const { name, freeTokensPerMinute } = PROVIDERS[provider];
+  const parts = partsOf(text);
+  if (parts === 1) return `The text goes to ${name}.`;
+  return `The text goes to ${name}, in ${String(parts)} parts because it's long.${
+    freeTokensPerMinute === undefined
+      ? ""
+      : ` On the free plan that takes about ${String(parts)} minutes.`
+  }`;
+}
 
 interface ReadSourceProps {
   resource: ReadableSource;
@@ -36,7 +52,7 @@ export function ReadSource({ resource, reader }: ReadSourceProps) {
       <p className="text-xs text-stone-500">
         {reader.isBusy
           ? "It's still reading another source."
-          : `The text goes to ${PROVIDERS[settings.provider].name}.`}
+          : whatHappens(resource.content, settings)}
       </p>
     </div>
   );

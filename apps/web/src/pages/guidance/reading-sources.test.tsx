@@ -1,4 +1,4 @@
-import { PROVIDERS } from "@cv-guider/core";
+import { PROVIDERS, SOURCE_PART_LIMIT } from "@cv-guider/core";
 import {
   itemAt,
   sampleAnalyzeResourceWire,
@@ -240,6 +240,109 @@ describe("reading a note with AI", () => {
     expect(
       screen.getByRole("button", { name: `Switch to ${defaultModel}` }),
     ).toBeInTheDocument();
+  });
+
+  describe("a long text", () => {
+    const START = "Start of the guide.";
+    const END = "End of the guide.";
+    const longText = `${START} ${"Be brief. ".repeat(SOURCE_PART_LIMIT / 10)}\n\n${END}`;
+    const unavailable = () =>
+      Promise.resolve(new Response("", { status: 503 }));
+    const requests = () => fetchMock.mock.calls.map(([, init]) => init?.body);
+
+    async function addLongNote() {
+      await press("Add a note");
+      await userEvent.type(screen.getByLabelText("Title"), "Careers guide");
+      await userEvent.click(screen.getByLabelText("Text"));
+      await userEvent.paste(longText);
+      await press(READ);
+    }
+
+    it("is read in parts, and says which one it's on", async () => {
+      const release = heldReply();
+      const { store } = renderGuidance();
+
+      await addLongNote();
+      expect(card("Careers guide").getByRole("status")).toHaveTextContent(
+        /Reading part 1 of 2 with Groq.*about one part a minute/,
+      );
+      const releaseSecond = heldReply();
+      await release();
+      expect(card("Careers guide").getByRole("status")).toHaveTextContent(
+        "Reading part 2 of 2",
+      );
+      expect(workspaceOf(store).guidelines).toEqual([]);
+
+      await releaseSecond();
+      expect(workspaceOf(store).resources).toMatchObject([
+        { status: "analyzed" },
+      ]);
+      // both parts gave the same two
+      expect(workspaceOf(store).guidelines).toHaveLength(2);
+      expect(requests()).toEqual([
+        expect.stringContaining(START),
+        expect.stringContaining(END),
+      ]);
+    });
+
+    it("goes on from the part it stopped at", async () => {
+      const { store } = renderGuidance();
+      fetchMock
+        .mockImplementationOnce(() =>
+          Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+        )
+        .mockImplementation(unavailable);
+
+      await addLongNote();
+      await waitFor(() => {
+        expect(card("Careers guide").getByRole("status")).toHaveTextContent(
+          "It stopped at part 2 of 2, and goes on from there when you try again.",
+        );
+      });
+
+      fetchMock
+        .mockClear()
+        .mockImplementation(() =>
+          Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+        );
+      await press("Try again");
+      await waitFor(() => {
+        expect(workspaceOf(store).guidelines).toHaveLength(2);
+      });
+      expect(requests()).toEqual([expect.stringContaining(END)]);
+
+      // once it's done, reading it again starts from the beginning
+      fetchMock.mockClear();
+      await press("Read it again");
+      await waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    it("says beforehand what that takes", async () => {
+      const { unmount, ...app } = renderGuidance({ withKey: false });
+      await press("Add a note");
+      await userEvent.type(screen.getByLabelText("Title"), "Careers guide");
+      await userEvent.click(screen.getByLabelText("Text"));
+      await userEvent.paste(longText);
+      await press(READ);
+      unmount();
+      const aiSettingsStore = memoryAiSettingsStore();
+      aiSettingsStore.save({
+        provider: "groq",
+        apiKey: "gsk_test1234",
+        model: PROVIDERS.groq.defaultModel,
+        remember: false,
+      });
+      renderApp({ path: "/guidance", store: app.store, aiSettingsStore });
+
+      await userEvent.click(screen.getByText("Careers guide"));
+      expect(
+        card("Careers guide").getByText(
+          "The text goes to Groq, in 2 parts because it's long. On the free plan that takes about 2 minutes.",
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
   it("keeps the note when it's cancelled", async () => {

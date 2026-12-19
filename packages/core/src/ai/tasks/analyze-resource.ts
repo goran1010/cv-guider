@@ -2,44 +2,67 @@ import type { Guideline } from "../../schemas/guideline.ts";
 import type { Resource } from "../../schemas/resource.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
 import { fromAnalyzeResourceWire } from "../map.ts";
-import { ANALYZE_RESOURCE_SYSTEM_PROMPT } from "../prompts/analyze-resource.ts";
-import { analyzeResourceWireSchema } from "../wire.ts";
+import {
+  ANALYZE_RESOURCE_SYSTEM_PROMPT,
+  partInstructions,
+} from "../prompts/analyze-resource.ts";
+import { splitText } from "../split-text.ts";
+import {
+  analyzeResourceWireSchema,
+  type AnalyzeResourceWire,
+} from "../wire.ts";
 import { dataBlock } from "./blocks.ts";
 
-// In characters, about 4,500 tokens: room for the prompt and the reply in Groq's free
-// 8,000 a minute. More wouldn't help where it fits either: a reply stays about as long
-// whatever it's given, so a text of twice the length loses its main points.
-export const SOURCE_TEXT_LIMIT = 18_000;
+// In characters, about 2,000 tokens. A reply stays about as long whatever it's given, so
+// a long text read in one go loses its main points: one of 32,000 characters gave 7 of
+// 19 in parts of up to 15,000, about 10 in parts of 10,000 and 13 in parts of 8,000,
+// as many as its articles gave one by one. Smaller ones gave no more, and on Groq's free
+// plan each takes a minute.
+export const SOURCE_PART_LIMIT = 8_000;
+
+// About 30 pages, in ten parts.
+export const SOURCE_TEXT_LIMIT = 75_000;
+
+export function partsOf(text: string): number {
+  return splitText(text, SOURCE_PART_LIMIT).length;
+}
 
 export interface AnalyzeResourceInput {
   resource: Resource;
   // the source's text, which the resource itself doesn't always keep
   text: string;
-  textLimit?: number;
 }
 
-export interface AnalyzeResourceOptions {
-  signal?: AbortSignal;
-  now?: string;
-}
-
-export interface AnalyzeResourceResult {
-  resource: Resource;
-  guidelines: Guideline[];
-  // less than the text has when it was over the limit and only its start was read
-  charactersRead: number;
+export interface PartRead {
+  reply: AnalyzeResourceWire;
   // quotes the source doesn't contain, taken off their guidelines
   droppedQuotes: string[];
   usage: TokenUsage;
   attempts: number;
 }
 
-// cut at the end of a paragraph or line when there's one in the last fifth
-function cutText(text: string, limit: number): string {
-  if (text.length <= limit) return text;
-  const start = text.slice(0, limit);
-  const end = Math.max(start.lastIndexOf("\n\n"), start.lastIndexOf("\n"));
-  return start.slice(0, end > limit * 0.8 ? end : limit);
+export interface AnalysisProgress {
+  read: readonly PartRead[];
+  parts: number;
+}
+
+export interface AnalyzeResourceOptions {
+  signal?: AbortSignal;
+  now?: string;
+  partLimit?: number;
+  // parts of the same text that a run had read before it failed
+  read?: readonly PartRead[];
+  // called before each part
+  onPart?: (progress: AnalysisProgress) => void;
+}
+
+export interface AnalyzeResourceResult {
+  resource: Resource;
+  guidelines: Guideline[];
+  parts: number;
+  droppedQuotes: string[];
+  usage: TokenUsage;
+  attempts: number;
 }
 
 // quotation marks, dashes, spacing and case vary when text is copied by a model, and
@@ -69,10 +92,14 @@ export function quoteAppears(quote: string, text: string): boolean {
 export function analyzeResourceUserMessage(
   { resource, text }: AnalyzeResourceInput,
   now: string,
+  { read, parts }: AnalysisProgress = { read: [], parts: 1 },
 ): string {
   const { kind, title, author, published } = resource;
+  const summary = read.at(-1)?.reply.summary;
   return [
-    "Take the CV advice from this source.",
+    parts === 1
+      ? "Take the CV advice from this source."
+      : partInstructions(read.length + 1, parts),
     dataBlock("about", {
       kind,
       title,
@@ -80,21 +107,31 @@ export function analyzeResourceUserMessage(
       published,
       today: now.slice(0, 10),
     }),
+    ...(summary === undefined
+      ? []
+      : [
+          dataBlock("earlier_parts", {
+            summary,
+            guidelines: read.flatMap(({ reply }) =>
+              reply.guidelines.map((guideline) => guideline.text),
+            ),
+          }),
+        ]),
     // plain text rather than JSON, so quotes can be copied as they stand
     `<source>\n${text.replaceAll("<", "\u2039")}\n</source>`,
   ].join("\n\n");
 }
 
-export async function analyzeResource(
+async function readPart(
   client: LlmClient,
-  input: AnalyzeResourceInput,
-  { signal, now = new Date().toISOString() }: AnalyzeResourceOptions = {},
-): Promise<AnalyzeResourceResult> {
-  const text = cutText(input.text, input.textLimit ?? SOURCE_TEXT_LIMIT);
+  user: string,
+  text: string,
+  signal: AbortSignal | undefined,
+): Promise<PartRead> {
   const { data, usage, attempts } = await client.completeJson({
     task: "analyzeResource",
     system: ANALYZE_RESOURCE_SYSTEM_PROMPT,
-    user: analyzeResourceUserMessage({ ...input, text }, now),
+    user,
     schema: analyzeResourceWireSchema,
     ...(signal === undefined ? {} : { signal }),
   });
@@ -106,12 +143,70 @@ export async function analyzeResource(
     droppedQuotes.push(quote);
     return { ...guideline, quote: null };
   });
+  return { reply: { ...data, guidelines }, droppedQuotes, usage, attempts };
+}
 
+function firstOfEach<T>(items: readonly T[], textOf: (item: T) => string): T[] {
+  const seen = new Map<string, T>();
+  for (const item of items) {
+    const text = comparable(textOf(item));
+    if (!seen.has(text)) seen.set(text, item);
+  }
+  return [...seen.values()];
+}
+
+const sum = (numbers: readonly number[]) =>
+  numbers.reduce((total, number) => total + number, 0);
+
+export async function analyzeResource(
+  client: LlmClient,
+  { resource, text }: AnalyzeResourceInput,
+  {
+    signal,
+    now = new Date().toISOString(),
+    partLimit = SOURCE_PART_LIMIT,
+    read: earlier = [],
+    onPart,
+  }: AnalyzeResourceOptions = {},
+): Promise<AnalyzeResourceResult> {
+  const texts = splitText(text, partLimit);
+  const parts = texts.length;
+  let read = [...earlier];
+  for (const partText of texts.slice(read.length)) {
+    const progress = { read, parts };
+    onPart?.(progress);
+    const user = analyzeResourceUserMessage(
+      { resource, text: partText },
+      now,
+      progress,
+    );
+    read = [...read, await readPart(client, user, partText, signal)];
+  }
+
+  const replies = read.map(({ reply }) => reply);
   return {
-    ...fromAnalyzeResourceWire(input.resource, { ...data, guidelines }, now),
-    charactersRead: text.length,
-    droppedQuotes,
-    usage,
-    attempts,
+    ...fromAnalyzeResourceWire(
+      resource,
+      {
+        aboutTheCv: replies.flatMap(({ aboutTheCv }) => aboutTheCv),
+        guidelines: firstOfEach(
+          replies.flatMap(({ guidelines }) => guidelines),
+          (guideline) => guideline.text,
+        ),
+        ignored: firstOfEach(
+          replies.flatMap(({ ignored }) => ignored),
+          ({ advice }) => advice,
+        ),
+        summary: replies.at(-1)?.summary ?? "",
+      },
+      now,
+    ),
+    parts,
+    droppedQuotes: read.flatMap((part) => part.droppedQuotes),
+    usage: {
+      inputTokens: sum(read.map(({ usage }) => usage.inputTokens)),
+      outputTokens: sum(read.map(({ usage }) => usage.outputTokens)),
+    },
+    attempts: sum(read.map(({ attempts }) => attempts)),
   };
 }

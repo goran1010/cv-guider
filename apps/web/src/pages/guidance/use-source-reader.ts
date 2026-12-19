@@ -3,9 +3,10 @@ import {
   applyAnalysis,
   type AiSettings,
   type AnalyzeResourceResult,
+  type PartRead,
   type Resource,
 } from "@cv-guider/core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAiTask, type AiTaskStatus } from "../../ai/use-ai-task.ts";
 import { useWorkspaceStore } from "../../workspace/hooks.ts";
 
@@ -30,7 +31,10 @@ export function useSourceReader(): SourceReader {
   const store = useWorkspaceStore();
   const [resourceId, setResourceId] = useState<string>();
   const [announcement, setAnnouncement] = useState("");
+  // what a run had read before it failed or was cancelled, to go on from there
+  const unfinished = useRef<{ text: string; read: readonly PartRead[] }>(null);
   const { status, run, cancel } = useAiTask((result: AnalyzeResourceResult) => {
+    unfinished.current = null;
     store.update((workspace) => applyAnalysis(workspace, result));
     const { length } = result.guidelines;
     setAnnouncement(
@@ -45,11 +49,21 @@ export function useSourceReader(): SourceReader {
     read: (resource, settings) => {
       setResourceId(resource.id);
       setAnnouncement("");
-      void run(settings, (client, signal) =>
+      const text = resource.content;
+      const read =
+        unfinished.current?.text === text ? unfinished.current.read : [];
+      void run(settings, (client, signal, onStep) =>
         analyzeResource(
           client,
-          { resource, text: resource.content },
-          { signal },
+          { resource, text },
+          {
+            signal,
+            read,
+            onPart: (progress) => {
+              unfinished.current = { text, read: progress.read };
+              onStep({ number: progress.read.length + 1, of: progress.parts });
+            },
+          },
         ),
       );
     },

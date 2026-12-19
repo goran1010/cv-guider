@@ -26,3 +26,11 @@ Guidelines
 
 Summary
 - One or two sentences on what the source says about CVs, for someone deciding whether to trust it.`;
+
+// Sent with the source rather than in the system prompt, since most sources fit in one.
+export function partInstructions(part: number, parts: number): string {
+  const which = `Take the CV advice from part ${String(part)} of ${String(parts)} of this source. It's long, so you get it in parts, one after another.`;
+  return part === 1
+    ? which
+    : `${which} earlier_parts holds what you took from the parts before this one. Leave out advice it already covers, also when this part words it differently or adds an example, and take everything else this part advises. Write the summary for the whole source so far, starting from the one in earlier_parts.`;
+}

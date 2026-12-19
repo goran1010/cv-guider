@@ -82,8 +82,8 @@ export function AiRun<Result>({
   if (problems.length > 0) return <Problems problems={problems} />;
   const start = (asAlternative: boolean, chosen: AiSettings = settings) => {
     setAlternative(asAlternative);
-    void run(chosen, async (client, signal) => ({
-      result: await work(client, signal),
+    void run(chosen, async (client, signal, onStep) => ({
+      result: await work(client, signal, onStep),
       alternative: asAlternative,
     }));
   };

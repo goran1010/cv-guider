@@ -44,12 +44,7 @@ function toDefaultPack(guideline: Guideline, resourceId: string): Guideline {
 }
 
 function renderSource(
-  {
-    resource,
-    guidelines,
-    cut,
-    droppedQuotes,
-  }: AnalyzeResourceResult & { cut: boolean },
+  { resource, guidelines, parts, droppedQuotes }: AnalyzeResourceResult,
   all: Resource[],
 ): string {
   const lesson = all.find(({ id }) => id === resource.linkedFrom);
@@ -66,7 +61,7 @@ function renderSource(
       .join(" - "),
     "",
     resource.summary ?? "",
-    ...(cut ? ["", "**Only the start was read: the text is too long.**"] : []),
+    ...(parts > 1 ? ["", `Read in ${String(parts)} parts.`] : []),
     "",
     ...guidelines.map(({ text, category, quote, caveat }) =>
       [
@@ -113,7 +108,7 @@ async function main() {
     ({ file }) => values.only?.includes(file) ?? true,
   );
 
-  const results: (AnalyzeResourceResult & { cut: boolean })[] = [];
+  const results: AnalyzeResourceResult[] = [];
   for (const [index, source] of chosen.entries()) {
     const { file, linkedFrom, title, author, url, published } = source;
     if (index > 0) await sleep(Number(values.pause) * 1000);
@@ -142,13 +137,12 @@ async function main() {
       );
       results.push({
         ...result,
-        cut: result.charactersRead < text.length,
         guidelines: result.guidelines.map((guideline) =>
           toDefaultPack(guideline, resource.id),
         ),
       });
       console.log(
-        `${file}: ${String(result.guidelines.length)} guidelines, ${String(result.droppedQuotes.length)} quotes dropped${result.charactersRead < text.length ? ", cut" : ""}; attempts ${String(result.attempts)}, ${((performance.now() - started) / 1000).toFixed(1)} s, tokens ${String(result.usage.inputTokens)} in, ${String(result.usage.outputTokens)} out`,
+        `${file}: ${String(result.guidelines.length)} guidelines, ${String(result.droppedQuotes.length)} quotes dropped${result.parts > 1 ? `, in ${String(result.parts)} parts` : ""}; attempts ${String(result.attempts)}, ${((performance.now() - started) / 1000).toFixed(1)} s, tokens ${String(result.usage.inputTokens)} in, ${String(result.usage.outputTokens)} out`,
       );
     } catch (error) {
       if (!(error instanceof LlmError)) throw error;
