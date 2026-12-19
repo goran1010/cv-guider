@@ -25,6 +25,7 @@ import {
   type IssuePath,
 } from "../../workspace/hooks.ts";
 import { CvPreview } from "./CvPreview.tsx";
+import { PreferencesForm } from "./PreferencesForm.tsx";
 import { SectionCard } from "./SectionCard.tsx";
 
 // stable while sections of other kinds move around it, so open entries stay open
@@ -189,6 +190,11 @@ export function CvPage() {
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <DraftDetails {...parts} />
+          <PreferencesForm
+            preferences={draft.preferences}
+            updateDraft={updateDraft}
+            path={[...path, "preferences"]}
+          />
           <section
             aria-labelledby="cv-sections"
             className="flex flex-col gap-4"

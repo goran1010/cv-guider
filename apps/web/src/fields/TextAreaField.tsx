@@ -21,7 +21,7 @@ export function TextAreaField({
         <textarea
           id={id}
           rows={rows}
-          className={`${inputClass} field-sizing-content min-h-16`}
+          className={`${inputClass} field-sizing-content max-h-96 min-h-16`}
           value={value ?? ""}
           placeholder={placeholder}
           aria-describedby={describedBy}
