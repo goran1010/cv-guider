@@ -19,9 +19,10 @@ export function HomePage() {
         <ButtonLink to="/cvs">Your CVs</ButtonLink>
       </div>
       <p className="mt-8 text-sm text-stone-600">
-        Everything you enter stays in this browser; nothing is sent anywhere.
-        Download a backup from <em>Your data</em> to keep it safe or move it to
-        another device.
+        Everything you enter is saved in this browser only. When you use the AI,
+        the provider you chose gets your career facts, without your name,
+        contact details and photo. Download a backup from <em>Your data</em> to
+        keep it safe or move it to another device.
       </p>
     </div>
   );
