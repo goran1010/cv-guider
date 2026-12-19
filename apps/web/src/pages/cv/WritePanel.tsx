@@ -71,7 +71,7 @@ function Record({
   if (wentBy.length === 0) return <p className="text-sm">{written}.</p>;
   return (
     <details className="text-sm text-stone-600">
-      <summary className="cursor-pointer">
+      <summary>
         {written}, going by {LIST.format(wentBy)}
       </summary>
       <div className="mt-2 space-y-2">

@@ -56,9 +56,7 @@ function SourceLink({ url }: { url: string }) {
 function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
   return (
     <details className="text-sm text-stone-600">
-      <summary className="cursor-pointer">
-        Set aside from this source ({ignored.length})
-      </summary>
+      <summary>Set aside from this source ({ignored.length})</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {ignored.map(({ advice, reason }) => (
           <li key={`${advice} ${reason}`}>
@@ -117,7 +115,7 @@ function ChangeSource({
 function SourceText({ text }: { text: string }) {
   return (
     <details className="text-sm text-stone-600">
-      <summary className="cursor-pointer">Show the text</summary>
+      <summary>Show the text</summary>
       <p className="mt-2 break-words whitespace-pre-line">{text}</p>
     </details>
   );
@@ -210,10 +208,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           setOpen(event.currentTarget.open);
         }}
       >
-        <summary
-          ref={summaryRef}
-          className="flex cursor-pointer gap-x-3 px-4 py-3"
-        >
+        <summary ref={summaryRef} className="flex gap-x-3 px-4 py-3">
           <span
             aria-hidden="true"
             className="inline-block self-start text-stone-400 transition-transform group-open:rotate-90"

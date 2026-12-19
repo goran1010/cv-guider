@@ -84,7 +84,7 @@ export function ItemList<Item extends { id: string }>({
               >
                 <summary
                   ref={item.id === linkedId ? focusOn : undefined}
-                  className="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3"
+                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3"
                 >
                   <span
                     aria-hidden="true"

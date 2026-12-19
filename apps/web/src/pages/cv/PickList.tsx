@@ -150,7 +150,7 @@ export function PickList<Entry extends { profileItemId: string }>({
                       type="button"
                       aria-expanded={isOpen}
                       aria-controls={bodyId}
-                      className="flex min-w-0 flex-1 cursor-pointer items-baseline gap-2 text-left"
+                      className="flex min-w-0 flex-1 items-baseline gap-2 text-left"
                       onClick={() => {
                         toggle(id);
                       }}

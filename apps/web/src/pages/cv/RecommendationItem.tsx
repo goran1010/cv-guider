@@ -30,7 +30,7 @@ function Basis({ basis }: { basis: Recommendation["basis"] }) {
   }
   return (
     <details className="text-sm text-stone-600">
-      <summary className="cursor-pointer">{inShort}</summary>
+      <summary>{inShort}</summary>
       <ul className="mt-1 list-disc space-y-1 pl-5">
         <GuidelineList ids={guidelineIds} />
       </ul>

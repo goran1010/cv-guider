@@ -65,7 +65,7 @@ export function GuidelineItem({
       <div className="min-w-0 flex-1 space-y-1.5">
         <label
           htmlFor={checkboxId}
-          className={`block break-words whitespace-pre-line ${enabled ? "text-stone-900" : "text-stone-500"}`}
+          className={`block cursor-pointer break-words whitespace-pre-line ${enabled ? "text-stone-900" : "text-stone-500"}`}
         >
           {text}
         </label>

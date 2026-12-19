@@ -14,6 +14,14 @@
     scrollbar-gutter: stable;
   }
 
+  /* Tailwind leaves these with the arrow; links have the hand already */
+  :is(button, select, [type="checkbox"], [type="radio"], [type="file"]):enabled,
+  summary,
+  ::file-selector-button,
+  label:has(:is([type="checkbox"], [type="radio"], [type="file"]):enabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent-700;
   }

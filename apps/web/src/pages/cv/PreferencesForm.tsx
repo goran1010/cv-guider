@@ -55,7 +55,7 @@ export function PreferencesForm({
 
   return (
     <details className="group rounded-lg border border-stone-200 bg-white">
-      <summary className="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
+      <summary className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
         <span
           aria-hidden="true"
           className="inline-block text-stone-400 transition-transform group-open:rotate-90"

@@ -177,9 +177,7 @@ export function RevisionReview({
               </div>
               {facts.length > 0 && (
                 <details className="text-sm text-stone-600">
-                  <summary className="cursor-pointer">
-                    What your profile says
-                  </summary>
+                  <summary>What your profile says</summary>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {facts.map((fact) => (
                       <li key={fact}>{fact}</li>

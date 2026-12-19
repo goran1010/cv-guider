@@ -231,7 +231,7 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
             {VIEWS.map(({ value, label }) => (
               <label
                 key={value}
-                className="cursor-pointer rounded px-2.5 py-0.5 text-stone-700 has-checked:bg-stone-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-700"
+                className="rounded px-2.5 py-0.5 text-stone-700 has-checked:bg-stone-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-700"
               >
                 <input
                   type="radio"
