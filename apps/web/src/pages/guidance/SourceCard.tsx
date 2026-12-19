@@ -236,6 +236,13 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
               earlier text.
             </Notice>
           )}
+          {isStale && !isReading && form !== "open" && (
+            <ReadAgain
+              resource={resource}
+              reader={reader}
+              label="Read it again"
+            />
+          )}
           {(isRead || isStale) && (
             <h3 className="font-semibold">What the AI took from it</h3>
           )}
@@ -279,7 +286,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
             />
           )}
           {form !== "open" && (
-            <div className="flex flex-wrap gap-2 border-t border-stone-200 pt-3">
+            <div className="flex flex-wrap items-start gap-2 border-t border-stone-200 pt-3">
               {resource.kind === "note" && !isReading && (
                 <Button
                   autoFocus={form === "closed"}
@@ -290,17 +297,19 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
                   Change the note
                 </Button>
               )}
-              {isReadable(resource) && !isUnread && !isReading && (
-                <ReadAgain
-                  resource={resource}
-                  reader={reader}
-                  label={
-                    wordForWord
-                      ? "See what the AI takes from it"
-                      : "Read it again"
-                  }
-                />
-              )}
+              {(isRead || wordForWord) &&
+                isReadable(resource) &&
+                !isReading && (
+                  <ReadAgain
+                    resource={resource}
+                    reader={reader}
+                    label={
+                      wordForWord
+                        ? "See what the AI takes from it"
+                        : "Read it again"
+                    }
+                  />
+                )}
               <span className="ml-auto">
                 <DeleteSource resource={resource} />
               </span>
