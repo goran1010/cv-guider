@@ -7,6 +7,7 @@ import type { LlmClient, TokenUsage } from "../client.ts";
 import { fromGenerateWire, type DraftBase } from "../map.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
 import { generateWireSchema } from "../wire.ts";
+import { dataBlock } from "./blocks.ts";
 
 export interface GenerateInput {
   profile: Profile;
@@ -29,11 +30,6 @@ export interface GenerateResult {
   attempts: number;
 }
 
-// "<" is escaped so that text in the data can't close a block early
-function block(tag: string, value: unknown): string {
-  return `<${tag}>\n${JSON.stringify(value).replaceAll("<", "\\u003c")}\n</${tag}>`;
-}
-
 export function generateUserMessage({
   profile,
   guidelines,
@@ -42,20 +38,20 @@ export function generateUserMessage({
   const { templateId: _, ...preferences } = draft.preferences;
   return [
     "Write the CV from these blocks.",
-    block("preferences", preferences),
-    block(
+    dataBlock("preferences", preferences),
+    dataBlock(
       "guidelines",
       guidelines
         .filter(({ enabled }) => enabled)
         .map(({ id, text, category }) => ({ id, text, category })),
     ),
-    block(
+    dataBlock(
       "recommendations",
       (draft.approach?.recommendations ?? [])
         .filter(({ decision }) => decision === "accepted")
         .map(({ text, userEdit }) => userEdit ?? text),
     ),
-    block("profile", profileForAi(profile)),
+    dataBlock("profile", profileForAi(profile)),
   ].join("\n\n");
 }
 

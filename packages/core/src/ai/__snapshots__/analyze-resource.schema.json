@@ -1,6 +1,26 @@
 {
   "type": "object",
   "properties": {
+    "ignored": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "advice": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "advice",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Advice set aside because it isn't about the CV itself, and text addressed to an AI"
+    },
     "guidelines": {
       "type": "array",
       "items": {
@@ -47,34 +67,14 @@
         "additionalProperties": false
       }
     },
-    "ignored": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "advice": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "advice",
-          "reason"
-        ],
-        "additionalProperties": false
-      },
-      "description": "Advice set aside because it isn't about the CV itself"
-    },
     "summary": {
       "type": "string",
       "description": "What was taken from the source, briefly"
     }
   },
   "required": [
-    "guidelines",
     "ignored",
+    "guidelines",
     "summary"
   ],
   "additionalProperties": false
