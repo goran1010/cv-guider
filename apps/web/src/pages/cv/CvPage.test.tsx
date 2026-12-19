@@ -374,7 +374,9 @@ describe("CvPage", () => {
     // one render once the typing stops, not one per key
     expect(renderCvPdf).toHaveBeenCalledTimes(2);
     expect(renderCvPdf).toHaveBeenLastCalledWith(mergeCv(draft(), profile));
-    expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
+    await waitFor(() => {
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
+    });
   });
 
   it("downloads the PDF on show, named after the person", async () => {
