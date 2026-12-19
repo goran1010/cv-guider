@@ -1,7 +1,8 @@
 import type { Profile } from "./schemas/profile.ts";
+import { timeSpan } from "./time-span.ts";
 
 // Every field is named on purpose: a field added to the profile later stays out until it's listed here.
-export function profileForAi(profile: Profile) {
+export function profileForAi(profile: Profile, now = new Date()) {
   return {
     work: profile.work.map(
       ({
@@ -18,6 +19,7 @@ export function profileForAi(profile: Profile) {
         role,
         startDate,
         endDate,
+        ...timeSpan({ startDate, endDate }, now),
         description,
         highlights,
       }),
@@ -40,6 +42,7 @@ export function profileForAi(profile: Profile) {
         role,
         startDate,
         endDate,
+        ...timeSpan({ startDate, endDate }, now),
         description,
         technologies,
         highlights,
@@ -52,6 +55,7 @@ export function profileForAi(profile: Profile) {
         qualification,
         startDate,
         endDate,
+        ...timeSpan({ startDate, endDate }, now),
         notes,
       }),
     ),
@@ -83,6 +87,7 @@ export function profileForAi(profile: Profile) {
         role,
         startDate,
         endDate,
+        ...timeSpan({ startDate, endDate }, now),
         description,
         highlights,
       }),

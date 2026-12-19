@@ -34,11 +34,10 @@ export interface GenerateResult {
   attempts: number;
 }
 
-export function generateUserMessage({
-  profile,
-  guidelines,
-  draft,
-}: GenerateInput): string {
+export function generateUserMessage(
+  { profile, guidelines, draft }: GenerateInput,
+  now?: Date,
+): string {
   return [
     "Write the CV from these blocks.",
     ...preferencesBlocks(draft.preferences),
@@ -49,23 +48,28 @@ export function generateUserMessage({
         .filter(({ decision }) => decision === "accepted")
         .map(({ text, userEdit }) => userEdit ?? text),
     ),
-    profileBlock(profile),
+    profileBlock(profile, now),
   ].join("\n\n");
 }
 
 export async function generate(
   client: LlmClient,
   input: GenerateInput,
-  { temperature, signal, now }: GenerateOptions = {},
+  { temperature, signal, now = new Date().toISOString() }: GenerateOptions = {},
 ): Promise<GenerateResult> {
   const { data, usage, attempts } = await client.completeJson({
     task: "generate",
     system: GENERATE_SYSTEM_PROMPT,
-    user: generateUserMessage(input),
+    user: generateUserMessage(input, new Date(now)),
     schema: generateSchemaFor(input.profile),
     ...(temperature === undefined ? {} : { temperature }),
     ...(signal === undefined ? {} : { signal }),
   });
   const draft = fromGenerateWire(data, input.draft, now);
-  return { draft, warnings: factCheck(draft, input.profile), usage, attempts };
+  return {
+    draft,
+    warnings: factCheck(draft, input.profile, new Date(now)),
+    usage,
+    attempts,
+  };
 }

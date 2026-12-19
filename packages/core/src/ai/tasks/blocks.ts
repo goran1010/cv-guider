@@ -38,6 +38,6 @@ export function guidelinesBlock(guidelines: readonly Guideline[]): string {
   );
 }
 
-export function profileBlock(profile: Profile): string {
-  return dataBlock("profile", profileForAi(profile));
+export function profileBlock(profile: Profile, now?: Date): string {
+  return dataBlock("profile", profileForAi(profile, now));
 }

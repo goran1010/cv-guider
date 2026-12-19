@@ -85,6 +85,11 @@ function knownNumbers(texts: string[]): Set<string> {
   ]);
 }
 
+// "3 years 10 months" backs a 3, but it mustn't back "10 years"
+function leadingNumber(length = ""): string[] {
+  return numberTokens(length).slice(0, 1);
+}
+
 function hasNumber(known: ReadonlySet<string>, token: string): boolean {
   return readings(token).some((reading) => known.has(reading));
 }
@@ -94,11 +99,18 @@ function hasNumber(known: ReadonlySet<string>, token: string): boolean {
 export function numberSources(
   draft: Pick<CvDraft, "headline" | "summary">,
   profile: Profile,
+  now = new Date(),
 ): NumberSource[] {
-  const { notes, ...lists } = profileForAi(profile);
+  const { notes, ...lists } = profileForAi(profile, now);
   const items = Object.values(lists)
     .flat()
-    .map((item) => ({ id: item.id, known: knownNumbers(textOf(item)) }));
+    .map((item) => ({
+      id: item.id,
+      known: knownNumbers([
+        ...textOf(item),
+        ...leadingNumber("length" in item ? item.length : undefined),
+      ]),
+    }));
   const inNotes = knownNumbers([notes]);
 
   return (["headline", "summary"] as const).flatMap((field) =>
@@ -118,8 +130,12 @@ export function normalizeSkill(skill: string): string {
   return skill.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export function factCheck(draft: CvDraft, profile: Profile): FactWarning[] {
-  const source = profileForAi(profile);
+export function factCheck(
+  draft: CvDraft,
+  profile: Profile,
+  now = new Date(),
+): FactWarning[] {
+  const source = profileForAi(profile, now);
   const skillNames = source.skills.flatMap(({ items }) => items);
   const warnings: FactWarning[] = [];
   const seen = new Set<string>();
@@ -159,6 +175,7 @@ export function factCheck(draft: CvDraft, profile: Profile): FactWarning[] {
   for (const { field, number, itemIds, inNotes } of numberSources(
     draft,
     profile,
+    now,
   )) {
     if (itemIds.length === 0 && !inNotes) {
       unsupported(number, [field], "anywhere in the profile");

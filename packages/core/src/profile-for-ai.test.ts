@@ -27,13 +27,16 @@ describe("profileForAi", () => {
   });
 
   it("passes on exactly what the AI writes from", () => {
-    expect(profileForAi(sampleProfile())).toEqual({
+    const now = new Date("2026-12-19T09:00:00.000Z");
+    expect(profileForAi(sampleProfile(), now)).toEqual({
       work: [
         {
           id: "work_a1b2c3d4",
           organization: "Lighthouse Studio",
           role: "Frontend developer",
           startDate: "2022-03",
+          current: true,
+          length: "4 years 9 months",
           description: "Built and maintained the customer dashboard.",
           highlights: [
             "Cut dashboard load time from 4 s to 1.5 s by splitting the bundle",
@@ -47,6 +50,8 @@ describe("profileForAi", () => {
           kind: "open-source",
           role: "maintainer",
           startDate: "2021",
+          current: true,
+          length: "about 5 years",
           description: "A browser extension that groups open tabs by site.",
           technologies: ["TypeScript", "WebExtensions"],
           highlights: ["Grew to 400 weekly users"],
@@ -59,6 +64,8 @@ describe("profileForAi", () => {
           qualification: "BSc Computer Science",
           startDate: "2017",
           endDate: "2021",
+          current: false,
+          length: "about 4 years",
         },
       ],
       certificates: [
@@ -83,6 +90,8 @@ describe("profileForAi", () => {
           organization: "Code Club",
           role: "Mentor",
           startDate: "2019",
+          current: true,
+          length: "about 7 years",
           description: "Taught weekly coding sessions for teenagers.",
           highlights: [],
         },

@@ -26,28 +26,27 @@ export interface ProposeApproachResult {
   attempts: number;
 }
 
-export function proposeApproachUserMessage({
-  profile,
-  guidelines,
-  preferences,
-}: ProposeApproachInput): string {
+export function proposeApproachUserMessage(
+  { profile, guidelines, preferences }: ProposeApproachInput,
+  now?: Date,
+): string {
   return [
     "Propose an approach for this CV.",
     ...preferencesBlocks(preferences),
     guidelinesBlock(guidelines),
-    profileBlock(profile),
+    profileBlock(profile, now),
   ].join("\n\n");
 }
 
 export async function proposeApproach(
   client: LlmClient,
   input: ProposeApproachInput,
-  { signal, now }: ProposeApproachOptions = {},
+  { signal, now = new Date().toISOString() }: ProposeApproachOptions = {},
 ): Promise<ProposeApproachResult> {
   const { data, usage, attempts } = await client.completeJson({
     task: "proposeApproach",
     system: PROPOSE_APPROACH_SYSTEM_PROMPT,
-    user: proposeApproachUserMessage(input),
+    user: proposeApproachUserMessage(input, new Date(now)),
     schema: proposeApproachSchemaFor(input),
     ...(signal === undefined ? {} : { signal }),
   });

@@ -11,6 +11,8 @@ import { itemAt } from "./testing/samples.ts";
 
 type Path = FactWarning["path"];
 
+const NOW = new Date("2026-12-19T09:00:00.000Z");
+
 // Jordan's draft: 0 projects, 1 work, 2 volunteer, 3 skills, 4 certificates, 5 languages
 const PROJECTS = 0;
 const WORK = 1;
@@ -37,7 +39,7 @@ function setBullet(draft: CvDraft, sectionIndex: number, bullet: string) {
 
 function check(change: (draft: CvDraft) => void) {
   const draft = withChange(fixtureDraft("self-taught-developer"), change);
-  return factCheck(draft, fixtureProfile("self-taught-developer"));
+  return factCheck(draft, fixtureProfile("self-taught-developer"), NOW);
 }
 
 function kindsAndPaths(warnings: FactWarning[]) {
@@ -221,6 +223,18 @@ describe("factCheck", () => {
     expect(factCheck(draft, fixtureProfile("career-changer"))).toEqual([]);
   });
 
+  it("doesn't let an item's length back a bullet", () => {
+    // the job has run for 3 years 10 months
+    const warnings = check((draft) => {
+      setBullet(draft, WORK, "Trained 10 colleagues over 3 years");
+    });
+
+    expect(warnings.map(({ message }) => message)).toEqual([
+      "The number 10 doesn't appear in this item in the profile",
+      "The number 3 doesn't appear in this item in the profile",
+    ]);
+  });
+
   it("doesn't let a number spelled out in one item back another", () => {
     // "first six months" is in the QA job; the teaching job is section 3
     const draft = withChange(fixtureDraft("career-changer"), (d) => {
@@ -284,6 +298,7 @@ describe("numberSources", () => {
     numberSources(
       { summary, ...(headline === undefined ? {} : { headline }) },
       fixtureProfile("career-changer"),
+      NOW,
     );
 
   it("names every item a number may be about", () => {
@@ -303,6 +318,14 @@ describe("numberSources", () => {
     ]);
   });
 
+  it("takes how long an item ran from its dates, by its largest part", () => {
+    // the QA job has run for 1 year 8 months, the teaching for 7 years 9 months
+    expect(sources("7 years a teacher, 8 in QA")).toMatchObject([
+      { number: "7", itemIds: ["work_ms000002"] },
+      { number: "8", itemIds: [] },
+    ]);
+  });
+
   it("covers the headline and the notes, and says when there's no source", () => {
     const profile = fixtureProfile("career-changer");
     profile.notes = "Open to 32 hours a week";
@@ -311,6 +334,7 @@ describe("numberSources", () => {
       numberSources(
         { headline: "Tester, 32 hours", summary: "Ran 98,765 tests" },
         profile,
+        NOW,
       ),
     ).toEqual([
       { field: "headline", number: "32", itemIds: [], inNotes: true },
