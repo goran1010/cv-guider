@@ -165,9 +165,10 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
   }
 
   return (
+    // 6rem is the header and the page's padding, so all of it shows before any scrolling
     <aside
       aria-labelledby={previewId}
-      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:min-w-0 lg:flex-1 xl:flex-[1.08]"
+      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-6rem)] lg:min-w-0 lg:flex-1 xl:flex-[1.08]"
     >
       <div role="group" aria-labelledby={downloadId}>
         <h2 id={downloadId} className={headingClass}>

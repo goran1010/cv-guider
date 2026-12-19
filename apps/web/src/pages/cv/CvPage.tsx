@@ -186,58 +186,60 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
 
   return (
     <FieldNotesContext value={notes}>
-      <p className="mb-2 text-sm">
-        <Link to="/cvs" className="text-accent-800 hover:underline">
-          ← All CVs
-        </Link>
-      </p>
-      <PageHeading title={draft.name.trim() || "Untitled CV"}>
-        Choose what goes in and reword it for the roles you're after. Names,
-        dates and other facts come from your profile. Everything saves as you
-        type.
-      </PageHeading>
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <DraftDetails {...parts} />
-          <PreferencesForm
-            preferences={draft.preferences}
-            updateDraft={updateDraft}
-            path={[...path, "preferences"]}
-          />
-          <ApproachPanel
-            draft={draft}
-            draftIndex={index}
-            updateDraft={updateDraft}
-          />
-          <WritePanel draft={draft} draftIndex={index} />
-          <section
-            aria-labelledby="cv-sections"
-            className="flex flex-col gap-4"
-          >
-            <h2 id="cv-sections" className="text-lg font-semibold">
-              Sections
-            </h2>
-            {draft.sections.length === 0 && (
-              <p className="text-sm text-stone-600">
-                No sections yet. Add one below.
-              </p>
-            )}
-            <ol className="flex flex-col gap-4">
-              {draft.sections.map((_, sectionIndex) => (
-                <li key={sectionKey(draft.sections, sectionIndex)}>
-                  <SectionCard
-                    draft={draft}
-                    draftIndex={index}
-                    index={sectionIndex}
-                    updateDraft={updateDraft}
-                    profile={profile}
-                    path={[...path, "sections", sectionIndex]}
-                  />
-                </li>
-              ))}
-            </ol>
-            <AddSection {...parts} />
-          </section>
+        <div className="min-w-0 flex-1">
+          <p className="mb-2 text-sm">
+            <Link to="/cvs" className="text-accent-800 hover:underline">
+              ← All CVs
+            </Link>
+          </p>
+          <PageHeading title={draft.name.trim() || "Untitled CV"}>
+            Choose what goes in and reword it for the roles you're after. Names,
+            dates and other facts come from your profile. Everything saves as
+            you type.
+          </PageHeading>
+          <div className="flex flex-col gap-6">
+            <DraftDetails {...parts} />
+            <PreferencesForm
+              preferences={draft.preferences}
+              updateDraft={updateDraft}
+              path={[...path, "preferences"]}
+            />
+            <ApproachPanel
+              draft={draft}
+              draftIndex={index}
+              updateDraft={updateDraft}
+            />
+            <WritePanel draft={draft} draftIndex={index} />
+            <section
+              aria-labelledby="cv-sections"
+              className="flex flex-col gap-4"
+            >
+              <h2 id="cv-sections" className="text-lg font-semibold">
+                Sections
+              </h2>
+              {draft.sections.length === 0 && (
+                <p className="text-sm text-stone-600">
+                  No sections yet. Add one below.
+                </p>
+              )}
+              <ol className="flex flex-col gap-4">
+                {draft.sections.map((_, sectionIndex) => (
+                  <li key={sectionKey(draft.sections, sectionIndex)}>
+                    <SectionCard
+                      draft={draft}
+                      draftIndex={index}
+                      index={sectionIndex}
+                      updateDraft={updateDraft}
+                      profile={profile}
+                      path={[...path, "sections", sectionIndex]}
+                    />
+                  </li>
+                ))}
+              </ol>
+              <AddSection {...parts} />
+            </section>
+          </div>
         </div>
         <CvPreview
           cv={mergeCv(draft, profile)}
