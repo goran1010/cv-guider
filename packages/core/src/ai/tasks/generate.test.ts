@@ -148,6 +148,23 @@ describe("generate", () => {
     ]);
   });
 
+  it("uses each item once, where it comes first", async () => {
+    const input = inputFor("graduate");
+    const wire = wireFromDraft(input.draft);
+    const projects = wire.sections.find(({ kind }) => kind === "projects");
+    if (!projects) throw new Error("Not in the fixture");
+    const [first, second] = projects.items;
+    if (!first || !second) throw new Error("Not in the fixture");
+    projects.items = [first, { ...first, bullets: ["Again"] }, second];
+    wire.sections.push({ ...projects, title: "More", items: [second] });
+    const client = mockLlmClient({ generate: () => wire });
+
+    const { draft, warnings } = await generate(client, input);
+
+    expect(draft.sections).toEqual(input.draft.sections);
+    expect(warnings).toEqual([]);
+  });
+
   it("fact-checks the reply", async () => {
     const input = inputFor("career-changer");
     const wire = wireFromDraft(input.draft);

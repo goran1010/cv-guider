@@ -233,3 +233,21 @@ export function withSkillsInTheirGroups(
     ),
   };
 }
+
+// The prompt asks for each item at most once; where a reply repeats one, the first stays.
+export function withoutRepeats(wire: GenerateWire): GenerateWire {
+  const seen = new Set<string>();
+  return {
+    ...wire,
+    sections: wire.sections
+      .map((section) => ({
+        ...section,
+        items: section.items.filter(({ profileItemId }) => {
+          const isNew = !seen.has(profileItemId);
+          seen.add(profileItemId);
+          return isNew;
+        }),
+      }))
+      .filter(({ items }) => items.length > 0),
+  };
+}
