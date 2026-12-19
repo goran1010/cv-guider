@@ -73,8 +73,17 @@ export async function generate(
     ...(temperature === undefined ? {} : { temperature }),
     ...(signal === undefined ? {} : { signal }),
   });
+  const usedItems = new Set<string>();
+  const sections = data.sections
+    .map((section) =>
+      withoutRepeats(
+        withSkillsInTheirGroups(section, input.profile.skills),
+        usedItems,
+      ),
+    )
+    .filter(({ items }) => items.length > 0);
   const draft = fromGenerateWire(
-    withoutRepeats(withSkillsInTheirGroups(data, input.profile)),
+    { ...data, sections },
     input.draft,
     {
       recommendations: acceptedRecommendations(input.draft),

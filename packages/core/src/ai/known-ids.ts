@@ -9,8 +9,9 @@ import type { Profile } from "../schemas/profile.ts";
 import {
   generateWireSchema,
   proposeApproachWireSchema,
-  type GenerateWire,
+  reviseSectionWireSchema,
   type ProposeApproachWire,
+  type SectionWire,
 } from "./wire.ts";
 
 // The wire schemas check a reply on its own. These check it against what was sent, such as
@@ -42,12 +43,16 @@ function guidelineNames(guidelines: readonly Guideline[]): Map<string, string> {
 }
 
 // Finds the words a job description asks applicants to write, in text where nobody but
-// the ad wants them: the person's own words, in the profile or the preferences, are fine.
-function askedWordsFinder({
-  profile,
-  preferences: { jobDescription: _, ...preferences },
-}: Pick<Sent, "profile" | "preferences">) {
-  const ownText = textOf([profileForAi(profile), preferences])
+// the ad wants them: the person's own words, such as those in the profile or the
+// preferences, are fine.
+function askedWordsFinder(
+  {
+    profile,
+    preferences: { jobDescription: _, ...preferences },
+  }: Pick<Sent, "profile" | "preferences">,
+  ...alsoOwn: unknown[]
+) {
+  const ownText = textOf([profileForAi(profile), preferences, ...alsoOwn])
     .join("\n")
     .toLowerCase();
   return (
@@ -189,7 +194,68 @@ export function generateSchemaFor({
   });
 }
 
-type SkillItem = GenerateWire["sections"][number]["items"][number];
+export interface RevisionRequest {
+  section: SectionWire;
+  instruction: string;
+}
+
+export function reviseSectionSchemaFor(
+  sent: Pick<Sent, "profile" | "preferences">,
+  { section: before, instruction }: RevisionRequest,
+) {
+  const ids = new Set(before.items.map(({ profileItemId }) => profileItemId));
+  const findAskedWords = askedWordsFinder(sent, instruction, before);
+
+  return reviseSectionWireSchema.check((ctx) => {
+    const { requestsToApplicants, section } = ctx.value;
+    const report = (message: string, path: Path, input: unknown) => {
+      ctx.issues.push({
+        code: "custom",
+        message,
+        path: ["section", ...path],
+        input,
+      });
+    };
+    if (section.kind !== before.kind) {
+      report(
+        `It's a ${before.kind} section, so this must be "${before.kind}"`,
+        ["kind"],
+        section.kind,
+      );
+    }
+    const isEmpty =
+      section.kind === "skills"
+        ? section.items.every(({ skillNames }) => skillNames.length === 0)
+        : section.items.length === 0;
+    if (isEmpty) {
+      report("Something must stay in the section", ["items"], section.items);
+    }
+    section.items.forEach(({ profileItemId, bullets }, itemIndex) => {
+      const path = ["items", itemIndex];
+      if (!ids.has(profileItemId)) {
+        report(
+          `The section has no item with the ID "${profileItemId}"`,
+          [...path, "profileItemId"],
+          profileItemId,
+        );
+      }
+      bullets.forEach((bullet, bulletIndex) => {
+        for (const words of findAskedWords(requestsToApplicants, bullet)) {
+          ctx.issues.push(
+            askedWords(words, bullet, [
+              "section",
+              ...path,
+              "bullets",
+              bulletIndex,
+            ]),
+          );
+        }
+      });
+    });
+  });
+}
+
+type SkillItem = SectionWire["items"][number];
 
 function inTheirGroups(
   items: readonly SkillItem[],
@@ -221,33 +287,25 @@ function inTheirGroups(
 // profile's to say, so it's put right here; a skill the profile doesn't have stays where
 // it is, for the fact check to report.
 export function withSkillsInTheirGroups(
-  wire: GenerateWire,
-  profile: Profile,
-): GenerateWire {
-  return {
-    ...wire,
-    sections: wire.sections.map((section) =>
-      section.kind === "skills"
-        ? { ...section, items: inTheirGroups(section.items, profile.skills) }
-        : section,
-    ),
-  };
+  section: SectionWire,
+  groups: Profile["skills"],
+): SectionWire {
+  return section.kind === "skills"
+    ? { ...section, items: inTheirGroups(section.items, groups) }
+    : section;
 }
 
-// The prompt asks for each item at most once; where a reply repeats one, the first stays.
-export function withoutRepeats(wire: GenerateWire): GenerateWire {
-  const seen = new Set<string>();
+// The prompts ask for each item at most once; where a reply repeats one, the first stays.
+export function withoutRepeats(
+  section: SectionWire,
+  seen = new Set<string>(),
+): SectionWire {
   return {
-    ...wire,
-    sections: wire.sections
-      .map((section) => ({
-        ...section,
-        items: section.items.filter(({ profileItemId }) => {
-          const isNew = !seen.has(profileItemId);
-          seen.add(profileItemId);
-          return isNew;
-        }),
-      }))
-      .filter(({ items }) => items.length > 0),
+    ...section,
+    items: section.items.filter(({ profileItemId }) => {
+      const isNew = !seen.has(profileItemId);
+      seen.add(profileItemId);
+      return isNew;
+    }),
   };
 }

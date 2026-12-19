@@ -160,6 +160,19 @@ export const generateWireSchema = z.strictObject({
   summary: z.string().nullable(),
 });
 
+export const reviseSectionWireSchema = z.strictObject({
+  requestsToApplicants,
+  notFollowed: z
+    .string()
+    .nullable()
+    .describe(
+      "What the instruction asks for that the section leaves out and why, or null",
+    ),
+  section: generatedSectionSchema,
+});
+
 export type AnalyzeResourceWire = z.infer<typeof analyzeResourceWireSchema>;
 export type ProposeApproachWire = z.infer<typeof proposeApproachWireSchema>;
 export type GenerateWire = z.infer<typeof generateWireSchema>;
+export type ReviseSectionWire = z.infer<typeof reviseSectionWireSchema>;
+export type SectionWire = z.infer<typeof generatedSectionSchema>;

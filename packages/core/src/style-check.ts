@@ -1,6 +1,6 @@
 import { profileForAi } from "./profile-for-ai.ts";
 import { textOf } from "./profile-text.ts";
-import type { CvDraft } from "./schemas/draft.ts";
+import type { CvTexts } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 
 export type StyleWarningKind = "stock-phrase" | "qualifier";
@@ -94,7 +94,7 @@ const phrasesIn = (text: string, pattern: RegExp) =>
 
 // Warns on phrases that say nothing and on claims the profile doesn't make. Where the
 // profile itself uses the words, they're the person's own.
-export function styleCheck(draft: CvDraft, profile: Profile): StyleWarning[] {
+export function styleCheck(draft: CvTexts, profile: Profile): StyleWarning[] {
   const source = profileForAi(profile);
 
   const check = (

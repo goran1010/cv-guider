@@ -90,6 +90,8 @@ export const cvDraftSchema = z.strictObject({
 });
 
 export type CvDraft = z.infer<typeof cvDraftSchema>;
+// what's written in a CV, as opposed to what's said about it
+export type CvTexts = Pick<CvDraft, "headline" | "summary" | "sections">;
 export type DraftSection = z.infer<typeof draftSectionSchema>;
 export type DraftSectionKind = DraftSection["kind"];
 export type BulletDraftSection = Extract<

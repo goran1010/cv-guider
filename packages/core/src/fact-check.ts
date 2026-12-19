@@ -1,6 +1,6 @@
 import { profileForAi } from "./profile-for-ai.ts";
 import { textOf } from "./profile-text.ts";
-import type { CvDraft } from "./schemas/draft.ts";
+import type { CvTexts } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 
 export type FactWarningKind =
@@ -97,7 +97,7 @@ function hasNumber(known: ReadonlySet<string>, token: string): boolean {
 // Where each number in the headline and summary comes from. They speak for the whole
 // profile, so a number can be real and still be about something else.
 export function numberSources(
-  draft: Pick<CvDraft, "headline" | "summary">,
+  draft: Pick<CvTexts, "headline" | "summary">,
   profile: Profile,
   now = new Date(),
 ): NumberSource[] {
@@ -131,7 +131,7 @@ export function normalizeSkill(skill: string): string {
 }
 
 export function factCheck(
-  draft: CvDraft,
+  draft: CvTexts,
   profile: Profile,
   now = new Date(),
 ): FactWarning[] {

@@ -10,6 +10,7 @@ import {
 } from "../../testing/fixtures.ts";
 import { mockLlmClient } from "../../testing/mock-llm-client.ts";
 import { itemAt } from "../../testing/samples.ts";
+import { toSectionWire } from "../map.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
 import type { GenerateWire } from "../wire.ts";
 import {
@@ -26,41 +27,7 @@ function inputFor(persona: FixturePersona): GenerateInput & { draft: CvDraft } {
 function wireFromDraft(draft: CvDraft): GenerateWire {
   return {
     requestsToApplicants: [],
-    sections: draft.sections.map((section) => {
-      const title = section.title ?? null;
-      switch (section.kind) {
-        case "skills":
-          return {
-            kind: section.kind,
-            title,
-            items: section.groups.map(({ profileItemId, items }) => ({
-              profileItemId,
-              bullets: [],
-              skillNames: items,
-            })),
-          };
-        case "languages":
-          return {
-            kind: section.kind,
-            title,
-            items: section.items.map(({ profileItemId }) => ({
-              profileItemId,
-              bullets: [],
-              skillNames: [],
-            })),
-          };
-        default:
-          return {
-            kind: section.kind,
-            title,
-            items: section.items.map(({ profileItemId, bullets }) => ({
-              profileItemId,
-              bullets,
-              skillNames: [],
-            })),
-          };
-      }
-    }),
+    sections: draft.sections.map(toSectionWire),
     headline: draft.headline ?? null,
     summary: draft.summary ?? null,
   };

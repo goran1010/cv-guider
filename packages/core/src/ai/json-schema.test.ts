@@ -5,6 +5,7 @@ import {
   analyzeResourceWireSchema,
   generateWireSchema,
   proposeApproachWireSchema,
+  reviseSectionWireSchema,
 } from "./wire.ts";
 
 // the keywords strict structured-output modes reliably accept
@@ -55,6 +56,7 @@ const wireSchemas = [
   ["analyze-resource", analyzeResourceWireSchema],
   ["propose-approach", proposeApproachWireSchema],
   ["generate", generateWireSchema],
+  ["revise-section", reviseSectionWireSchema],
 ] as const;
 
 describe("toStructuredOutputSchema", () => {

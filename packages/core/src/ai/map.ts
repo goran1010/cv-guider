@@ -11,6 +11,7 @@ import type {
   AnalyzeResourceWire,
   GenerateWire,
   ProposeApproachWire,
+  SectionWire,
 } from "./wire.ts";
 
 // Turns parsed AI output into storage shapes. The wire schemas already enforce the
@@ -100,11 +101,11 @@ export function fromProposeApproachWire(
   } satisfies CvApproach);
 }
 
-function toDraftSection({
+export function fromSectionWire({
   kind,
   title,
   items,
-}: GenerateWire["sections"][number]): DraftSection {
+}: SectionWire): DraftSection {
   const titleField = optionalField("title", presentText(title));
   switch (kind) {
     case "skills":
@@ -129,6 +130,42 @@ function toDraftSection({
         items: items.map(({ profileItemId, bullets }) => ({
           profileItemId,
           bullets,
+        })),
+      };
+  }
+}
+
+export function toSectionWire(section: DraftSection): SectionWire {
+  const title = section.title ?? null;
+  switch (section.kind) {
+    case "skills":
+      return {
+        kind: section.kind,
+        title,
+        items: section.groups.map(({ profileItemId, items }) => ({
+          profileItemId,
+          bullets: [],
+          skillNames: items,
+        })),
+      };
+    case "languages":
+      return {
+        kind: section.kind,
+        title,
+        items: section.items.map(({ profileItemId }) => ({
+          profileItemId,
+          bullets: [],
+          skillNames: [],
+        })),
+      };
+    default:
+      return {
+        kind: section.kind,
+        title,
+        items: section.items.map(({ profileItemId, bullets }) => ({
+          profileItemId,
+          bullets,
+          skillNames: [],
         })),
       };
   }
@@ -166,6 +203,6 @@ export function fromGenerateWire(
     updatedAt: now,
     ...optionalField("headline", presentText(wire.headline)),
     ...optionalField("summary", presentText(wire.summary)),
-    sections: wire.sections.map(toDraftSection),
+    sections: wire.sections.map(fromSectionWire),
   } satisfies CvDraft);
 }
