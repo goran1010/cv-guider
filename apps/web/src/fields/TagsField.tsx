@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
-import { inputClass } from "./FieldShell.tsx";
+import { inputClass } from "./FieldFrame.tsx";
 import type { Update } from "./update.ts";
 
 interface TagsFieldProps {

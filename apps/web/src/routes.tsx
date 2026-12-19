@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout.tsx";
+import { AiPage } from "./pages/ai/AiPage.tsx";
 import { CvPage } from "./pages/cv/CvPage.tsx";
 import { CvsPage } from "./pages/CvsPage.tsx";
 import { DataPage } from "./pages/DataPage.tsx";
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
       { path: "profile/:section", element: <ProfilePage /> },
       { path: "cvs", element: <CvsPage /> },
       { path: "cvs/:draftId", element: <CvPage /> },
+      { path: "ai", element: <AiPage /> },
       { path: "data", element: <DataPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],

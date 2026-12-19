@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../ui/Button.tsx";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
-import { inputClass } from "./FieldShell.tsx";
+import { inputClass } from "./FieldFrame.tsx";
 import { moveItem, type Update } from "./update.ts";
 
 interface StringListFieldProps {

@@ -1,4 +1,5 @@
-import { FieldShell, inputClass, type FieldProps } from "./FieldShell.tsx";
+import { inputClass } from "./FieldFrame.tsx";
+import { FieldShell, type FieldProps } from "./FieldShell.tsx";
 
 interface TextAreaFieldProps extends FieldProps {
   value: string | undefined;

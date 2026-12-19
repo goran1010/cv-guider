@@ -6,6 +6,7 @@ import { UnreadableData } from "./UnreadableData.tsx";
 const NAV_ITEMS = [
   { to: "/profile", label: "Profile" },
   { to: "/cvs", label: "CVs" },
+  { to: "/ai", label: "AI" },
   { to: "/data", label: "Your data" },
 ];
 
