@@ -8,7 +8,13 @@ import {
 } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { SAMPLE_PHOTO } from "@cv-guider/core/testing/samples.ts";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderCvPdf } from "../../pdf/render.tsx";
@@ -73,6 +79,27 @@ describe("CvPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "CV not found" }),
     ).toBeInTheDocument();
+  });
+
+  it("starts afresh when another CV is opened from it", async () => {
+    const workspace = fixtureWorkspace("self-taught-developer");
+    const [first, second] = ["First", "Second"].map((name) =>
+      newDraft(workspace.profile, { name }),
+    );
+    if (!first || !second) throw new Error("expected two drafts");
+    workspace.drafts = [first, second];
+    const { router } = renderApp({
+      path: `/cvs/${first.id}`,
+      store: storeWith(workspace),
+    });
+    const firstJob = () =>
+      screen.getByRole("button", { name: /^Frontend developer, Maple/ });
+    await userEvent.click(firstJob());
+    expect(firstJob()).toHaveAttribute("aria-expanded", "true");
+
+    await act(() => router.navigate(`/cvs/${second.id}`));
+
+    expect(firstJob()).toHaveAttribute("aria-expanded", "false");
   });
 
   it("names the CV and writes its headline and summary", async () => {

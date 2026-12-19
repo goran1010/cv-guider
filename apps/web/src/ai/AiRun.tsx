@@ -116,23 +116,31 @@ function Problems({ problems }: { problems: readonly InputProblem[] }) {
   );
 }
 
+interface Confirm {
+  // what the second click says
+  label: string;
+  note?: string;
+  // what another way of going through with it says
+  alternativeLabel?: string;
+}
+
 interface AiRunProps<Result> {
   label: string;
-  // set when running it replaces something: what the second click says
-  confirmLabel?: string | undefined;
+  // set when running it replaces something
+  confirm?: Confirm | undefined;
   // what stands in the way of running it
   problems?: readonly InputProblem[];
   // what may go wrong with these settings, though it's worth a try
   warning?: (settings: AiSettings) => string | undefined;
   work: AiWork<Result>;
-  onDone: (result: Result) => void;
+  onDone: (result: Result, choseAlternative: boolean) => void;
 }
 
 // a button for an AI task, with everything around it: the key it needs, the wait and
 // what went wrong
 export function AiRun<Result>({
   label,
-  confirmLabel,
+  confirm,
   problems = [],
   warning,
   work,
@@ -140,7 +148,13 @@ export function AiRun<Result>({
 }: AiRunProps<Result>) {
   const store = useAiSettingsStore();
   const settings = useAiSettings();
-  const { status, run, cancel } = useAiTask(onDone);
+  // kept for "Try again"
+  const [alternative, setAlternative] = useState(false);
+  const { status, run, cancel } = useAiTask(
+    (done: { result: Result; alternative: boolean }) => {
+      onDone(done.result, done.alternative);
+    },
+  );
 
   if (settings === null) {
     return (
@@ -163,8 +177,12 @@ export function AiRun<Result>({
       />
     );
   }
-  const start = (chosen: AiSettings = settings) => {
-    void run(chosen, work);
+  const start = (asAlternative: boolean, chosen: AiSettings = settings) => {
+    setAlternative(asAlternative);
+    void run(chosen, async (client, signal) => ({
+      result: await work(client, signal),
+      alternative: asAlternative,
+    }));
   };
   if (status.state === "failed") {
     return (
@@ -172,10 +190,10 @@ export function AiRun<Result>({
         settings={status.settings}
         error={status.error}
         onTryAgain={() => {
-          start();
+          start(alternative);
         }}
         onOtherModel={(model) => {
-          start(store.save({ ...settings, model }));
+          start(alternative, store.save({ ...settings, model }));
         }}
       />
     );
@@ -186,21 +204,32 @@ export function AiRun<Result>({
       {warningText !== undefined && (
         <Notice tone="warning">{warningText}</Notice>
       )}
-      {confirmLabel === undefined ? (
+      {confirm === undefined ? (
         <Button
           variant="primary"
           onClick={() => {
-            start();
+            start(false);
           }}
         >
           {label}
         </Button>
       ) : (
         <ConfirmButton
-          confirmLabel={confirmLabel}
+          confirmLabel={confirm.label}
+          note={confirm.note}
           onConfirm={() => {
-            start();
+            start(false);
           }}
+          alternative={
+            confirm.alternativeLabel === undefined
+              ? undefined
+              : {
+                  label: confirm.alternativeLabel,
+                  onConfirm: () => {
+                    start(true);
+                  },
+                }
+          }
         >
           {label}
         </ConfirmButton>

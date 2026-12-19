@@ -10,9 +10,11 @@ import { emptyProfile } from "../workspace.ts";
 import { mergeCv } from "./merge.ts";
 import {
   duplicateDraft,
+  isUntouched,
   newDraft,
   newSection,
   sectionItemIds,
+  withWrittenContent,
 } from "./new-draft.ts";
 
 const NOW = new Date("2026-12-15T12:00:00.000Z");
@@ -195,5 +197,53 @@ describe("duplicateDraft", () => {
     });
     expect(copy.id).not.toBe(draft.id);
     expect(copy.sections).not.toBe(draft.sections);
+  });
+});
+
+describe("isUntouched", () => {
+  const profile = fixtureProfile("graduate");
+  const fresh = () => newDraft(profile, { name: "New", now: NOW });
+
+  it("is true for a new CV, whatever it's called and for", () => {
+    expect(isUntouched(fresh(), profile)).toBe(true);
+    expect(
+      isUntouched(
+        {
+          ...fresh(),
+          name: "Graduate roles",
+          preferences: fixtureDraft("graduate").preferences,
+        },
+        profile,
+      ),
+    ).toBe(true);
+  });
+
+  it("is false once there's something to lose", () => {
+    const draft = fresh();
+
+    expect(isUntouched({ ...draft, summary: "Hello" }, profile)).toBe(false);
+    expect(
+      isUntouched({ ...draft, sections: draft.sections.slice(1) }, profile),
+    ).toBe(false);
+  });
+});
+
+describe("withWrittenContent", () => {
+  it("takes the content and the time, and drops what wasn't written", () => {
+    const draft = { ...fixtureDraft("career-changer"), hidePhoto: true };
+    const { headline: _, ...written } = {
+      ...fixtureDraft("graduate"),
+      updatedAt: NOW.toISOString(),
+    };
+
+    const result = withWrittenContent(draft, written);
+
+    const { headline: __, ...kept } = draft;
+    expect(result).toEqual({
+      ...kept,
+      summary: written.summary,
+      sections: written.sections,
+      updatedAt: NOW.toISOString(),
+    });
   });
 });

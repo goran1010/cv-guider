@@ -1,0 +1,208 @@
+import {
+  PROVIDERS,
+  newDraft,
+  type CvDraft,
+  type Workspace,
+} from "@cv-guider/core";
+import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
+import { act, render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AiSettingsStoreContext } from "../../ai/context.ts";
+import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
+import { memoryAiSettingsStore } from "../../test/render.tsx";
+import { WorkspaceStoreContext } from "../../workspace/context.ts";
+import { useWorkspace } from "../../workspace/hooks.ts";
+import { WritePanel } from "./WritePanel.tsx";
+
+const fetchMock = vi.fn<typeof fetch>();
+
+const WRITTEN = {
+  requestsToApplicants: [],
+  sections: [
+    {
+      kind: "work",
+      title: "Web work",
+      items: [
+        {
+          profileItemId: "work_je000001",
+          bullets: ["Rebuilt the booking widget in React"],
+          skillNames: [],
+        },
+      ],
+    },
+  ],
+  headline: "Frontend developer",
+  summary: null,
+};
+
+const reply = () =>
+  new Response(
+    JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(WRITTEN) } }],
+    }),
+  );
+
+function Panel() {
+  const [draft] = useWorkspace().drafts;
+  if (!draft) throw new Error("the draft is gone");
+  return <WritePanel draft={draft} draftIndex={0} />;
+}
+
+function renderPanel(change: (workspace: Workspace) => void = () => undefined) {
+  const workspace = fixtureWorkspace("self-taught-developer");
+  change(workspace);
+  const store = storeWith(workspace);
+  const aiSettingsStore = memoryAiSettingsStore();
+  aiSettingsStore.save({
+    provider: "groq",
+    apiKey: "gsk_test1234",
+    model: PROVIDERS.groq.defaultModel,
+    remember: false,
+  });
+  render(
+    <WorkspaceStoreContext value={store}>
+      <AiSettingsStoreContext value={aiSettingsStore}>
+        <MemoryRouter>
+          <Panel />
+        </MemoryRouter>
+      </AiSettingsStoreContext>
+    </WorkspaceStoreContext>,
+  );
+  const drafts = () => workspaceOf(store).drafts;
+  return {
+    store,
+    drafts,
+    draft: (): CvDraft => {
+      const [draft] = drafts();
+      if (!draft) throw new Error("the draft is gone");
+      return draft;
+    },
+  };
+}
+
+const startOver = (workspace: Workspace) => {
+  workspace.drafts = [newDraft(workspace.profile, { name: "Frontend roles" })];
+};
+
+const press = (name: string) =>
+  userEvent.click(screen.getByRole("button", { name }));
+
+beforeEach(() => {
+  fetchMock.mockReset().mockImplementation(() => Promise.resolve(reply()));
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("WritePanel", () => {
+  it("fills a new CV without asking first", async () => {
+    const { draft, drafts } = renderPanel(startOver);
+    const before = draft();
+
+    await press("Write this CV");
+
+    expect(drafts()).toHaveLength(1);
+    expect(draft()).toMatchObject({
+      id: before.id,
+      name: "Frontend roles",
+      createdAt: before.createdAt,
+      headline: "Frontend developer",
+      sections: [{ kind: "work", title: "Web work" }],
+    });
+    expect(draft()).not.toHaveProperty("summary");
+  });
+
+  it("leaves the name, preferences, approach and photo choice alone", async () => {
+    const { draft } = renderPanel(({ drafts }) => {
+      if (drafts[0]) drafts[0].hidePhoto = true;
+    });
+    const { name, preferences, approach } = draft();
+
+    await press("Write this CV");
+    expect(fetchMock).not.toHaveBeenCalled();
+    await press("Write over it");
+
+    expect(draft()).toMatchObject({
+      name,
+      preferences,
+      approach,
+      hidePhoto: true,
+      headline: "Frontend developer",
+    });
+    expect(draft()).not.toHaveProperty("summary");
+  });
+
+  it("can keep a copy of what it writes over", async () => {
+    const { draft, drafts } = renderPanel();
+    const before = draft();
+
+    await press("Write this CV");
+    await press("Keep a copy, then write over it");
+
+    const [written, copy] = drafts();
+    expect(written).toMatchObject({ id: before.id, sections: [{}] });
+    expect(copy).toMatchObject({
+      name: `${before.name} (copy)`,
+      summary: before.summary,
+      sections: before.sections,
+    });
+    expect(
+      screen.getByRole("link", { name: `${before.name} (copy)` }),
+    ).toHaveAttribute("href", `/cvs/${copy?.id ?? ""}`);
+  });
+
+  it("keeps a copy when the CV was edited while the AI was writing", async () => {
+    let release: () => void = () => undefined;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => {
+            resolve(reply());
+          };
+        }),
+    );
+    const { store, drafts } = renderPanel(startOver);
+
+    await press("Write this CV");
+    act(() => {
+      store.update((workspace) => ({
+        ...workspace,
+        drafts: workspace.drafts.map((draft) => ({
+          ...draft,
+          summary: "Typed in the meantime",
+        })),
+      }));
+    });
+    await act(() => {
+      release();
+      return Promise.resolve();
+    });
+
+    expect(await screen.findByText(/What was here is kept as/)).toBeVisible();
+    expect(drafts().map(({ summary }) => summary)).toEqual([
+      undefined,
+      "Typed in the meantime",
+    ]);
+  });
+
+  it("says what it goes by", () => {
+    renderPanel(({ drafts }) => {
+      const [first] = drafts[0]?.approach?.recommendations ?? [];
+      if (!first) throw new Error("Not in the fixture");
+      first.decision = "pending";
+    });
+
+    expect(
+      screen.getByText(
+        /from your profile, what this CV is for, the 2 recommendations you accepted, and the 14 guidelines that are on\./,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 recommendation in the approach is still open/),
+    ).toBeInTheDocument();
+  });
+});

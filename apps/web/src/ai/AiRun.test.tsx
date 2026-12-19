@@ -1,6 +1,7 @@
 import { PROVIDERS, checkKey, type AiSettings } from "@cv-guider/core";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryAiSettingsStore } from "../test/render.tsx";
@@ -46,12 +47,12 @@ const signalSent = () => fetchMock.mock.calls[0]?.[1]?.signal;
 
 function renderRun({
   settings = SETTINGS,
-  confirmLabel,
+  confirm,
   problems = [],
   warning,
 }: {
   settings?: AiSettings | null;
-  confirmLabel?: string;
+  confirm?: ComponentProps<typeof AiRun>["confirm"];
   problems?: InputProblem[];
   warning?: string;
 } = {}) {
@@ -63,7 +64,7 @@ function renderRun({
       <MemoryRouter>
         <AiRun
           label="Think"
-          confirmLabel={confirmLabel}
+          confirm={confirm}
           problems={problems}
           warning={() => warning}
           work={async (client, signal) => {
@@ -112,7 +113,7 @@ describe("AiRun", () => {
     expect(onDone).not.toHaveBeenCalled();
 
     await release();
-    expect(onDone).toHaveBeenCalledExactlyOnceWith("thought");
+    expect(onDone).toHaveBeenCalledExactlyOnceWith("thought", false);
     expect(screen.getByRole("button", { name: "Think" })).toBeInTheDocument();
   });
 
@@ -140,7 +141,9 @@ describe("AiRun", () => {
   });
 
   it("asks first when it would replace something", async () => {
-    const { onDone } = renderRun({ confirmLabel: "Replace the old thought" });
+    const { onDone } = renderRun({
+      confirm: { label: "Replace the old thought" },
+    });
 
     await press("Think");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -184,7 +187,9 @@ describe("AiRun", () => {
 
     it("can be tried again without asking first", async () => {
       failWith(503);
-      const { onDone } = renderRun({ confirmLabel: "Replace the old thought" });
+      const { onDone } = renderRun({
+        confirm: { label: "Replace the old thought" },
+      });
 
       await press("Think");
       await press("Replace the old thought");
@@ -195,6 +200,24 @@ describe("AiRun", () => {
 
       expect(onDone).toHaveBeenCalledOnce();
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    it("still knows which way was chosen when it's tried again", async () => {
+      failWith(503);
+      const { onDone } = renderRun({
+        confirm: {
+          label: "Replace it",
+          note: "The old thought goes.",
+          alternativeLabel: "Keep both",
+        },
+      });
+
+      await press("Think");
+      expect(screen.getByText("The old thought goes.")).toBeInTheDocument();
+      await press("Keep both");
+      await press("Try again");
+
+      expect(onDone).toHaveBeenCalledExactlyOnceWith("thought", true);
     });
 
     it("can switch to the other model, which stays chosen", async () => {

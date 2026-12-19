@@ -28,6 +28,7 @@ import { ApproachPanel } from "./ApproachPanel.tsx";
 import { CvPreview } from "./CvPreview.tsx";
 import { PreferencesForm } from "./PreferencesForm.tsx";
 import { SectionCard } from "./SectionCard.tsx";
+import { WritePanel } from "./WritePanel.tsx";
 
 // stable while sections of other kinds move around it, so open entries stay open
 function sectionKey(sections: readonly DraftSection[], index: number): string {
@@ -166,13 +167,17 @@ function CvNotFound() {
 
 export function CvPage() {
   const { draftId = "" } = useParams();
-  const workspace = useWorkspace();
-  const updateDraft = useUpdateDraft(draftId);
-  const index = workspace.drafts.findIndex(({ id }) => id === draftId);
-  const draft = workspace.drafts[index];
+  const { drafts } = useWorkspace();
+  const index = drafts.findIndex(({ id }) => id === draftId);
+  const draft = drafts[index];
   if (draft === undefined) return <CvNotFound />;
+  // the key makes a move from one CV to another start afresh, AI runs included
+  return <CvEditor key={draftId} draft={draft} index={index} />;
+}
 
-  const { profile } = workspace;
+function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
+  const { profile } = useWorkspace();
+  const updateDraft = useUpdateDraft(draft.id);
   const path = ["drafts", index];
   const parts = { draft, updateDraft, profile, path };
 
@@ -201,6 +206,7 @@ export function CvPage() {
             draftIndex={index}
             updateDraft={updateDraft}
           />
+          <WritePanel draft={draft} draftIndex={index} />
           <section
             aria-labelledby="cv-sections"
             className="flex flex-col gap-4"
