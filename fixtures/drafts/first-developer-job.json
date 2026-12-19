@@ -1,0 +1,138 @@
+{
+  "id": "draft_rh000001",
+  "name": "Junior web developer roles",
+  "preferences": {
+    "targetRole": "Junior full-stack developer",
+    "market": "US",
+    "language": "en",
+    "length": "one-page",
+    "templateId": "classic"
+  },
+  "approach": {
+    "recommendations": [
+      {
+        "id": "rec_rh000001",
+        "text": "Open with Shift Swap: it solves a real problem and people use it every week",
+        "basis": {
+          "guidelineIds": ["gl_dp000102", "gl_dp000104"],
+          "preferences": true,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_rh000002",
+        "text": "Keep the restaurant job, with the bullets on leading a shift and training people",
+        "basis": {
+          "guidelineIds": ["gl_dp000103"],
+          "preferences": false,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_rh000003",
+        "text": "Use the summary to say how the shift book at work led to programming",
+        "basis": {
+          "guidelineIds": ["gl_dp000501", "gl_dp000105"],
+          "preferences": false,
+          "general": false
+        },
+        "decision": "accepted"
+      },
+      {
+        "id": "rec_rh000004",
+        "text": "Leave out Battleship, a course project many applicants have",
+        "basis": {
+          "guidelineIds": ["gl_dp000101", "gl_dp000107"],
+          "preferences": true,
+          "general": false
+        },
+        "decision": "pending"
+      }
+    ],
+    "conflicts": [],
+    "missingInfo": [
+      {
+        "question": "How did shifts get swapped before the app, and how long did that take?",
+        "profileItemId": "proj_rh000001"
+      }
+    ],
+    "createdAt": "2026-12-15T09:00:00.000Z"
+  },
+  "createdAt": "2026-12-15T09:00:00.000Z",
+  "updatedAt": "2026-12-15T09:00:00.000Z",
+  "headline": "Full-stack web developer",
+  "summary": "Restaurant shift supervisor who learned to code to replace a paper shift book, and kept building after that. Looking for a first developer job on a team that ships to real users.",
+  "sections": [
+    {
+      "kind": "projects",
+      "items": [
+        {
+          "profileItemId": "proj_rh000001",
+          "bullets": [
+            "Built a web app where restaurant staff swap shifts with a manager's approval; 22 coworkers use it every week",
+            "Fixed a bug that let two people take the same shift by putting the swap in a database transaction",
+            "Added an email to staff when a swap is approved"
+          ]
+        },
+        {
+          "profileItemId": "proj_rh000004",
+          "bullets": [
+            "Had 3 pull requests merged on the site of a free web development course: two fixes to the mobile menu and one to a lesson"
+          ]
+        },
+        {
+          "profileItemId": "proj_rh000002",
+          "bullets": [
+            "Built an inventory app that tracks what is in the kitchen and when it expires",
+            "Covered its routes with 35 tests"
+          ]
+        },
+        {
+          "profileItemId": "proj_rh000003",
+          "bullets": [
+            "Built the board game for the browser, with a computer player, writing the tests first"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "skills",
+      "groups": [
+        {
+          "profileItemId": "skill_rh000001",
+          "items": ["JavaScript", "React", "HTML", "CSS"]
+        },
+        {
+          "profileItemId": "skill_rh000002",
+          "items": ["Node.js", "Express", "PostgreSQL", "EJS"]
+        },
+        { "profileItemId": "skill_rh000003", "items": ["Git", "Jest"] }
+      ]
+    },
+    {
+      "kind": "work",
+      "items": [
+        {
+          "profileItemId": "work_rh000001",
+          "bullets": [
+            "Supervises 8 people per shift in a 70-seat restaurant",
+            "Trained 14 new servers",
+            "Replaced the paper shift book with the Shift Swap app"
+          ]
+        },
+        { "profileItemId": "work_rh000002", "bullets": [] }
+      ]
+    },
+    {
+      "kind": "education",
+      "items": [
+        {
+          "profileItemId": "edu_rh000001",
+          "bullets": ["Learned through projects, next to a full-time job"]
+        }
+      ]
+    }
+  ]
+}

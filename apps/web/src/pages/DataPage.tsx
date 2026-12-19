@@ -20,6 +20,7 @@ import { useAiSettingsStore } from "../ai/hooks.ts";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
 
 const SAMPLES: { persona: FixturePersona; label: string }[] = [
+  { persona: "first-developer-job", label: "First developer job" },
   { persona: "self-taught-developer", label: "Self-taught developer" },
   { persona: "graduate", label: "Graduate" },
   { persona: "career-changer", label: "Career changer" },

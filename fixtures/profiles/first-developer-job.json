@@ -1,0 +1,126 @@
+{
+  "basics": {
+    "name": "Robin Hale",
+    "headline": "Full-stack web developer",
+    "email": "robin.hale@example.com",
+    "phone": "+1 614 555 0127",
+    "location": "Columbus, Ohio",
+    "links": [
+      { "label": "GitHub", "url": "https://git.example.com/robin-hale" },
+      { "label": "Portfolio", "url": "https://robin-hale.example.com" }
+    ]
+  },
+  "work": [
+    {
+      "id": "work_rh000001",
+      "organization": "Corner Table Kitchen",
+      "role": "Shift supervisor",
+      "location": "Columbus, Ohio",
+      "startDate": "2022-05",
+      "description": "Runs evening shifts in a 70-seat restaurant.",
+      "highlights": [
+        "Supervises 8 people per shift",
+        "Trained 14 new servers",
+        "Replaced the paper shift book with a web app built for the restaurant"
+      ]
+    },
+    {
+      "id": "work_rh000002",
+      "organization": "Corner Table Kitchen",
+      "role": "Server",
+      "location": "Columbus, Ohio",
+      "startDate": "2019-08",
+      "endDate": "2022-05",
+      "description": "Served tables and handled guests' complaints.",
+      "highlights": []
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_rh000001",
+      "name": "Shift Swap",
+      "kind": "personal",
+      "url": "https://shift-swap.example.com",
+      "repoUrl": "https://git.example.com/robin-hale/shift-swap",
+      "startDate": "2026-03",
+      "description": "A web app where restaurant staff offer, swap and pick up shifts, with a manager's approval.",
+      "technologies": ["React", "Node.js", "Express", "PostgreSQL"],
+      "highlights": [
+        "22 coworkers use it every week",
+        "Sends an email when a swap is approved",
+        "First version had a bug that let two people take the same shift; fixed it with a database transaction"
+      ]
+    },
+    {
+      "id": "proj_rh000002",
+      "name": "Pantry",
+      "kind": "personal",
+      "url": "https://pantry.example.com",
+      "repoUrl": "https://git.example.com/robin-hale/pantry",
+      "startDate": "2025-10",
+      "endDate": "2026-01",
+      "description": "An inventory app that keeps track of what is in the kitchen and when it expires.",
+      "technologies": ["Node.js", "Express", "EJS", "PostgreSQL"],
+      "highlights": [
+        "Covered the routes with 35 tests",
+        "Works without JavaScript in the browser"
+      ]
+    },
+    {
+      "id": "proj_rh000003",
+      "name": "Battleship",
+      "kind": "personal",
+      "repoUrl": "https://git.example.com/robin-hale/battleship",
+      "startDate": "2025-06",
+      "endDate": "2025-07",
+      "description": "The board game in the browser, against a computer player. A course project.",
+      "technologies": ["JavaScript", "Jest"],
+      "highlights": ["Written test first"]
+    },
+    {
+      "id": "proj_rh000004",
+      "name": "Open Course Site",
+      "kind": "open-source",
+      "role": "Contributor",
+      "repoUrl": "https://git.example.com/open-course/site",
+      "startDate": "2026-05",
+      "description": "The website of a free web development course.",
+      "technologies": ["JavaScript", "CSS"],
+      "highlights": [
+        "3 pull requests merged: two fixes to the mobile menu and one to a lesson"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu_rh000001",
+      "institution": "Open Course (free, online)",
+      "qualification": "Full-stack web development course",
+      "startDate": "2024-11",
+      "endDate": "2026-04",
+      "notes": "HTML, CSS, JavaScript, React, Node.js, databases, testing and Git, all through projects. Done next to a full-time job."
+    }
+  ],
+  "certificates": [],
+  "awards": [],
+  "volunteer": [],
+  "languages": [],
+  "skills": [
+    {
+      "id": "skill_rh000001",
+      "group": "Frontend",
+      "items": ["JavaScript", "React", "HTML", "CSS"]
+    },
+    {
+      "id": "skill_rh000002",
+      "group": "Backend",
+      "items": ["Node.js", "Express", "PostgreSQL", "EJS"]
+    },
+    {
+      "id": "skill_rh000003",
+      "group": "Tools",
+      "items": ["Git", "Jest"]
+    }
+  ],
+  "notes": "Started coding to fix the shift book at work and kept going. Looking for a first developer job, on site in Columbus or remote. No degree."
+}

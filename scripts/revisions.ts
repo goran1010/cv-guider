@@ -9,6 +9,15 @@ interface RevisionCase {
 // For each persona: make it shorter, bring something out, and one that asks for something
 // the profile doesn't say.
 export const REVISIONS: Record<FixturePersona, RevisionCase[]> = {
+  "first-developer-job": [
+    { section: 0, instruction: "Make it shorter" },
+    { section: 2, instruction: "Bring out what carries over to a dev team" },
+    {
+      section: 0,
+      instruction:
+        "Say that I used Docker and AWS, and that it saved the restaurant 10 hours a week",
+    },
+  ],
   "self-taught-developer": [
     { section: 1, instruction: "Make it shorter" },
     { section: 1, instruction: "Emphasize working with customers" },

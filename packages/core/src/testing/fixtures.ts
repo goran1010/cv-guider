@@ -1,9 +1,11 @@
 import * as z from "zod";
 import careerChangerDraft from "../../../../fixtures/drafts/career-changer.json" with { type: "json" };
+import firstDeveloperJobDraft from "../../../../fixtures/drafts/first-developer-job.json" with { type: "json" };
 import graduateDraft from "../../../../fixtures/drafts/graduate.json" with { type: "json" };
 import selfTaughtDeveloperDraft from "../../../../fixtures/drafts/self-taught-developer.json" with { type: "json" };
 import guidance from "../../../../fixtures/guidance.json" with { type: "json" };
 import careerChanger from "../../../../fixtures/profiles/career-changer.json" with { type: "json" };
+import firstDeveloperJob from "../../../../fixtures/profiles/first-developer-job.json" with { type: "json" };
 import graduate from "../../../../fixtures/profiles/graduate.json" with { type: "json" };
 import selfTaughtDeveloper from "../../../../fixtures/profiles/self-taught-developer.json" with { type: "json" };
 import { defaultPack } from "../default-pack/default-pack.ts";
@@ -21,6 +23,7 @@ import {
 export const FIXTURE_TIME = "2026-12-15T09:00:00.000Z";
 
 export const FIXTURE_PERSONAS = [
+  "first-developer-job",
   "self-taught-developer",
   "graduate",
   "career-changer",
@@ -29,6 +32,10 @@ export const FIXTURE_PERSONAS = [
 export type FixturePersona = (typeof FIXTURE_PERSONAS)[number];
 
 const personas: Record<FixturePersona, { profile: unknown; draft: unknown }> = {
+  "first-developer-job": {
+    profile: firstDeveloperJob,
+    draft: firstDeveloperJobDraft,
+  },
   "self-taught-developer": {
     profile: selfTaughtDeveloper,
     draft: selfTaughtDeveloperDraft,
