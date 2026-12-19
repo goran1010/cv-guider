@@ -93,6 +93,7 @@ export function ReadAgain({
     </Button>
   ) : (
     <ConfirmButton
+      question={`Have the AI read "${resource.title}" again?`}
       confirmLabel="Yes, read it"
       note={note}
       disabled={reader.isBusy}

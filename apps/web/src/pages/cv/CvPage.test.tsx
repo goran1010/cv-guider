@@ -246,9 +246,7 @@ describe("CvPage", () => {
       within(job).getByRole("button", { name: "Leave out" }),
     );
     await userEvent.click(
-      within(job).getByRole("button", {
-        name: "Leave out and lose the changes",
-      }),
+      screen.getByRole("button", { name: "Yes, leave it out" }),
     );
 
     expect(work()).toMatchObject({ items: [{}] });
@@ -294,7 +292,9 @@ describe("CvPage", () => {
       within(section("Paid work")).getByRole("button", { name: "Remove" }),
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Remove section Paid work" }),
+      within(
+        screen.getByRole("dialog", { name: 'Remove the section "Paid work"?' }),
+      ).getByRole("button", { name: "Yes, remove it" }),
     );
 
     expect(kinds()).not.toContain("work");

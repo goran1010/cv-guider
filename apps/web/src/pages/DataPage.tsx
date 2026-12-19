@@ -19,6 +19,9 @@ import { Section } from "../ui/Section.tsx";
 import { useAiSettingsStore } from "../ai/hooks.ts";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
 
+const REPLACES =
+  "It takes the place of everything you have here, which can't be undone.";
+
 const SAMPLES: { persona: FixturePersona; label: string }[] = [
   { persona: "first-developer-job", label: "First developer job" },
   { persona: "self-taught-developer", label: "Self-taught developer" },
@@ -162,6 +165,8 @@ export function DataPage() {
             <div className="mt-3">
               <ConfirmButton
                 variant="primary"
+                question="Restore this backup?"
+                note={REPLACES}
                 confirmLabel="Replace my data with it"
                 onConfirm={() => {
                   store.replace(restore.workspace);
@@ -194,7 +199,9 @@ export function DataPage() {
             hasData(workspace) ? (
               <ConfirmButton
                 key={persona}
-                confirmLabel={`Replace my data with the ${label.toLowerCase()}`}
+                question={`Load the ${label.toLowerCase()}?`}
+                note={REPLACES}
+                confirmLabel="Replace my data with it"
                 onConfirm={() => void loadSample(persona)}
               >
                 {label}
@@ -221,6 +228,8 @@ export function DataPage() {
         </p>
         <ConfirmButton
           variant="danger"
+          question="Delete all your data?"
+          note="Your profile, CVs, guidance and AI key are deleted from this browser, and the app keeps no copy anywhere else. This can't be undone."
           confirmLabel="Yes, delete all my data"
           onConfirm={() => {
             store.reset();

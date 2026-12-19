@@ -48,6 +48,8 @@ export function UnreadableData({ raw, issues }: UnreadableDataProps) {
           Download it
         </Button>
         <ConfirmButton
+          question="Delete the saved data?"
+          note="This can't be undone, so download it first if you may want it back."
           confirmLabel="Delete it and start over"
           onConfirm={store.reset}
         >

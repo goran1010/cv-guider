@@ -137,7 +137,9 @@ export function SectionCard({
           </Button>
           <ConfirmButton
             variant="quiet"
-            confirmLabel={`Remove section ${title}`}
+            question={`Remove the section "${title}"?`}
+            note="What you wrote in it for this CV goes with it. Your profile stays as it is."
+            confirmLabel="Yes, remove it"
             onConfirm={() => {
               updateDraft((current) => ({
                 ...current,

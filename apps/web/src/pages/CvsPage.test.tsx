@@ -54,8 +54,11 @@ describe("CvsPage", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(workspaceOf(store).drafts).toHaveLength(1);
+    expect(
+      screen.getByRole("dialog", { name: 'Delete "QA automation roles"?' }),
+    ).toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole("button", { name: "Delete QA automation roles" }),
+      screen.getByRole("button", { name: "Yes, delete it" }),
     );
 
     expect(workspaceOf(store).drafts).toEqual([]);

@@ -37,9 +37,10 @@ function Problems({ problems }: { problems: readonly InputProblem[] }) {
 }
 
 interface Confirm {
-  // what the second click says
-  label: string;
+  question: string;
   note?: string;
+  // what going through with it says
+  label: string;
   // what another way of going through with it says
   alternativeLabel?: string;
 }
@@ -118,9 +119,10 @@ export function AiRun<Result>({
         </Button>
       ) : (
         <ConfirmButton
-          confirmLabel={confirm.label}
           disabled={disabled}
+          question={confirm.question}
           note={confirm.note}
+          confirmLabel={confirm.label}
           onConfirm={() => {
             start(false);
           }}

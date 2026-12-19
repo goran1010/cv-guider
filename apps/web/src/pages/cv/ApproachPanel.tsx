@@ -130,7 +130,11 @@ export function ApproachPanel({
       <AiRun
         label={approach ? "Propose another approach" : "Propose an approach"}
         confirm={
-          approach && { label: "Replace this approach and your decisions" }
+          approach && {
+            question: "Replace this approach?",
+            note: "What you decided about its recommendations goes with it.",
+            label: "Yes, propose another",
+          }
         }
         problems={problems}
         warning={({ provider }) => inputIssue(provider, input)?.message}

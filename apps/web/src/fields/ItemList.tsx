@@ -19,9 +19,9 @@ interface ItemListProps<Item extends { id: string }> {
   children: (item: Item, update: Update<Item>, path: IssuePath) => ReactNode;
 }
 
-function removeLabel(cvs: number): string {
-  if (cvs === 0) return "Yes, remove it";
-  return `Remove it here and from ${String(cvs)} ${cvs === 1 ? "CV" : "CVs"}`;
+function removeNote(cvs: number): string {
+  if (cvs === 0) return "This can't be undone.";
+  return `It also goes from ${String(cvs)} ${cvs === 1 ? "CV that uses it" : "CVs that use it"}. This can't be undone.`;
 }
 
 const focusOn = (element: HTMLElement | null) => {
@@ -132,7 +132,9 @@ export function ItemList<Item extends { id: string }>({
                     <span className="ml-auto">
                       <ConfirmButton
                         variant="danger"
-                        confirmLabel={removeLabel(cvs)}
+                        question={`Remove "${title(item)}"?`}
+                        note={removeNote(cvs)}
+                        confirmLabel="Yes, remove it"
                         onConfirm={() => {
                           remove(item.id);
                         }}

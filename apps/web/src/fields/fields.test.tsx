@@ -362,8 +362,12 @@ describe("ItemList", () => {
     const data = screen.getByText("Data").closest("details");
     if (!data) throw new Error("no details");
     await userEvent.click(within(data).getByRole("button", { name: "Remove" }));
+    const dialog = screen.getByRole("dialog", { name: 'Remove "Data"?' });
+    expect(dialog).toHaveAccessibleDescription(
+      "It also goes from 2 CVs that use it. This can't be undone.",
+    );
     await userEvent.click(
-      screen.getByRole("button", { name: "Remove it here and from 2 CVs" }),
+      within(dialog).getByRole("button", { name: "Yes, remove it" }),
     );
 
     expect(remove).toHaveBeenCalledWith("skill_bbbbbbbb");

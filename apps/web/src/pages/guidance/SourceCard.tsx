@@ -156,6 +156,7 @@ function DeleteSource({ resource }: { resource: Resource }) {
     <ConfirmButton
       variant="danger"
       aria-label={`Delete source: ${resource.title}`}
+      question={`Delete "${resource.title}"?`}
       confirmLabel={
         linked === 0
           ? "Yes, delete it and its guidelines"

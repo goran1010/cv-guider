@@ -48,6 +48,8 @@ export function KeyStatus({
         <Button onClick={onChange}>Change</Button>
         <ConfirmButton
           variant="danger"
+          question="Forget your key?"
+          note="It's deleted from this browser. To use the AI again, you add a key again."
           confirmLabel="Yes, forget my key"
           onConfirm={onForget}
         >

@@ -256,11 +256,13 @@ describe("GuidancePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("deletes a guideline after a second click", async () => {
+  it("deletes a guideline after asking", async () => {
     renderGuidance();
 
     await press("Delete: Keep the CV to one page");
-    expect(screen.getByText("Keep the CV to one page")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Delete this guideline?" }),
+    ).toHaveAccessibleDescription('"Keep the CV to one page"');
     await press("Yes, delete it");
 
     expect(screen.queryByText("Keep the CV to one page")).toBeNull();

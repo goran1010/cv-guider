@@ -229,10 +229,13 @@ describe("ProfilePage", () => {
       .closest("details");
     if (!card) throw new Error("no card");
     await userEvent.click(within(card).getByRole("button", { name: "Remove" }));
-    await userEvent.click(
-      within(card).getByRole("button", {
-        name: "Remove it here and from 1 CV",
+    expect(
+      screen.getByRole("dialog", {
+        name: `Remove "${first.role}, ${first.organization}"?`,
       }),
+    ).toHaveAccessibleDescription(/^It also goes from 1 CV that uses it\./);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Yes, remove it" }),
     );
 
     const workspace = workspaceOf(store);

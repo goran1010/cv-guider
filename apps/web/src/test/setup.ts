@@ -22,6 +22,23 @@ if ("window" in globalThis) {
       disconnect = () => undefined;
     },
   });
+
+  // nor has it modal dialogs: these move the keyboard in and back as a browser does
+  const focusedBefore = new WeakMap<HTMLDialogElement, Element | null>();
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      focusedBefore.set(this, document.activeElement);
+      this.open = true;
+      this.querySelector("button")?.focus();
+    },
+    close(this: HTMLDialogElement) {
+      if (!this.open) return;
+      this.open = false;
+      const before = focusedBefore.get(this);
+      if (before instanceof HTMLElement) before.focus();
+      setTimeout(() => this.dispatchEvent(new Event("close")));
+    },
+  });
 }
 
 // jsdom has no PDF viewer flag; browsers that show PDFs in a page report true

@@ -142,7 +142,7 @@ describe("AiRun", () => {
 
   it("asks first when it would replace something", async () => {
     const { onDone } = renderRun({
-      confirm: { label: "Replace the old thought" },
+      confirm: { question: "Think again?", label: "Replace the old thought" },
     });
 
     await press("Think");
@@ -188,7 +188,7 @@ describe("AiRun", () => {
     it("can be tried again without asking first", async () => {
       failWith(503);
       const { onDone } = renderRun({
-        confirm: { label: "Replace the old thought" },
+        confirm: { question: "Think again?", label: "Replace the old thought" },
       });
 
       await press("Think");
@@ -206,6 +206,7 @@ describe("AiRun", () => {
       failWith(503);
       const { onDone } = renderRun({
         confirm: {
+          question: "Think again?",
           label: "Replace it",
           note: "The old thought goes.",
           alternativeLabel: "Keep both",

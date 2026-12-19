@@ -237,7 +237,9 @@ function LeaveOutButton({
   return (
     <ConfirmButton
       variant="quiet"
-      confirmLabel="Leave out and lose the changes"
+      question={`Leave out "${label}"?`}
+      note="What you changed in it for this CV is lost. Your profile stays as it is."
+      confirmLabel="Yes, leave it out"
       onConfirm={onLeaveOut}
     >
       Leave out

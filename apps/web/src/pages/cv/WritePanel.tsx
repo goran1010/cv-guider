@@ -152,8 +152,9 @@ export function WritePanel({ draft, draftIndex }: WritePanelProps) {
           isUntouched(draft, profile)
             ? undefined
             : {
-                label: "Write over it",
+                question: "Write over this CV?",
                 note: "This replaces the headline, the summary and all sections.",
+                label: "Write over it",
                 alternativeLabel: "Keep a copy, then write over it",
               }
         }

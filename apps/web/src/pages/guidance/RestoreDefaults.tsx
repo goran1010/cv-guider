@@ -19,6 +19,7 @@ export function RestoreDefaults() {
   );
   return (
     <ConfirmButton
+      question="Restore the default guidelines?"
       confirmLabel="Yes, restore them"
       note={lost === undefined ? changes : `${changes} ${lost}`}
       onConfirm={() => {

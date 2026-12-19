@@ -95,13 +95,21 @@ export function GuidelineItem({
               <ConfirmButton
                 variant="quiet"
                 aria-label={`Delete: ${text}`}
+                question="Delete this guideline?"
+                note={
+                  <>
+                    <p>"{text}"</p>
+                    <p>
+                      {lossNote(
+                        recommendationsLost(
+                          workspace,
+                          removeGuideline(workspace, id),
+                        ),
+                      )}
+                    </p>
+                  </>
+                }
                 confirmLabel="Yes, delete it"
-                note={lossNote(
-                  recommendationsLost(
-                    workspace,
-                    removeGuideline(workspace, id),
-                  ),
-                )}
                 onConfirm={() => {
                   store.update((current) => removeGuideline(current, id));
                 }}

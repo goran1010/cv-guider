@@ -4,7 +4,7 @@ import {
   type Workspace,
 } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../test/render.tsx";
@@ -170,9 +170,9 @@ describe("DataPage", () => {
       );
       expect(workspaceOf(store)).toEqual(workspace);
       await userEvent.click(
-        screen.getByRole("button", {
-          name: "Replace my data with the career changer",
-        }),
+        within(
+          screen.getByRole("dialog", { name: "Load the career changer?" }),
+        ).getByRole("button", { name: "Replace my data with it" }),
       );
 
       expect(

@@ -443,13 +443,15 @@ describe("a note that's been read", () => {
 
     await pressOnCard("Read it again");
     expect(
-      card("My mentor").getByText(
-        "You changed 1 of the guidelines from it, and that's undone.",
-      ),
-    ).toBeInTheDocument();
+      screen.getByRole("dialog", {
+        name: 'Have the AI read "My mentor" again?',
+      }),
+    ).toHaveAccessibleDescription(
+      "You changed 1 of the guidelines from it, and that's undone.",
+    );
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await pressOnCard("Yes, read it");
+    await press("Yes, read it");
     expect(
       await card("My mentor").findByRole("checkbox", { name: VOICE }),
     ).toBeChecked();
@@ -473,11 +475,9 @@ describe("a note that's been read", () => {
 
     await pressOnCard("Read it again");
 
-    expect(
-      card("My mentor").getByText(
-        "1 recommendation for your CVs goes with it.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+      "1 recommendation for your CVs goes with it.",
+    );
   });
 
   it("keeps what it gave when reading it again fails", async () => {

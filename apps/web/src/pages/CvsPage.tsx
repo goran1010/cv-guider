@@ -93,7 +93,9 @@ export function CvsPage() {
                 </Button>
                 <ConfirmButton
                   variant="danger"
-                  confirmLabel={`Delete ${draft.name}`}
+                  question={`Delete "${draft.name}"?`}
+                  note="This can't be undone. Your profile stays as it is."
+                  confirmLabel="Yes, delete it"
                   onConfirm={() => {
                     store.update((current) => ({
                       ...current,

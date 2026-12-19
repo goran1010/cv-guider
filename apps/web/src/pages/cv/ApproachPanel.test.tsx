@@ -343,7 +343,7 @@ describe("ApproachPanel", () => {
 
     await press("Propose another approach");
     expect(fetchMock).toHaveBeenCalledOnce();
-    await press("Replace this approach and your decisions");
+    await press("Yes, propose another");
 
     expect(approach()?.recommendations).toMatchObject([{ text: "Start over" }]);
   });
