@@ -54,8 +54,10 @@ export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
   gemini: {
     name: "Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
-    defaultModel: "gemini-3.6-flash",
-    fallbackModel: "gemini-3.1-flash-lite",
+    // 3.6 Flash finds more in an article, but the free plan gives it 20 requests a day and
+    // a reply can take minutes
+    defaultModel: "gemini-3.1-flash-lite",
+    fallbackModel: "gemini-3.6-flash",
     otherModels: { mode: "json_schema" },
     models: {
       "gemini-3.6-flash": { mode: "json_schema", reasoningEffort: "low" },
