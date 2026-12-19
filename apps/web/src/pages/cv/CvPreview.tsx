@@ -12,6 +12,7 @@ import { useId, useState } from "react";
 import { downloadFile } from "../../files.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Notice } from "../../ui/Notice.tsx";
+import { useIsWide } from "../../ui/use-is-wide.ts";
 import { renderPdf, usePdfPreview } from "./use-pdf.ts";
 
 const FORMATS: {
@@ -53,13 +54,22 @@ type DownloadNotice =
   | { kind: "preparing" }
   | { kind: "pdf-failed" };
 
+// Below this, Chrome's PDF toolbar makes the whole viewer scroll sideways. It needs 515 px
+// at least, and about 585 with the buttons a signed-in Chrome adds.
+const TOOLBAR_WIDTH = 600;
+
 const headingClass =
   "text-sm font-semibold tracking-wide text-stone-600 uppercase";
 
 const frameClass =
   "h-[80dvh] w-full rounded-lg border border-stone-200 bg-stone-100 lg:h-auto lg:flex-1";
 
-function PdfPanel({ preview }: { preview: ReturnType<typeof usePdfPreview> }) {
+interface PdfPanelProps {
+  preview: ReturnType<typeof usePdfPreview>;
+  toolbar: boolean;
+}
+
+function PdfPanel({ preview, toolbar }: PdfPanelProps) {
   if (preview.failed) {
     return (
       <p role="status" className="text-sm text-stone-600">
@@ -79,10 +89,12 @@ function PdfPanel({ preview }: { preview: ReturnType<typeof usePdfPreview> }) {
   }
   return (
     <>
-      {/* navpanes=0 keeps Chrome's thumbnail sidebar from taking half the frame */}
+      {/* navpanes=0 keeps Chrome's thumbnail sidebar from taking half the frame. The
+          viewer reads these only when it loads, hence the key. */}
       <iframe
+        key={String(toolbar)}
         title="PDF preview"
-        src={`${preview.pdf.url}#navpanes=0`}
+        src={`${preview.pdf.url}#navpanes=0${toolbar ? "" : "&toolbar=0"}`}
         className={frameClass}
       />
       <p className="flex justify-between gap-2 text-xs text-stone-500">
@@ -119,6 +131,7 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
   const downloadId = useId();
   const previewId = useId();
   const viewName = useId();
+  const [previewRef, fitsToolbar] = useIsWide<HTMLDivElement>(TOOLBAR_WIDTH);
   const [view, setView] = useState<View>(canShowPdf ? "pdf" : "text");
   const preview = usePdfPreview(cv, view === "pdf" && canShowPdf);
   const pages = preview.pdf?.pages ?? 0;
@@ -154,7 +167,7 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
   return (
     <aside
       aria-labelledby={previewId}
-      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:w-[26rem] lg:shrink-0 xl:w-[32rem]"
+      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:min-w-0 lg:flex-1 xl:flex-[1.08]"
     >
       <div role="group" aria-labelledby={downloadId}>
         <h2 id={downloadId} className={headingClass}>
@@ -207,7 +220,7 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
             "The PDF couldn't be made. Try again, or download another format."}
         </p>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div ref={previewRef} className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id={previewId} className={headingClass}>
             Preview
@@ -246,7 +259,7 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
             {text.trim() === "" ? "Nothing to show yet." : text}
           </pre>
         ) : canShowPdf ? (
-          <PdfPanel preview={preview} />
+          <PdfPanel preview={preview} toolbar={fitsToolbar} />
         ) : (
           <p className="text-sm text-stone-600">
             This browser can't show a PDF inside the page. Download it to see

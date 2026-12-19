@@ -36,6 +36,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -428,7 +429,7 @@ describe("CvPage", () => {
 
     expect(screen.getByRole("radio", { name: "PDF" })).toBeChecked();
     const frame = await screen.findByTitle("PDF preview");
-    expect(frame).toHaveAttribute("src", "blob:pdf-1#navpanes=0");
+    expect(frame).toHaveAttribute("src", "blob:pdf-1#navpanes=0&toolbar=0");
     expect(
       screen.getByRole("link", { name: "Open in a new tab" }),
     ).toHaveAttribute("href", "blob:pdf-1");
@@ -438,7 +439,7 @@ describe("CvPage", () => {
 
     await waitFor(
       () => {
-        expect(frame).toHaveAttribute("src", "blob:pdf-2#navpanes=0");
+        expect(frame).toHaveAttribute("src", "blob:pdf-2#navpanes=0&toolbar=0");
       },
       { timeout: 2000 },
     );
@@ -448,6 +449,32 @@ describe("CvPage", () => {
     await waitFor(() => {
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:pdf-1");
     });
+  });
+
+  it.each([
+    [599, "#navpanes=0&toolbar=0"],
+    [600, "#navpanes=0"],
+  ])("shows the PDF toolbar only where it fits: %s px", async (width, hash) => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        callback: ResizeObserverCallback;
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback;
+        }
+        observe() {
+          const entry = { contentRect: { width } } as ResizeObserverEntry;
+          this.callback([entry], this);
+        }
+        unobserve = () => undefined;
+        disconnect = () => undefined;
+      },
+    );
+    openCv();
+
+    expect(
+      (await screen.findByTitle("PDF preview")).getAttribute("src"),
+    ).toMatch(new RegExp(`${hash}$`));
   });
 
   it("says when the CV is longer than it's meant to be", async () => {

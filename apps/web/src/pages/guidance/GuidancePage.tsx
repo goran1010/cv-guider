@@ -12,7 +12,7 @@ export function GuidancePage() {
   const on = guidelines.filter(({ enabled }) => enabled).length;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-5xl space-y-6">
       <PageHeading title="Guidance">
         The advice the AI follows when it works on your CVs, and where each
         piece comes from. Only the guidelines that are on reach it: turn off

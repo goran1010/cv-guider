@@ -63,7 +63,10 @@ export function ProfilePage() {
             })}
           </ul>
         </nav>
-        <section className="min-w-0 flex-1" aria-labelledby="profile-section">
+        <section
+          className="max-w-5xl min-w-0 flex-1"
+          aria-labelledby="profile-section"
+        >
           <h2 id="profile-section" className="text-lg font-semibold">
             {section.label}
           </h2>

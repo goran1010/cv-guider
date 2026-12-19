@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  /* the header, every page and the footer */
+  --container-page: 100rem;
   --color-accent-50: oklch(98.4% 0.014 180.72);
   --color-accent-100: oklch(95.3% 0.051 180.801);
   --color-accent-600: oklch(60% 0.118 184.704);
