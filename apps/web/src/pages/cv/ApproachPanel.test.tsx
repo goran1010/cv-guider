@@ -256,6 +256,75 @@ describe("ApproachPanel", () => {
     });
   });
 
+  it("shows where the advice disagrees, and how to settle it", async () => {
+    replyWith({
+      ...PROPOSED,
+      conflicts: [
+        {
+          guidelineIds: [HUMAN_VOICE, NO_HOBBIES],
+          description: "One wants your story, the other leaves hobbies out.",
+          suggestion: "Tell the story through the work.",
+        },
+      ],
+    });
+    renderPanel();
+    await press("Propose an approach");
+
+    const conflicts = within(
+      screen.getByRole("group", { name: "Where the advice disagrees" }),
+    );
+    expect(
+      conflicts.getByText(
+        "One wants your story, the other leaves hobbies out.",
+      ),
+    ).toBeInTheDocument();
+    expect(conflicts.getByText(/Leave out hobbies/)).toBeInTheDocument();
+    expect(
+      conflicts.getByText("Tell the story through the work."),
+    ).toBeInTheDocument();
+    expect(
+      conflicts.getByRole("link", { name: "Turn one off" }),
+    ).toHaveAttribute("href", "/guidance");
+  });
+
+  it("asks what's missing, and leads to the entry it's about", async () => {
+    const [job] = fixture.profile.work;
+    if (!job) throw new Error("Not in the fixture");
+    replyWith({
+      ...PROPOSED,
+      missingInfo: [
+        { profileItemId: job.id, question: "How many people use the widget?" },
+        { profileItemId: null, question: "Did you study anything formally?" },
+      ],
+    });
+    renderPanel();
+    await press("Propose an approach");
+
+    expect(
+      itemWith("How many people use the widget?").getByRole("link", {
+        name: `Add it to ${job.organization}`,
+      }),
+    ).toHaveAttribute("href", `/profile/work#${job.id}`);
+    expect(
+      itemWith("Did you study anything formally?").queryByRole("link"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a question whose entry is gone", () => {
+    renderPanel(({ drafts, profile }) => {
+      const approach = fixture.drafts[0]?.approach;
+      if (!drafts[0] || !approach) throw new Error("Not in the fixture");
+      drafts[0].approach = approach;
+      drafts[0].sections = [];
+      profile.work = [];
+    });
+
+    const question = itemWith(
+      "Can any of the 30 client sites be named, or linked from the portfolio?",
+    );
+    expect(question.queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("asks before it replaces an approach", async () => {
     const { approach } = renderPanel();
     await press("Propose an approach");

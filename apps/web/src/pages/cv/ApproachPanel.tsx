@@ -10,16 +10,20 @@ import type { Update } from "../../fields/update.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Section } from "../../ui/Section.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
+import { Conflicts } from "./Conflicts.tsx";
+import { MissingInfoList } from "./MissingInfoList.tsx";
 import { RecommendationItem } from "./RecommendationItem.tsx";
 import { useAiInputProblems } from "./use-ai-input-problems.ts";
 
+// changes the recommendations it picks out, and leaves the rest alone
+type Decide = (
+  which: (recommendation: Recommendation) => boolean,
+  recipe: (recommendation: Recommendation) => Recommendation,
+) => void;
+
 interface RecommendationsProps {
   recommendations: readonly Recommendation[];
-  // changes the ones it's given for, and leaves the rest alone
-  decide: (
-    which: (recommendation: Recommendation) => boolean,
-    recipe: (recommendation: Recommendation) => Recommendation,
-  ) => void;
+  decide: Decide;
 }
 
 function Recommendations({ recommendations, decide }: RecommendationsProps) {
@@ -79,6 +83,22 @@ export function ApproachPanel({
   const { approach, preferences } = draft;
   const input = { profile, guidelines, preferences };
 
+  const decide: Decide = (which, recipe) => {
+    updateDraft((current) =>
+      current.approach
+        ? {
+            ...current,
+            approach: {
+              ...current.approach,
+              recommendations: current.approach.recommendations.map((entry) =>
+                which(entry) ? recipe(entry) : entry,
+              ),
+            },
+          }
+        : current,
+    );
+  };
+
   return (
     <Section title="Approach">
       {approach === undefined ? (
@@ -88,24 +108,14 @@ export function ApproachPanel({
           the guidelines that are on, and it changes nothing by itself.
         </p>
       ) : (
-        <Recommendations
-          recommendations={approach.recommendations}
-          decide={(which, recipe) => {
-            updateDraft((current) =>
-              current.approach
-                ? {
-                    ...current,
-                    approach: {
-                      ...current.approach,
-                      recommendations: current.approach.recommendations.map(
-                        (entry) => (which(entry) ? recipe(entry) : entry),
-                      ),
-                    },
-                  }
-                : current,
-            );
-          }}
-        />
+        <>
+          <Conflicts conflicts={approach.conflicts} />
+          <Recommendations
+            recommendations={approach.recommendations}
+            decide={decide}
+          />
+          <MissingInfoList questions={approach.missingInfo} />
+        </>
       )}
       <AiRun
         label={approach ? "Propose another approach" : "Propose an approach"}

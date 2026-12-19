@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import { Button } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
@@ -23,6 +24,11 @@ function removeLabel(cvs: number): string {
   return `Remove it here and from ${String(cvs)} ${cvs === 1 ? "CV" : "CVs"}`;
 }
 
+const focusOn = (element: HTMLElement | null) => {
+  element?.focus();
+};
+
+// an address that ends in #<item ID> opens the list at that item
 export function ItemList<Item extends { id: string }>({
   items,
   update,
@@ -37,7 +43,10 @@ export function ItemList<Item extends { id: string }>({
   children,
 }: ItemListProps<Item>) {
   const issues = useIssues();
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  const linkedId = useLocation().hash.slice(1);
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set([linkedId]),
+  );
 
   function setItemOpen(id: string, isOpen: boolean) {
     setOpen((current) => {
@@ -65,7 +74,7 @@ export function ItemList<Item extends { id: string }>({
             );
           };
           return (
-            <li key={item.id}>
+            <li key={item.id} id={item.id} className="scroll-mt-4">
               <details
                 open={open.has(item.id)}
                 onToggle={(event) => {
@@ -73,7 +82,10 @@ export function ItemList<Item extends { id: string }>({
                 }}
                 className="group rounded-lg border border-stone-200 bg-white"
               >
-                <summary className="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3">
+                <summary
+                  ref={item.id === linkedId ? focusOn : undefined}
+                  className="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3"
+                >
                   <span
                     aria-hidden="true"
                     className="inline-block text-stone-400 transition-transform group-open:rotate-90"

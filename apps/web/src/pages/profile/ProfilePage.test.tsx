@@ -40,6 +40,23 @@ describe("ProfilePage", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens at the entry its address names", () => {
+    const workspace = fixtureWorkspace("self-taught-developer");
+    const [first, second] = workspace.profile.work;
+    if (!first || !second) throw new Error("Not in the fixture");
+    renderApp({
+      path: `/profile/work#${second.id}`,
+      store: storeWith(workspace),
+    });
+
+    const summary = (role: string) =>
+      screen.getByText(new RegExp(role), { selector: "summary span" })
+        .parentElement;
+    expect(summary(second.role)).toHaveFocus();
+    expect(summary(second.role)?.parentElement).toHaveAttribute("open");
+    expect(summary(first.role)?.parentElement).not.toHaveAttribute("open");
+  });
+
   it("counts items and issues per section", () => {
     renderApp({
       path: "/profile/basics",

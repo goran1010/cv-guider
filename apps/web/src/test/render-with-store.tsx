@@ -1,6 +1,7 @@
 import { emptyWorkspace, type Workspace } from "@cv-guider/core";
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
 import { WorkspaceStoreContext } from "../workspace/context.ts";
 import { memoryStorage } from "../workspace/memory-storage.ts";
 import {
@@ -26,7 +27,9 @@ export function workspaceOf(store: WorkspaceStore): Workspace {
 export function renderWithStore(ui: ReactNode, store = storeWith()) {
   return {
     ...render(
-      <WorkspaceStoreContext value={store}>{ui}</WorkspaceStoreContext>,
+      <MemoryRouter>
+        <WorkspaceStoreContext value={store}>{ui}</WorkspaceStoreContext>
+      </MemoryRouter>,
     ),
     store,
   };
