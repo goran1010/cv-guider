@@ -1,5 +1,4 @@
 import { factCheck, type FactWarning } from "../../fact-check.ts";
-import { profileForAi } from "../../profile-for-ai.ts";
 import type { CvDraft } from "../../schemas/draft.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
 import type { Profile } from "../../schemas/profile.ts";
@@ -7,7 +6,12 @@ import type { LlmClient, TokenUsage } from "../client.ts";
 import { fromGenerateWire, type DraftBase } from "../map.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
 import { generateWireSchema } from "../wire.ts";
-import { dataBlock } from "./blocks.ts";
+import {
+  dataBlock,
+  guidelinesBlock,
+  preferencesBlock,
+  profileBlock,
+} from "./blocks.ts";
 
 export interface GenerateInput {
   profile: Profile;
@@ -35,23 +39,17 @@ export function generateUserMessage({
   guidelines,
   draft,
 }: GenerateInput): string {
-  const { templateId: _, ...preferences } = draft.preferences;
   return [
     "Write the CV from these blocks.",
-    dataBlock("preferences", preferences),
-    dataBlock(
-      "guidelines",
-      guidelines
-        .filter(({ enabled }) => enabled)
-        .map(({ id, text, category }) => ({ id, text, category })),
-    ),
+    preferencesBlock(draft.preferences),
+    guidelinesBlock(guidelines),
     dataBlock(
       "recommendations",
       (draft.approach?.recommendations ?? [])
         .filter(({ decision }) => decision === "accepted")
         .map(({ text, userEdit }) => userEdit ?? text),
     ),
-    dataBlock("profile", profileForAi(profile)),
+    profileBlock(profile),
   ].join("\n\n");
 }
 

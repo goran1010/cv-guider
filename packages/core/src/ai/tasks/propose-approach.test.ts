@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { blockContent } from "../../testing/blocks.ts";
+import {
+  FIXTURE_PERSONAS,
+  FIXTURE_TIME,
+  fixtureWorkspace,
+  type FixturePersona,
+} from "../../testing/fixtures.ts";
+import { mockLlmClient } from "../../testing/mock-llm-client.ts";
+import { itemAt } from "../../testing/samples.ts";
+import { PROPOSE_APPROACH_SYSTEM_PROMPT } from "../prompts/propose-approach.ts";
+import type { ProposeApproachWire } from "../wire.ts";
+import {
+  proposeApproach,
+  proposeApproachUserMessage,
+  type ProposeApproachInput,
+} from "./propose-approach.ts";
+
+function inputFor(persona: FixturePersona): ProposeApproachInput {
+  const { profile, guidelines, drafts } = fixtureWorkspace(persona);
+  return { profile, guidelines, preferences: itemAt(drafts).preferences };
+}
+
+function replyFor({ profile }: ProposeApproachInput): ProposeApproachWire {
+  return {
+    recommendations: [
+      {
+        basis: {
+          guidelineIds: ["gl_fx000002"],
+          preferences: true,
+          general: false,
+        },
+        text: "Open with your two web projects",
+      },
+    ],
+    conflicts: [
+      {
+        guidelineIds: ["gl_fx000004", "gl_fx000005"],
+        description: "One asks for the whole story, another for one page",
+        suggestion: "Keep to one page",
+      },
+    ],
+    missingInfo: [
+      {
+        profileItemId: itemAt(profile.projects).id,
+        question: "How many people use it?",
+      },
+      { profileItemId: null, question: "Which kind of team do you want?" },
+    ],
+  };
+}
+
+describe("proposeApproach", () => {
+  it("asks for the approach with its own prompt", async () => {
+    const input = inputFor("graduate");
+    const client = mockLlmClient({ proposeApproach: () => replyFor(input) });
+
+    await proposeApproach(client, input);
+
+    const request = itemAt(client.requests);
+    expect(request.task).toBe("proposeApproach");
+    expect(request.system).toBe(PROPOSE_APPROACH_SYSTEM_PROMPT);
+    expect(request.user).toBe(proposeApproachUserMessage(input));
+  });
+
+  it("gives recommendations to decide on, conflicts and questions", async () => {
+    const input = inputFor("graduate");
+    const reply = replyFor(input);
+    const client = mockLlmClient({ proposeApproach: () => reply });
+
+    const { approach, attempts } = await proposeApproach(client, input, {
+      now: FIXTURE_TIME,
+    });
+
+    expect(attempts).toBe(1);
+    expect(approach).toEqual({
+      recommendations: [
+        {
+          ...itemAt(reply.recommendations),
+          id: expect.stringMatching(/^rec_/) as string,
+          decision: "pending",
+        },
+      ],
+      conflicts: reply.conflicts,
+      missingInfo: [
+        itemAt(reply.missingInfo),
+        { question: "Which kind of team do you want?" },
+      ],
+      createdAt: FIXTURE_TIME,
+    });
+  });
+});
+
+describe("proposeApproachUserMessage", () => {
+  it.each(FIXTURE_PERSONAS)(
+    "keeps the contact details and other basics of %s out",
+    (persona) => {
+      const input = inputFor(persona);
+      const message = proposeApproachUserMessage(input);
+      const { name, email, phone, location, headline, links } =
+        input.profile.basics;
+      const values = [
+        name,
+        email,
+        phone,
+        location,
+        headline,
+        ...links.map(({ url }) => url),
+      ].filter((value) => value !== undefined);
+
+      expect(values.length).toBeGreaterThan(2);
+      expect(values.filter((value) => message.includes(value))).toEqual([]);
+    },
+  );
+
+  it("sends the guidelines that are on, with whose they are", () => {
+    const input = inputFor("graduate");
+    const sent = blockContent(proposeApproachUserMessage(input), "guidelines");
+
+    expect(sent).toHaveLength(14);
+    expect(sent).toContainEqual({
+      id: "gl_fx000016",
+      text: "Leave out hobbies unless they relate to the job",
+      category: "content",
+      origin: "user",
+    });
+    expect(JSON.stringify(sent)).not.toContain("gl_fx000010");
+  });
+
+  it("sends the preferences without the template", () => {
+    const input = inputFor("graduate");
+    const { templateId: _, ...preferences } = input.preferences;
+
+    expect(
+      blockContent(proposeApproachUserMessage(input), "preferences"),
+    ).toEqual(preferences);
+  });
+});

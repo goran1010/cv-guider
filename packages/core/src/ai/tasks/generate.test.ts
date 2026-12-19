@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { profileForAi } from "../../profile-for-ai.ts";
 import type { CvDraft } from "../../schemas/draft.ts";
+import { blockContent } from "../../testing/blocks.ts";
 import {
   FIXTURE_PERSONAS,
   FIXTURE_TIME,
@@ -62,12 +63,6 @@ function wireFromDraft(draft: CvDraft): GenerateWire {
     headline: draft.headline ?? null,
     summary: draft.summary ?? null,
   };
-}
-
-function blockContent(message: string, tag: string): unknown {
-  const match = new RegExp(`<${tag}>\\n(.*)\\n</${tag}>`).exec(message);
-  if (match?.[1] === undefined) throw new Error(`No ${tag} block`);
-  return JSON.parse(match[1]);
 }
 
 describe("generate", () => {
@@ -168,7 +163,12 @@ describe("generateUserMessage", () => {
     const enabled = input.guidelines.filter(({ enabled }) => enabled);
 
     expect(sent).toEqual(
-      enabled.map(({ id, text, category }) => ({ id, text, category })),
+      enabled.map(({ id, text, category, origin }) => ({
+        id,
+        text,
+        category,
+        origin,
+      })),
     );
     expect(enabled.length).toBeLessThan(input.guidelines.length);
   });
