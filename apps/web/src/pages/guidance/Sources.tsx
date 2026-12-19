@@ -1,6 +1,6 @@
 import type { GuidanceSource } from "@cv-guider/core";
 import { useState } from "react";
-import { AddNote } from "./AddNote.tsx";
+import { AddSource } from "./AddSource.tsx";
 import { OdinProjectCredit } from "./OdinProjectCredit.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 import { useSourceReader } from "./use-source-reader.ts";
@@ -26,7 +26,7 @@ export function Sources({ sources }: { sources: GuidanceSource[] }) {
         Got advice from a mentor, a course or an article? Add it, and the AI
         follows it on your CVs.
       </p>
-      <AddNote reader={reader} onAdded={setAddedId} />
+      <AddSource reader={reader} onAdded={setAddedId} />
       <p role="status" className="sr-only">
         {reader.announcement}
       </p>

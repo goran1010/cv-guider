@@ -5,9 +5,10 @@ import type { Workspace } from "./schemas/workspace.ts";
 import {
   applyAnalysis,
   changeGuideline,
-  changeNote,
+  changeSource,
   costOfReplacing,
   isWordForWord,
+  newFile,
   newNote,
   takeWordForWord,
 } from "./sources.ts";
@@ -98,7 +99,10 @@ describe("applyAnalysis", () => {
   it("keeps a title changed while the AI was reading", async () => {
     const { id, workspace } = withNote();
     const { result } = await analyzed(workspace, id);
-    const renamed = changeNote(workspace, id, { title: "Ana", content: TEXT });
+    const renamed = changeSource(workspace, id, {
+      title: "Ana",
+      content: TEXT,
+    });
 
     expect(sourceOf(applyAnalysis(renamed, result, NOW), id).title).toBe("Ana");
   });
@@ -139,14 +143,14 @@ describe("takeWordForWord", () => {
   });
 });
 
-describe("changeNote", () => {
+describe("changeSource", () => {
   const change = { title: "Ana's advice", content: "Two pages are fine." };
 
   it("keeps a note used word for word the same as its guideline", () => {
     const { id, workspace } = withNote();
 
     const after = read(
-      changeNote(takeWordForWord(workspace, id, NOW), id, change),
+      changeSource(takeWordForWord(workspace, id, NOW), id, change),
     );
 
     expect(sourceOf(after, id)).toMatchObject(change);
@@ -157,17 +161,30 @@ describe("changeNote", () => {
     const { id, workspace } = withNote();
     const before = (await analyzed(workspace, id)).workspace;
 
-    const after = read(changeNote(before, id, change));
+    const after = read(changeSource(before, id, change));
 
     expect(sourceOf(after, id).status).toBe("pending");
     expect(guidelinesOf(after, id)).toEqual(guidelinesOf(before, id));
+  });
+
+  it("changes the text taken from a file too", () => {
+    const { workspace } = withNote();
+    const file = newFile({ title: "Guide", content: TEXT }, "guide.pdf", NOW);
+    const before = read({ ...workspace, resources: [file] });
+
+    expect(
+      itemAt(read(changeSource(before, file.id, change)).resources),
+    ).toEqual({
+      ...file,
+      ...change,
+    });
   });
 
   it("leaves the reading alone when only the title changes", async () => {
     const { id, workspace } = withNote();
     const before = (await analyzed(workspace, id)).workspace;
 
-    const after = changeNote(before, id, { ...change, content: TEXT });
+    const after = changeSource(before, id, { ...change, content: TEXT });
 
     expect(sourceOf(after, id)).toMatchObject({
       title: change.title,

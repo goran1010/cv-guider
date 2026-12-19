@@ -1,21 +1,23 @@
 import {
   SOURCE_TEXT_LIMIT,
   textUpTo,
+  withoutContactDetails,
   WORD_FOR_WORD_LIMIT,
-  type NoteContent,
+  type SourceText,
 } from "@cv-guider/core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { Button } from "../../ui/Button.tsx";
+import { ContactDetailsNote } from "./ContactDetailsNote.tsx";
 
 const textSchema = textUpTo(SOURCE_TEXT_LIMIT);
 const number = new Intl.NumberFormat("en-US");
 
-export interface NoteAction {
+export interface SourceAction {
   label: string;
   // the text goes to the AI as it is with every request, so it has to be short
   wordForWord?: boolean;
-  onSubmit: (note: NoteContent) => void;
+  onSubmit: (text: SourceText) => void;
 }
 
 function contentProblem(
@@ -26,41 +28,51 @@ function contentProblem(
   if (wordForWord && content.length > WORD_FOR_WORD_LIMIT) {
     return `Too long to use word for word: at most ${number.format(WORD_FOR_WORD_LIMIT)} characters, and this has ${number.format(content.length)}.`;
   }
-  return textSchema.safeParse(content).error?.issues[0]?.message;
+  const problem = textSchema.safeParse(content).error?.issues[0]?.message;
+  return problem && `${problem}. Keep the part about CVs.`;
 }
 
-interface NoteFormProps {
+interface SourceFormProps {
   label: string;
+  textHint?: string;
   hint?: string;
-  initial?: NoteContent;
+  initial?: SourceText;
   // Enter in the title does the first one
-  actions: [NoteAction, ...NoteAction[]];
+  actions: [SourceAction, ...SourceAction[]];
   onCancel: () => void;
 }
 
-export function NoteForm({
+export function SourceForm({
   label,
+  textHint,
   hint,
   initial = { title: "", content: "" },
   actions,
   onCancel,
-}: NoteFormProps) {
+}: SourceFormProps) {
   const [title, setTitle] = useState(initial.title);
   const [content, setContent] = useState(initial.content);
   const [problems, setProblems] = useState<{
     title?: string | undefined;
     content?: string | undefined;
-  }>({});
+  }>(() => ({
+    // a file can bring too much
+    content:
+      initial.content === ""
+        ? undefined
+        : contentProblem(initial.content, false),
+  }));
+  const textArea = useRef<HTMLTextAreaElement>(null);
 
-  const submit = ({ wordForWord = false, onSubmit }: NoteAction) => {
-    const note = { title: title.trim(), content: content.trim() };
+  const submit = ({ wordForWord = false, onSubmit }: SourceAction) => {
+    const text = { title: title.trim(), content: content.trim() };
     const found = {
-      title: note.title === "" ? "Give it a title first." : undefined,
-      content: contentProblem(note.content, wordForWord),
+      title: text.title === "" ? "Give it a title first." : undefined,
+      content: contentProblem(text.content, wordForWord),
     };
     setProblems(found);
     if (found.title === undefined && found.content === undefined) {
-      onSubmit(note);
+      onSubmit(text);
     }
   };
 
@@ -100,11 +112,12 @@ export function NoteForm({
       <FieldFrame
         label="Text"
         required
-        hint="Paste it or type it in: a message, part of a page, notes from a talk."
+        hint={textHint}
         messages={problems.content === undefined ? [] : [problems.content]}
       >
         {({ id, describedBy, invalid }) => (
           <textarea
+            ref={textArea}
             id={id}
             rows={6}
             className={`${inputClass} field-sizing-content max-h-96 min-h-32`}
@@ -117,6 +130,13 @@ export function NoteForm({
           />
         )}
       </FieldFrame>
+      <ContactDetailsNote
+        text={content}
+        onTakeOut={() => {
+          setContent(withoutContactDetails(content));
+          textArea.current?.focus();
+        }}
+      />
       {hint !== undefined && <p className="text-sm text-stone-600">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         {actions.map((action, index) => (

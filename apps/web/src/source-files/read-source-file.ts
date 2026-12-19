@@ -16,6 +16,8 @@ const PROBLEMS = {
   otherType:
     "The app reads PDF, Word (.docx), text and Markdown files. Paste the text of anything else as a note.",
   damaged: `That file can't be opened. It may be damaged, or not what its name says. Save it again, ${PASTE}.`,
+  notLoaded:
+    "The part of the app that reads these files didn't load. Check your connection, reload the page and try again.",
   tooSlow: `That file takes too long to read. Save the part about CVs as a file of its own, ${PASTE}.`,
 };
 
@@ -73,11 +75,18 @@ export function tidyText(text: string): string {
     .trim();
 }
 
+async function load<Module>(module: Promise<Module>): Promise<Module> {
+  try {
+    return await module;
+  } catch (error) {
+    throw new SourceFileError(PROBLEMS.notLoaded, { cause: error });
+  }
+}
+
 async function readPdf(bytes: Bytes): Promise<string> {
-  const [{ pdfText }] = await Promise.all([
-    import("./pdf-text.ts"),
-    import("./pdf-worker.ts"),
-  ]);
+  const [{ pdfText }] = await load(
+    Promise.all([import("./pdf-text.ts"), import("./pdf-worker.ts")]),
+  );
   const signal = AbortSignal.timeout(MAX_SECONDS * 1000);
   try {
     const { text, pages } = await pdfText(bytes, {
@@ -101,7 +110,7 @@ async function readPdf(bytes: Bytes): Promise<string> {
 }
 
 async function readDocx(bytes: Bytes): Promise<string> {
-  const { docxText, NotWordError } = await import("./docx-text.ts");
+  const { docxText, NotWordError } = await load(import("./docx-text.ts"));
   try {
     return await docxText(bytes);
   } catch (error) {

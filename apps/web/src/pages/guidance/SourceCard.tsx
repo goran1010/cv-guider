@@ -1,5 +1,5 @@
 import {
-  changeNote,
+  changeSource,
   httpUrlSchema,
   isWordForWord,
   recommendationsLost,
@@ -15,9 +15,13 @@ import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { GuidelineItem } from "./GuidelineItem.tsx";
 import { lossNote } from "./loss-note.ts";
-import { NoteForm } from "./NoteForm.tsx";
 import { ReadAgain, ReadingStatus, ReadSource } from "./ReadSource.tsx";
-import { isReadable, type SourceReader } from "./use-source-reader.ts";
+import { SourceForm } from "./SourceForm.tsx";
+import {
+  isReadable,
+  type ReadableSource,
+  type SourceReader,
+} from "./use-source-reader.ts";
 import { WordForWordButton } from "./WordForWordButton.tsx";
 
 type Resource = GuidanceSource["resource"];
@@ -79,27 +83,27 @@ function countText(
   return `${String(on)} of ${String(guidelines.length)} on`;
 }
 
-function ChangeNote({
-  note,
+function ChangeSource({
+  source,
   wordForWord,
   onClose,
 }: {
-  note: Resource & { kind: "note" };
+  source: ReadableSource;
   wordForWord: boolean;
   onClose: () => void;
 }) {
   const store = useWorkspaceStore();
   return (
-    <NoteForm
-      label={`Change ${note.title}`}
-      initial={note}
+    <SourceForm
+      label={`Change ${source.title}`}
+      initial={source}
       actions={[
         {
           label: "Save",
           wordForWord,
           onSubmit: (content) => {
             store.update((workspace) =>
-              changeNote(workspace, note.id, content),
+              changeSource(workspace, source.id, content),
             );
             onClose();
           },
@@ -195,6 +199,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
   // the text was changed after the guidelines were taken from it
   const isStale = !isRead && !isUnread && !wordForWord && isReadable(resource);
   const isReading = reader.statusOf(resource).state === "running";
+  const canChange = isReadable(resource) && resource.kind !== "url";
 
   return (
     <li className="space-y-3">
@@ -276,9 +281,9 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           {guidelines.length === 0 && !isReading && form !== "open" && (
             <WordForWordButton resource={resource} />
           )}
-          {resource.kind === "note" && form === "open" && (
-            <ChangeNote
-              note={resource}
+          {canChange && form === "open" && (
+            <ChangeSource
+              source={resource}
               wordForWord={wordForWord}
               onClose={() => {
                 setForm("closed");
@@ -287,14 +292,16 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           )}
           {form !== "open" && (
             <div className="flex flex-wrap items-start gap-2 border-t border-stone-200 pt-3">
-              {resource.kind === "note" && !isReading && (
+              {canChange && !isReading && (
                 <Button
                   autoFocus={form === "closed"}
                   onClick={() => {
                     setForm("open");
                   }}
                 >
-                  Change the note
+                  {resource.kind === "note"
+                    ? "Change the note"
+                    : "Change the text"}
                 </Button>
               )}
               {(isRead || wordForWord) &&

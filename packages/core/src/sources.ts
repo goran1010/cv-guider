@@ -9,24 +9,31 @@ import type { Workspace } from "./schemas/workspace.ts";
 // every request.
 export const WORD_FOR_WORD_LIMIT = 2_000;
 
-export interface NoteContent {
+export interface SourceText {
   title: string;
   content: string;
 }
 
-export function newNote(
-  { title, content }: NoteContent,
+const newSource = ({ title, content }: SourceText, now: Date) => ({
+  id: newId("res"),
+  origin: "user" as const,
+  title,
+  content,
+  status: "pending" as const,
+  addedAt: now.toISOString(),
+});
+
+export function newNote(text: SourceText, now = new Date()): Resource {
+  return { ...newSource(text, now), kind: "note" };
+}
+
+// only the text of a file is kept, not the file itself
+export function newFile(
+  text: SourceText,
+  fileName: string,
   now = new Date(),
 ): Resource {
-  return {
-    id: newId("res"),
-    kind: "note",
-    origin: "user",
-    title,
-    content,
-    status: "pending",
-    addedAt: now.toISOString(),
-  };
+  return { ...newSource(text, now), kind: "file", fileName };
 }
 
 const takenFrom = (workspace: Workspace, resourceId: string) =>
@@ -120,17 +127,17 @@ export function isWordForWord({
   );
 }
 
-// A note used word for word stays the same as its guideline. One that the AI has read
-// waits to be read again when its text changes, and keeps what was taken until then.
-export function changeNote(
+// A note used word for word stays the same as its guideline. A source that the AI has
+// read waits to be read again when its text changes, and keeps what was taken until then.
+export function changeSource(
   workspace: Workspace,
   resourceId: string,
-  { title, content }: NoteContent,
+  { title, content }: SourceText,
 ): Workspace {
   return {
     ...workspace,
     resources: workspace.resources.map((resource) =>
-      resource.id === resourceId && resource.kind === "note"
+      resource.id === resourceId && resource.kind !== "url"
         ? {
             ...resource,
             title,
