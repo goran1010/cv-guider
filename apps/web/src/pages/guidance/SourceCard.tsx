@@ -13,6 +13,8 @@ import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { GuidelineItem } from "./GuidelineItem.tsx";
 import { lossNote } from "./loss-note.ts";
+import { ReadSource } from "./ReadSource.tsx";
+import { isReadable, type SourceReader } from "./use-source-reader.ts";
 
 type Resource = GuidanceSource["resource"];
 
@@ -100,11 +102,12 @@ function DeleteSource({ resource }: { resource: Resource }) {
 
 interface SourceCardProps {
   source: GuidanceSource;
+  reader: SourceReader;
   // just added: it opens, and the keyboard goes on from there
   isNew?: boolean;
 }
 
-export function SourceCard({ source, isNew = false }: SourceCardProps) {
+export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
   const { resource, guidelines, linked } = source;
   const [open, setOpen] = useState(isNew);
   const summaryRef = useRef<HTMLElement>(null);
@@ -115,6 +118,11 @@ export function SourceCard({ source, isNew = false }: SourceCardProps) {
   const on = guidelines.filter(({ enabled }) => enabled).length;
   const description = describeSource(resource);
   const wordForWord = isWordForWord(source);
+  const isUnread =
+    resource.status !== "analyzed" &&
+    guidelines.length === 0 &&
+    isReadable(resource);
+  const isReading = reader.statusOf(resource).state === "running";
 
   return (
     <li className="space-y-3">
@@ -141,7 +149,11 @@ export function SourceCard({ source, isNew = false }: SourceCardProps) {
               <span className="text-sm text-stone-500">{description}</span>
             )}
             <span className="ml-auto text-sm text-stone-500">
-              {on} of {guidelines.length} on
+              {isReading
+                ? "Reading it..."
+                : isUnread
+                  ? "Not read yet"
+                  : `${String(on)} of ${String(guidelines.length)} on`}
             </span>
           </span>
         </summary>
@@ -154,7 +166,9 @@ export function SourceCard({ source, isNew = false }: SourceCardProps) {
               The AI follows this note word for word:
             </p>
           )}
-          {guidelines.length === 0 ? (
+          {isUnread ? (
+            <ReadSource resource={resource} reader={reader} />
+          ) : guidelines.length === 0 ? (
             <p className="text-sm text-stone-600">No guidelines from it.</p>
           ) : (
             <ul className="divide-y divide-stone-100">
@@ -178,7 +192,11 @@ export function SourceCard({ source, isNew = false }: SourceCardProps) {
           <p className="text-sm text-stone-600">Linked from {title}</p>
           <ul aria-label={`Linked from ${title}`} className="space-y-3">
             {linked.map((entry) => (
-              <SourceCard key={entry.resource.id} source={entry} />
+              <SourceCard
+                key={entry.resource.id}
+                source={entry}
+                reader={reader}
+              />
             ))}
           </ul>
         </div>

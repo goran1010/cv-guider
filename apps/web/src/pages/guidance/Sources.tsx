@@ -3,12 +3,14 @@ import { useState } from "react";
 import { AddNote } from "./AddNote.tsx";
 import { OdinProjectCredit } from "./OdinProjectCredit.tsx";
 import { SourceCard } from "./SourceCard.tsx";
+import { useSourceReader } from "./use-source-reader.ts";
 
 const hasDefault = ({ resource, linked }: GuidanceSource): boolean =>
   resource.origin === "default-pack" || linked.some(hasDefault);
 
 export function Sources({ sources }: { sources: GuidanceSource[] }) {
   const [addedId, setAddedId] = useState<string>();
+  const reader = useSourceReader();
   const isOwn = ({ resource }: GuidanceSource) => resource.origin === "user";
   const ownFirst = [
     ...sources.filter(isOwn),
@@ -24,17 +26,14 @@ export function Sources({ sources }: { sources: GuidanceSource[] }) {
         Got advice from a mentor, a course or an article? Add it, and the AI
         follows it on your CVs.
       </p>
-      <AddNote
-        onAdded={({ id }) => {
-          setAddedId(id);
-        }}
-      />
+      <AddNote reader={reader} onAdded={setAddedId} />
       {ownFirst.length > 0 && (
         <ul className="space-y-3">
           {ownFirst.map((source) => (
             <SourceCard
               key={source.resource.id}
               source={source}
+              reader={reader}
               isNew={source.resource.id === addedId}
             />
           ))}

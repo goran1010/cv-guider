@@ -31,6 +31,7 @@ function contentProblem(
 
 interface NoteFormProps {
   label: string;
+  hint?: string;
   initial?: NoteContent;
   // Enter in the title does the first one
   actions: [NoteAction, ...NoteAction[]];
@@ -39,6 +40,7 @@ interface NoteFormProps {
 
 export function NoteForm({
   label,
+  hint,
   initial = { title: "", content: "" },
   actions,
   onCancel,
@@ -115,6 +117,7 @@ export function NoteForm({
           />
         )}
       </FieldFrame>
+      {hint !== undefined && <p className="text-sm text-stone-600">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         {actions.map((action, index) => (
           <Button

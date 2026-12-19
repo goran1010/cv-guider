@@ -1,0 +1,193 @@
+import { PROVIDERS } from "@cv-guider/core";
+import { sampleAnalyzeResourceWire } from "@cv-guider/core/testing/samples.ts";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
+import { memoryAiSettingsStore, renderApp } from "../../test/render.tsx";
+
+const fetchMock = vi.fn<typeof fetch>();
+const TEXT = "Be brief, and come across as a human being.";
+const READ = "See what the AI takes from it";
+
+const replyWith = (content: object) =>
+  new Response(
+    JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(content) } }],
+    }),
+  );
+
+// a reply that comes when it's told to, unless the request is cancelled first
+function heldReply() {
+  let release: (() => void) | undefined;
+  fetchMock.mockImplementationOnce(
+    (_, init) =>
+      new Promise((resolve, reject) => {
+        release = () => {
+          resolve(replyWith(sampleAnalyzeResourceWire()));
+        };
+        init?.signal?.addEventListener("abort", () => {
+          reject(new DOMException("Aborted", "AbortError"));
+        });
+      }),
+  );
+  return () =>
+    act(() => {
+      release?.();
+      return Promise.resolve();
+    });
+}
+
+function renderGuidance({ withKey = true } = {}) {
+  const aiSettingsStore = memoryAiSettingsStore();
+  if (withKey) {
+    aiSettingsStore.save({
+      provider: "groq",
+      apiKey: "gsk_test1234",
+      model: PROVIDERS.groq.defaultModel,
+      remember: false,
+    });
+  }
+  return renderApp({ path: "/guidance", store: storeWith(), aiSettingsStore });
+}
+
+const press = (name: string | RegExp) =>
+  userEvent.click(screen.getByRole("button", { name }));
+
+async function addNote(title: string, how = READ) {
+  await press("Add a note");
+  const form = within(screen.getByRole("form", { name: "Add a note" }));
+  await userEvent.type(form.getByLabelText("Title"), title);
+  await userEvent.type(form.getByLabelText("Text"), TEXT);
+  await userEvent.click(form.getByRole("button", { name: how }));
+}
+
+function card(title: string) {
+  const details = screen.getByText(title).closest("details");
+  if (!details) throw new Error(`No card for ${title}`);
+  return within(details);
+}
+
+beforeEach(() => {
+  fetchMock
+    .mockReset()
+    .mockImplementation(() =>
+      Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+    );
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("reading a note with AI", () => {
+  it("says where the text goes before it's sent", async () => {
+    renderGuidance();
+
+    await press("Add a note");
+
+    expect(screen.getByRole("form", { name: "Add a note" })).toHaveTextContent(
+      "the text goes to Groq, so leave out anything private",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("saves the note first, then puts what the AI took on its card", async () => {
+    const release = heldReply();
+    const { store } = renderGuidance();
+
+    await addNote("My mentor");
+    expect(workspaceOf(store).resources).toMatchObject([
+      { title: "My mentor", content: TEXT, status: "pending" },
+    ]);
+    expect(card("My mentor").getByText("Reading it...")).toBeInTheDocument();
+    expect(card("My mentor").getByRole("status")).toHaveTextContent(
+      "Waiting for Groq",
+    );
+
+    await release();
+    expect(
+      card("My mentor").getByRole("checkbox", {
+        name: "Write in a human voice instead of listing jobs and technologies",
+      }),
+    ).toBeChecked();
+    expect(card("My mentor").getByText("2 of 2 on")).toBeInTheDocument();
+    expect(workspaceOf(store).resources).toMatchObject([
+      { status: "analyzed" },
+    ]);
+  });
+
+  it("says what went wrong, and can be tried again", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(new Response("", { status: 503 })),
+    );
+    const { store } = renderGuidance();
+
+    await addNote("My mentor");
+    expect(await screen.findByRole("status")).toHaveTextContent(/Groq/);
+    expect(card("My mentor").getByText("Not read yet")).toBeInTheDocument();
+    expect(workspaceOf(store).guidelines).toEqual([]);
+
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+    );
+    await press("Try again");
+    await waitFor(() => {
+      expect(workspaceOf(store).guidelines).toHaveLength(2);
+    });
+  });
+
+  it("keeps the note when it's cancelled", async () => {
+    heldReply();
+    const { store } = renderGuidance();
+
+    await addNote("My mentor");
+    await press("Cancel");
+
+    expect(workspaceOf(store).resources).toMatchObject([
+      { title: "My mentor", status: "pending" },
+    ]);
+    expect(card("My mentor").getByRole("button", { name: READ })).toBeEnabled();
+  });
+
+  it("keeps the note when the page is left, and stops reading", async () => {
+    heldReply();
+    const { store, unmount } = renderGuidance();
+
+    await addNote("My mentor");
+    unmount();
+
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(workspaceOf(store).resources).toHaveLength(1);
+  });
+
+  it("saves the note without a key, and leads to the key setup", async () => {
+    const { store } = renderGuidance({ withKey: false });
+
+    await addNote("My mentor");
+
+    expect(workspaceOf(store).resources).toHaveLength(1);
+    expect(
+      card("My mentor").getByRole("link", { name: "Set up AI" }),
+    ).toHaveAttribute("href", "/ai");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("reads one at a time", async () => {
+    const release = heldReply();
+    renderGuidance();
+
+    await addNote("My mentor");
+    await addNote("My course");
+
+    const next = () => card("My course").getByRole("button", { name: READ });
+    expect(next()).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    await release();
+    expect(next()).toBeEnabled();
+    await userEvent.click(next());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
