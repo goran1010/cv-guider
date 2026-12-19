@@ -17,6 +17,8 @@ export function isReadable(resource: Resource): resource is ReadableSource {
 
 export interface SourceReader {
   isBusy: boolean;
+  // what came out of the last one, for people who can't see the list appear
+  announcement: string;
   statusOf: (resource: Resource) => AiTaskStatus;
   read: (resource: ReadableSource, settings: AiSettings) => void;
   cancel: () => void;
@@ -27,15 +29,22 @@ export interface SourceReader {
 export function useSourceReader(): SourceReader {
   const store = useWorkspaceStore();
   const [resourceId, setResourceId] = useState<string>();
+  const [announcement, setAnnouncement] = useState("");
   const { status, run, cancel } = useAiTask((result: AnalyzeResourceResult) => {
     store.update((workspace) => applyAnalysis(workspace, result));
+    const { length } = result.guidelines;
+    setAnnouncement(
+      `The AI took ${String(length)} ${length === 1 ? "guideline" : "guidelines"} from ${result.resource.title}.`,
+    );
   });
 
   return {
     isBusy: status.state === "running",
+    announcement,
     statusOf: ({ id }) => (id === resourceId ? status : { state: "idle" }),
     read: (resource, settings) => {
       setResourceId(resource.id);
+      setAnnouncement("");
       void run(settings, (client, signal) =>
         analyzeResource(
           client,

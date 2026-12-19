@@ -119,6 +119,74 @@ describe("reading a note with AI", () => {
     expect(workspaceOf(store).resources).toMatchObject([
       { status: "analyzed" },
     ]);
+    expect(
+      screen.getByText("The AI took 2 guidelines from My mentor."),
+    ).toHaveAttribute("role", "status");
+  });
+
+  describe("what it took", () => {
+    it("comes with the quotes, what was set aside and the text", async () => {
+      renderGuidance();
+
+      await addNote("My mentor");
+
+      const mentor = card("My mentor");
+      expect(
+        await mentor.findByRole("heading", {
+          name: "What the AI took from it",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        mentor.getByText('"come across as a human being"'),
+      ).toBeInTheDocument();
+      expect(mentor.getByText("Cover letter tips")).toBeInTheDocument();
+      expect(mentor.getByText(TEXT)).toBeInTheDocument();
+    });
+
+    it("leaves advice that may be out of date off, and says why", async () => {
+      const wire = sampleAnalyzeResourceWire();
+      for (const guideline of wire.guidelines.slice(1)) {
+        guideline.caveat = "From 2014: most employers now take a PDF";
+        guideline.mayBeOutOfDate = true;
+      }
+      fetchMock.mockImplementation(() => Promise.resolve(replyWith(wire)));
+      renderGuidance();
+
+      await addNote("My mentor");
+
+      const mentor = card("My mentor");
+      expect(await mentor.findByText("1 of 2 on")).toBeInTheDocument();
+      expect(mentor.getByText(/^One of them is off/)).toBeInTheDocument();
+      expect(mentor.getByText(/From 2014/)).toHaveTextContent(
+        "Does it fit you?",
+      );
+
+      await userEvent.click(
+        mentor.getByRole("checkbox", { name: /^Keep the CV to one page/ }),
+      );
+      expect(mentor.queryByText(/^One of them is off/)).toBeNull();
+    });
+
+    it("can be nothing, and the note still used word for word", async () => {
+      fetchMock.mockImplementation(() =>
+        Promise.resolve(
+          replyWith({ ...sampleAnalyzeResourceWire(), guidelines: [] }),
+        ),
+      );
+      const { store } = renderGuidance();
+
+      await addNote("My mentor");
+      expect(
+        await card("My mentor").findByText(/^Nothing: it found no advice/),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        card("My mentor").getByRole("button", { name: "Use it word for word" }),
+      );
+
+      expect(workspaceOf(store).guidelines).toMatchObject([
+        { origin: "user", text: TEXT },
+      ]);
+    });
   });
 
   it("says what went wrong, and can be tried again", async () => {
@@ -128,7 +196,9 @@ describe("reading a note with AI", () => {
     const { store } = renderGuidance();
 
     await addNote("My mentor");
-    expect(await screen.findByRole("status")).toHaveTextContent(/Groq/);
+    expect(await card("My mentor").findByRole("status")).toHaveTextContent(
+      /Groq/,
+    );
     expect(card("My mentor").getByText("Not read yet")).toBeInTheDocument();
     expect(workspaceOf(store).guidelines).toEqual([]);
 
@@ -160,7 +230,7 @@ describe("reading a note with AI", () => {
 
     await addNote("My mentor");
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
+    expect(await card("My mentor").findByRole("status")).toHaveTextContent(
       `This is more than Groq takes at once with ${fallbackModel}. Add it as two or three shorter notes.`,
     );
     expect(

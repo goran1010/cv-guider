@@ -59,7 +59,8 @@
       "resourceId": "res_fx000003",
       "quote": "Leave out your photo, date of birth and marital status.",
       "caveat": "Market-specific: a photo and date of birth are still common in some countries, such as Germany",
-      "enabled": false
+      "enabled": false,
+      "changed": true
     },
     {
       "id": "gl_fx000015",

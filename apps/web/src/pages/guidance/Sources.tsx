@@ -27,6 +27,9 @@ export function Sources({ sources }: { sources: GuidanceSource[] }) {
         follows it on your CVs.
       </p>
       <AddNote reader={reader} onAdded={setAddedId} />
+      <p role="status" className="sr-only">
+        {reader.announcement}
+      </p>
       {ownFirst.length > 0 && (
         <ul className="space-y-3">
           {ownFirst.map((source) => (

@@ -1,4 +1,5 @@
 import {
+  changeGuideline,
   recommendationsLost,
   removeGuideline,
   type Guideline,
@@ -39,7 +40,7 @@ export function GuidelineItem({
           initial={{ text, category }}
           withCategory={origin === "user"}
           onSave={(saved) => {
-            update((current) => ({ ...current, ...saved }));
+            update((current) => changeGuideline(current, saved));
             setEditing(false);
           }}
           onCancel={() => {
@@ -58,7 +59,7 @@ export function GuidelineItem({
         checked={enabled}
         onChange={(event) => {
           const { checked } = event.currentTarget;
-          update((current) => ({ ...current, enabled: checked }));
+          update((current) => changeGuideline(current, { enabled: checked }));
         }}
       />
       <div className="min-w-0 flex-1 space-y-1.5">

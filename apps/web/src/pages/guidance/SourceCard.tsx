@@ -15,6 +15,7 @@ import { GuidelineItem } from "./GuidelineItem.tsx";
 import { lossNote } from "./loss-note.ts";
 import { ReadSource } from "./ReadSource.tsx";
 import { isReadable, type SourceReader } from "./use-source-reader.ts";
+import { WordForWordButton } from "./WordForWordButton.tsx";
 
 type Resource = GuidanceSource["resource"];
 
@@ -60,6 +61,31 @@ function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
         ))}
       </ul>
     </details>
+  );
+}
+
+function SourceText({ text }: { text: string }) {
+  return (
+    <details className="text-sm text-stone-600">
+      <summary className="cursor-pointer">Show the text</summary>
+      <p className="mt-2 break-words whitespace-pre-line">{text}</p>
+    </details>
+  );
+}
+
+// advice that starts off until the person has looked at it
+function DatedNote({ guidelines }: Pick<GuidanceSource, "guidelines">) {
+  const { length } = guidelines.filter(
+    ({ origin, enabled, changed, caveat }) =>
+      origin === "extracted" && !enabled && !changed && caveat !== undefined,
+  );
+  if (length === 0) return null;
+  return (
+    <p className="text-sm text-stone-600">
+      {length === 1
+        ? "One of them is off for now, since the advice may be out of date. Turn it on if it still fits."
+        : `${String(length)} of them are off for now, since the advice may be out of date. Turn on the ones that still fit.`}
+    </p>
   );
 }
 
@@ -122,6 +148,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
     resource.status !== "analyzed" &&
     guidelines.length === 0 &&
     isReadable(resource);
+  const isRead = resource.status === "analyzed" && isReadable(resource);
   const isReading = reader.statusOf(resource).state === "running";
 
   return (
@@ -159,6 +186,9 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
         </summary>
         <div className="space-y-3 border-t border-stone-200 px-4 py-4">
           {error !== undefined && <Notice tone="warning">{error}</Notice>}
+          {isRead && (
+            <h3 className="font-semibold">What the AI took from it</h3>
+          )}
           {summary !== undefined && <p className="text-stone-700">{summary}</p>}
           {resource.kind === "url" && <SourceLink url={resource.url} />}
           {wordForWord && (
@@ -166,11 +196,16 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
               The AI follows this note word for word:
             </p>
           )}
-          {isUnread ? (
-            <ReadSource resource={resource} reader={reader} />
-          ) : guidelines.length === 0 ? (
-            <p className="text-sm text-stone-600">No guidelines from it.</p>
-          ) : (
+          {isRead && <DatedNote guidelines={guidelines} />}
+          {isUnread && <ReadSource resource={resource} reader={reader} />}
+          {!isUnread && guidelines.length === 0 && (
+            <p className="text-sm text-stone-600">
+              {isRead
+                ? "Nothing: it found no advice on writing a CV in it."
+                : "No guidelines from it."}
+            </p>
+          )}
+          {guidelines.length > 0 && (
             <ul className="divide-y divide-stone-100">
               {guidelines.map((guideline) => (
                 <GuidelineItem
@@ -182,6 +217,12 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
             </ul>
           )}
           {ignored.length > 0 && <SetAside ignored={ignored} />}
+          {isReadable(resource) && !wordForWord && (
+            <SourceText text={resource.content} />
+          )}
+          {guidelines.length === 0 && !isReading && (
+            <WordForWordButton resource={resource} />
+          )}
           <div className="flex justify-end border-t border-stone-200 pt-3">
             <DeleteSource resource={resource} />
           </div>
