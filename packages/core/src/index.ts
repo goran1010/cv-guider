@@ -21,6 +21,7 @@ export * from "./cv/markdown.ts";
 export * from "./cv/merge.ts";
 export * from "./cv/new-draft.ts";
 export * from "./cv/text.ts";
+export * from "./default-pack/default-pack.ts";
 export * from "./fact-check.ts";
 export * from "./file-name.ts";
 export * from "./guidance.ts";

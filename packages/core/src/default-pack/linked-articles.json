@@ -1,0 +1,179 @@
+{
+  "sources": [
+    {
+      "id": "res_dp000005",
+      "title": "Getting Your Résumé Read",
+      "author": "Joel Spolsky",
+      "published": "2004-01-26",
+      "url": "https://www.joelonsoftware.com/2004/01/26/getting-your-resume-read/",
+      "linkedFrom": "res_dp000001",
+      "summary": "Written after reading hundreds of applications to his company. Careless mistakes get a CV thrown out, and sounding like a person gets it read.",
+      "guidelines": [
+        {
+          "id": "gl_dp000501",
+          "text": "Write like a person with a story of your own, not a list of jobs and technologies",
+          "category": "wording",
+          "quote": "come across as a human being, not a list of jobs and programming languages"
+        },
+        {
+          "id": "gl_dp000502",
+          "text": "Let your work show that you care about software, for example something you built on your own",
+          "category": "content",
+          "quote": "We like people who are passionate about software."
+        },
+        {
+          "id": "gl_dp000503",
+          "text": "Get the small things right: spelling, capitals, full stops, and one space after a comma and none before it",
+          "category": "wording",
+          "quote": "At least technically, your résumé has to be perfect to survive."
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Proofread everything many times, and have someone good with words do it too",
+          "reason": "For you to do before you send it"
+        },
+        {
+          "advice": "Use an email address that looks professional",
+          "reason": "For you to do: it comes from your profile, and the AI never sees it"
+        },
+        {
+          "advice": "How to write cover letters and emails, follow the instructions for applying, and apply for only a few jobs at a time",
+          "reason": "About applying, not about the CV"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000006",
+      "title": "Beyond a Resume: What Tech Recruiters Want",
+      "author": "Carrie McComb, Udacity blog",
+      "published": "2013-09",
+      "url": "https://www.udacity.com/blog/beyond-resume-what-tech-recruiters-want/",
+      "linkedFrom": "res_dp000003",
+      "summary": "One recruiter on what stands out in a CV: skills shown in use, and signs that someone keeps learning. It appeared on the blog of a company that sells courses, so weigh its praise of courses accordingly.",
+      "guidelines": [
+        {
+          "id": "gl_dp000601",
+          "text": "Show each important skill in use instead of only naming it",
+          "category": "wording",
+          "quote": "Putting java on your resume means very little."
+        },
+        {
+          "id": "gl_dp000602",
+          "text": "Show how you keep a skill growing, for example through courses, meetups or forums",
+          "category": "content",
+          "quote": "including how you continue to improve and grow in this area by taking classes and joining meetups and forums"
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Be active on GitHub, Stack Overflow and Quora, where recruiters look",
+          "reason": "About your presence online, not the CV"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000007",
+      "title": "The Power of a Programming Portfolio",
+      "author": "Jess Johnson, GrokCode",
+      "published": "2008-07-29",
+      "url": "https://www.grokcode.com/58/the-power-of-a-programming-portfolio/",
+      "linkedFrom": "res_dp000004",
+      "summary": "An interviewer's case for having a portfolio. For the CV it says to link to the portfolio, not to merge the two.",
+      "guidelines": [
+        {
+          "id": "gl_dp000701",
+          "text": "Keep the CV separate from your portfolio: don't try to fit both into one document",
+          "category": "structure",
+          "quote": "I wouldn’t try to make a combination portfolio and resume"
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Give a section of links to your portfolio, GitHub, blog and other profiles",
+          "reason": "The app does this with the links in your profile, so add them there"
+        },
+        {
+          "advice": "What to put in a portfolio and how to use it in an interview",
+          "reason": "About the portfolio, not the CV"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000008",
+      "title": "How to Explain Your Career Transition",
+      "author": "Dorie Clark, Harvard Business Review",
+      "published": "2013-04",
+      "url": "https://web.archive.org/web/20190822194330/https://hbr.org/2013/04/how-to-explain-your-career-tra",
+      "linkedFrom": "res_dp000004",
+      "summary": "For people changing careers only. It's about how to explain the change to anyone, and a CV's summary and choice of items are one place to do it.",
+      "guidelines": [
+        {
+          "id": "gl_dp000801",
+          "text": "When changing careers, name the thread that connects your earlier work to the new field, so that the change reads as a next step",
+          "category": "content",
+          "quote": "identify the underlying themes that connect your professional experiences"
+        },
+        {
+          "id": "gl_dp000802",
+          "text": "When changing careers, put forward what you did before that the new role needs too, such as managing people or learning fast",
+          "category": "content",
+          "quote": "Her mission was to create a narrative that made the connections between her past and present obvious to others."
+        },
+        {
+          "id": "gl_dp000803",
+          "text": "When changing careers, write about the value you bring to the new role, not about what you hope to get from it",
+          "category": "wording",
+          "quote": "it’s important to explain your trajectory in terms of the value you bring to others"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000009",
+      "title": "How to Get a Programmer Job",
+      "author": "Happy Bear Software",
+      "url": "https://web.archive.org/web/20160925155912/http://www.happybearsoftware.com/how-to-get-a-programmer-job.html",
+      "summary": "A step-by-step guide to a first programming job, linked from The Odin Project's lesson on strategy. Its part on the CV asks for a few examples of each strength, and only of what you can talk about.",
+      "guidelines": [
+        {
+          "id": "gl_dp000901",
+          "text": "Back up each of your strengths with two to five examples: past employers, technologies you know well, working software",
+          "category": "content",
+          "quote": "2-5 examples of each of the above will go a long way towards making your case"
+        },
+        {
+          "id": "gl_dp000902",
+          "text": "List only the technologies you could talk about with confidence in an interview",
+          "category": "content",
+          "quote": "able to talk confidently about anything you list here"
+        },
+        {
+          "id": "gl_dp000903",
+          "text": "Choose the projects that fit the job description, and keep the core of the CV the same",
+          "category": "content",
+          "quote": "While the core content and stories of your CV should remain the same, it's worth customizing it to specific job descriptions."
+        },
+        {
+          "id": "gl_dp000904",
+          "text": "If you have no relevant full-time experience, include other jobs too: they show that someone has relied on you",
+          "category": "content",
+          "quote": "This could be for jobs that are non-technical if you have no relevant full-time experience."
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Link to working software or code samples, and make them easy to find",
+          "reason": "The app puts a project's links next to it, so add them in your profile"
+        },
+        {
+          "advice": "Address a requirement you don't meet in the covering email",
+          "reason": "About the covering email, not the CV"
+        },
+        {
+          "advice": "How to find leads, follow up and do well in interviews",
+          "reason": "About the job search, not the CV"
+        }
+      ]
+    }
+  ]
+}

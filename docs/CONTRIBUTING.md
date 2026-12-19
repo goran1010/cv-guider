@@ -55,6 +55,15 @@ These keep users' data and keys safe. A pull request that breaks one can't be me
 - A user's API key stays in browser storage and goes only to the provider they chose. Shared keys never go into frontend code or `VITE_` variables, which end up in the public bundle.
 - Tests and examples use fictional data, never real people's CVs, and tests don't call real AI providers.
 
+## The default guidelines
+
+The advice a new user starts with is in `packages/core/src/default-pack/`. To change it:
+
+- Read the source itself, write the guideline in your own words and quote it word for word, in 25 words at most. Never add an article's full text to the repository.
+- Put advice from The Odin Project's lessons in `odin-project.json`, which is under [CC BY-NC-SA 4.0](../packages/core/src/default-pack/odin-project.LICENSE.md) like the lessons, and everything else in `linked-articles.json`. What you contribute to a file is under that file's license.
+- Give advice that holds only in some cases, such as one country, a `caveat`: it then starts turned off.
+- Raise `DEFAULT_PACK_VERSION`, and keep the ID of every guideline that still says the same thing.
+
 ## Code style
 
 - TypeScript is strict; ESLint and Prettier settle the rest.

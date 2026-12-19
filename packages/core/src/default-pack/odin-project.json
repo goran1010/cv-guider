@@ -1,0 +1,161 @@
+{
+  "license": "CC BY-NC-SA 4.0, unlike the rest of this repository: see odin-project.LICENSE.md",
+  "sources": [
+    {
+      "id": "res_dp000001",
+      "title": "Project: Building Your Resume",
+      "author": "The Odin Project",
+      "url": "https://www.theodinproject.com/lessons/node-path-getting-hired-building-your-resume",
+      "summary": "A CV is a short pitch that earns a conversation. A hiring manager skims it in seconds, so the headline items have to tell a story of drive and capability, on one page. Written for junior developers.",
+      "guidelines": [
+        {
+          "id": "gl_dp000101",
+          "text": "Treat the CV as a short pitch that earns a conversation, not a record of everything you have done",
+          "category": "content",
+          "quote": "don't treat the resume as the catch-all repository of your whole life -- it's more of a focused marketing tool"
+        },
+        {
+          "id": "gl_dp000102",
+          "text": "On a developer's CV, give projects a prominent place: they show what you can do",
+          "category": "structure",
+          "quote": "so much of your value is demonstrated from your projects"
+        },
+        {
+          "id": "gl_dp000103",
+          "text": "Keep work experience and education on the CV even when projects lead: they show that you have met other people's standards",
+          "category": "content",
+          "quote": "Despite this focus on projects, you can't ignore previous work experience or education."
+        },
+        {
+          "id": "gl_dp000104",
+          "text": "Make the headline items clear at a glance: education, employers and the projects that stand out",
+          "category": "structure",
+          "quote": "The hiring manager rapidly builds a story of who you are based on those headline items of your resume."
+        },
+        {
+          "id": "gl_dp000105",
+          "text": "Choose the education, work and projects that together tell a story of drive and capability, above all when you are new to the field",
+          "category": "content",
+          "quote": "emphasize relevant education, work experience and projects in a way that crafts a story of drive and capability"
+        },
+        {
+          "id": "gl_dp000106",
+          "text": "Include proof that you are capable (technical work, recognition, leading people) and that you get things done (projects, open source)",
+          "category": "content",
+          "quote": "What have you done that shows you're highly capable (e.g. your technical chops, any recognition you've received, leadership of teams)?"
+        },
+        {
+          "id": "gl_dp000107",
+          "text": "Keep the CV to one page",
+          "category": "length",
+          "quote": "Remember: ONE PAGE."
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Résumé builder sites and an example résumé",
+          "reason": "Tools and templates, not advice on what to write"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000002",
+      "title": "Applying for Web Development Jobs",
+      "author": "The Odin Project",
+      "url": "https://www.theodinproject.com/lessons/node-path-getting-hired-applying-for-web-development-jobs",
+      "summary": "Mostly about how to apply: pacing, finding a person to talk to, cover letters. For the CV it says to have a version for each type of role and to change one that gets no answers.",
+      "guidelines": [
+        {
+          "id": "gl_dp000201",
+          "text": "Tailor the CV to the type of role it is for",
+          "category": "content",
+          "quote": "If you're applying to several different types of positions, tailor your resume for the specific type of opportunity."
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Name the file after yourself",
+          "reason": "The app does this: downloads start with your name"
+        },
+        {
+          "advice": "Change a CV that gets no answers, and keep track of which version does better",
+          "reason": "For you to do over time. Duplicate a CV to try another version"
+        },
+        {
+          "advice": "How to write cover letters and emails, how many to send a day, and how to follow up",
+          "reason": "About applying, not about the CV"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000003",
+      "title": "What Companies Want",
+      "author": "The Odin Project",
+      "url": "https://www.theodinproject.com/lessons/node-path-getting-hired-what-companies-want",
+      "summary": "Hiring managers look for capability, motivation and fit: someone useful early on, who keeps growing and is good to work with. It speaks about hiring in general; these are the points a CV can show.",
+      "guidelines": [
+        {
+          "id": "gl_dp000301",
+          "text": "Put first the experience closest to the role, to show you can be useful from early on",
+          "category": "structure",
+          "quote": "they want to see that you've had relevant experience before and can meet their technical bar"
+        },
+        {
+          "id": "gl_dp000302",
+          "text": "Show that you keep learning and improving, not only what you know today",
+          "category": "content",
+          "quote": "The key is to present yourself as a growth curve, not just a static line"
+        },
+        {
+          "id": "gl_dp000303",
+          "text": "Show that other people have trusted and used your work",
+          "category": "content",
+          "quote": "do whatever you can to show that other people have believed in you enough to use your work and skills"
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Get a paid internship",
+          "reason": "Career advice, not about the CV"
+        }
+      ]
+    },
+    {
+      "id": "res_dp000004",
+      "title": "What You Can Do to Prepare",
+      "author": "The Odin Project",
+      "url": "https://www.theodinproject.com/lessons/node-path-getting-hired-what-you-can-do-to-prepare",
+      "summary": "Tell one story that ties your background together, and keep building things that show it. Group and open source work tells an employer that others have worked with you.",
+      "guidelines": [
+        {
+          "id": "gl_dp000401",
+          "text": "If your background is unusual, tie it together into one story: who you are, how you got here and why you will keep growing",
+          "category": "content",
+          "quote": "crafting a compelling narrative that stitches together your background (especially if you come from a non-traditional background)"
+        },
+        {
+          "id": "gl_dp000402",
+          "text": "Include group projects and open source work: they show that others have worked with you",
+          "category": "content",
+          "quote": "If you've been a part of larger or group projects, that's almost like showing that you've worked somewhere before."
+        },
+        {
+          "id": "gl_dp000403",
+          "text": "In what you write about projects, show that you build and ship software and make sound decisions when there are trade-offs",
+          "category": "wording",
+          "quote": "Employers want to see that you can build and ship code and that you make good decisions when confronted with engineering trade-offs."
+        }
+      ],
+      "ignored": [
+        {
+          "advice": "Tidy your GitHub and LinkedIn profiles and what a search for your name finds",
+          "reason": "About your presence online, not the CV"
+        },
+        {
+          "advice": "Get to know other developers and read job ads to learn what the jobs are",
+          "reason": "About the job search, not the CV"
+        }
+      ]
+    }
+  ]
+}
