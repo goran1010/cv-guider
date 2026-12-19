@@ -51,6 +51,19 @@ describe("styleCheck", () => {
     ).toEqual(['"to improve"', '"ensuring"']);
   });
 
+  it("names what makes a course or a project sound bigger than it was", () => {
+    expect(
+      messages(
+        "Successfully completed a rigorous course and built user-focused apps that solve real-world problems",
+      ).map((message) => message.split(" is")[0]),
+    ).toEqual([
+      '"user-focused"',
+      '"real-world"',
+      '"successfully"',
+      '"rigorous"',
+    ]);
+  });
+
   it("leaves whole other words alone", () => {
     expect(
       messages("Improved stronghold, complexity and Playwright-driven tests"),

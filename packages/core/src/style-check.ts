@@ -47,6 +47,8 @@ const STOCK_PHRASES = [
   "leveraging",
   "spearhead(?:ed|ing|s)?",
   "ready to contribute",
+  "real-world",
+  "user-(?:focused|centric)",
 ];
 
 // claims of size, importance or effect that need a fact behind them
@@ -66,6 +68,9 @@ const QUALIFIERS = [
   "seamless(?:ly)?",
   "innovative",
   "world-class",
+  "rigorous(?:ly)?",
+  "comprehensive(?:ly)?",
+  "successfully",
   "popular",
   "to (?:ensure|improve|enhance|optimise|optimize|streamline|facilitate|foster)",
   "ensuring",
