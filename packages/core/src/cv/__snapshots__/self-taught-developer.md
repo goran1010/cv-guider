@@ -5,7 +5,7 @@ Frontend developer who builds fast, accessible websites
 jordan.ellis@example.com · \+1 503 555 0142 · Portland, Oregon  
 [GitHub](<https://git.example.com/jordan-ellis>) · [Portfolio](<https://jordan-ellis.example.com>)
 
-Self-taught frontend developer. Maintains Note Weaver, an open source tool with 35 outside contributors, and builds accessible websites for small businesses at a web agency.
+Went from answering support tickets at an outdoor gear shop to building websites for small businesses, learning from free courses and open source. Looking to own frontend features end to end at a product company.
 
 ## Open source and projects
 
@@ -14,7 +14,7 @@ Self-taught frontend developer. Maintains Note Weaver, an open source tool with 
 Sep 2021 - Present · [Website](<https://note-weaver.example.com>) · [Code](<https://git.example.com/jordan-ellis/note-weaver>)  
 Technologies: TypeScript, Node.js
 
-- Created a release notes tool that reached 1,200 stars and 35 outside contributors
+- Created a command-line tool that turns git history into release notes; it has 1,200 stars and 35 outside contributors
 - Downloaded about 8,000 times a week from npm
 - Wrote the contributor guide and triages 20 to 30 issues a month
 
@@ -23,14 +23,14 @@ Technologies: TypeScript, Node.js
 May 2022 - Nov 2022 · [Code](<https://git.example.com/open-recipe-box/site>)  
 Technologies: Svelte, CSS
 
-- Fixed 14 accessibility issues from an audit, including keyboard traps in the menu
+- Fixed 14 accessibility issues on a community recipe website, including keyboard traps in the menu
 
 ### Pocket Ledger
 
 2020 - Present  
 Technologies: React, IndexedDB, Service Workers
 
-- Offline-first budgeting app that keeps all data in the browser
+- Built a budgeting app that works offline and keeps all data in the browser
 
 ## Experience
 
@@ -48,6 +48,14 @@ Jun 2019 - Jan 2023
 
 - Wrote 45 help center articles that cut repeat questions about returns
 - Built a JavaScript tool for searching past support tickets
+
+## Volunteering
+
+### Volunteer mentor, Library Code Club
+
+Jan 2022 - Present
+
+- Mentored 25 beginners through their first website in monthly workshops
 
 ## Skills
 

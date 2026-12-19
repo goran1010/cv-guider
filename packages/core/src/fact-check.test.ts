@@ -11,10 +11,11 @@ import { itemAt } from "./testing/samples.ts";
 
 type Path = FactWarning["path"];
 
-// Jordan's draft: 0 projects, 1 work, 2 skills, 3 certificates, 4 languages
+// Jordan's draft: 0 projects, 1 work, 2 volunteer, 3 skills, 4 certificates, 5 languages
 const PROJECTS = 0;
 const WORK = 1;
-const SKILLS = 2;
+const SKILLS = 3;
+const LANGUAGES = 5;
 
 function bulletItems(draft: CvDraft, sectionIndex: number) {
   const section = itemAt(draft.sections, sectionIndex);
@@ -73,12 +74,12 @@ describe("factCheck", () => {
     [
       "a language that isn't in the profile",
       (d) => {
-        const languages = itemAt(d.sections, 4);
+        const languages = itemAt(d.sections, LANGUAGES);
         if (languages.kind !== "languages") throw new Error("Not languages");
         itemAt(languages.items, 1).profileItemId = "lang_zz999999";
       },
       "unknown-item",
-      ["sections", 4, "items", 1, "profileItemId"],
+      ["sections", LANGUAGES, "items", 1, "profileItemId"],
     ],
     [
       "the same item twice",
@@ -100,7 +101,7 @@ describe("factCheck", () => {
         });
       },
       "duplicate-item",
-      ["sections", 5, "groups", 0, "profileItemId"],
+      ["sections", 6, "groups", 0, "profileItemId"],
     ],
     [
       "a changed number in a bullet",
@@ -260,7 +261,7 @@ describe("factCheck", () => {
   });
 
   it("returns warnings instead of throwing for a draft with no matching profile", () => {
-    const empty = withChange(fixtureProfile("graduate"), (p) => {
+    const empty = withChange(fixtureProfile("career-changer"), (p) => {
       p.work = [];
       p.projects = [];
       p.education = [];
@@ -270,7 +271,7 @@ describe("factCheck", () => {
       p.languages = [];
       p.skills = [];
     });
-    const warnings = factCheck(fixtureDraft("graduate"), empty);
+    const warnings = factCheck(fixtureDraft("career-changer"), empty);
     expect(warnings.length).toBeGreaterThan(0);
     expect(new Set(warnings.map(({ kind }) => kind))).toEqual(
       new Set(["unknown-item", "unsupported-number"]),

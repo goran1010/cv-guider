@@ -11,7 +11,7 @@
   "createdAt": "2026-12-15T09:00:00.000Z",
   "updatedAt": "2026-12-15T09:00:00.000Z",
   "headline": "Computer science graduate who builds accessible apps",
-  "summary": "First-class computer science graduate. Built a study room finder used by 300 students and won a hackathon prize for an app that reads out bus arrival times.",
+  "summary": "Computer science graduate who builds for everyday problems: finding a free study room, or hearing when the next bus arrives. Has taught Python to first-year students, and is looking for a first role as a software engineer.",
   "sections": [
     {
       "kind": "education",
@@ -32,22 +32,26 @@
         {
           "profileItemId": "proj_sc000001",
           "bullets": [
-            "Final-year project used by 300 students in a two-week trial",
-            "Graded 78%, a first-class mark"
+            "Built a web app that shows free study rooms on campus in real time; 300 students used it in a two-week trial",
+            "Final-year project, graded 78%, a first-class mark"
           ]
         },
         {
           "profileItemId": "proj_sc000002",
           "bullets": [
-            "Built in 24 hours with a team of 4 for blind and partially sighted riders",
-            "Won the best accessibility hack prize"
+            "Built an app that reads out bus arrival times for blind and partially sighted riders, in 24 hours with a team of 4"
           ]
         }
       ]
     },
     {
       "kind": "awards",
-      "items": [{ "profileItemId": "award_sc000001", "bullets": [] }]
+      "items": [
+        {
+          "profileItemId": "award_sc000001",
+          "bullets": ["For Bus Stop Buddy"]
+        }
+      ]
     },
     {
       "kind": "volunteer",
@@ -77,13 +81,6 @@
     {
       "kind": "certificates",
       "items": [{ "profileItemId": "cert_sc000001", "bullets": [] }]
-    },
-    {
-      "kind": "languages",
-      "items": [
-        { "profileItemId": "lang_sc000001" },
-        { "profileItemId": "lang_sc000002" }
-      ]
     }
   ]
 }

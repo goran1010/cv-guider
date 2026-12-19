@@ -63,7 +63,7 @@
   "createdAt": "2026-12-15T09:00:00.000Z",
   "updatedAt": "2026-12-15T09:00:00.000Z",
   "headline": "QA engineer with a teacher's eye for detail",
-  "summary": "QA engineer who moved into testing after eight years of teaching. Writes end-to-end tests for a scheduling app used by 40 care agencies.",
+  "summary": "QA engineer who came to testing after eight years of teaching, where explaining things simply and planning ahead were the daily work. Brings both to a QA team, with 180 end-to-end tests to show for it.",
   "sections": [
     {
       "kind": "work",
@@ -72,7 +72,7 @@
         {
           "profileItemId": "work_ms000001",
           "bullets": [
-            "Wrote 180 end-to-end tests in Playwright for the scheduling flows",
+            "Wrote 180 end-to-end tests in Playwright for an app that schedules home care visits",
             "Reported 95 bugs in the first six months, 12 of them release blockers",
             "Automated the most common regression checks, cutting the manual run from 2 days to half a day"
           ]
@@ -85,7 +85,7 @@
         {
           "profileItemId": "proj_ms000001",
           "bullets": [
-            "Practice suite that covers 40 user journeys and runs on every push"
+            "Wrote a practice test suite for a demo library app: 40 user journeys, run on every push"
           ]
         }
       ]

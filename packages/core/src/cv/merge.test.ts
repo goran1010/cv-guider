@@ -71,6 +71,7 @@ describe("mergeCv", () => {
     expect(jordan().sections.map(({ kind, title }) => [kind, title])).toEqual([
       ["projects", "Open source and projects"],
       ["work", "Experience"],
+      ["volunteer", "Volunteering"],
       ["skills", "Skills"],
       ["certificates", "Certificates"],
       ["languages", "Languages"],

@@ -5,7 +5,7 @@ Computer science graduate who builds accessible apps
 sam.carter@example.com · \+44 7700 900123 · Manchester, UK  
 [GitHub](<https://git.example.com/sam-carter>)
 
-First-class computer science graduate. Built a study room finder used by 300 students and won a hackathon prize for an app that reads out bus arrival times.
+Computer science graduate who builds for everyday problems: finding a free study room, or hearing when the next bus arrives. Has taught Python to first-year students, and is looking for a first role as a software engineer.
 
 ## Education
 
@@ -27,22 +27,23 @@ Sep 2020 - Jun 2022
 Oct 2025 - May 2026 · [Code](<https://git.example.com/sam-carter/room-finder>)  
 Technologies: Python, Django, PostgreSQL, Leaflet
 
-- Final-year project used by 300 students in a two-week trial
-- Graded 78%, a first-class mark
+- Built a web app that shows free study rooms on campus in real time; 300 students used it in a two-week trial
+- Final-year project, graded 78%, a first-class mark
 
 ### Bus Stop Buddy
 
 Mar 2025  
 Technologies: Kotlin, Android
 
-- Built in 24 hours with a team of 4 for blind and partially sighted riders
-- Won the best accessibility hack prize
+- Built an app that reads out bus arrival times for blind and partially sighted riders, in 24 hours with a team of 4
 
 ## Awards
 
 ### Best Accessibility Hack, Lakeside Hack Weekend
 
 Mar 2025
+
+- For Bus Stop Buddy
 
 ## Leadership
 
@@ -62,8 +63,3 @@ Oct 2023 - Jun 2025
 ### Cloud Fundamentals, Example Cloud Academy
 
 Nov 2025
-
-## Languages
-
-- English: Native
-- French: Basic (A2)

@@ -62,7 +62,7 @@
   "createdAt": "2026-12-15T09:00:00.000Z",
   "updatedAt": "2026-12-15T09:00:00.000Z",
   "headline": "Frontend developer who builds fast, accessible websites",
-  "summary": "Self-taught frontend developer. Maintains Note Weaver, an open source tool with 35 outside contributors, and builds accessible websites for small businesses at a web agency.",
+  "summary": "Went from answering support tickets at an outdoor gear shop to building websites for small businesses, learning from free courses and open source. Looking to own frontend features end to end at a product company.",
   "sections": [
     {
       "kind": "projects",
@@ -71,7 +71,7 @@
         {
           "profileItemId": "proj_je000001",
           "bullets": [
-            "Created a release notes tool that reached 1,200 stars and 35 outside contributors",
+            "Created a command-line tool that turns git history into release notes; it has 1,200 stars and 35 outside contributors",
             "Downloaded about 8,000 times a week from npm",
             "Wrote the contributor guide and triages 20 to 30 issues a month"
           ]
@@ -79,13 +79,13 @@
         {
           "profileItemId": "proj_je000002",
           "bullets": [
-            "Fixed 14 accessibility issues from an audit, including keyboard traps in the menu"
+            "Fixed 14 accessibility issues on a community recipe website, including keyboard traps in the menu"
           ]
         },
         {
           "profileItemId": "proj_je000003",
           "bullets": [
-            "Offline-first budgeting app that keeps all data in the browser"
+            "Built a budgeting app that works offline and keeps all data in the browser"
           ]
         }
       ]
@@ -106,6 +106,17 @@
           "bullets": [
             "Wrote 45 help center articles that cut repeat questions about returns",
             "Built a JavaScript tool for searching past support tickets"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "volunteer",
+      "items": [
+        {
+          "profileItemId": "vol_je000001",
+          "bullets": [
+            "Mentored 25 beginners through their first website in monthly workshops"
           ]
         }
       ]

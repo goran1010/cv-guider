@@ -14,4 +14,5 @@ Rules:
 - The two URL sources in `guidance.json` are real; the handout and the note are invented. Quotes from a real source are copied from it word for word, kept short and linked to it (The Odin Project's lessons are CC BY-NC-SA 4.0)
 - IDs are written by hand and stay stable, so tests and drafts can refer to them
 - Every file is parsed with the core schemas in `packages/core/src/testing/fixtures.ts`; a fixture that doesn't fit the data model fails the tests. `fixtureWorkspace(persona)` puts a profile, the guidance and the draft together
+- The drafts are the samples people load in the app, so they follow the default advice: one page, what each project is, results with numbers, and a summary that tells where the person comes from and what they'd bring
 - A draft's bullets use only numbers that appear in their own profile item, so the fact check passes them
