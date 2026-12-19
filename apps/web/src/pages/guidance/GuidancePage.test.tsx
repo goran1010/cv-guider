@@ -301,6 +301,88 @@ describe("GuidancePage", () => {
     });
   });
 
+  describe("adding a note", () => {
+    const NOTE = "Always link your projects.\nNever use stars for skills.";
+
+    async function fillIn(title: string, text: string) {
+      await press("Add a note");
+      const form = within(screen.getByRole("form", { name: "Add a note" }));
+      if (title !== "") {
+        await userEvent.type(form.getByLabelText("Title"), title);
+      }
+      await userEvent.click(form.getByLabelText("Text"));
+      if (text !== "") await userEvent.paste(text);
+      return form;
+    }
+
+    it("uses it word for word, with no AI key", async () => {
+      const { store } = renderApp({ path: "/guidance", store: storeWith() });
+
+      await fillIn(" My mentor ", ` ${NOTE} `);
+      await press("Use it word for word");
+
+      const { resources, guidelines } = workspaceOf(store);
+      expect(resources).toMatchObject([
+        { kind: "note", origin: "user", title: "My mentor", content: NOTE },
+      ]);
+      expect(guidelines).toMatchObject([
+        { origin: "user", resourceId: resources[0]?.id, text: NOTE },
+      ]);
+      expect(
+        readWorkspace(workspaceOf(store)).issues.filter(
+          ({ path }) => path[0] !== "profile",
+        ),
+      ).toEqual([]);
+
+      expect(card("My mentor")).toHaveAttribute("open");
+      expect(card("My mentor")).toContainElement(
+        document.activeElement as HTMLElement,
+      );
+      const note = within(card("My mentor"));
+      expect(note.getByRole("checkbox")).toBeChecked();
+      expect(note.queryByRole("button", { name: /^Edit/ })).toBeNull();
+      expect(screen.queryByRole("form")).toBeNull();
+    });
+
+    it("asks for what's missing", async () => {
+      const { store } = renderApp({ path: "/guidance", store: storeWith() });
+
+      const form = await fillIn("", "");
+      await press("Use it word for word");
+
+      expect(form.getByLabelText("Title")).toHaveAccessibleDescription(
+        /Give it a title first\./,
+      );
+      expect(form.getByLabelText("Text")).toHaveAccessibleDescription(
+        /Write or paste the text first\./,
+      );
+      expect(workspaceOf(store).resources).toEqual([]);
+    });
+
+    it("says when it's too long to use word for word", async () => {
+      renderApp({ path: "/guidance", store: storeWith() });
+
+      const form = await fillIn("Article", "a".repeat(2_001));
+      await press("Use it word for word");
+
+      expect(form.getByLabelText("Text")).toHaveAccessibleDescription(
+        /at most 2,000 characters, and this has 2,001/,
+      );
+    });
+
+    it("adds nothing on Cancel", async () => {
+      const { store } = renderApp({ path: "/guidance", store: storeWith() });
+
+      await fillIn("My mentor", NOTE);
+      await press("Cancel");
+
+      expect(workspaceOf(store).resources).toEqual([]);
+      expect(
+        screen.getByRole("button", { name: "Add a note" }),
+      ).toBeInTheDocument();
+    });
+  });
+
   describe("your own guidelines", () => {
     const own = () => {
       const section = screen

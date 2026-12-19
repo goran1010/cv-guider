@@ -2,14 +2,13 @@ import { groupGuidance, shouldOfferDefaultPack } from "@cv-guider/core";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { DefaultPackOffer } from "./DefaultPackOffer.tsx";
-import { OdinProjectCredit } from "./OdinProjectCredit.tsx";
 import { OwnGuidelines } from "./OwnGuidelines.tsx";
 import { RestoreDefaults } from "./RestoreDefaults.tsx";
-import { SourceCard } from "./SourceCard.tsx";
+import { Sources } from "./Sources.tsx";
 
 export function GuidancePage() {
   const workspace = useWorkspace();
-  const { guidelines, resources } = workspace;
+  const { guidelines } = workspace;
   const { sources, withoutSource } = groupGuidance(workspace);
   const on = guidelines.filter(({ enabled }) => enabled).length;
 
@@ -34,21 +33,7 @@ export function GuidancePage() {
         </p>
       )}
 
-      {sources.length > 0 && (
-        <section aria-labelledby="sources" className="space-y-3">
-          <h2 id="sources" className="text-lg font-semibold">
-            Sources
-          </h2>
-          <ul className="space-y-3">
-            {sources.map((source) => (
-              <SourceCard key={source.resource.id} source={source} />
-            ))}
-          </ul>
-          {resources.some(({ origin }) => origin === "default-pack") && (
-            <OdinProjectCredit />
-          )}
-        </section>
-      )}
+      <Sources sources={sources} />
 
       {!shouldOfferDefaultPack(workspace) && <RestoreDefaults />}
 

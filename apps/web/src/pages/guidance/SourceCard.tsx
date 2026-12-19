@@ -1,10 +1,12 @@
 import {
   httpUrlSchema,
+  isWordForWord,
   recommendationsLost,
   removeSource,
   sourcesLinkedFrom,
   type GuidanceSource,
 } from "@cv-guider/core";
+import { useEffect, useRef, useState } from "react";
 import { formatPublished } from "../../format.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
@@ -96,16 +98,37 @@ function DeleteSource({ resource }: { resource: Resource }) {
   );
 }
 
-export function SourceCard({ source }: { source: GuidanceSource }) {
+interface SourceCardProps {
+  source: GuidanceSource;
+  // just added: it opens, and the keyboard goes on from there
+  isNew?: boolean;
+}
+
+export function SourceCard({ source, isNew = false }: SourceCardProps) {
   const { resource, guidelines, linked } = source;
+  const [open, setOpen] = useState(isNew);
+  const summaryRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (isNew) summaryRef.current?.focus();
+  }, [isNew]);
   const { title, summary, ignored = [], error } = resource;
   const on = guidelines.filter(({ enabled }) => enabled).length;
   const description = describeSource(resource);
+  const wordForWord = isWordForWord(source);
 
   return (
     <li className="space-y-3">
-      <details className="group rounded-lg border border-stone-200 bg-white">
-        <summary className="flex cursor-pointer gap-x-3 px-4 py-3">
+      <details
+        className="group rounded-lg border border-stone-200 bg-white"
+        open={open}
+        onToggle={(event) => {
+          setOpen(event.currentTarget.open);
+        }}
+      >
+        <summary
+          ref={summaryRef}
+          className="flex cursor-pointer gap-x-3 px-4 py-3"
+        >
           <span
             aria-hidden="true"
             className="inline-block self-start text-stone-400 transition-transform group-open:rotate-90"
@@ -126,12 +149,21 @@ export function SourceCard({ source }: { source: GuidanceSource }) {
           {error !== undefined && <Notice tone="warning">{error}</Notice>}
           {summary !== undefined && <p className="text-stone-700">{summary}</p>}
           {resource.kind === "url" && <SourceLink url={resource.url} />}
+          {wordForWord && (
+            <p className="text-sm text-stone-600">
+              The AI follows this note word for word:
+            </p>
+          )}
           {guidelines.length === 0 ? (
             <p className="text-sm text-stone-600">No guidelines from it.</p>
           ) : (
             <ul className="divide-y divide-stone-100">
               {guidelines.map((guideline) => (
-                <GuidelineItem key={guideline.id} guideline={guideline} />
+                <GuidelineItem
+                  key={guideline.id}
+                  guideline={guideline}
+                  isNote={wordForWord}
+                />
               ))}
             </ul>
           )}

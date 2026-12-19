@@ -15,8 +15,17 @@ import { CATEGORY_LABELS } from "./categories.ts";
 import { GuidelineForm } from "./GuidelineForm.tsx";
 import { lossNote } from "./loss-note.ts";
 
-export function GuidelineItem({ guideline }: { guideline: Guideline }) {
-  const { id, text, category, quote, caveat, enabled } = guideline;
+interface GuidelineItemProps {
+  guideline: Guideline;
+  // a note used word for word, which is changed and deleted as the note
+  isNote?: boolean;
+}
+
+export function GuidelineItem({
+  guideline,
+  isNote = false,
+}: GuidelineItemProps) {
+  const { id, text, category, quote, caveat, enabled, origin } = guideline;
   const store = useWorkspaceStore();
   const workspace = useWorkspace();
   const update = useUpdateGuideline(id);
@@ -28,7 +37,7 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
       <li className="py-3">
         <GuidelineForm
           initial={{ text, category }}
-          withCategory={guideline.origin === "user"}
+          withCategory={origin === "user"}
           onSave={(saved) => {
             update((current) => ({ ...current, ...saved }));
             setEditing(false);
@@ -55,7 +64,7 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
       <div className="min-w-0 flex-1 space-y-1.5">
         <label
           htmlFor={checkboxId}
-          className={`block ${enabled ? "text-stone-900" : "text-stone-500"}`}
+          className={`block break-words whitespace-pre-line ${enabled ? "text-stone-900" : "text-stone-500"}`}
         >
           {text}
         </label>
@@ -69,33 +78,38 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
             <span className="font-medium">Does it fit you?</span> {caveat}
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-stone-500">
-          {CATEGORY_LABELS[category]}
-          <span className="ml-auto flex flex-wrap justify-end">
-            <Button
-              variant="quiet"
-              aria-label={`Edit: ${text}`}
-              onClick={() => {
-                setEditing(true);
-              }}
-            >
-              Edit
-            </Button>
-            <ConfirmButton
-              variant="quiet"
-              aria-label={`Delete: ${text}`}
-              confirmLabel="Yes, delete it"
-              note={lossNote(
-                recommendationsLost(workspace, removeGuideline(workspace, id)),
-              )}
-              onConfirm={() => {
-                store.update((current) => removeGuideline(current, id));
-              }}
-            >
-              Delete
-            </ConfirmButton>
-          </span>
-        </div>
+        {!isNote && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-stone-500">
+            {CATEGORY_LABELS[category]}
+            <span className="ml-auto flex flex-wrap justify-end">
+              <Button
+                variant="quiet"
+                aria-label={`Edit: ${text}`}
+                onClick={() => {
+                  setEditing(true);
+                }}
+              >
+                Edit
+              </Button>
+              <ConfirmButton
+                variant="quiet"
+                aria-label={`Delete: ${text}`}
+                confirmLabel="Yes, delete it"
+                note={lossNote(
+                  recommendationsLost(
+                    workspace,
+                    removeGuideline(workspace, id),
+                  ),
+                )}
+                onConfirm={() => {
+                  store.update((current) => removeGuideline(current, id));
+                }}
+              >
+                Delete
+              </ConfirmButton>
+            </span>
+          </div>
+        )}
       </div>
     </li>
   );
