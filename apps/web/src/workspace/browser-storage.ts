@@ -1,12 +1,14 @@
 import { memoryStorage } from "./memory-storage.ts";
 
-// localStorage throws in some browsers when site data is blocked
-export function openBrowserStorage(): {
+// browser storage throws in some browsers when site data is blocked
+export function openBrowserStorage(
+  name: "localStorage" | "sessionStorage" = "localStorage",
+): {
   storage: Storage;
   persistent: boolean;
 } {
   try {
-    const storage = window.localStorage;
+    const storage = window[name];
     const probe = "cv-guider:probe";
     storage.setItem(probe, probe);
     storage.removeItem(probe);
