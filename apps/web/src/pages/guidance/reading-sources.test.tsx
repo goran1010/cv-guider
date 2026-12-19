@@ -1,5 +1,9 @@
 import { PROVIDERS } from "@cv-guider/core";
-import { sampleAnalyzeResourceWire } from "@cv-guider/core/testing/samples.ts";
+import {
+  itemAt,
+  sampleAnalyzeResourceWire,
+} from "@cv-guider/core/testing/samples.ts";
+import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -177,7 +181,7 @@ describe("reading a note with AI", () => {
 
       await addNote("My mentor");
       expect(
-        await card("My mentor").findByText(/^Nothing: it found no advice/),
+        await card("My mentor").findByText("No guidelines from it."),
       ).toBeInTheDocument();
       await userEvent.click(
         card("My mentor").getByRole("button", { name: "Use it word for word" }),
@@ -289,5 +293,152 @@ describe("reading a note with AI", () => {
     expect(next()).toBeEnabled();
     await userEvent.click(next());
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a note that's been read", () => {
+  const VOICE =
+    "Write in a human voice instead of listing jobs and technologies";
+  const { fallbackModel } = PROVIDERS.groq;
+
+  async function readNote() {
+    const app = renderGuidance();
+    await addNote("My mentor");
+    await card("My mentor").findByText("2 of 2 on");
+    fetchMock.mockClear();
+    return app;
+  }
+  const pressOnCard = (name: string) =>
+    userEvent.click(card("My mentor").getByRole("button", { name }));
+
+  async function change(field: "Title" | "Text", value: string) {
+    await pressOnCard("Change the note");
+    const input = card("My mentor").getByRole("textbox", { name: field });
+    await userEvent.clear(input);
+    await userEvent.type(input, value);
+    await pressOnCard("Save");
+  }
+
+  it("is read again at once when nothing would be lost", async () => {
+    const { store } = await readNote();
+    const before = workspaceOf(store).guidelines.map(({ id }) => id);
+
+    await pressOnCard("Read it again");
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    await waitFor(() => {
+      expect(workspaceOf(store).guidelines[0]?.id).not.toBe(before[0]);
+    });
+    expect(workspaceOf(store).guidelines).toHaveLength(2);
+  });
+
+  it("asks first when changed guidelines would be replaced", async () => {
+    await readNote();
+    await userEvent.click(
+      card("My mentor").getByRole("checkbox", { name: VOICE }),
+    );
+
+    await pressOnCard("Read it again");
+    expect(
+      card("My mentor").getByText(
+        "You changed 1 of the guidelines from it, and that's undone.",
+      ),
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await pressOnCard("Yes, read it");
+    expect(
+      await card("My mentor").findByRole("checkbox", { name: VOICE }),
+    ).toBeChecked();
+  });
+
+  it("asks first when recommendations for a CV rest on it", async () => {
+    const { store } = await readNote();
+    act(() => {
+      store.update((workspace) => {
+        const { profile, drafts } = fixtureWorkspace("self-taught-developer");
+        const draft = itemAt(drafts);
+        const recommendation = itemAt(draft.approach?.recommendations ?? []);
+        recommendation.basis = {
+          guidelineIds: [itemAt(workspace.guidelines).id],
+          preferences: false,
+          general: false,
+        };
+        return { ...workspace, profile, drafts };
+      });
+    });
+
+    await pressOnCard("Read it again");
+
+    expect(
+      card("My mentor").getByText(
+        "1 recommendation for your CVs goes with it.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps what it gave when reading it again fails", async () => {
+    const { store } = await readNote();
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(new Response("", { status: 503 })),
+    );
+
+    await pressOnCard("Read it again");
+
+    expect(
+      await card("My mentor").findByRole("button", {
+        name: `Switch to ${fallbackModel}`,
+      }),
+    ).toBeInTheDocument();
+    expect(workspaceOf(store).guidelines).toHaveLength(2);
+  });
+
+  it("says when its text was changed since", async () => {
+    const { store } = await readNote();
+
+    await change("Text", "Two pages are fine.");
+
+    expect(workspaceOf(store).resources).toMatchObject([
+      { content: "Two pages are fine.", status: "pending" },
+    ]);
+    expect(
+      card("My mentor").getByText(/^You changed the text after the AI read it/),
+    ).toBeInTheDocument();
+    expect(
+      card("My mentor").getByRole("button", { name: "Change the note" }),
+    ).toHaveFocus();
+
+    await pressOnCard("Read it again");
+    await waitFor(() => {
+      expect(card("My mentor").queryByText(/^You changed the text/)).toBeNull();
+    });
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toContain("Two pages are fine.");
+  });
+
+  it("takes a new title without being read again", async () => {
+    const { store } = await readNote();
+
+    await change("Title", "Ana");
+
+    expect(workspaceOf(store).resources).toMatchObject([
+      { title: "Ana", status: "analyzed" },
+    ]);
+    expect(card("Ana").queryByText(/^You changed the text/)).toBeNull();
+  });
+});
+
+it("changes a note used word for word along with its guideline", async () => {
+  const { store } = renderGuidance({ withKey: false });
+  await addNote("My mentor", "Use it word for word");
+
+  await press("Change the note");
+  const text = card("My mentor").getByRole("textbox", { name: "Text" });
+  await userEvent.clear(text);
+  await userEvent.type(text, "Two pages are fine.");
+  await press("Save");
+
+  expect(workspaceOf(store)).toMatchObject({
+    resources: [{ content: "Two pages are fine." }],
+    guidelines: [{ origin: "user", text: "Two pages are fine." }],
   });
 });

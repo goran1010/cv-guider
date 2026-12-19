@@ -1,4 +1,5 @@
 import {
+  changeNote,
   httpUrlSchema,
   isWordForWord,
   recommendationsLost,
@@ -8,12 +9,14 @@ import {
 } from "@cv-guider/core";
 import { useEffect, useRef, useState } from "react";
 import { formatPublished } from "../../format.ts";
+import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { GuidelineItem } from "./GuidelineItem.tsx";
 import { lossNote } from "./loss-note.ts";
-import { ReadSource } from "./ReadSource.tsx";
+import { NoteForm } from "./NoteForm.tsx";
+import { ReadAgain, ReadingStatus, ReadSource } from "./ReadSource.tsx";
 import { isReadable, type SourceReader } from "./use-source-reader.ts";
 import { WordForWordButton } from "./WordForWordButton.tsx";
 
@@ -61,6 +64,49 @@ function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
         ))}
       </ul>
     </details>
+  );
+}
+
+function countText(
+  { resource, guidelines }: GuidanceSource,
+  isReading: boolean,
+): string {
+  if (isReading) return "Reading it...";
+  if (guidelines.length === 0) {
+    return resource.status === "analyzed" ? "No guidelines" : "Not read yet";
+  }
+  const on = guidelines.filter(({ enabled }) => enabled).length;
+  return `${String(on)} of ${String(guidelines.length)} on`;
+}
+
+function ChangeNote({
+  note,
+  wordForWord,
+  onClose,
+}: {
+  note: Resource & { kind: "note" };
+  wordForWord: boolean;
+  onClose: () => void;
+}) {
+  const store = useWorkspaceStore();
+  return (
+    <NoteForm
+      label={`Change ${note.title}`}
+      initial={note}
+      actions={[
+        {
+          label: "Save",
+          wordForWord,
+          onSubmit: (content) => {
+            store.update((workspace) =>
+              changeNote(workspace, note.id, content),
+            );
+            onClose();
+          },
+        },
+      ]}
+      onCancel={onClose}
+    />
   );
 }
 
@@ -141,14 +187,13 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
     if (isNew) summaryRef.current?.focus();
   }, [isNew]);
   const { title, summary, ignored = [], error } = resource;
-  const on = guidelines.filter(({ enabled }) => enabled).length;
+  const [form, setForm] = useState<"unopened" | "open" | "closed">("unopened");
   const description = describeSource(resource);
   const wordForWord = isWordForWord(source);
-  const isUnread =
-    resource.status !== "analyzed" &&
-    guidelines.length === 0 &&
-    isReadable(resource);
   const isRead = resource.status === "analyzed" && isReadable(resource);
+  const isUnread = !isRead && guidelines.length === 0 && isReadable(resource);
+  // the text was changed after the guidelines were taken from it
+  const isStale = !isRead && !isUnread && !wordForWord && isReadable(resource);
   const isReading = reader.statusOf(resource).state === "running";
 
   return (
@@ -176,17 +221,22 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
               <span className="text-sm text-stone-500">{description}</span>
             )}
             <span className="ml-auto text-sm text-stone-500">
-              {isReading
-                ? "Reading it..."
-                : isUnread
-                  ? "Not read yet"
-                  : `${String(on)} of ${String(guidelines.length)} on`}
+              {countText(source, isReading)}
             </span>
           </span>
         </summary>
         <div className="space-y-3 border-t border-stone-200 px-4 py-4">
           {error !== undefined && <Notice tone="warning">{error}</Notice>}
-          {isRead && (
+          {!isUnread && isReadable(resource) && (
+            <ReadingStatus resource={resource} reader={reader} />
+          )}
+          {isStale && (
+            <Notice tone="warning">
+              You changed the text after the AI read it. This is from the
+              earlier text.
+            </Notice>
+          )}
+          {(isRead || isStale) && (
             <h3 className="font-semibold">What the AI took from it</h3>
           )}
           {summary !== undefined && <p className="text-stone-700">{summary}</p>}
@@ -199,11 +249,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           {isRead && <DatedNote guidelines={guidelines} />}
           {isUnread && <ReadSource resource={resource} reader={reader} />}
           {!isUnread && guidelines.length === 0 && (
-            <p className="text-sm text-stone-600">
-              {isRead
-                ? "Nothing: it found no advice on writing a CV in it."
-                : "No guidelines from it."}
-            </p>
+            <p className="text-sm text-stone-600">No guidelines from it.</p>
           )}
           {guidelines.length > 0 && (
             <ul className="divide-y divide-stone-100">
@@ -217,15 +263,49 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
             </ul>
           )}
           {ignored.length > 0 && <SetAside ignored={ignored} />}
-          {isReadable(resource) && !wordForWord && (
+          {isReadable(resource) && !wordForWord && form !== "open" && (
             <SourceText text={resource.content} />
           )}
-          {guidelines.length === 0 && !isReading && (
+          {guidelines.length === 0 && !isReading && form !== "open" && (
             <WordForWordButton resource={resource} />
           )}
-          <div className="flex justify-end border-t border-stone-200 pt-3">
-            <DeleteSource resource={resource} />
-          </div>
+          {resource.kind === "note" && form === "open" && (
+            <ChangeNote
+              note={resource}
+              wordForWord={wordForWord}
+              onClose={() => {
+                setForm("closed");
+              }}
+            />
+          )}
+          {form !== "open" && (
+            <div className="flex flex-wrap gap-2 border-t border-stone-200 pt-3">
+              {resource.kind === "note" && !isReading && (
+                <Button
+                  autoFocus={form === "closed"}
+                  onClick={() => {
+                    setForm("open");
+                  }}
+                >
+                  Change the note
+                </Button>
+              )}
+              {isReadable(resource) && !isUnread && !isReading && (
+                <ReadAgain
+                  resource={resource}
+                  reader={reader}
+                  label={
+                    wordForWord
+                      ? "See what the AI takes from it"
+                      : "Read it again"
+                  }
+                />
+              )}
+              <span className="ml-auto">
+                <DeleteSource resource={resource} />
+              </span>
+            </div>
+          )}
         </div>
       </details>
       {linked.length > 0 && (

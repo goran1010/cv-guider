@@ -1,8 +1,11 @@
-import { PROVIDERS } from "@cv-guider/core";
+import { costOfReplacing, PROVIDERS } from "@cv-guider/core";
 import { AiProgress } from "../../ai/AiProgress.tsx";
 import { useAiSettings } from "../../ai/hooks.ts";
 import { NeedsKey } from "../../ai/NeedsKey.tsx";
 import { Button } from "../../ui/Button.tsx";
+import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { useWorkspace } from "../../workspace/hooks.ts";
+import { replaceNote } from "./loss-note.ts";
 import type { ReadableSource, SourceReader } from "./use-source-reader.ts";
 
 interface ReadSourceProps {
@@ -10,23 +13,14 @@ interface ReadSourceProps {
   reader: SourceReader;
 }
 
+// for a source the AI hasn't read: the button, the wait, and what went wrong
 export function ReadSource({ resource, reader }: ReadSourceProps) {
   const settings = useAiSettings();
   const status = reader.statusOf(resource);
 
   if (settings === null) return <NeedsKey />;
   if (status.state !== "idle") {
-    return (
-      <AiProgress
-        status={status}
-        disabled={reader.isBusy}
-        howToShorten="Add it as two or three shorter notes."
-        onCancel={reader.cancel}
-        onRetry={(chosen) => {
-          reader.read(resource, chosen);
-        }}
-      />
-    );
+    return <ReadingStatus resource={resource} reader={reader} />;
   }
   return (
     <div className="space-y-1">
@@ -45,5 +39,50 @@ export function ReadSource({ resource, reader }: ReadSourceProps) {
           : `The text goes to ${PROVIDERS[settings.provider].name}.`}
       </p>
     </div>
+  );
+}
+
+export function ReadingStatus({ resource, reader }: ReadSourceProps) {
+  const status = reader.statusOf(resource);
+  if (status.state === "idle") return null;
+  return (
+    <AiProgress
+      status={status}
+      disabled={reader.isBusy}
+      howToShorten="Add it as two or three shorter notes."
+      onCancel={reader.cancel}
+      onRetry={(chosen) => {
+        reader.read(resource, chosen);
+      }}
+    />
+  );
+}
+
+// for a source that already gave guidelines: asks first when something would be lost
+export function ReadAgain({
+  resource,
+  reader,
+  label,
+}: ReadSourceProps & { label: string }) {
+  const settings = useAiSettings();
+  const note = replaceNote(costOfReplacing(useWorkspace(), resource.id));
+  if (settings === null) return null;
+
+  const read = () => {
+    reader.read(resource, settings);
+  };
+  return note === undefined ? (
+    <Button disabled={reader.isBusy} onClick={read}>
+      {label}
+    </Button>
+  ) : (
+    <ConfirmButton
+      confirmLabel="Yes, read it"
+      note={note}
+      disabled={reader.isBusy}
+      onConfirm={read}
+    >
+      {label}
+    </ConfirmButton>
   );
 }
