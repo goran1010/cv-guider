@@ -21,23 +21,11 @@ import {
   type Guideline,
   type Resource,
 } from "@cv-guider/core";
-import * as z from "zod";
 import { KEY_VARIABLES, keyFor, parseCandidates } from "./providers.ts";
+import { readSources } from "./sources.ts";
 
 const root = join(import.meta.dirname, "..");
 const sourcesDir = join(root, "pack-sources");
-
-const sourcesSchema = z.array(
-  z.strictObject({
-    file: z.string(),
-    title: z.string(),
-    author: z.string(),
-    url: z.string(),
-    published: z.string().optional(),
-    // the file of the lesson that links this article
-    linkedFrom: z.string().optional(),
-  }),
-);
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -108,9 +96,7 @@ async function main() {
   }
   const client = createLlmClient({ ...candidate, apiKey });
 
-  const sources = sourcesSchema.parse(
-    JSON.parse(await readFile(join(sourcesDir, "sources.json"), "utf8")),
-  );
+  const sources = await readSources(sourcesDir);
   const ids = new Map(sources.map(({ file }) => [file, newId("res")]));
   const idOf = (file: string) => {
     const id = ids.get(file);
@@ -124,10 +110,13 @@ async function main() {
 
   const results: AnalyzeResourceResult[] = [];
   for (const [index, source] of chosen.entries()) {
-    const { file, linkedFrom, ...about } = source;
+    const { file, linkedFrom, title, author, url, published } = source;
     if (index > 0) await sleep(Number(values.pause) * 1000);
     const resource = resourceSchema.parse({
-      ...about,
+      title,
+      author,
+      url,
+      published,
       id: idOf(file),
       kind: "url",
       origin: "default-pack",
