@@ -1,9 +1,8 @@
 import { groupGuidance } from "@cv-guider/core";
 import { Link } from "react-router";
 import { PageHeading } from "../../ui/PageHeading.tsx";
-import { Section } from "../../ui/Section.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
-import { GuidelineItem } from "./GuidelineItem.tsx";
+import { OwnGuidelines } from "./OwnGuidelines.tsx";
 import { SourceCard } from "./SourceCard.tsx";
 
 export function GuidancePage() {
@@ -22,7 +21,7 @@ export function GuidancePage() {
 
       {guidelines.length === 0 ? (
         <p className="text-stone-600">
-          No guidelines yet. Load a sample from{" "}
+          No guidelines yet. Write your own below, or load a sample from{" "}
           <Link className="underline" to="/data">
             Your data
           </Link>{" "}
@@ -47,15 +46,7 @@ export function GuidancePage() {
         </section>
       )}
 
-      {withoutSource.length > 0 && (
-        <Section title="Your own guidelines">
-          <ul className="divide-y divide-stone-100">
-            {withoutSource.map((guideline) => (
-              <GuidelineItem key={guideline.id} guideline={guideline} />
-            ))}
-          </ul>
-        </Section>
-      )}
+      <OwnGuidelines guidelines={withoutSource} />
     </div>
   );
 }

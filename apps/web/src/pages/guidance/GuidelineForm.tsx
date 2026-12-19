@@ -1,22 +1,34 @@
-import { textUpTo } from "@cv-guider/core";
+import {
+  GUIDELINE_CATEGORIES,
+  textUpTo,
+  type Guideline,
+  type GuidelineCategory,
+} from "@cv-guider/core";
 import { useState } from "react";
 import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { Button } from "../../ui/Button.tsx";
+import { CATEGORY_LABELS } from "./categories.ts";
 
 const textSchema = textUpTo(500);
 
+type GuidelineContent = Pick<Guideline, "text" | "category">;
+
 interface GuidelineFormProps {
-  initialText: string;
-  onSave: (text: string) => void;
+  initial: GuidelineContent;
+  // a source's guideline keeps the category it was given
+  withCategory: boolean;
+  onSave: (content: GuidelineContent) => void;
   onCancel: () => void;
 }
 
 export function GuidelineForm({
-  initialText,
+  initial,
+  withCategory,
   onSave,
   onCancel,
 }: GuidelineFormProps) {
-  const [text, setText] = useState(initialText);
+  const [text, setText] = useState(initial.text);
+  const [category, setCategory] = useState(initial.category);
   const [problem, setProblem] = useState<string>();
 
   return (
@@ -26,7 +38,7 @@ export function GuidelineForm({
       onSubmit={(event) => {
         event.preventDefault();
         const result = textSchema.safeParse(text.trim());
-        if (result.success) onSave(result.data);
+        if (result.success) onSave({ text: result.data, category });
         else if (text.trim() === "") setProblem("Write the guideline first.");
         else setProblem(result.error.issues[0]?.message);
       }}
@@ -52,6 +64,27 @@ export function GuidelineForm({
           />
         )}
       </FieldFrame>
+      {withCategory && (
+        <FieldFrame label="What it's about" required>
+          {({ id, describedBy }) => (
+            <select
+              id={id}
+              className={`${inputClass} max-w-64`}
+              value={category}
+              aria-describedby={describedBy}
+              onChange={(event) => {
+                setCategory(event.currentTarget.value as GuidelineCategory);
+              }}
+            >
+              {GUIDELINE_CATEGORIES.map((option) => (
+                <option key={option} value={option}>
+                  {CATEGORY_LABELS[option]}
+                </option>
+              ))}
+            </select>
+          )}
+        </FieldFrame>
+      )}
       <div className="flex gap-2">
         <Button type="submit" variant="primary">
           Save

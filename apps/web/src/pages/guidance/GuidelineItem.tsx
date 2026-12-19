@@ -1,8 +1,4 @@
-import {
-  removeGuideline,
-  type Guideline,
-  type GuidelineCategory,
-} from "@cv-guider/core";
+import { removeGuideline, type Guideline } from "@cv-guider/core";
 import { useId, useState } from "react";
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
@@ -10,18 +6,8 @@ import {
   useUpdateGuideline,
   useWorkspaceStore,
 } from "../../workspace/hooks.ts";
+import { CATEGORY_LABELS } from "./categories.ts";
 import { GuidelineForm } from "./GuidelineForm.tsx";
-
-const CATEGORY_LABELS: Record<GuidelineCategory, string> = {
-  structure: "Structure",
-  content: "Content",
-  wording: "Wording",
-  length: "Length",
-  formatting: "Formatting",
-  ats: "Applicant tracking systems",
-  market: "Country or market",
-  other: "Other",
-};
 
 export function GuidelineItem({ guideline }: { guideline: Guideline }) {
   const { id, text, category, quote, caveat, enabled } = guideline;
@@ -34,9 +20,10 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
     return (
       <li className="py-3">
         <GuidelineForm
-          initialText={text}
+          initial={{ text, category }}
+          withCategory={guideline.origin === "user"}
           onSave={(saved) => {
-            update((current) => ({ ...current, text: saved }));
+            update((current) => ({ ...current, ...saved }));
             setEditing(false);
           }}
           onCancel={() => {

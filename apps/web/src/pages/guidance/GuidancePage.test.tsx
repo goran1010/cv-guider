@@ -1,5 +1,5 @@
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
-import type { Workspace } from "@cv-guider/core";
+import { readWorkspace, type Workspace } from "@cv-guider/core";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -218,16 +218,77 @@ describe("GuidancePage", () => {
     });
   });
 
-  it("lists guidelines without a source apart", () => {
+  describe("your own guidelines", () => {
+    const own = () => {
+      const section = screen
+        .getByRole("heading", { name: "Your own guidelines" })
+        .closest("section");
+      if (!section) throw new Error("No section for your own guidelines");
+      return within(section);
+    };
+
+    it("lists them apart from the sources", () => {
+      renderGuidance();
+
+      expect(
+        own()
+          .getAllByRole("checkbox")
+          .map((checkbox) => checkbox.closest("li")?.textContent),
+      ).toEqual([
+        expect.stringContaining(
+          "Leave out hobbies unless they relate to the job",
+        ),
+      ]);
+    });
+
+    it("adds one, turned on", async () => {
+      const { store } = renderApp({ path: "/guidance" });
+
+      await press("Write your own");
+      await userEvent.type(
+        own().getByRole("textbox", { name: "Guideline" }),
+        "Never mention the bakery",
+      );
+      await userEvent.selectOptions(
+        own().getByRole("combobox", { name: "What it's about" }),
+        "Wording",
+      );
+      await press("Save");
+
+      expect(
+        own().getByRole("checkbox", { name: "Never mention the bakery" }),
+      ).toBeChecked();
+      expect(own().getByText("Wording")).toBeInTheDocument();
+      expect(screen.getByText("1 of 1 guidelines are on.")).toBeInTheDocument();
+      const state = store.getState();
+      expect(
+        state.status === "ready" && readWorkspace(state.workspace).readable,
+      ).toBe(true);
+    });
+
+    it("edits and deletes one", async () => {
+      renderGuidance();
+
+      await press("Edit: Leave out hobbies unless they relate to the job");
+      await userEvent.selectOptions(
+        own().getByRole("combobox", { name: "What it's about" }),
+        "Structure",
+      );
+      await press("Save");
+      expect(own().getByText("Structure")).toBeInTheDocument();
+
+      await press("Delete: Leave out hobbies unless they relate to the job");
+      await press("Yes, delete it");
+      expect(own().queryByRole("checkbox")).toBeNull();
+    });
+  });
+
+  it("leaves the category of a source's guideline alone", async () => {
     renderGuidance();
 
-    const heading = screen.getByRole("heading", {
-      name: "Your own guidelines",
-    });
-    const own = heading.closest("section");
-    expect(own).toHaveTextContent(
-      "Leave out hobbies unless they relate to the job",
-    );
+    await press("Edit: Keep the CV to one page");
+
+    expect(screen.queryByRole("combobox", { hidden: true })).toBeNull();
   });
 
   it("never links to an address that isn't a web page", () => {
