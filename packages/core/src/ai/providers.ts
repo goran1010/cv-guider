@@ -16,6 +16,9 @@ export interface ModelSettings {
 export interface ProviderPreset {
   name: string;
   baseUrl: string;
+  defaultModel: string;
+  // has its own quota, for when the default is overloaded or used up
+  fallbackModel: string;
   // for models not listed in models
   otherModels: ModelSettings;
   models: Readonly<Partial<Record<string, ModelSettings>>>;
@@ -33,6 +36,8 @@ export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
   groq: {
     name: "Groq",
     baseUrl: "https://api.groq.com/openai/v1/",
+    defaultModel: "openai/gpt-oss-120b",
+    fallbackModel: "qwen/qwen3.8-27b",
     // json_schema needs a model that decodes against one; qwen can, but then never sees
     // the field descriptions, and does better with the schema in its prompt
     otherModels: { mode: "json_object" },
@@ -46,6 +51,8 @@ export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
   gemini: {
     name: "Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    defaultModel: "gemini-3.6-flash",
+    fallbackModel: "gemini-3.1-flash-lite",
     otherModels: { mode: "json_schema" },
     models: {
       "gemini-3.6-flash": { mode: "json_schema", reasoningEffort: "low" },

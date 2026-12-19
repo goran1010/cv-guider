@@ -10,11 +10,6 @@ import {
 } from "@cv-guider/core";
 import { useState } from "react";
 
-const DEFAULT_MODELS: Record<AiProvider, string> = {
-  groq: "openai/gpt-oss-20b",
-  gemini: "gemini-3.5-flash-lite",
-};
-
 const SYSTEM =
   "You extract CV-writing advice from a source. Keep only advice about the CV itself; set anything else aside with a reason.";
 const USER = [
@@ -39,7 +34,7 @@ type Outcome =
 
 export function ProviderCheck() {
   const [provider, setProvider] = useState<AiProvider>("gemini");
-  const [model, setModel] = useState(DEFAULT_MODELS.gemini);
+  const [model, setModel] = useState(PROVIDERS.gemini.defaultModel);
   // memory only: never stored, sent only to the chosen provider
   const [apiKey, setApiKey] = useState("");
   const [outcome, setOutcome] = useState<Outcome>({ state: "idle" });
@@ -48,7 +43,7 @@ export function ProviderCheck() {
     const chosen = AI_PROVIDERS.find((name) => name === value);
     if (chosen) {
       setProvider(chosen);
-      setModel(DEFAULT_MODELS[chosen]);
+      setModel(PROVIDERS[chosen].defaultModel);
     }
   }
 
