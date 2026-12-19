@@ -28,6 +28,10 @@ export function emptyProfile(): Profile {
   };
 }
 
+export function isEmptyProfile(profile: Profile): boolean {
+  return JSON.stringify(profile) === JSON.stringify(emptyProfile());
+}
+
 export function emptyWorkspace(now = new Date()): Workspace {
   return {
     schemaVersion: WORKSPACE_SCHEMA_VERSION,

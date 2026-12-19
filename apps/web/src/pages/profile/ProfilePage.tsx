@@ -1,3 +1,4 @@
+import { isEmptyProfile } from "@cv-guider/core";
 import { NavLink, useParams } from "react-router";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
@@ -12,14 +13,15 @@ function navClass({ isActive }: { isActive: boolean }): string {
     : `${base} text-stone-700 hover:bg-stone-100`;
 }
 
-// counts and issue badges share one box, so their digits line up down the menu
-const numberClass =
+// counts and issue badges share one box, so they line up down the menu
+const badgeClass =
   "min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums";
 
 export function ProfilePage() {
   const { section: sectionId } = useParams();
   const { profile } = useWorkspace();
   const issues = useIssues();
+  const started = !isEmptyProfile(profile);
   const section = PROFILE_SECTIONS.find(({ id }) => id === sectionId);
   if (!section) return <NotFoundPage />;
 
@@ -39,17 +41,17 @@ export function ProfilePage() {
                   <NavLink to={`/profile/${id}`} className={navClass}>
                     <span>{label}</span>
                     <span className="flex items-center gap-1">
-                      {issueCount > 0 && (
+                      {started && issueCount > 0 && (
                         <span
-                          className={`${numberClass} bg-amber-100 font-medium text-amber-900`}
+                          className={`${badgeClass} bg-amber-100 font-medium text-amber-900`}
                           title={`${String(issueCount)} to fix`}
                         >
-                          {issueCount}
-                          <span className="sr-only"> to fix</span>
+                          <span aria-hidden="true">!</span>
+                          <span className="sr-only">{issueCount} to fix</span>
                         </span>
                       )}
                       {count !== undefined && (
-                        <span className={`${numberClass} text-stone-500`}>
+                        <span className={`${badgeClass} text-stone-500`}>
                           {count(profile)}
                         </span>
                       )}

@@ -5,7 +5,9 @@ import { itemAt, sampleWorkspace } from "./testing/samples.ts";
 import type { Workspace } from "./schemas/workspace.ts";
 import {
   draftsUsingItem,
+  emptyProfile,
   emptyWorkspace,
+  isEmptyProfile,
   readWorkspace,
   removeProfileItem,
 } from "./workspace.ts";
@@ -38,6 +40,19 @@ describe("emptyWorkspace", () => {
   it("is stamped with the given time", () => {
     expect(emptyWorkspace(new Date("2026-12-15T12:00:00Z")).updatedAt).toBe(
       "2026-12-15T12:00:00.000Z",
+    );
+  });
+});
+
+describe("isEmptyProfile", () => {
+  it("is true only while nothing is filled in", () => {
+    const named = emptyProfile();
+    named.basics.name = "J";
+
+    expect(isEmptyProfile(emptyProfile())).toBe(true);
+    expect(isEmptyProfile(named)).toBe(false);
+    expect(isEmptyProfile({ ...emptyProfile(), notes: "Remote only" })).toBe(
+      false,
     );
   });
 });

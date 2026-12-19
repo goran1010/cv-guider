@@ -52,11 +52,21 @@ describe("ProfilePage", () => {
     expect(sectionNav().queryByText(/to fix/)).not.toBeInTheDocument();
   });
 
+  it("marks a missing name only once the profile has something in it", async () => {
+    renderApp({ path: "/profile/basics" });
+    const basics = sectionNav().getByRole("link", { name: /^Basics/ });
+    expect(basics).toHaveAccessibleName("Basics");
+
+    await userEvent.type(screen.getByLabelText(/^Email/), "jordan@example.com");
+    expect(within(basics).getByText("1 to fix")).toBeInTheDocument();
+    expect(within(basics).getByText("!")).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Full name"), "Jordan Ellis");
+    expect(basics).toHaveAccessibleName("Basics");
+  });
+
   it("edits the basics and links", async () => {
     const { store } = renderApp({ path: "/profile/basics" });
-    expect(
-      sectionNav().getByRole("link", { name: /^Basics/ }),
-    ).toHaveTextContent("1 to fix");
 
     await userEvent.type(screen.getByLabelText("Full name"), "Jordan Ellis");
     await userEvent.click(screen.getByRole("button", { name: "Add a link" }));

@@ -1,6 +1,6 @@
 import {
   WORKSPACE_SCHEMA_VERSION,
-  emptyProfile,
+  isEmptyProfile,
   readWorkspace,
   type Workspace,
 } from "@cv-guider/core";
@@ -32,7 +32,7 @@ function hasData(workspace: Workspace): boolean {
     workspace.drafts.length > 0 ||
     workspace.resources.length > 0 ||
     workspace.guidelines.length > 0 ||
-    JSON.stringify(workspace.profile) !== JSON.stringify(emptyProfile())
+    !isEmptyProfile(workspace.profile)
   );
 }
 
