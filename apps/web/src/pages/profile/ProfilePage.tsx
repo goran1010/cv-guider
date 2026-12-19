@@ -36,6 +36,7 @@ export function ProfilePage() {
           <ul className="flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0">
             {PROFILE_SECTIONS.map(({ id, label, count }) => {
               const issueCount = issues.countUnder(["profile", id]);
+              const itemCount = count?.(profile) ?? 0;
               return (
                 <li key={id}>
                   <NavLink to={`/profile/${id}`} className={navClass}>
@@ -50,9 +51,9 @@ export function ProfilePage() {
                           <span className="sr-only">{issueCount} to fix</span>
                         </span>
                       )}
-                      {count !== undefined && (
+                      {itemCount > 0 && (
                         <span className={`${badgeClass} text-stone-500`}>
-                          {count(profile)}
+                          {itemCount}
                         </span>
                       )}
                     </span>

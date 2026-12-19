@@ -52,6 +52,14 @@ describe("ProfilePage", () => {
     expect(sectionNav().queryByText(/to fix/)).not.toBeInTheDocument();
   });
 
+  it("shows no numbers while there's nothing to count", () => {
+    renderApp({ path: "/profile/basics" });
+
+    expect(
+      screen.getByRole("navigation", { name: "Profile sections" }),
+    ).not.toHaveTextContent(/\d/);
+  });
+
   it("marks a missing name only once the profile has something in it", async () => {
     renderApp({ path: "/profile/basics" });
     const basics = sectionNav().getByRole("link", { name: /^Basics/ });
