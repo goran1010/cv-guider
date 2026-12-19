@@ -148,6 +148,13 @@ describe("generateWireSchema checks", () => {
       "sections.0.items.0.profileItemId",
     ],
     [
+      "an ID in a bullet",
+      (o) => {
+        sectionItem(o, 1).bullets = ["Led proj_a1b2c3d4"];
+      },
+      "sections.1.items.0.bullets.0",
+    ],
+    [
       "bullets on a languages section",
       (o) => {
         sectionItem(o, 3).bullets = ["Fluent"];

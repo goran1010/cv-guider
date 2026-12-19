@@ -25,6 +25,7 @@ function problems(schema: z.ZodType, value: unknown): string[] {
 describe("proposeApproachSchemaFor", () => {
   const schema = proposeApproachSchemaFor(workspace);
   const approach: ProposeApproachWire = {
+    requestsToApplicants: [],
     recommendations: [
       {
         basis: {
@@ -63,6 +64,17 @@ describe("proposeApproachSchemaFor", () => {
       'recommendations.0.basis.guidelineIds.1: No guideline in the input has the ID "gl_zz000001"',
       'conflicts.0.guidelineIds.0: No guideline in the input has the ID "gl_zz000002"',
       'missingInfo.0.profileItemId: No profile item in the input has the ID "proj_zz000003"',
+    ]);
+  });
+
+  it("takes an ID in a text only when it was sent", () => {
+    const reply = withChange(structuredClone(approach), (draft) => {
+      itemAt(draft.recommendations).text = `Open with ${project}`;
+      itemAt(draft.conflicts).description = "gl_fx000005 or gl_zz000001";
+    });
+
+    expect(problems(schema, reply)).toEqual([
+      'conflicts.0.description: No guideline or item in the input has the ID "gl_zz000001"',
     ]);
   });
 

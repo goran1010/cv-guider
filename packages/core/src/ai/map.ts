@@ -75,10 +75,15 @@ export function fromProposeApproachWire(
       decision: "pending",
     })),
     conflicts: wire.conflicts,
-    missingInfo: wire.missingInfo.map(({ profileItemId, question }) => ({
-      question,
-      ...optionalField("profileItemId", profileItemId),
-    })),
+    missingInfo: [
+      ...wire.requestsToApplicants.map((request) => ({
+        question: `The job description asks applicants: "${request}" Do you want to do that? If so, add it to this CV's instructions.`,
+      })),
+      ...wire.missingInfo.map(({ profileItemId, question }) => ({
+        question,
+        ...optionalField("profileItemId", profileItemId),
+      })),
+    ],
     createdAt: now,
   } satisfies CvApproach);
 }

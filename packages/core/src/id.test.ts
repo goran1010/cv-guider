@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ID_PREFIXES, idSchema, newId, profileItemIdSchema } from "./id.ts";
+import {
+  ID_PREFIXES,
+  idSchema,
+  idsIn,
+  newId,
+  profileItemIdSchema,
+  replaceIds,
+} from "./id.ts";
 
 describe("newId", () => {
   it.each(ID_PREFIXES)("makes %s IDs that its own schema accepts", (prefix) => {
@@ -11,6 +18,29 @@ describe("newId", () => {
   it("doesn't repeat itself across 10,000 IDs", () => {
     const ids = new Set(Array.from({ length: 10_000 }, () => newId("work")));
     expect(ids.size).toBe(10_000);
+  });
+});
+
+describe("IDs in a text", () => {
+  const text = "Lead with proj_k3f9x2ab (gl_k3f9x2ac), then proj_k3f9x2ad";
+
+  it("are found, whatever their kind", () => {
+    expect(idsIn(text)).toEqual([
+      "proj_k3f9x2ab",
+      "gl_k3f9x2ac",
+      "proj_k3f9x2ad",
+    ]);
+    expect(idsIn("Ran the work_queue and skill_matrix tools")).toEqual([]);
+  });
+
+  it("are replaced by the names that are known", () => {
+    const names = new Map([
+      ["proj_k3f9x2ab", "Note Weaver"],
+      ["gl_k3f9x2ac", '"Keep it short"'],
+    ]);
+    expect(replaceIds(text, names)).toBe(
+      'Lead with Note Weaver ("Keep it short"), then proj_k3f9x2ad',
+    );
   });
 });
 

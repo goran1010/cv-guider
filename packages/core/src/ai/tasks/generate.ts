@@ -9,7 +9,7 @@ import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
 import {
   dataBlock,
   guidelinesBlock,
-  preferencesBlock,
+  preferencesBlocks,
   profileBlock,
 } from "./blocks.ts";
 
@@ -41,7 +41,7 @@ export function generateUserMessage({
 }: GenerateInput): string {
   return [
     "Write the CV from these blocks.",
-    preferencesBlock(draft.preferences),
+    ...preferencesBlocks(draft.preferences),
     guidelinesBlock(guidelines),
     dataBlock(
       "recommendations",

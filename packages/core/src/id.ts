@@ -43,6 +43,22 @@ export function idSchema(...prefixes: [IdPrefix, ...IdPrefix[]]) {
   });
 }
 
+const ANY_ID = new RegExp(
+  `\\b(?:${ID_PREFIXES.join("|")})_[0-9a-z]{${String(SUFFIX_LENGTH)}}\\b`,
+  "g",
+);
+
+export function idsIn(text: string): string[] {
+  return text.match(ANY_ID) ?? [];
+}
+
+export function replaceIds(
+  text: string,
+  names: ReadonlyMap<string, string>,
+): string {
+  return text.replaceAll(ANY_ID, (id) => names.get(id) ?? id);
+}
+
 export const profileItemIdSchema = idSchema(...PROFILE_ITEM_PREFIXES);
 
 export function uniqueIdList<Item extends z.ZodType<{ id: string }>>(

@@ -306,6 +306,7 @@ export function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
 
 export function sampleProposeApproachWire(): ProposeApproachWire {
   return {
+    requestsToApplicants: [],
     recommendations: [
       {
         basis: {

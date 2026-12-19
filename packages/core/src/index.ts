@@ -23,6 +23,7 @@ export * from "./file-name.ts";
 export * from "./guidance.ts";
 export * from "./id.ts";
 export * from "./profile-for-ai.ts";
+export * from "./profile-items.ts";
 export * from "./schemas/ai-settings.ts";
 export * from "./schemas/approach.ts";
 export * from "./schemas/common.ts";

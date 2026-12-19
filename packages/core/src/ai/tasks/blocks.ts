@@ -8,11 +8,19 @@ export function dataBlock(tag: string, value: unknown): string {
   return `<${tag}>\n${JSON.stringify(value).replaceAll("<", "\\u003c")}\n</${tag}>`;
 }
 
-export function preferencesBlock({
+// the job description gets a block of its own: the employer wrote it, so it isn't one
+// of the person's wishes
+export function preferencesBlocks({
   templateId: _,
+  jobDescription,
   ...preferences
-}: CvPreferences): string {
-  return dataBlock("preferences", preferences);
+}: CvPreferences): string[] {
+  return [
+    dataBlock("preferences", preferences),
+    ...(jobDescription === undefined
+      ? []
+      : [dataBlock("job_description", jobDescription)]),
+  ];
 }
 
 // origin tells the model which of two guidelines wins when they disagree

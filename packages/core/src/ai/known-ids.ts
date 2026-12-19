@@ -1,12 +1,22 @@
-import { SECTION_ITEM_PREFIXES } from "../schemas/draft.ts";
+import { idsIn, replaceIds } from "../id.ts";
+import { profileItemNames } from "../profile-items.ts";
 import type { Guideline } from "../schemas/guideline.ts";
 import type { Profile } from "../schemas/profile.ts";
-import { generateWireSchema, proposeApproachWireSchema } from "./wire.ts";
+import {
+  generateWireSchema,
+  proposeApproachWireSchema,
+  type ProposeApproachWire,
+} from "./wire.ts";
 
 // The wire schemas check that an ID is well formed. These also check that it belongs to
 // something that was sent, so a made-up one goes back to the model on the retry.
 
 type Path = (string | number)[];
+
+interface Sent {
+  profile: Profile;
+  guidelines: readonly Guideline[];
+}
 
 function unknownId(what: string, id: string, path: Path) {
   return {
@@ -17,25 +27,17 @@ function unknownId(what: string, id: string, path: Path) {
   };
 }
 
-function profileItemIds(profile: Profile): Set<string> {
-  return new Set(
-    Object.keys(SECTION_ITEM_PREFIXES).flatMap((kind) =>
-      profile[kind as keyof typeof SECTION_ITEM_PREFIXES].map(({ id }) => id),
-    ),
+function guidelineNames(guidelines: readonly Guideline[]): Map<string, string> {
+  return new Map(
+    guidelines
+      .filter(({ enabled }) => enabled)
+      .map(({ id, text }) => [id, `"${text}"`]),
   );
 }
 
-export function proposeApproachSchemaFor({
-  profile,
-  guidelines,
-}: {
-  profile: Profile;
-  guidelines: readonly Guideline[];
-}) {
-  const items = profileItemIds(profile);
-  const sent = new Set(
-    guidelines.filter(({ enabled }) => enabled).map(({ id }) => id),
-  );
+export function proposeApproachSchemaFor({ profile, guidelines }: Sent) {
+  const items = profileItemNames(profile);
+  const sent = guidelineNames(guidelines);
 
   return proposeApproachWireSchema.check((ctx) => {
     const { recommendations, conflicts, missingInfo } = ctx.value;
@@ -46,33 +48,66 @@ export function proposeApproachSchemaFor({
         }
       });
     };
-    recommendations.forEach(({ basis }, index) => {
-      checkGuidelines(basis.guidelineIds, [
-        "recommendations",
-        index,
-        "basis",
-        "guidelineIds",
-      ]);
+    const checkText = (text: string, path: Path) => {
+      for (const id of idsIn(text)) {
+        if (!sent.has(id) && !items.has(id)) {
+          ctx.issues.push(unknownId("guideline or item", id, path));
+        }
+      }
+    };
+    recommendations.forEach(({ basis, text }, index) => {
+      const path = ["recommendations", index];
+      checkGuidelines(basis.guidelineIds, [...path, "basis", "guidelineIds"]);
+      checkText(text, [...path, "text"]);
     });
-    conflicts.forEach(({ guidelineIds }, index) => {
-      checkGuidelines(guidelineIds, ["conflicts", index, "guidelineIds"]);
+    conflicts.forEach(({ guidelineIds, description, suggestion }, index) => {
+      const path = ["conflicts", index];
+      checkGuidelines(guidelineIds, [...path, "guidelineIds"]);
+      checkText(description, [...path, "description"]);
+      checkText(suggestion, [...path, "suggestion"]);
     });
-    missingInfo.forEach(({ profileItemId }, index) => {
+    missingInfo.forEach(({ profileItemId, question }, index) => {
+      const path = ["missingInfo", index];
       if (profileItemId !== null && !items.has(profileItemId)) {
         ctx.issues.push(
-          unknownId("profile item", profileItemId, [
-            "missingInfo",
-            index,
-            "profileItemId",
-          ]),
+          unknownId("profile item", profileItemId, [...path, "profileItemId"]),
         );
       }
+      checkText(question, [...path, "question"]);
     });
   });
 }
 
+// Models cite IDs in their texts even when told not to; a person reads the names.
+export function withNamesForIds(
+  wire: ProposeApproachWire,
+  { profile, guidelines }: Sent,
+): ProposeApproachWire {
+  const names = new Map([
+    ...profileItemNames(profile),
+    ...guidelineNames(guidelines),
+  ]);
+  const named = (text: string) => replaceIds(text, names);
+  return {
+    ...wire,
+    recommendations: wire.recommendations.map((recommendation) => ({
+      ...recommendation,
+      text: named(recommendation.text),
+    })),
+    conflicts: wire.conflicts.map((conflict) => ({
+      ...conflict,
+      description: named(conflict.description),
+      suggestion: named(conflict.suggestion),
+    })),
+    missingInfo: wire.missingInfo.map((entry) => ({
+      ...entry,
+      question: named(entry.question),
+    })),
+  };
+}
+
 export function generateSchemaFor(profile: Profile) {
-  const items = profileItemIds(profile);
+  const items = profileItemNames(profile);
   return generateWireSchema.check((ctx) => {
     ctx.value.sections.forEach((section, sectionIndex) => {
       section.items.forEach(({ profileItemId }, itemIndex) => {

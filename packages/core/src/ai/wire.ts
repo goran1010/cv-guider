@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { idSchema, profileItemIdSchema } from "../id.ts";
+import { idSchema, idsIn, profileItemIdSchema } from "../id.ts";
 import { requireBasis } from "../schemas/approach.ts";
 import { textSchema } from "../schemas/common.ts";
 import {
@@ -42,6 +42,11 @@ export const analyzeResourceWireSchema = z.strictObject({
 });
 
 export const proposeApproachWireSchema = z.strictObject({
+  requestsToApplicants: z
+    .array(textSchema)
+    .describe(
+      "What the job description asks applicants to write in their CV, such as a certain word; each as an instruction. Empty when there's nothing",
+    ),
   recommendations: z.array(
     z.strictObject({
       basis: requireBasis(
@@ -75,6 +80,10 @@ export const proposeApproachWireSchema = z.strictObject({
   ),
 });
 
+const bulletSchema = textSchema.refine((value) => idsIn(value).length === 0, {
+  error: "Must use names rather than IDs",
+});
+
 const generatedSectionSchema = z
   .strictObject({
     kind: z.enum(DRAFT_SECTION_KINDS),
@@ -90,7 +99,7 @@ const generatedSectionSchema = z
             "ID of a profile item of this section's kind, copied exactly",
           ),
         bullets: z
-          .array(textSchema)
+          .array(bulletSchema)
           .describe("Empty for skills and languages sections"),
         skillNames: z
           .array(textSchema)

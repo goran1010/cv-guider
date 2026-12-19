@@ -3,10 +3,10 @@ import type { Guideline } from "../../schemas/guideline.ts";
 import type { CvPreferences } from "../../schemas/preferences.ts";
 import type { Profile } from "../../schemas/profile.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
-import { proposeApproachSchemaFor } from "../known-ids.ts";
+import { proposeApproachSchemaFor, withNamesForIds } from "../known-ids.ts";
 import { fromProposeApproachWire } from "../map.ts";
 import { PROPOSE_APPROACH_SYSTEM_PROMPT } from "../prompts/propose-approach.ts";
-import { guidelinesBlock, preferencesBlock, profileBlock } from "./blocks.ts";
+import { guidelinesBlock, preferencesBlocks, profileBlock } from "./blocks.ts";
 
 export interface ProposeApproachInput {
   profile: Profile;
@@ -33,7 +33,7 @@ export function proposeApproachUserMessage({
 }: ProposeApproachInput): string {
   return [
     "Propose an approach for this CV.",
-    preferencesBlock(preferences),
+    ...preferencesBlocks(preferences),
     guidelinesBlock(guidelines),
     profileBlock(profile),
   ].join("\n\n");
@@ -51,5 +51,9 @@ export async function proposeApproach(
     schema: proposeApproachSchemaFor(input),
     ...(signal === undefined ? {} : { signal }),
   });
-  return { approach: fromProposeApproachWire(data, now), usage, attempts };
+  return {
+    approach: fromProposeApproachWire(withNamesForIds(data, input), now),
+    usage,
+    attempts,
+  };
 }
