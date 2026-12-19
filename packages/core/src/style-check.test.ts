@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import type { CvDraft } from "./schemas/draft.ts";
+import type { Profile } from "./schemas/profile.ts";
+import { styleCheck } from "./style-check.ts";
+import {
+  FIXTURE_PERSONAS,
+  fixtureDraft,
+  fixtureProfile,
+} from "./testing/fixtures.ts";
+import { itemAt } from "./testing/samples.ts";
+
+function check(change: (draft: CvDraft, profile: Profile) => void) {
+  const draft = fixtureDraft("self-taught-developer");
+  const profile = fixtureProfile("self-taught-developer");
+  change(draft, profile);
+  return styleCheck(draft, profile);
+}
+
+const messages = (summary: string) =>
+  check((draft) => {
+    draft.summary = summary;
+  }).map(({ message }) => message);
+
+describe("styleCheck", () => {
+  it.each(FIXTURE_PERSONAS)(
+    "finds nothing in the %s fixture draft",
+    (persona) => {
+      expect(
+        styleCheck(fixtureDraft(persona), fixtureProfile(persona)),
+      ).toEqual([]);
+    },
+  );
+
+  it("names stock phrases and unbacked qualifiers, once each", () => {
+    expect(
+      messages(
+        "Passionate developer with a proven track record. Significantly cut page weight, and passionate about it.",
+      ),
+    ).toEqual([
+      '"passionate" is on most CVs. Say what you did instead.',
+      '"proven track record" is on most CVs. Say what you did instead.',
+      `"significantly" isn't in your profile. Keep it only if it's true, or say it with a fact.`,
+    ]);
+  });
+
+  it("leaves whole other words alone", () => {
+    expect(
+      messages("Improved stronghold, complexity and Playwright-driven tests"),
+    ).toEqual([]);
+  });
+
+  it("points at the headline and at a bullet", () => {
+    const warnings = check((draft) => {
+      draft.headline = "Detail-oriented developer";
+      const section = itemAt(draft.sections, 1);
+      if (section.kind !== "work") throw new Error("Not the work section");
+      itemAt(section.items).bullets = [
+        "Rebuilt the widget",
+        "Fixed critical bugs",
+      ];
+    });
+
+    expect(warnings.map(({ kind, path }) => ({ kind, path }))).toEqual([
+      { kind: "stock-phrase", path: ["headline"] },
+      {
+        kind: "qualifier",
+        path: ["sections", 1, "items", 0, "bullets", 1],
+      },
+    ]);
+  });
+
+  it("accepts the person's own words, where they used them", () => {
+    const warnings = check((draft, profile) => {
+      const job = itemAt(profile.work);
+      job.highlights = ["Fixed critical bugs before every release"];
+      draft.summary = "Fixes critical bugs";
+      draft.sections = [
+        {
+          kind: "work",
+          items: [
+            { profileItemId: job.id, bullets: ["Fixed critical bugs"] },
+            {
+              profileItemId: itemAt(profile.work, 1).id,
+              bullets: ["Answered critical questions"],
+            },
+          ],
+        },
+      ];
+    });
+
+    expect(warnings.map(({ path }) => path)).toEqual([
+      ["sections", 0, "items", 1, "bullets", 0],
+    ]);
+  });
+});

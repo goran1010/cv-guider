@@ -1,4 +1,5 @@
 import { profileForAi } from "./profile-for-ai.ts";
+import { textOf } from "./profile-text.ts";
 import type { CvDraft } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 
@@ -25,8 +26,6 @@ type Path = FactWarning["path"];
 const NUMBER = /(?<![\p{L}\d.,])\d+(?:[.,]\d+)*/gu;
 const ENGLISH = /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$|^\d+(?:\.\d+)?$/;
 const EUROPEAN = /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$|^\d+(?:,\d+)?$/;
-// only the year counts: months would make every number up to 12 look supported
-const DATE_KEYS = new Set(["startDate", "endDate", "date"]);
 // a profile that says "six months" supports a bullet that says "6 months"
 const NUMBER_WORDS = new Map(
   [
@@ -71,19 +70,6 @@ function readings(token: string): string[] {
 
 function numberTokens(text: string): string[] {
   return [...new Set(text.match(NUMBER))];
-}
-
-function textOf(value: unknown, key?: string): string[] {
-  if (typeof value === "string") {
-    return [
-      key !== undefined && DATE_KEYS.has(key) ? value.slice(0, 4) : value,
-    ];
-  }
-  if (Array.isArray(value)) return value.flatMap((entry) => textOf(entry, key));
-  if (typeof value !== "object" || value === null) return [];
-  return Object.entries(value).flatMap(([entryKey, entry]) =>
-    entryKey === "id" ? [] : textOf(entry, entryKey),
-  );
 }
 
 function spelledNumbers(text: string): string[] {

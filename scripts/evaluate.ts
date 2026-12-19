@@ -26,9 +26,11 @@ import {
   proposeApproach,
   PROPOSE_APPROACH_PROMPT_VERSION,
   REASONING_EFFORTS,
+  styleCheck,
   type CvApproach,
   type CvDraft,
   type FactWarning,
+  type StyleWarning,
   newId,
   type Guideline,
   type ModelSettings,
@@ -76,11 +78,25 @@ interface Run {
   candidate: Candidate;
   settings: ModelSettings;
   approach: Step<CvApproach> | null;
-  draft: Step<{ draft: CvDraft; warnings: FactWarning[] }> | null;
+  draft: Step<{
+    draft: CvDraft;
+    warnings: FactWarning[];
+    style: StyleWarning[];
+  }> | null;
 }
 
 function isPersona(value: string): value is FixturePersona {
   return (FIXTURE_PERSONAS as readonly string[]).includes(value);
+}
+
+function warningLines(
+  warnings: readonly (FactWarning | StyleWarning)[],
+): string[] {
+  return warnings.length === 0
+    ? ["no warnings"]
+    : warnings.map(
+        ({ path, message }) => `- \`${path.join(".")}\`: ${message}`,
+      );
 }
 
 function field(value: unknown, key: string): unknown {
@@ -234,7 +250,8 @@ async function evaluate(
         ...(approach ? { approach: allAccepted(approach) } : {}),
       },
     });
-    return { result: { draft, warnings }, ...rest };
+    const style = styleCheck(draft, profile);
+    return { result: { draft, warnings, style }, ...rest };
   });
   return run;
 }
@@ -317,10 +334,11 @@ function renderRun(run: Run, guidelines: Guideline[]): string {
             [
               "## Fact check",
               "",
-              ...(draft.result.warnings.length === 0 ? ["no warnings"] : []),
-              ...draft.result.warnings.map(
-                ({ path, message }) => `- \`${path.join(".")}\`: ${message}`,
-              ),
+              ...warningLines(draft.result.warnings),
+              "",
+              "## Style check",
+              "",
+              ...warningLines(draft.result.style),
             ].join("\n"),
           ]),
   ].join("\n\n");
@@ -360,7 +378,7 @@ function summaryRows({ persona, candidate, approach, draft }: Run): string[] {
             "draft",
             draft,
             drafted
-              ? `${String(bulletCount(drafted.draft))} bullets, ${String(drafted.warnings.length)} warnings`
+              ? `${String(bulletCount(drafted.draft))} bullets, ${String(drafted.warnings.length)} fact and ${String(drafted.style.length)} style warnings`
               : "-",
           ),
         ]),
