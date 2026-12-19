@@ -6,6 +6,8 @@ interface ConfirmButtonProps {
   children: ReactNode;
   confirmLabel: string;
   onConfirm: () => void;
+  // what else to know before going through with it
+  note?: string | undefined;
   // a second way to go through with it
   alternative?: { label: string; onConfirm: () => void } | undefined;
   variant?: ButtonVariant;
@@ -17,6 +19,7 @@ export function ConfirmButton({
   children,
   confirmLabel,
   onConfirm,
+  note,
   alternative,
   variant = "secondary",
   "aria-label": ariaLabel,
@@ -38,6 +41,11 @@ export function ConfirmButton({
   }
   return (
     <span className="inline-flex flex-wrap gap-2">
+      {note !== undefined && (
+        <span role="status" className="w-full text-sm text-stone-700">
+          {note}
+        </span>
+      )}
       <Button
         variant="danger"
         autoFocus

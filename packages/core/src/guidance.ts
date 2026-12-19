@@ -145,6 +145,21 @@ function withoutGuidelines(
   };
 }
 
+function recommendationCount({ drafts }: Workspace): number {
+  return drafts.reduce(
+    (sum, { approach }) => sum + (approach?.recommendations.length ?? 0),
+    0,
+  );
+}
+
+// how many recommendations in saved approaches a removal takes along
+export function recommendationsLost(
+  before: Workspace,
+  after: Workspace,
+): number {
+  return recommendationCount(before) - recommendationCount(after);
+}
+
 export function removeGuideline(
   workspace: Workspace,
   guidelineId: string,

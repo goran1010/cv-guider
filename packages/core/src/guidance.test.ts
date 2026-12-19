@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   describeOrigin,
   groupGuidance,
+  recommendationsLost,
   removeGuideline,
   removeSource,
   sourcesLinkedFrom,
@@ -95,15 +96,13 @@ describe("describeOrigin", () => {
 
 describe("removeGuideline", () => {
   it("removes it from the list and from saved plans", () => {
-    const result = removeGuideline(
-      fixtureWorkspace("self-taught-developer"),
-      "gl_fx000002",
-      NOW,
-    );
+    const before = fixtureWorkspace("self-taught-developer");
+    const result = removeGuideline(before, "gl_fx000002", NOW);
 
     expect(readWorkspace(result).issues).toEqual([]);
     expect(JSON.stringify(result)).not.toContain("gl_fx000002");
     expect(recommendationIds(result)).toContain("rec_je000001");
+    expect(recommendationsLost(before, result)).toBe(0);
     expect(itemAt(result.drafts).updatedAt).toBe(NOW.toISOString());
   });
 
@@ -115,6 +114,7 @@ describe("removeGuideline", () => {
 
     expect(readWorkspace(result).issues).toEqual([]);
     expect(recommendationIds(result)).not.toContain("rec_je000002");
+    expect(recommendationsLost(before, result)).toBe(1);
   });
 
   it("drops a conflict that involved it", () => {

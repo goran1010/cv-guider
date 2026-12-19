@@ -173,6 +173,26 @@ describe("GuidancePage", () => {
     });
   });
 
+  it("says when recommendations go with it", async () => {
+    renderGuidance((workspace) => {
+      workspace.profile = fixtureWorkspace("self-taught-developer").profile;
+      workspace.drafts = fixtureWorkspace("self-taught-developer").drafts;
+    });
+
+    await press("Delete: Keep the CV to one page");
+    expect(
+      screen.queryByText(/recommendations? for your CVs/),
+    ).not.toBeInTheDocument();
+    await press("Cancel");
+    await press(
+      "Delete: Write in a human voice instead of listing jobs and technologies",
+    );
+
+    expect(
+      screen.getByText("1 recommendation for your CVs goes with it."),
+    ).toBeInTheDocument();
+  });
+
   it("deletes a guideline after a second click", async () => {
     renderGuidance();
 

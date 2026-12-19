@@ -1,17 +1,24 @@
-import { removeGuideline, type Guideline } from "@cv-guider/core";
+import {
+  recommendationsLost,
+  removeGuideline,
+  type Guideline,
+} from "@cv-guider/core";
 import { useId, useState } from "react";
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import {
   useUpdateGuideline,
+  useWorkspace,
   useWorkspaceStore,
 } from "../../workspace/hooks.ts";
 import { CATEGORY_LABELS } from "./categories.ts";
 import { GuidelineForm } from "./GuidelineForm.tsx";
+import { lossNote } from "./loss-note.ts";
 
 export function GuidelineItem({ guideline }: { guideline: Guideline }) {
   const { id, text, category, quote, caveat, enabled } = guideline;
   const store = useWorkspaceStore();
+  const workspace = useWorkspace();
   const update = useUpdateGuideline(id);
   const checkboxId = useId();
   const [editing, setEditing] = useState(false);
@@ -81,8 +88,11 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
               variant="quiet"
               aria-label={`Delete: ${text}`}
               confirmLabel="Yes, delete it"
+              note={lossNote(
+                recommendationsLost(workspace, removeGuideline(workspace, id)),
+              )}
               onConfirm={() => {
-                store.update((workspace) => removeGuideline(workspace, id));
+                store.update((current) => removeGuideline(current, id));
               }}
             >
               Delete
