@@ -264,28 +264,40 @@ describe("completeJson retry", () => {
     expect(sent).toHaveLength(2);
   });
 
-  it("counts Groq's own schema rejection as a failed attempt", async () => {
-    const { fetch, sent } = stubFetch(
+  describe("when Groq refuses its own reply", () => {
+    const message = "Generated JSON does not match the expected schema.";
+    const refusal = (more: Record<string, string>) =>
       jsonResponse(
-        {
-          error: {
-            message:
-              "Generated JSON does not match the expected schema. Please adjust your prompt.",
-            type: "invalid_request_error",
-            code: "json_validate_failed",
-          },
-        },
+        { error: { message, code: "json_validate_failed", ...more } },
         { status: 400 },
-      ),
-      completion(VALID),
-    );
-    const result = await client(fetch, {
-      provider: "groq",
-      model: "openai/gpt-oss-20b",
-    }).completeJson(request);
+      );
+    const groq = { provider: "groq", model: "openai/gpt-oss-20b" } as const;
 
-    expect(result.attempts).toBe(2);
-    expect(sentAt(sent, 1).body).toEqual(sentAt(sent, 0).body);
+    it("sends the refused reply back with the reason", async () => {
+      const { fetch, sent } = stubFetch(
+        refusal({ failed_generation: '{"title":1}' }),
+        completion(VALID),
+      );
+      const result = await client(fetch, groq).completeJson(request);
+
+      expect(result.attempts).toBe(2);
+      expect(sentAt(sent, 1).body["messages"]).toEqual([
+        ...(sentAt(sent, 0).body["messages"] as unknown[]),
+        { role: "assistant", content: '{"title":1}' },
+        {
+          role: "user",
+          content: expect.stringContaining(message) as string,
+        },
+      ]);
+    });
+
+    it("asks again as before when the refused reply isn't included", async () => {
+      const { fetch, sent } = stubFetch(refusal({}), completion(VALID));
+      const result = await client(fetch, groq).completeJson(request);
+
+      expect(result.attempts).toBe(2);
+      expect(sentAt(sent, 1).body).toEqual(sentAt(sent, 0).body);
+    });
   });
 });
 

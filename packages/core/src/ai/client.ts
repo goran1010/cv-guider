@@ -51,7 +51,7 @@ interface Message {
 type Reply =
   | { ok: true; content: string; usage: TokenUsage }
   // the provider checked its own output against the schema and refused it
-  | { ok: false; problem: string };
+  | { ok: false; content: string; problem: string };
 
 const completionSchema = z.object({
   choices: z
@@ -66,12 +66,17 @@ const providerErrorSchema = z.object({
   error: z.object({
     message: z.string().optional(),
     code: z.union([z.string(), z.number()]).nullish(),
+    failed_generation: z.string().nullish(),
   }),
 });
 
 const CODE_FENCE = /^\s*```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*$/;
 
-function providerError(text: string): { message: string; code?: unknown } {
+function providerError(text: string): {
+  message: string;
+  code?: unknown;
+  refusedReply?: string;
+} {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -86,6 +91,9 @@ function providerError(text: string): { message: string; code?: unknown } {
     ? {
         message: parsed.data.error.message ?? "No details given",
         code: parsed.data.error.code,
+        ...(parsed.data.error.failed_generation
+          ? { refusedReply: parsed.data.error.failed_generation }
+          : {}),
       }
     : { message: text.slice(0, 300) };
 }
@@ -168,12 +176,12 @@ export function createLlmClient({
   }
 
   function failedReply(response: Response, text: string): Reply {
-    const { message, code } = providerError(text);
+    const { message, code, refusedReply = "" } = providerError(text);
     const { status } = response;
     const details = { status, detail: message };
 
     if (code === "json_validate_failed") {
-      return { ok: false, problem: message };
+      return { ok: false, content: refusedReply, problem: message };
     }
     // Gemini answers a bad key with 400 rather than 401
     if (status === 401 || status === 403 || /api[ _-]?key/i.test(message)) {
@@ -311,18 +319,18 @@ export function createLlmClient({
       let problem = "";
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         const reply = await post({ ...request, messages }, signal);
-        if (!reply.ok) {
+        if (reply.ok) {
+          usage.inputTokens += reply.usage.inputTokens;
+          usage.outputTokens += reply.usage.outputTokens;
+          const result = parseReply(reply.content, schema);
+          if (result.success) {
+            return { data: result.data, usage, attempts: attempt };
+          }
+          problem = result.problem;
+        } else {
           problem = reply.problem;
-          continue;
         }
-        usage.inputTokens += reply.usage.inputTokens;
-        usage.outputTokens += reply.usage.outputTokens;
-
-        const result = parseReply(reply.content, schema);
-        if (result.success) {
-          return { data: result.data, usage, attempts: attempt };
-        }
-        problem = result.problem;
+        if (reply.content === "") continue;
         messages.push(
           { role: "assistant", content: reply.content },
           {
