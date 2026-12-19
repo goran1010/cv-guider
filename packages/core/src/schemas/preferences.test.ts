@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { issuePaths, withChange } from "../testing/issues.ts";
 import { samplePreferences } from "../testing/samples.ts";
-import { cvPreferencesSchema, type CvPreferences } from "./preferences.ts";
+import {
+  CUSTOM_INSTRUCTIONS_MAX_LENGTH,
+  cvPreferencesSchema,
+  JOB_DESCRIPTION_MAX_LENGTH,
+  type CvPreferences,
+} from "./preferences.ts";
 
 function preferencesIssues(
   change: (preferences: CvPreferences) => void = () => undefined,
@@ -48,5 +53,28 @@ describe("cvPreferencesSchema", () => {
     ],
   ])("rejects %s", (_case, change, path) => {
     expect(preferencesIssues(change)).toEqual([path]);
+  });
+
+  it.each([
+    ["jobDescription", JOB_DESCRIPTION_MAX_LENGTH],
+    ["customInstructions", CUSTOM_INSTRUCTIONS_MAX_LENGTH],
+  ] as const)("caps the length of %s", (field, max) => {
+    const withLength = (length: number) => (preferences: CvPreferences) => {
+      preferences[field] = "a".repeat(length);
+    };
+
+    expect(preferencesIssues(withLength(max))).toEqual([]);
+    expect(preferencesIssues(withLength(max + 1))).toEqual([field]);
+  });
+
+  it("says how long a text over its cap is", () => {
+    const result = cvPreferencesSchema.safeParse({
+      ...samplePreferences(),
+      jobDescription: "a".repeat(9_120),
+    });
+
+    expect(result.error?.issues[0]?.message).toBe(
+      "Too long: at most 8,000 characters, and this has 9,120",
+    );
   });
 });

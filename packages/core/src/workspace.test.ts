@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURE_PERSONAS, fixtureWorkspace } from "./testing/fixtures.ts";
 import { withChange } from "./testing/issues.ts";
 import { itemAt, sampleWorkspace } from "./testing/samples.ts";
+import { JOB_DESCRIPTION_MAX_LENGTH } from "./schemas/preferences.ts";
 import type { Workspace } from "./schemas/workspace.ts";
 import {
   draftsUsingItem,
@@ -95,6 +96,15 @@ describe("readWorkspace", () => {
           job.endDate = "2023";
         },
         "profile.work.0.endDate",
+      ],
+      [
+        "a job description over its limit",
+        (workspace) => {
+          itemAt(workspace.drafts).preferences.jobDescription = "a".repeat(
+            JOB_DESCRIPTION_MAX_LENGTH + 1,
+          );
+        },
+        "drafts.0.preferences.jobDescription",
       ],
       [
         "a malformed link",

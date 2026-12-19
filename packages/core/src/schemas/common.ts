@@ -6,6 +6,14 @@ export const textSchema = z
   .string()
   .refine((value) => /\S/.test(value), { error: "Must not be blank" });
 
+export function textUpTo(max: number) {
+  const number = new Intl.NumberFormat("en-US");
+  return textSchema.max(max, {
+    error: ({ input }) =>
+      `Too long: at most ${number.format(max)} characters, and this has ${number.format((input as string).length)}`,
+  });
+}
+
 export const partialDateSchema = z
   .string()
   .regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/, {
