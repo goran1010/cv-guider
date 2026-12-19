@@ -64,7 +64,7 @@ The advice a new user starts with is in `packages/core/src/default-pack/`. To ch
 
 - Read the source itself, write the guideline in your own words and quote it word for word, in 25 words at most. Never add an article's full text to the repository.
 - Put advice from The Odin Project's lessons in `odin-project.json`, which is under [CC BY-NC-SA 4.0](../packages/core/src/default-pack/odin-project.LICENSE.md) like the lessons, and everything else in `linked-articles.json`. What you contribute to a file is under that file's license.
-- Give advice that holds only in some cases, such as one country, a `caveat`: it then starts turned off.
+- Give advice that holds only in some cases, such as one country, a `caveat`, which is shown with it. Leave out advice that's out of date.
 - Raise `DEFAULT_PACK_VERSION`, and keep the ID of every guideline that still says the same thing.
 
 ## Code style

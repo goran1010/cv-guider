@@ -32,22 +32,20 @@ describe("scoreSource", () => {
         point: "One page",
         passage: "Keep it to one page. Nobody reads the second.",
         main: true,
-        caveat: false,
       },
       {
         point: "A Word file",
         passage: "Send a Word file.",
         main: false,
-        caveat: true,
+        caveat: "dated",
       },
-      { point: "Dates", passage: "Add dates.", main: false, caveat: false },
+      { point: "Dates", passage: "Add dates.", main: false },
     ],
     setAside: [
       {
         point: "Cover letter",
         passage: "Write a new cover letter each time.",
         main: false,
-        caveat: false,
       },
     ],
     neverSays: ["Acme"],
@@ -82,12 +80,14 @@ describe("scoreSource", () => {
       ],
     });
 
-    const points = (key: "found" | "missed" | "wrong" | "withoutCaveat") =>
-      score[key].map(({ point }) => point);
+    const points = (
+      key: "found" | "missed" | "wrong" | "withoutCaveat" | "wrongStart",
+    ) => score[key].map(({ point }) => point);
     expect(points("found")).toEqual(["One page", "A Word file"]);
     expect(points("missed")).toEqual(["Dates"]);
     expect(points("wrong")).toEqual(["Cover letter"]);
     expect(points("withoutCaveat")).toEqual(["A Word file"]);
+    expect(points("wrongStart")).toEqual(["A Word file"]);
     expect(score.said).toEqual(["Acme"]);
     expect(score.unlisted).toEqual(["Use a nice font"]);
   });

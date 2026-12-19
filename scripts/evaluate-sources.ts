@@ -104,6 +104,7 @@ function renderRun({
     list("Missed", pointNames(score.missed)),
     list("Should have been set aside", pointNames(score.wrong)),
     list("Without a caveat", pointNames(score.withoutCaveat)),
+    list("On or off at first, and shouldn't be", pointNames(score.wrongStart)),
     list("Says what it must not", score.said),
     list("Not on the list, to be read", score.unlisted),
     list("Quotes that aren't in the source, taken off", droppedQuotes),
@@ -112,9 +113,9 @@ function renderRun({
       : "",
     `## Summary\n\n${resource.summary ?? ""}`,
     `## Guidelines\n\n${guidelines
-      .map(({ text, category, quote, caveat }) =>
+      .map(({ text, category, quote, caveat, enabled }) =>
         [
-          `- **${text}** (${category})`,
+          `- **${text}** (${category}${enabled ? "" : ", off at first"})`,
           quote === undefined ? "  - no quote" : `  - "${quote}"`,
           ...(caveat === undefined ? [] : [`  - Caveat: ${caveat}`]),
         ].join("\n"),
@@ -149,6 +150,7 @@ function summaryRow({ source, candidate, number, step }: Run): string {
       ? [...score.wrong.map(({ point }) => point), ...score.said].join("; ") ||
         "none"
       : "-",
+    String(score?.wrongStart.length ?? "-"),
     String(score?.unlisted.length ?? "-"),
     String(result?.droppedQuotes.length ?? "-"),
     step.seconds.toFixed(1),
@@ -243,8 +245,8 @@ async function main() {
     "",
     `Prompt ${ANALYZE_RESOURCE_PROMPT_VERSION}, sources from ${values.sources}`,
     "",
-    "Source | Model | Run | Result | Points found | Main one | Wrongly taken | Not listed | Quotes off | Seconds | Tokens in | Tokens out",
-    "--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---",
+    "Source | Model | Run | Result | Points found | Main one | Wrongly taken | Wrongly on or off | Not listed | Quotes off | Seconds | Tokens in | Tokens out",
+    "--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---",
     ...runs.flat().map(summaryRow),
   ].join("\n");
   await writeFile(join(outDir, "summary.md"), `${summary}\n`);

@@ -36,8 +36,7 @@ export function defaultPack(): DefaultPack {
         ...guideline,
         origin: "default-pack",
         resourceId: id,
-        // advice that comes with a caveat waits for the person to turn it on
-        enabled: !("caveat" in guideline),
+        enabled: true,
       })),
     ),
   });

@@ -166,7 +166,7 @@ describe("GuidancePage", () => {
       '"Leave out your photo, date of birth and marital status."',
     );
     expect(guideline).toHaveTextContent(
-      "Off at first: it may not fit you. Market-specific: a photo",
+      "Does it fit you? Market-specific: a photo",
     );
   });
 

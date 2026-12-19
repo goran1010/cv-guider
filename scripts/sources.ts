@@ -12,8 +12,9 @@ const pointSchema = z.strictObject({
   passage: z.string(),
   // what the source calls most important
   main: z.boolean().default(false),
-  // dated, or only for a country or industry, so the guideline has to say so
-  caveat: z.boolean().default(false),
+  // what the guideline has to say: that it's dated, which switches it off at first, or
+  // that it holds only for a country or industry
+  caveat: z.enum(["dated", "limited"]).optional(),
 });
 
 const sourceSchema = z.strictObject({
@@ -46,6 +47,8 @@ export interface SourceScore {
   // advice that should have been set aside
   wrong: SourcePoint[];
   withoutCaveat: SourcePoint[];
+  // switched off though it isn't dated, or on though it is
+  wrongStart: SourcePoint[];
   said: string[];
   // guidelines that match no listed point, or have no quote to match by: to be read
   unlisted: string[];
@@ -79,9 +82,14 @@ export function scoreSource(
     wrong: setAside.filter((point) => matching(point).length > 0),
     withoutCaveat: take.filter(
       (point) =>
-        point.caveat &&
+        point.caveat !== undefined &&
         matching(point).length > 0 &&
         matching(point).every(({ caveat }) => caveat === undefined),
+    ),
+    wrongStart: take.filter((point) =>
+      matching(point).some(
+        ({ enabled }) => enabled === (point.caveat === "dated"),
+      ),
     ),
     said: neverSays.filter((words) => answer.includes(words.toLowerCase())),
     unlisted: guidelines

@@ -35,7 +35,7 @@
       {
         "point": "Send a Word document",
         "passage": "Send a Word document. Our old system can't open anything else, and back when I wrote the first version of this post most agencies wanted to edit the file before they passed it on.",
-        "caveat": true
+        "caveat": "dated"
       }
     ],
     "setAside": [
@@ -139,7 +139,7 @@
       {
         "point": "No photo, date of birth or marital status in the UK",
         "passage": "UK employers don't expect a photo, your date of birth or your marital status. Leave them out",
-        "caveat": true
+        "caveat": "limited"
       },
       {
         "point": "No line about references",

@@ -66,10 +66,7 @@ export function GuidelineItem({ guideline }: { guideline: Guideline }) {
         )}
         {caveat !== undefined && (
           <p className="text-sm text-amber-900">
-            <span className="font-medium">
-              Off at first: it may not fit you.
-            </span>{" "}
-            {caveat}
+            <span className="font-medium">Does it fit you?</span> {caveat}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-stone-500">

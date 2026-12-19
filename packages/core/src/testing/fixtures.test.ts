@@ -163,14 +163,6 @@ describe("fixture guidance", () => {
     }
   });
 
-  it("starts caveated guidelines disabled", () => {
-    expect(
-      guidelines.filter(
-        ({ caveat, enabled }) => caveat !== undefined && enabled,
-      ),
-    ).toEqual([]);
-  });
-
   it("returns a fresh copy on every call", () => {
     itemAt(fixtureGuidance().guidelines).text = "Changed";
     expect(itemAt(fixtureGuidance().guidelines).text).not.toBe("Changed");

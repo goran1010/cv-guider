@@ -53,7 +53,7 @@ describe("fromAnalyzeResourceWire", () => {
         text: "Keep the CV to one page early in a career",
         category: "length",
         caveat: "Market-specific: some countries expect two pages",
-        enabled: false,
+        enabled: true,
       },
     ]);
     expect(new Set(result.guidelines.map(({ id }) => id)).size).toBe(2);
@@ -71,10 +71,25 @@ describe("fromAnalyzeResourceWire", () => {
     expect(resource).not.toHaveProperty("error");
   });
 
+  it("switches off only advice that may be out of date", () => {
+    const wire = withChange(sampleAnalyzeResourceWire(), (o) => {
+      itemAt(o.guidelines, 1).caveat = "Dated: most employers now take a PDF";
+      itemAt(o.guidelines, 1).mayBeOutOfDate = true;
+    });
+    const { guidelines } = fromAnalyzeResourceWire(
+      itemAt(sampleResources(), 1),
+      wire,
+      NOW,
+    );
+
+    expect(guidelines.map(({ enabled }) => enabled)).toEqual([true, false]);
+  });
+
   it("treats a blank quote or caveat as none", () => {
     const wire = withChange(sampleAnalyzeResourceWire(), (o) => {
       itemAt(o.guidelines, 1).quote = "";
       itemAt(o.guidelines, 1).caveat = "  ";
+      itemAt(o.guidelines, 1).mayBeOutOfDate = true;
     });
     const { guidelines } = fromAnalyzeResourceWire(
       itemAt(sampleResources(), 1),

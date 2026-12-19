@@ -81,13 +81,18 @@
               "string",
               "null"
             ]
+          },
+          "mayBeOutOfDate": {
+            "type": "boolean",
+            "description": "Whether the caveat is that the advice may be out of date"
           }
         },
         "required": [
           "quote",
           "text",
           "category",
-          "caveat"
+          "caveat",
+          "mayBeOutOfDate"
         ],
         "additionalProperties": false
       }

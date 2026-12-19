@@ -30,6 +30,7 @@ function wire(quote: string | null): AnalyzeResourceWire {
         text: "Lead with the most relevant experience",
         category: "structure",
         caveat: null,
+        mayBeOutOfDate: false,
       },
     ],
     ignored: [{ advice: "Cover letters", reason: "Not about the CV" }],

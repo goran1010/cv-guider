@@ -53,6 +53,9 @@ export const analyzeResourceWireSchema = z.strictObject({
         .string()
         .nullable()
         .describe("Why the advice may be dated or apply only to some markets"),
+      mayBeOutOfDate: z
+        .boolean()
+        .describe("Whether the caveat is that the advice may be out of date"),
     }),
   ),
   summary: textSchema.describe("What was taken from the source, briefly"),

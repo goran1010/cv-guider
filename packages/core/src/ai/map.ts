@@ -46,7 +46,7 @@ export function fromAnalyzeResourceWire(
   } satisfies Resource);
 
   const guidelines = wire.guidelines.map(
-    ({ quote, text, category, caveat }) => {
+    ({ quote, text, category, caveat, mayBeOutOfDate }) => {
       const presentCaveat = presentText(caveat);
       return guidelineSchema.parse({
         id: newId("gl"),
@@ -56,7 +56,7 @@ export function fromAnalyzeResourceWire(
         category,
         ...optionalField("quote", presentText(quote)),
         ...optionalField("caveat", presentCaveat),
-        enabled: presentCaveat === null,
+        enabled: presentCaveat === null || !mayBeOutOfDate,
       } satisfies Guideline);
     },
   );

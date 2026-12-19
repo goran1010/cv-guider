@@ -296,12 +296,14 @@ export function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
         text: "Write in a human voice instead of listing jobs and technologies",
         category: "wording",
         caveat: null,
+        mayBeOutOfDate: false,
       },
       {
         quote: null,
         text: "Keep the CV to one page early in a career",
         category: "length",
         caveat: "Market-specific: some countries expect two pages",
+        mayBeOutOfDate: false,
       },
     ],
     ignored: [

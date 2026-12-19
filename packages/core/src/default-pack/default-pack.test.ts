@@ -46,11 +46,7 @@ describe("the default pack", () => {
     expect(guidelines.filter(({ quote }) => quote === undefined)).toEqual([]);
   });
 
-  it("starts with every guideline on, unless it comes with a caveat", () => {
-    expect(
-      guidelines.filter(
-        ({ caveat, enabled }) => enabled !== (caveat === undefined),
-      ),
-    ).toEqual([]);
+  it("starts with every guideline on", () => {
+    expect(guidelines.filter(({ enabled }) => !enabled)).toEqual([]);
   });
 });
