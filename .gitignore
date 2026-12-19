@@ -8,6 +8,10 @@ npm-debug.log*
 # AI spike and evaluation runs
 spike-output/
 
+# Default pack builds: full texts of other people's articles, and drafts to review
+pack-sources/
+pack-output/
+
 # Secrets
 .env
 .env.local
