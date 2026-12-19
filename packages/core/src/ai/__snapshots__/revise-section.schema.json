@@ -26,6 +26,13 @@
       },
       "description": "What the job description asks applicants to write in their CV; empty when there's nothing"
     },
+    "itemsToChange": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs of the section's items that the instruction is about"
+    },
     "notFollowed": {
       "description": "What the instruction asks for that the section leaves out and why, or null",
       "type": [
@@ -47,13 +54,6 @@
             "volunteer",
             "skills",
             "languages"
-          ]
-        },
-        "title": {
-          "description": "A custom section title, or null for the default",
-          "type": [
-            "string",
-            "null"
           ]
         },
         "items": {
@@ -91,7 +91,6 @@
       },
       "required": [
         "kind",
-        "title",
         "items"
       ],
       "additionalProperties": false
@@ -99,6 +98,7 @@
   },
   "required": [
     "requestsToApplicants",
+    "itemsToChange",
     "notFollowed",
     "section"
   ],

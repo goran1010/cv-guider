@@ -204,6 +204,11 @@ export function reviseSectionSchemaFor(
   { section: before, instruction }: RevisionRequest,
 ) {
   const ids = new Set(before.items.map(({ profileItemId }) => profileItemId));
+  const skills = new Set(
+    sent.profile.skills
+      .filter(({ id }) => ids.has(id))
+      .flatMap(({ items }) => items.map(normalizeSkill)),
+  );
   const findAskedWords = askedWordsFinder(sent, instruction, before);
 
   return reviseSectionWireSchema.check((ctx) => {
@@ -230,28 +235,39 @@ export function reviseSectionSchemaFor(
     if (isEmpty) {
       report("Something must stay in the section", ["items"], section.items);
     }
-    section.items.forEach(({ profileItemId, bullets }, itemIndex) => {
-      const path = ["items", itemIndex];
-      if (!ids.has(profileItemId)) {
-        report(
-          `The section has no item with the ID "${profileItemId}"`,
-          [...path, "profileItemId"],
-          profileItemId,
-        );
-      }
-      bullets.forEach((bullet, bulletIndex) => {
-        for (const words of findAskedWords(requestsToApplicants, bullet)) {
-          ctx.issues.push(
-            askedWords(words, bullet, [
-              "section",
-              ...path,
-              "bullets",
-              bulletIndex,
-            ]),
+    section.items.forEach(
+      ({ profileItemId, bullets, skillNames }, itemIndex) => {
+        const path = ["items", itemIndex];
+        skillNames.forEach((skill, skillIndex) => {
+          if (!skills.has(normalizeSkill(skill))) {
+            report(
+              `"${skill}" isn't in the profile's skills: leave it out, and say so in notFollowed if the instruction asks for it`,
+              [...path, "skillNames", skillIndex],
+              skill,
+            );
+          }
+        });
+        if (!ids.has(profileItemId)) {
+          report(
+            `The section has no item with the ID "${profileItemId}"`,
+            [...path, "profileItemId"],
+            profileItemId,
           );
         }
-      });
-    });
+        bullets.forEach((bullet, bulletIndex) => {
+          for (const words of findAskedWords(requestsToApplicants, bullet)) {
+            ctx.issues.push(
+              askedWords(words, bullet, [
+                "section",
+                ...path,
+                "bullets",
+                bulletIndex,
+              ]),
+            );
+          }
+        });
+      },
+    );
   });
 }
 

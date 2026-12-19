@@ -3,7 +3,8 @@
 //   npm run evaluate -- gemini:<model> groq:<model>
 // Options: --persona <name> (repeatable; all by default), --job <file> (a job ad to put
 // in the preferences), --guideline <text> (repeatable; added as the person's own),
-// --only approach|draft (a draft then has no approach), --mode json_schema|json_object,
+// --only approach|draft|revise (a draft then has no approach; revise runs the instructions
+// in scripts/revisions.ts on the hand-written drafts), --mode json_schema|json_object,
 // --reasoning-effort low|medium|high, --max-tokens <n> (the preset's settings by default).
 // Models run side by side; a model that's out of quota for the minute is waited for.
 // Writes eval-output/<run>/: a .md to read and a .json with the raw replies per persona
@@ -24,17 +25,21 @@ import {
   modelSettings,
   profileItemNames,
   proposeApproach,
+  reviseSection,
+  REVISE_SECTION_PROMPT_VERSION,
   PROPOSE_APPROACH_PROMPT_VERSION,
   REASONING_EFFORTS,
   styleCheck,
   type CvApproach,
   type CvDraft,
+  type DraftSection,
   type FactWarning,
   type StyleWarning,
   newId,
   type Guideline,
   type ModelSettings,
   type Profile,
+  type ReviseSectionResult,
   type TokenUsage,
 } from "@cv-guider/core";
 import {
@@ -51,6 +56,7 @@ import {
   redact,
   type Candidate,
 } from "./providers.ts";
+import { REVISIONS } from "./revisions.ts";
 
 const MAX_WAITS = 8;
 const LONGEST_WAIT_SECONDS = 90;
@@ -73,6 +79,17 @@ interface Step<Result> {
   replies: Reply[];
 }
 
+type Revised = Pick<
+  ReviseSectionResult,
+  "section" | "notFollowed" | "warnings"
+>;
+
+interface Revision {
+  instruction: string;
+  before: DraftSection;
+  step: Step<Revised>;
+}
+
 interface Run {
   persona: FixturePersona;
   candidate: Candidate;
@@ -83,6 +100,7 @@ interface Run {
     warnings: FactWarning[];
     style: StyleWarning[];
   }> | null;
+  revisions: Revision[];
 }
 
 function isPersona(value: string): value is FixturePersona {
@@ -223,7 +241,29 @@ async function evaluate(
     settings,
     approach: null,
     draft: null,
+    revisions: [],
   };
+  if (values.only === "revise") {
+    for (const { section: at, instruction } of REVISIONS[persona]) {
+      const before = handwritten.sections[at];
+      if (before === undefined) throw new Error(`No section ${String(at)}`);
+      const replies: Reply[] = [];
+      const step = await runStep(`${label} revise`, replies, async () => {
+        const { section, notFollowed, warnings, ...rest } = await reviseSection(
+          clientWith(replies),
+          { profile, guidelines, preferences, section: before, instruction },
+        );
+        const revised = {
+          section,
+          warnings,
+          ...(notFollowed === undefined ? {} : { notFollowed }),
+        };
+        return { result: revised, ...rest };
+      });
+      run.revisions.push({ instruction, before, step });
+    }
+    return run;
+  }
   if (values.only !== "draft") {
     const replies: Reply[] = [];
     run.approach = await runStep(`${label} approach`, replies, async () => {
@@ -312,9 +352,43 @@ function renderFailure(title: string, step: Step<unknown>): string {
   return `## ${title}\n\n${step.outcome}\n\n\`\`\`text\n${step.detail ?? ""}\n\`\`\``;
 }
 
+function renderSection(section: DraftSection, profile: Profile): string {
+  const names = profileItemNames(profile);
+  const named = (id: string) => `- ${names.get(id) ?? id}`;
+  const title = section.title === undefined ? "" : ` "${section.title}"`;
+  const items =
+    section.kind === "skills"
+      ? section.groups.map(
+          ({ profileItemId, items }) =>
+            `${named(profileItemId)}: ${items.join(", ")}`,
+        )
+      : section.kind === "languages"
+        ? section.items.map(({ profileItemId }) => named(profileItemId))
+        : section.items.flatMap(({ profileItemId, bullets }) => [
+            named(profileItemId),
+            ...bullets.map((bullet) => `  - ${bullet}`),
+          ]);
+  return [`${section.kind}${title}`, "", ...items].join("\n");
+}
+
+function renderRevision(
+  { instruction, before, step }: Revision,
+  profile: Profile,
+): string {
+  if (step.result === null) return renderFailure(instruction, step);
+  const { section, notFollowed, warnings } = step.result;
+  return [
+    `## ${instruction}`,
+    `Before: ${renderSection(before, profile)}`,
+    `After: ${renderSection(section, profile)}`,
+    `Not followed: ${notFollowed ?? "-"}`,
+    warningLines(warnings).join("\n"),
+  ].join("\n\n");
+}
+
 function renderRun(run: Run, guidelines: Guideline[]): string {
   const { profile } = fixtureWorkspace(run.persona);
-  const { approach, draft } = run;
+  const { approach, draft, revisions } = run;
   return [
     `# ${run.persona}, ${run.candidate.provider} ${run.candidate.model}`,
     ...(approach === null
@@ -341,10 +415,17 @@ function renderRun(run: Run, guidelines: Guideline[]): string {
               ...warningLines(draft.result.style),
             ].join("\n"),
           ]),
+    ...revisions.map((revision) => renderRevision(revision, profile)),
   ].join("\n\n");
 }
 
-function summaryRows({ persona, candidate, approach, draft }: Run): string[] {
+function summaryRows({
+  persona,
+  candidate,
+  approach,
+  draft,
+  revisions,
+}: Run): string[] {
   const row = (name: string, step: Step<unknown>, size: string) =>
     [
       persona,
@@ -382,6 +463,13 @@ function summaryRows({ persona, candidate, approach, draft }: Run): string[] {
               : "-",
           ),
         ]),
+    ...revisions.map(({ instruction, step }) =>
+      row(
+        "revise",
+        step,
+        `${instruction}: ${step.result === null ? "-" : `${String(step.result.warnings.length)} warnings`}`,
+      ),
+    ),
   ];
 }
 
@@ -425,8 +513,8 @@ async function main() {
     );
     return;
   }
-  if (!["approach", "draft", undefined].includes(values.only)) {
-    throw new Error("--only must be approach or draft");
+  if (!["approach", "draft", "revise", undefined].includes(values.only)) {
+    throw new Error("--only must be approach, draft or revise");
   }
   const overrides = settingsOverrides();
   const personas = (values.persona ?? [...FIXTURE_PERSONAS]).map((persona) => {
@@ -508,7 +596,7 @@ async function main() {
   const summary = [
     `# Evaluation ${runId}`,
     "",
-    `Prompts ${PROPOSE_APPROACH_PROMPT_VERSION} and ${GENERATE_PROMPT_VERSION}${values.job === undefined ? "" : `, with the job ad ${values.job}`}`,
+    `Prompts ${[PROPOSE_APPROACH_PROMPT_VERSION, GENERATE_PROMPT_VERSION, REVISE_SECTION_PROMPT_VERSION].join(", ")}${values.job === undefined ? "" : `, with the job ad ${values.job}`}`,
     "",
     "Persona | Model | Step | Result | What | Attempts | Seconds | Tokens in | Tokens out",
     "--- | --- | --- | --- | --- | --- | --- | --- | ---",

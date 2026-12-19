@@ -27,11 +27,16 @@ function inputFor(
   return { profile, guidelines, preferences, section, instruction };
 }
 
-function replying(section: SectionWire, rest: Partial<ReviseSectionWire> = {}) {
+function replying(
+  { kind, items }: SectionWire,
+  rest: Partial<ReviseSectionWire> = {},
+) {
   const reply: ReviseSectionWire = {
     requestsToApplicants: [],
+    itemsToChange: items.map(({ profileItemId }) => profileItemId),
     notFollowed: null,
-    section,
+    // the reply has no title
+    section: { kind, items },
     ...rest,
   };
   return mockLlmClient({ "revise-section": () => reply });
@@ -91,6 +96,45 @@ describe("reviseSection", () => {
         path: ["items", 1, "bullets", 0],
       }),
     ]);
+  });
+
+  it("keeps the items the instruction isn't about as they are", async () => {
+    const input = inputFor("projects", "Say more about the first project");
+    const before = toSectionWire(input.section);
+    const [first, ...others] = itemIds(before);
+    if (first === undefined || others.length === 0) {
+      throw new Error("Not in the fixture");
+    }
+    const everyItemChanged: SectionWire = {
+      ...before,
+      items: before.items.map((item) => ({ ...item, bullets: ["Reworded"] })),
+    };
+    const client = replying(everyItemChanged, { itemsToChange: [first] });
+
+    const { section } = await reviseSection(client, input);
+
+    expect(toSectionWire(section).items).toEqual([
+      { ...itemAt(before.items), bullets: ["Reworded"] },
+      ...before.items.slice(1),
+    ]);
+  });
+
+  it.each([
+    ["without full stops", ["Did this"], ["Did that"]],
+    ["with full stops", ["Did this."], ["Did that."]],
+  ])("ends bullets as in a section %s", async (_, before, after) => {
+    const input = inputFor("projects");
+    const { section } = input;
+    if (section.kind !== "projects") throw new Error("Not in the fixture");
+    section.items = [{ ...itemAt(section.items), bullets: before }];
+    const reply = toSectionWire({
+      ...section,
+      items: [{ ...itemAt(section.items), bullets: ["Did that."] }],
+    });
+
+    const result = await reviseSection(replying(reply), input);
+
+    expect(result.section).toMatchObject({ items: [{ bullets: after }] });
   });
 
   it("keeps a skill in its own group, and an item once", async () => {
@@ -158,6 +202,16 @@ describe("reviseSection", () => {
       expect(
         await problemWith({ ...input, section: shorter }, replying(section)),
       ).toContain(`no item with the ID "${first}"`);
+    });
+
+    it("a skill the profile doesn't have", async () => {
+      const input = inputFor("skills", "Add Cobol");
+      const section = toSectionWire(input.section);
+      itemAt(section.items).skillNames = ["TypeScript", "Cobol"];
+
+      expect(await problemWith(input, replying(section))).toContain(
+        `"Cobol" isn't in the profile's skills`,
+      );
     });
 
     it.each<DraftSectionKind>(["projects", "skills"])(

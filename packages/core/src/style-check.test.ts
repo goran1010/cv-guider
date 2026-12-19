@@ -43,6 +43,14 @@ describe("styleCheck", () => {
     ]);
   });
 
+  it("names purposes and effects tacked on to a fact", () => {
+    expect(
+      messages(
+        "Built a search tool to improve response times, ensuring happy customers",
+      ).map((message) => message.split(" isn't")[0]),
+    ).toEqual(['"to improve"', '"ensuring"']);
+  });
+
   it("leaves whole other words alone", () => {
     expect(
       messages("Improved stronghold, complexity and Playwright-driven tests"),

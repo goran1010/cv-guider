@@ -99,59 +99,64 @@ const bulletSchema = textSchema.refine((value) => idsIn(value).length === 0, {
   error: "Must use names rather than IDs",
 });
 
+const sectionKind = z.enum(DRAFT_SECTION_KINDS);
+
+const sectionItems = z.array(
+  z.strictObject({
+    profileItemId: z
+      .string()
+      .describe("ID of a profile item of this section's kind, copied exactly"),
+    bullets: z
+      .array(bulletSchema)
+      .describe("Empty for skills and languages sections"),
+    skillNames: z
+      .array(textSchema)
+      .describe(
+        "Skills sections only: names picked from that skill group; empty elsewhere",
+      ),
+  }),
+);
+
+function checkItemsFitKind(
+  ctx: z.core.ParsePayload<{
+    kind: z.infer<typeof sectionKind>;
+    items: z.infer<typeof sectionItems>;
+  }>,
+) {
+  const { kind, items } = ctx.value;
+  const itemIdSchema = idSchema(SECTION_ITEM_PREFIXES[kind]);
+  items.forEach(({ profileItemId, bullets, skillNames }, index) => {
+    const report = (field: string, message: string, input: unknown) => {
+      ctx.issues.push({
+        code: "custom",
+        message,
+        path: ["items", index, field],
+        input,
+      });
+    };
+    const idIssues = itemIdSchema.safeParse(profileItemId).error?.issues;
+    for (const issue of idIssues ?? []) {
+      report("profileItemId", issue.message, profileItemId);
+    }
+    if (bullets.length > 0 && (kind === "skills" || kind === "languages")) {
+      report("bullets", `A ${kind} section has no bullets`, bullets);
+    }
+    if (skillNames.length > 0 && kind !== "skills") {
+      report("skillNames", "Only a skills section has skill names", skillNames);
+    }
+  });
+}
+
 const generatedSectionSchema = z
   .strictObject({
-    kind: z.enum(DRAFT_SECTION_KINDS),
+    kind: sectionKind,
     title: z
       .string()
       .nullable()
       .describe("A custom section title, or null for the default"),
-    items: z.array(
-      z.strictObject({
-        profileItemId: z
-          .string()
-          .describe(
-            "ID of a profile item of this section's kind, copied exactly",
-          ),
-        bullets: z
-          .array(bulletSchema)
-          .describe("Empty for skills and languages sections"),
-        skillNames: z
-          .array(textSchema)
-          .describe(
-            "Skills sections only: names picked from that skill group; empty elsewhere",
-          ),
-      }),
-    ),
+    items: sectionItems,
   })
-  .check((ctx) => {
-    const { kind, items } = ctx.value;
-    const itemIdSchema = idSchema(SECTION_ITEM_PREFIXES[kind]);
-    items.forEach(({ profileItemId, bullets, skillNames }, index) => {
-      const report = (field: string, message: string, input: unknown) => {
-        ctx.issues.push({
-          code: "custom",
-          message,
-          path: ["items", index, field],
-          input,
-        });
-      };
-      const idIssues = itemIdSchema.safeParse(profileItemId).error?.issues;
-      for (const issue of idIssues ?? []) {
-        report("profileItemId", issue.message, profileItemId);
-      }
-      if (bullets.length > 0 && (kind === "skills" || kind === "languages")) {
-        report("bullets", `A ${kind} section has no bullets`, bullets);
-      }
-      if (skillNames.length > 0 && kind !== "skills") {
-        report(
-          "skillNames",
-          "Only a skills section has skill names",
-          skillNames,
-        );
-      }
-    });
-  });
+  .check(checkItemsFitKind);
 
 export const generateWireSchema = z.strictObject({
   requestsToApplicants,
@@ -162,13 +167,19 @@ export const generateWireSchema = z.strictObject({
 
 export const reviseSectionWireSchema = z.strictObject({
   requestsToApplicants,
+  itemsToChange: z
+    .array(z.string())
+    .describe("IDs of the section's items that the instruction is about"),
   notFollowed: z
     .string()
     .nullable()
     .describe(
       "What the instruction asks for that the section leaves out and why, or null",
     ),
-  section: generatedSectionSchema,
+  // without the title, which the person types themselves
+  section: z
+    .strictObject({ kind: sectionKind, items: sectionItems })
+    .check(checkItemsFitKind),
 });
 
 export type AnalyzeResourceWire = z.infer<typeof analyzeResourceWireSchema>;

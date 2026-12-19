@@ -49,7 +49,7 @@ const STOCK_PHRASES = [
   "ready to contribute",
 ];
 
-// claims of size or importance that need a fact behind them
+// claims of size, importance or effect that need a fact behind them
 const QUALIFIERS = [
   "significant(?:ly)?",
   "substantial(?:ly)?",
@@ -67,6 +67,20 @@ const QUALIFIERS = [
   "innovative",
   "world-class",
   "popular",
+  "to (?:ensure|improve|enhance|optimise|optimize|streamline|facilitate|foster)",
+  "ensuring",
+  "improving",
+  "enhancing",
+  "optimising",
+  "optimizing",
+  "streamlining",
+  "facilitating",
+  "fostering",
+  "demonstrating",
+  "showcasing",
+  "relevant to",
+  "akin to",
+  "transferable",
 ];
 
 const matcher = (phrases: readonly string[]) =>

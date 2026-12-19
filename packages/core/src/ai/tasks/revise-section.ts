@@ -1,4 +1,5 @@
 import { factCheck, type FactWarning } from "../../fact-check.ts";
+import { asBullet } from "../../cv/new-draft.ts";
 import { profileForAi } from "../../profile-for-ai.ts";
 import type { DraftSection } from "../../schemas/draft.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
@@ -65,6 +66,33 @@ function itemsShown<Item extends { id: string }>(
   );
 }
 
+// Models touch up wording they weren't asked about, so the app holds on to it: the bullets
+// of items the instruction isn't about, and whether bullets end in a full stop.
+function withOtherBulletsKept(
+  section: SectionWire,
+  before: SectionWire,
+  itemsToChange: readonly string[],
+): SectionWire {
+  if (section.kind === "skills") return section;
+  const bulletsBefore = before.items.flatMap(({ bullets }) => bullets);
+  return {
+    ...section,
+    items: section.items.map((item) => {
+      const itemBefore = before.items.find(
+        ({ profileItemId }) => profileItemId === item.profileItemId,
+      );
+      return itemBefore && !itemsToChange.includes(item.profileItemId)
+        ? itemBefore
+        : {
+            ...item,
+            bullets: item.bullets.map((bullet) =>
+              asBullet(bullet, bulletsBefore),
+            ),
+          };
+    }),
+  };
+}
+
 export function reviseSectionUserMessage(
   input: ReviseSectionInput,
   now?: Date,
@@ -103,10 +131,14 @@ export async function reviseSection(
     ...(temperature === undefined ? {} : { temperature }),
     ...(signal === undefined ? {} : { signal }),
   });
-  const section = fromSectionWire(
-    withoutRepeats(
-      withSkillsInTheirGroups(data.section, itemsShown(sent, profile.skills)),
+  const written = withoutRepeats(
+    withSkillsInTheirGroups(
+      { ...data.section, title: sent.title },
+      itemsShown(sent, profile.skills),
     ),
+  );
+  const section = fromSectionWire(
+    withOtherBulletsKept(written, sent, data.itemsToChange),
   );
   const revised = { sections: [section] };
   const notFollowed = data.notFollowed?.trim() ?? "";

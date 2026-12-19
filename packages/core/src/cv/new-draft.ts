@@ -14,9 +14,12 @@ export const DEFAULT_PREFERENCES: CvPreferences = {
   templateId: "classic",
 };
 
-// a one-sentence description, with a full stop only if the bullets beside it have one
-function asBullet(description: string, others: readonly string[] = []): string {
-  const text = description.trim();
+// a one-sentence text, with a full stop only if the bullets beside it have one
+export function asBullet(
+  sentence: string,
+  others: readonly string[] = [],
+): string {
+  const text = sentence.trim();
   const keepsStop =
     /[.!?]\s/.test(text) || others.some((bullet) => bullet.endsWith("."));
   return keepsStop ? text : text.replace(/\.$/, "");
