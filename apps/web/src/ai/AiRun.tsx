@@ -1,5 +1,6 @@
 import { PROVIDERS, type AiSettings } from "@cv-guider/core";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { Notice } from "../ui/Notice.tsx";
@@ -43,10 +44,41 @@ function Running({ settings: { provider, model }, onCancel }: RunningProps) {
   );
 }
 
+export interface InputProblem {
+  text: string;
+  // where to fix it, when that's another page
+  to?: string;
+}
+
+function Problems({ problems }: { problems: readonly InputProblem[] }) {
+  return (
+    <Notice tone="warning">
+      <p>Before the AI can help with this CV:</p>
+      <ul className="mt-1 list-disc pl-5">
+        {problems.map(({ text, to }) => (
+          <li key={text}>
+            {to === undefined ? (
+              text
+            ) : (
+              <Link className="underline" to={to}>
+                {text}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Notice>
+  );
+}
+
 interface AiRunProps<Result> {
   label: string;
   // set when running it replaces something: what the second click says
   confirmLabel?: string | undefined;
+  // what stands in the way of running it
+  problems?: readonly InputProblem[];
+  // what may go wrong with these settings, though it's worth a try
+  warning?: (settings: AiSettings) => string | undefined;
   work: AiWork<Result>;
   onDone: (result: Result) => void;
 }
@@ -56,6 +88,8 @@ interface AiRunProps<Result> {
 export function AiRun<Result>({
   label,
   confirmLabel,
+  problems = [],
+  warning,
   work,
   onDone,
 }: AiRunProps<Result>) {
@@ -76,6 +110,8 @@ export function AiRun<Result>({
   if (status.state === "running") {
     return <Running settings={status.settings} onCancel={cancel} />;
   }
+  if (problems.length > 0) return <Problems problems={problems} />;
+  const warningText = warning?.(settings);
   const start = () => {
     void run(settings, work);
   };
@@ -85,6 +121,9 @@ export function AiRun<Result>({
         <Notice tone="warning">
           {errorMessage(status.error, status.settings)}
         </Notice>
+      )}
+      {warningText !== undefined && status.state === "idle" && (
+        <Notice tone="warning">{warningText}</Notice>
       )}
       {confirmLabel === undefined ? (
         <Button variant="primary" onClick={start}>

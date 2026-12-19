@@ -4,7 +4,7 @@ import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryAiSettingsStore } from "../test/render.tsx";
-import { AiRun } from "./AiRun.tsx";
+import { AiRun, type InputProblem } from "./AiRun.tsx";
 import { AiSettingsStoreContext } from "./context.ts";
 
 const SETTINGS: AiSettings = {
@@ -47,7 +47,14 @@ const signalSent = () => fetchMock.mock.calls[0]?.[1]?.signal;
 function renderRun({
   settings = SETTINGS,
   confirmLabel,
-}: { settings?: AiSettings | null; confirmLabel?: string } = {}) {
+  problems = [],
+  warning,
+}: {
+  settings?: AiSettings | null;
+  confirmLabel?: string;
+  problems?: InputProblem[];
+  warning?: string;
+} = {}) {
   const store = memoryAiSettingsStore();
   if (settings) store.save(settings);
   const onDone = vi.fn();
@@ -57,6 +64,8 @@ function renderRun({
         <AiRun
           label="Think"
           confirmLabel={confirmLabel}
+          problems={problems}
+          warning={() => warning}
           work={async (client, signal) => {
             await checkKey(client, { signal });
             return "thought";
@@ -136,6 +145,34 @@ describe("AiRun", () => {
     await press("Think");
     expect(fetchMock).not.toHaveBeenCalled();
     await press("Replace the old thought");
+
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it("lists what to fix instead of running", () => {
+    renderRun({
+      problems: [
+        { text: "Work in your profile: 2 to fix", to: "/profile/work" },
+        { text: "What this CV is for: 1 to fix" },
+      ],
+    });
+
+    expect(
+      screen.getByRole("link", { name: "Work in your profile: 2 to fix" }),
+    ).toHaveAttribute("href", "/profile/work");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "What this CV is for: 1 to fix",
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("warns, but still runs", async () => {
+    const { onDone } = renderRun({ warning: "This is a lot of text" });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "This is a lot of text",
+    );
+    await press("Think");
 
     expect(onDone).toHaveBeenCalledOnce();
   });
