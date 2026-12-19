@@ -32,7 +32,7 @@ export function CvsPage() {
   }
 
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-3xl">
       <PageHeading title="CVs">
         One CV for each kind of role, made from your profile. A new CV starts
         with everything in it; take out what doesn't fit and reword the rest.

@@ -100,139 +100,135 @@ export function DataPage() {
   }
 
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-2xl space-y-6">
       <PageHeading title="Your data">
         Everything you enter is saved in this browser and nowhere else. Clearing
         the browser's site data deletes it, so keep a backup.
       </PageHeading>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Section title="Back up">
-          <p>
-            A backup is one file with your profile, CVs and guidance, but not
-            your AI key. Keep it somewhere safe, or restore it in another
-            browser.
-          </p>
-          <p className="text-sm text-stone-500">{summarize(workspace)}</p>
-          <Button
-            variant="primary"
-            onClick={() => {
-              downloadFile(
-                `cv-guider-backup-${localDate(new Date())}.json`,
-                JSON.stringify(workspace, null, 2),
-                "application/json",
-              );
+      <Section title="Back up">
+        <p>
+          A backup is one file with your profile, CVs and guidance, but not your
+          AI key. Keep it somewhere safe, or restore it in another browser.
+        </p>
+        <p className="text-sm text-stone-500">{summarize(workspace)}</p>
+        <Button
+          variant="primary"
+          onClick={() => {
+            downloadFile(
+              `cv-guider-backup-${localDate(new Date())}.json`,
+              JSON.stringify(workspace, null, 2),
+              "application/json",
+            );
+          }}
+        >
+          Download a backup
+        </Button>
+      </Section>
+
+      <Section title="Restore a backup">
+        <p>Replaces everything here with the backup's contents.</p>
+        <label className="block text-sm">
+          <span className="sr-only">Backup file</span>
+          <input
+            type="file"
+            accept=".json,application/json"
+            className="text-sm file:mr-3 file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-stone-100"
+            onChange={(event) => {
+              const input = event.currentTarget;
+              const file = input.files?.[0];
+              input.value = "";
+              if (file) {
+                void readBackup(file).then(setRestore);
+              }
             }}
-          >
-            Download a backup
-          </Button>
-        </Section>
-
-        <Section title="Restore a backup">
-          <p>Replaces everything here with the backup's contents.</p>
-          <label className="block text-sm">
-            <span className="sr-only">Backup file</span>
-            <input
-              type="file"
-              accept=".json,application/json"
-              className="text-sm file:mr-3 file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-stone-100"
-              onChange={(event) => {
-                const input = event.currentTarget;
-                const file = input.files?.[0];
-                input.value = "";
-                if (file) {
-                  void readBackup(file).then(setRestore);
-                }
-              }}
-            />
-          </label>
-          {restore.step === "failed" && (
-            <Notice tone="warning">{restore.message}</Notice>
-          )}
-          {restore.step === "confirm" && (
-            <Notice>
-              <p>{summarize(restore.workspace)}</p>
-              {restore.issueCount > 0 && (
-                <p className="mt-1">
-                  It has {restore.issueCount}{" "}
-                  {restore.issueCount === 1 ? "field" : "fields"} to fix, marked
-                  in the editor.
-                </p>
-              )}
-              <div className="mt-3">
-                <ConfirmButton
-                  variant="primary"
-                  confirmLabel="Replace my data with it"
-                  onConfirm={() => {
-                    store.replace(restore.workspace);
-                    setRestore({ step: "done" });
-                  }}
-                >
-                  Restore this backup
-                </ConfirmButton>
-              </div>
-            </Notice>
-          )}
-          {restore.step === "done" && (
-            <Notice>
-              Restored. Carry on with your{" "}
-              <Link className="underline" to="/profile">
-                profile
-              </Link>
-              .
-            </Notice>
-          )}
-        </Section>
-
-        <Section title="Try a sample">
-          <p>
-            Load a made-up profile with a CV to see how CVGuider works.{" "}
-            {hasData(workspace) &&
-              "It replaces your data, so back it up first."}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {SAMPLES.map(({ persona, label }) =>
-              hasData(workspace) ? (
-                <ConfirmButton
-                  key={persona}
-                  confirmLabel={`Replace my data with the ${label.toLowerCase()}`}
-                  onConfirm={() => void loadSample(persona)}
-                >
-                  {label}
-                </ConfirmButton>
-              ) : (
-                <Button key={persona} onClick={() => void loadSample(persona)}>
-                  {label}
-                </Button>
-              ),
+          />
+        </label>
+        {restore.step === "failed" && (
+          <Notice tone="warning">{restore.message}</Notice>
+        )}
+        {restore.step === "confirm" && (
+          <Notice>
+            <p>{summarize(restore.workspace)}</p>
+            {restore.issueCount > 0 && (
+              <p className="mt-1">
+                It has {restore.issueCount}{" "}
+                {restore.issueCount === 1 ? "field" : "fields"} to fix, marked
+                in the editor.
+              </p>
             )}
-          </div>
-          {sampleFailed && (
-            <Notice tone="warning">
-              The sample couldn't be loaded. Reload the page and try again.
-            </Notice>
-          )}
-        </Section>
+            <div className="mt-3">
+              <ConfirmButton
+                variant="primary"
+                confirmLabel="Replace my data with it"
+                onConfirm={() => {
+                  store.replace(restore.workspace);
+                  setRestore({ step: "done" });
+                }}
+              >
+                Restore this backup
+              </ConfirmButton>
+            </div>
+          </Notice>
+        )}
+        {restore.step === "done" && (
+          <Notice>
+            Restored. Carry on with your{" "}
+            <Link className="underline" to="/profile">
+              profile
+            </Link>
+            .
+          </Notice>
+        )}
+      </Section>
 
-        <Section title="Delete everything">
-          <p>
-            Removes your profile, CVs, guidance and AI key from this browser.
-            Download a backup first if you may want them back. The key isn't in
-            it.
-          </p>
-          <ConfirmButton
-            variant="danger"
-            confirmLabel="Yes, delete all my data"
-            onConfirm={() => {
-              store.reset();
-              aiSettingsStore.forget();
-              setRestore({ step: "idle" });
-            }}
-          >
-            Delete all my data
-          </ConfirmButton>
-        </Section>
-      </div>
+      <Section title="Try a sample">
+        <p>
+          Load a made-up profile with a CV to see how CVGuider works.{" "}
+          {hasData(workspace) && "It replaces your data, so back it up first."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {SAMPLES.map(({ persona, label }) =>
+            hasData(workspace) ? (
+              <ConfirmButton
+                key={persona}
+                confirmLabel={`Replace my data with the ${label.toLowerCase()}`}
+                onConfirm={() => void loadSample(persona)}
+              >
+                {label}
+              </ConfirmButton>
+            ) : (
+              <Button key={persona} onClick={() => void loadSample(persona)}>
+                {label}
+              </Button>
+            ),
+          )}
+        </div>
+        {sampleFailed && (
+          <Notice tone="warning">
+            The sample couldn't be loaded. Reload the page and try again.
+          </Notice>
+        )}
+      </Section>
+
+      <Section title="Delete everything">
+        <p>
+          Removes your profile, CVs, guidance and AI key from this browser.
+          Download a backup first if you may want them back. The key isn't in
+          it.
+        </p>
+        <ConfirmButton
+          variant="danger"
+          confirmLabel="Yes, delete all my data"
+          onConfirm={() => {
+            store.reset();
+            aiSettingsStore.forget();
+            setRestore({ step: "idle" });
+          }}
+        >
+          Delete all my data
+        </ConfirmButton>
+      </Section>
     </div>
   );
 }
