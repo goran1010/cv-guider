@@ -6,6 +6,7 @@ export * from "./ai/prompts/analyze-resource.ts";
 export * from "./ai/prompts/generate.ts";
 export * from "./ai/providers.ts";
 export * from "./ai/tasks/analyze-resource.ts";
+export * from "./ai/tasks/check-key.ts";
 export * from "./ai/tasks/generate.ts";
 export * from "./ai/wire.ts";
 export * from "./cv/dates.ts";

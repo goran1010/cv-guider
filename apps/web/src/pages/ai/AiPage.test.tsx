@@ -1,7 +1,7 @@
 import { PROVIDERS, type AiSettings } from "@cv-guider/core";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AI_SETTINGS_KEY,
   createAiSettingsStore,
@@ -23,7 +23,27 @@ function savedStore(settings: Partial<AiSettings> = {}) {
 }
 
 const save = () =>
-  userEvent.click(screen.getByRole("button", { name: "Save" }));
+  userEvent.click(screen.getByRole("button", { name: "Save and test" }));
+const test = () =>
+  userEvent.click(screen.getByRole("button", { name: "Test my key" }));
+
+const fetchMock = vi.fn<typeof fetch>();
+
+function reply(body: unknown, init?: ResponseInit) {
+  return Promise.resolve(new Response(JSON.stringify(body), init));
+}
+
+const goodReply = () =>
+  reply({ choices: [{ message: { content: '{"ok":true}' } }] });
+
+beforeEach(() => {
+  fetchMock.mockReset().mockImplementation(goodReply);
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("AiPage", () => {
   it("is in the main navigation", () => {
@@ -114,9 +134,9 @@ describe("AiPage", () => {
     await userEvent.type(screen.getByLabelText("Groq key"), "gsk_test");
     await save();
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "the key is kept only until you close this tab",
-    );
+    expect(
+      screen.getByText(/the key is kept only until you close this tab/),
+    ).toBeInTheDocument();
     expect(session.getItem(AI_SETTINGS_KEY)).not.toBeNull();
   });
 
@@ -146,6 +166,7 @@ describe("AiPage", () => {
     expect(screen.getByText(message)).toBeInTheDocument();
     expect(screen.getByLabelText("Groq key")).toBeInvalid();
     expect(aiSettingsStore.getState()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("clears the key when the provider changes, and brings the saved one back", async () => {
@@ -204,6 +225,95 @@ describe("AiPage", () => {
 
     expect(aiSettingsStore.getState()).toEqual(SAVED);
     expect(screen.getByText("ends in 1234")).toBeInTheDocument();
+  });
+
+  describe("testing the key", () => {
+    it("happens on saving, and goes only to the chosen provider", async () => {
+      renderApp({ path: "/ai" });
+
+      await userEvent.type(screen.getByLabelText("Groq key"), "gsk_test");
+      await save();
+
+      expect(
+        await screen.findByText("It works: Groq answered."),
+      ).toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const [url, init] = fetchMock.mock.calls[0] ?? [];
+      expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+      expect(init?.headers).toMatchObject({ Authorization: "Bearer gsk_test" });
+    });
+
+    it.each([
+      [
+        "a wrong key",
+        { message: "Invalid API Key" },
+        { status: 401 },
+        /Groq didn't accept the API key/,
+      ],
+      [
+        "a used-up quota",
+        { message: "Rate limit reached" },
+        { status: 429, headers: { "retry-after": "17" } },
+        /Try again in 17 seconds/,
+      ],
+      [
+        "a model that doesn't exist",
+        { message: "The model `x` does not exist" },
+        { status: 404 },
+        /The model `x` does not exist/,
+      ],
+    ])("says what's wrong with %s", async (_, error, init, message) => {
+      fetchMock.mockImplementation(() => reply({ error }, init));
+      renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+
+      await test();
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+
+    it("says when the provider can't be reached", async () => {
+      fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+      renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+
+      await test();
+
+      expect(
+        await screen.findByText(/Couldn't reach Groq/),
+      ).toBeInTheDocument();
+    });
+
+    it("suggests waiting when Google refuses a key, as new ones need a minute", async () => {
+      fetchMock.mockImplementation(() =>
+        reply({ error: { message: "Unauthenticated" } }, { status: 401 }),
+      );
+      renderApp({
+        path: "/ai",
+        aiSettingsStore: savedStore({ provider: "gemini", apiKey: "AQ.test" }),
+      });
+
+      await test();
+
+      expect(await screen.findByText(/wait a minute/)).toBeInTheDocument();
+    });
+
+    it("drops the result when the key changes meanwhile", async () => {
+      let answer: (response: Response) => void = () => undefined;
+      fetchMock.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      );
+      renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+
+      await test();
+      expect(screen.getByText("Testing your key with Groq...")).toBeVisible();
+      await userEvent.click(screen.getByRole("button", { name: "Change" }));
+      answer(await goodReply());
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
   });
 
   it("forgets the key only after confirmation", async () => {

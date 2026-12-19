@@ -219,7 +219,7 @@ export function KeyForm({
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary">
-          Save
+          Save and test
         </Button>
         {onCancel && (
           <Button variant="quiet" onClick={onCancel}>
