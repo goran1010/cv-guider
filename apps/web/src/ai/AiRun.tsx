@@ -1,101 +1,13 @@
-import { PROVIDERS, type AiSettings } from "@cv-guider/core";
-import { useEffect, useState } from "react";
+import type { AiSettings } from "@cv-guider/core";
+import { useState } from "react";
 import { Link } from "react-router";
-import { Button, ButtonLink } from "../ui/Button.tsx";
+import { Button } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { Notice } from "../ui/Notice.tsx";
-import { useAiSettings, useAiSettingsStore } from "./hooks.ts";
-import { errorMessage, nextSteps, otherModel } from "./messages.ts";
+import { AiProgress } from "./AiProgress.tsx";
+import { useAiSettings } from "./hooks.ts";
+import { NeedsKey } from "./NeedsKey.tsx";
 import { useAiTask, type AiWork } from "./use-ai-task.ts";
-
-function SecondsPassed() {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const started = Date.now();
-    const timer = setInterval(() => {
-      setSeconds(Math.floor((Date.now() - started) / 1000));
-    }, 1000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return (
-    <span className="text-sm text-stone-500 tabular-nums">{seconds} s</span>
-  );
-}
-
-interface RunningProps {
-  settings: AiSettings;
-  waiting: boolean;
-  onCancel: () => void;
-}
-
-function Running({
-  settings: { provider, model },
-  waiting,
-  onCancel,
-}: RunningProps) {
-  const { name } = PROVIDERS[provider];
-  return (
-    <div className="space-y-2">
-      <Notice>
-        {waiting
-          ? `${name}'s free plan takes only so much a minute, and that's used up. This carries on by itself within a minute or so.`
-          : `Waiting for ${name} (${model}). It usually takes a few seconds, but can take a minute or two when the model is busy.`}
-      </Notice>
-      <div className="flex items-center gap-3">
-        <Button onClick={onCancel}>Cancel</Button>
-        <SecondsPassed />
-      </div>
-    </div>
-  );
-}
-
-interface FailedProps {
-  settings: AiSettings;
-  error: unknown;
-  disabled: boolean;
-  onTryAgain: () => void;
-  onOtherModel: (model: string) => void;
-}
-
-function Failed({
-  settings,
-  error,
-  disabled,
-  onTryAgain,
-  onOtherModel,
-}: FailedProps) {
-  const next = nextSteps(error);
-  const other = otherModel(settings);
-  return (
-    <div className="space-y-3">
-      <Notice tone="warning">{errorMessage(error, settings)}</Notice>
-      <div className="flex flex-wrap gap-2">
-        {next.tryAgain && (
-          <Button variant="primary" disabled={disabled} onClick={onTryAgain}>
-            Try again
-          </Button>
-        )}
-        {next.otherModel && (
-          <Button
-            disabled={disabled}
-            onClick={() => {
-              onOtherModel(other);
-            }}
-          >
-            Switch to {other}
-          </Button>
-        )}
-        {next.settings && (
-          <ButtonLink to="/ai" variant="primary">
-            Check your AI settings
-          </ButtonLink>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export interface InputProblem {
   text: string;
@@ -157,7 +69,6 @@ export function AiRun<Result>({
   work,
   onDone,
 }: AiRunProps<Result>) {
-  const store = useAiSettingsStore();
   const settings = useAiSettings();
   // kept for "Try again"
   const [alternative, setAlternative] = useState(false);
@@ -167,27 +78,8 @@ export function AiRun<Result>({
     },
   );
 
-  if (settings === null) {
-    return (
-      <div className="space-y-2">
-        <p className="text-sm text-stone-600">
-          This needs a free AI key of your own. It takes a couple of minutes to
-          get one.
-        </p>
-        <ButtonLink to="/ai">Set up AI</ButtonLink>
-      </div>
-    );
-  }
+  if (settings === null) return <NeedsKey />;
   if (problems.length > 0) return <Problems problems={problems} />;
-  if (status.state === "running") {
-    return (
-      <Running
-        settings={status.settings}
-        waiting={status.waiting}
-        onCancel={cancel}
-      />
-    );
-  }
   const start = (asAlternative: boolean, chosen: AiSettings = settings) => {
     setAlternative(asAlternative);
     void run(chosen, async (client, signal) => ({
@@ -195,17 +87,14 @@ export function AiRun<Result>({
       alternative: asAlternative,
     }));
   };
-  if (status.state === "failed") {
+  if (status.state !== "idle") {
     return (
-      <Failed
-        settings={status.settings}
-        error={status.error}
+      <AiProgress
+        status={status}
         disabled={disabled}
-        onTryAgain={() => {
-          start(alternative);
-        }}
-        onOtherModel={(model) => {
-          start(alternative, store.save({ ...settings, model }));
+        onCancel={cancel}
+        onRetry={(chosen) => {
+          start(alternative, chosen);
         }}
       />
     );
