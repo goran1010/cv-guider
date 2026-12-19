@@ -65,7 +65,7 @@ export function RevisePanel(props: RevisePanelProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
-        aria-label={`Revise section ${props.title} with AI`}
+        aria-label={`Revise with AI: ${props.title}`}
         autoFocus={state === "applied"}
         onClick={() => {
           setState("open");

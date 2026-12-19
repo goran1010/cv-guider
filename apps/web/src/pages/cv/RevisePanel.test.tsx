@@ -102,7 +102,7 @@ const press = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }));
 
 async function revise(instruction = "Make it shorter") {
-  await press(/^Revise section/);
+  await press(/^Revise with AI/);
   await userEvent.type(
     screen.getByRole("textbox", { name: "What should change?" }),
     instruction,
@@ -181,7 +181,7 @@ describe("RevisePanel", () => {
   it("waits for an instruction, which a suggestion can give", async () => {
     renderCard();
 
-    await press(/^Revise section/);
+    await press(/^Revise with AI/);
     expect(screen.getByRole("button", { name: "Revise" })).toBeDisabled();
     await press("Make it shorter");
 
@@ -275,7 +275,7 @@ describe("RevisePanel", () => {
     (kind) => {
       renderCard(kind);
       expect(
-        screen.queryByRole("button", { name: /^Revise section/ }),
+        screen.queryByRole("button", { name: /^Revise with AI/ }),
       ).not.toBeInTheDocument();
     },
   );
