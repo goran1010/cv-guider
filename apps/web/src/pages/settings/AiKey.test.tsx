@@ -45,17 +45,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("AiPage", () => {
-  it("is in the main navigation", () => {
-    renderApp({ path: "/ai" });
-
-    expect(
-      screen.getByRole("link", { name: "AI", current: "page" }),
-    ).toBeInTheDocument();
-  });
-
+describe("AiKey", () => {
   it("saves a pasted key with the recommended model, for the session", async () => {
-    const { aiSettingsStore } = renderApp({ path: "/ai" });
+    const { aiSettingsStore } = renderApp({ path: "/settings" });
 
     expect(screen.getByRole("radio", { name: "Groq" })).toBeChecked();
     await userEvent.type(screen.getByLabelText("Groq key"), " gsk_test5678 ");
@@ -71,7 +63,7 @@ describe("AiPage", () => {
   });
 
   it("explains getting a key and what happens to the data, per provider", async () => {
-    renderApp({ path: "/ai" });
+    renderApp({ path: "/settings" });
 
     expect(
       screen.getByRole("link", { name: "Groq's API keys page" }),
@@ -96,7 +88,7 @@ describe("AiPage", () => {
   });
 
   it("never shows a key in the open", () => {
-    renderApp({ path: "/ai" });
+    renderApp({ path: "/settings" });
 
     expect(screen.getByLabelText("Groq key")).toHaveAttribute(
       "type",
@@ -105,7 +97,7 @@ describe("AiPage", () => {
   });
 
   it("remembers the key only when told to", async () => {
-    const { aiSettingsStore } = renderApp({ path: "/ai" });
+    const { aiSettingsStore } = renderApp({ path: "/settings" });
 
     const remember = screen.getByRole("checkbox", {
       name: "Remember my key on this device",
@@ -126,7 +118,7 @@ describe("AiPage", () => {
     });
     const session = memoryStorage();
     renderApp({
-      path: "/ai",
+      path: "/settings",
       aiSettingsStore: createAiSettingsStore({ session, device }),
     });
 
@@ -142,7 +134,7 @@ describe("AiPage", () => {
 
   it("doesn't offer to remember when the browser blocks storage", () => {
     renderApp({
-      path: "/ai",
+      path: "/settings",
       aiSettingsStore: createAiSettingsStore({
         session: memoryStorage(),
         device: memoryStorage(),
@@ -158,7 +150,7 @@ describe("AiPage", () => {
     ["a key with a space", "gsk_te st", /no spaces or line breaks/],
     ["a Gemini key", "AIzaTest", /looks like a Gemini key/],
   ])("refuses %s as a Groq key", async (_, text, message) => {
-    const { aiSettingsStore } = renderApp({ path: "/ai" });
+    const { aiSettingsStore } = renderApp({ path: "/settings" });
 
     await userEvent.type(screen.getByLabelText("Groq key"), text);
     await save();
@@ -170,7 +162,7 @@ describe("AiPage", () => {
   });
 
   it("clears the key when the provider changes, and brings the saved one back", async () => {
-    renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+    renderApp({ path: "/settings", aiSettingsStore: savedStore() });
     await userEvent.click(screen.getByRole("button", { name: "Change" }));
     expect(screen.getByLabelText("Groq key")).toHaveValue(SAVED.apiKey);
 
@@ -185,7 +177,7 @@ describe("AiPage", () => {
   });
 
   it("takes another model by its ID", async () => {
-    const { aiSettingsStore } = renderApp({ path: "/ai" });
+    const { aiSettingsStore } = renderApp({ path: "/settings" });
 
     await userEvent.type(screen.getByLabelText("Groq key"), "gsk_test");
     await userEvent.selectOptions(
@@ -203,7 +195,7 @@ describe("AiPage", () => {
 
   it("opens a typed-in model for changing", async () => {
     renderApp({
-      path: "/ai",
+      path: "/settings",
       aiSettingsStore: savedStore({ model: "some/model" }),
     });
 
@@ -215,7 +207,7 @@ describe("AiPage", () => {
 
   it("leaves the saved key alone when a change is cancelled", async () => {
     const { aiSettingsStore } = renderApp({
-      path: "/ai",
+      path: "/settings",
       aiSettingsStore: savedStore(),
     });
 
@@ -229,7 +221,7 @@ describe("AiPage", () => {
 
   describe("testing the key", () => {
     it("happens on saving, and goes only to the chosen provider", async () => {
-      renderApp({ path: "/ai" });
+      renderApp({ path: "/settings" });
 
       await userEvent.type(screen.getByLabelText("Groq key"), "gsk_test");
       await save();
@@ -267,7 +259,7 @@ describe("AiPage", () => {
       ],
     ])("says what's wrong with %s", async (_, error, init, message) => {
       fetchMock.mockImplementation(() => reply({ error }, init));
-      renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+      renderApp({ path: "/settings", aiSettingsStore: savedStore() });
 
       await test();
 
@@ -276,7 +268,7 @@ describe("AiPage", () => {
 
     it("says when the provider can't be reached", async () => {
       fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-      renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+      renderApp({ path: "/settings", aiSettingsStore: savedStore() });
 
       await test();
 
@@ -290,7 +282,7 @@ describe("AiPage", () => {
         reply({ error: { message: "Unauthenticated" } }, { status: 401 }),
       );
       renderApp({
-        path: "/ai",
+        path: "/settings",
         aiSettingsStore: savedStore({ provider: "gemini", apiKey: "AQ.test" }),
       });
 
@@ -307,7 +299,7 @@ describe("AiPage", () => {
             answer = resolve;
           }),
       );
-      renderApp({ path: "/ai", aiSettingsStore: savedStore() });
+      renderApp({ path: "/settings", aiSettingsStore: savedStore() });
 
       await test();
       expect(screen.getByText("Testing your key with Groq...")).toBeVisible();
@@ -321,7 +313,7 @@ describe("AiPage", () => {
 
   it("forgets the key only after confirmation", async () => {
     const { aiSettingsStore } = renderApp({
-      path: "/ai",
+      path: "/settings",
       aiSettingsStore: savedStore(),
     });
 

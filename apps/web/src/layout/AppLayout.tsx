@@ -9,14 +9,14 @@ import {
 import { ReturnToCv } from "../pages/ReturnToCv.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useWorkspaceState, useWorkspaceStore } from "../workspace/hooks.ts";
+import { Footer } from "./Footer.tsx";
 import { UnreadableData } from "./UnreadableData.tsx";
 
 const NAV_ITEMS = [
-  { to: "/profile", label: "Profile" },
+  { to: "/profile", label: "Your info" },
   { to: "/cvs", label: "CVs" },
-  { to: "/guidance", label: "Guidance" },
-  { to: "/ai", label: "AI" },
-  { to: "/data", label: "Your data" },
+  { to: "/guidance", label: "Advice" },
+  { to: "/settings", label: "Settings", isApart: true },
 ];
 
 // every page opened by its address has the key "default"
@@ -47,8 +47,8 @@ function Content() {
               ? "Your last change couldn't be saved: this browser's storage is full. "
               : "This browser blocks site storage, so your changes last only until you close this tab. "}
             Download a backup from{" "}
-            <Link className="underline" to="/data">
-              Your data
+            <Link className="underline" to="/settings#backup">
+              Settings
             </Link>{" "}
             to keep your work.
           </Notice>
@@ -75,10 +75,10 @@ export function AppLayout() {
             <img src="/favicon.svg" alt="" className="size-7" />
             CVGuider
           </Link>
-          <nav aria-label="Main">
+          <nav aria-label="Main" className="grow">
             <ul className="-mx-1.5 flex flex-wrap gap-x-0.5 sm:mx-0 sm:gap-1">
-              {NAV_ITEMS.map(({ to, label }) => (
-                <li key={to}>
+              {NAV_ITEMS.map(({ to, label, isApart = false }) => (
+                <li key={to} className={isApart ? "ml-auto" : ""}>
                   <NavLink to={to} className={navLinkClass}>
                     {label}
                   </NavLink>
@@ -93,18 +93,7 @@ export function AppLayout() {
       >
         <Content />
       </main>
-      <footer className="border-t border-stone-200 text-sm text-stone-500">
-        <div className="mx-auto max-w-4xl px-4 py-4">
-          Open source under AGPL-3.0, on{" "}
-          <a
-            className="underline hover:text-stone-800"
-            href="https://github.com/goran1010/cv-guider"
-          >
-            GitHub
-          </a>
-          .
-        </div>
-      </footer>
+      <Footer />
       <ScrollRestoration getKey={scrollKey} />
     </div>
   );

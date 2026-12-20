@@ -31,7 +31,7 @@ describe("HomePage", () => {
     ]);
     expect(links()).toEqual([
       ["Start with your profile", "/profile/basics"],
-      ["Look around with a sample", "/data"],
+      ["Look around with a sample", "/settings#samples"],
     ]);
   });
 

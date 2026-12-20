@@ -8,11 +8,13 @@ test("a page opened by its address starts at the top, and going back returns to 
   page,
 }) => {
   await page.goto("/guidance");
-  await page.getByRole("link", { name: "GitHub" }).scrollIntoViewIfNeeded();
+  await page
+    .getByRole("link", { name: "Source code" })
+    .scrollIntoViewIfNeeded();
   const before = await page.evaluate(scrolled);
   expect(before).toBeGreaterThan(0);
 
-  await page.goto("/data");
+  await page.goto("/settings");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(await page.evaluate(scrolled)).toBe(0);
 

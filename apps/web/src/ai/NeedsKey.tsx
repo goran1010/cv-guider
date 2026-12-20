@@ -9,7 +9,7 @@ export function NeedsKey() {
         This needs a free AI key of your own. It takes a couple of minutes to
         get one.
       </p>
-      <ButtonLink to="/ai" state={fromThisCv}>
+      <ButtonLink to="/settings#ai" state={fromThisCv}>
         Set up AI
       </ButtonLink>
     </div>

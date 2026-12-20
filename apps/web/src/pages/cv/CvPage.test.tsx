@@ -155,7 +155,7 @@ describe("CvPage", () => {
     const { router, draft } = openCv();
 
     await userEvent.click(screen.getByRole("link", { name: "Set up AI" }));
-    expect(router.state.location.pathname).toBe("/ai");
+    expect(router.state.location.pathname).toBe("/settings");
     await userEvent.click(
       screen.getByRole("link", { name: "← Back to Frontend roles" }),
     );

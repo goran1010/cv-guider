@@ -1,47 +1,24 @@
 import {
   WORKSPACE_SCHEMA_VERSION,
-  hasOwnGuidance,
-  isEmptyProfile,
   readWorkspace,
-  restoreDefaultPack,
   type Workspace,
 } from "@cv-guider/core";
-import type { FixturePersona } from "@cv-guider/core/testing/fixtures.ts";
 import { useState } from "react";
 import { Link } from "react-router";
-import { downloadFile, localDate } from "../files.ts";
-import { formatTimestamp } from "../format.ts";
-import { Button } from "../ui/Button.tsx";
-import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { Notice } from "../ui/Notice.tsx";
-import { PageHeading } from "../ui/PageHeading.tsx";
-import { Section } from "../ui/Section.tsx";
-import { useAiSettingsStore } from "../ai/hooks.ts";
-import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
-
-const REPLACES =
-  "It takes the place of everything you have here, which can't be undone.";
-
-const SAMPLES: { persona: FixturePersona; label: string }[] = [
-  { persona: "first-developer-job", label: "First developer job" },
-  { persona: "self-taught-developer", label: "Self-taught developer" },
-  { persona: "graduate", label: "Graduate" },
-  { persona: "career-changer", label: "Career changer" },
-];
+import { downloadFile, localDate } from "../../files.ts";
+import { formatTimestamp } from "../../format.ts";
+import { Button } from "../../ui/Button.tsx";
+import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { Notice } from "../../ui/Notice.tsx";
+import { Section } from "../../ui/Section.tsx";
+import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
+import { REPLACES_ALL } from "./replaces-all.ts";
 
 type Restore =
   | { step: "idle" }
   | { step: "failed"; message: string }
   | { step: "confirm"; workspace: Workspace; issueCount: number }
   | { step: "done" };
-
-function hasData(workspace: Workspace): boolean {
-  return (
-    workspace.drafts.length > 0 ||
-    hasOwnGuidance(workspace) ||
-    !isEmptyProfile(workspace.profile)
-  );
-}
 
 function summarize(workspace: Workspace): string {
   const name = workspace.profile.basics.name.trim() || "no name yet";
@@ -83,35 +60,13 @@ async function readBackup(file: File): Promise<Restore> {
     : { step: "failed", message: "This file isn't a CVGuider backup." };
 }
 
-export function DataPage() {
+export function Backup() {
   const store = useWorkspaceStore();
-  const aiSettingsStore = useAiSettingsStore();
   const workspace = useWorkspace();
   const [restore, setRestore] = useState<Restore>({ step: "idle" });
-  const [sampleFailed, setSampleFailed] = useState(false);
-
-  async function loadSample(persona: FixturePersona) {
-    try {
-      const { fixtureWorkspace } =
-        await import("@cv-guider/core/testing/fixtures.ts");
-      store.replace({
-        ...restoreDefaultPack(fixtureWorkspace(persona)),
-        updatedAt: new Date().toISOString(),
-      });
-      setSampleFailed(false);
-    } catch {
-      setSampleFailed(true);
-    }
-  }
-
   return (
-    <div className="space-y-6">
-      <PageHeading title="Your data">
-        Everything you enter is saved in this browser and nowhere else. Clearing
-        the browser's site data deletes it, so keep a backup.
-      </PageHeading>
-
-      <Section title="Back up">
+    <>
+      <Section id="backup" title="Back up">
         <p>
           A backup is one file with your profile, CVs and guidance, but not your
           AI key. Keep it somewhere safe, or restore it in another browser.
@@ -166,7 +121,7 @@ export function DataPage() {
               <ConfirmButton
                 variant="primary"
                 question="Restore this backup?"
-                note={REPLACES}
+                note={REPLACES_ALL}
                 confirmLabel="Replace my data with it"
                 onConfirm={() => {
                   store.replace(restore.workspace);
@@ -188,58 +143,6 @@ export function DataPage() {
           </Notice>
         )}
       </Section>
-
-      <Section title="Try a sample">
-        <p>
-          Load a made-up profile with a CV to see how CVGuider works.{" "}
-          {hasData(workspace) && "It replaces your data, so back it up first."}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {SAMPLES.map(({ persona, label }) =>
-            hasData(workspace) ? (
-              <ConfirmButton
-                key={persona}
-                question={`Load the ${label.toLowerCase()}?`}
-                note={REPLACES}
-                confirmLabel="Replace my data with it"
-                onConfirm={() => void loadSample(persona)}
-              >
-                {label}
-              </ConfirmButton>
-            ) : (
-              <Button key={persona} onClick={() => void loadSample(persona)}>
-                {label}
-              </Button>
-            ),
-          )}
-        </div>
-        {sampleFailed && (
-          <Notice tone="warning">
-            The sample couldn't be loaded. Reload the page and try again.
-          </Notice>
-        )}
-      </Section>
-
-      <Section title="Delete everything">
-        <p>
-          Removes your profile, CVs, guidance and AI key from this browser, and
-          starts again with the default guidelines. Download a backup first if
-          you may want them back. The key isn't in it.
-        </p>
-        <ConfirmButton
-          variant="danger"
-          question="Delete all your data?"
-          note="Your profile, CVs, guidance and AI key are deleted from this browser, and the app keeps no copy anywhere else. This can't be undone."
-          confirmLabel="Yes, delete all my data"
-          onConfirm={() => {
-            store.reset();
-            aiSettingsStore.forget();
-            setRestore({ step: "idle" });
-          }}
-        >
-          Delete all my data
-        </ConfirmButton>
-      </Section>
-    </div>
+    </>
   );
 }

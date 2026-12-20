@@ -1,14 +1,17 @@
 import { useId, type ReactNode } from "react";
 
 interface SectionProps {
+  // for a link that leads straight to it
+  id?: string;
   title: string;
   children: ReactNode;
 }
 
-export function Section({ title, children }: SectionProps) {
+export function Section({ id, title, children }: SectionProps) {
   const headingId = useId();
   return (
     <section
+      id={id}
       aria-labelledby={headingId}
       className="rounded-lg border border-stone-200 bg-white p-5"
     >

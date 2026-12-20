@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../test/render.tsx";
@@ -17,14 +17,32 @@ afterEach(() => {
 
 describe("AppLayout", () => {
   it("shows the page under the navigation", () => {
-    renderApp({ path: "/data" });
+    renderApp({ path: "/settings" });
 
     expect(
-      screen.getByRole("link", { name: "Your data", current: "page" }),
+      screen.getByRole("link", { name: "Settings", current: "page" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your data" }),
+      screen.getByRole("heading", { level: 1, name: "Settings" }),
     ).toBeInTheDocument();
+  });
+
+  it.each(["/ai", "/data"])("leads from %s to the settings", (path) => {
+    const { router } = renderApp({ path });
+
+    expect(router.state.location.pathname).toBe("/settings");
+  });
+
+  it("says in the footer who made it and where to turn", () => {
+    renderApp();
+
+    const links = within(screen.getByRole("contentinfo")).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://github.com/goran1010",
+      "https://github.com/goran1010/cv-guider",
+      "https://github.com/goran1010/cv-guider/issues/new/choose",
+      expect.stringMatching(/^mailto:/),
+    ]);
   });
 
   it("shows a not-found page for unknown addresses", () => {

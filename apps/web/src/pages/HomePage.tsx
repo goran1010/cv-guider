@@ -30,7 +30,7 @@ function otherStep({ profile, drafts }: Workspace): NextStep {
   if (drafts.length > 0) return { to: "/cvs/new", label: "New CV" };
   return profileItemNames(profile).size > 0
     ? { to: "/profile", label: "Your profile" }
-    : { to: "/data", label: "Look around with a sample" };
+    : { to: "/settings#samples", label: "Look around with a sample" };
 }
 
 function Step({ number, children }: { number: number; children: ReactNode }) {
@@ -92,8 +92,8 @@ export function HomePage() {
         {canReadLinks() &&
           "When you add an article by its link, the app's server gets the link, reads the page for you and keeps nothing. "}
         Download a backup from{" "}
-        <Link className="underline" to="/data">
-          Your data
+        <Link className="underline" to="/settings#backup">
+          Settings
         </Link>{" "}
         to keep it safe or move it to another device.
       </p>

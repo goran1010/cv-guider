@@ -98,7 +98,7 @@ describe("AiRun", () => {
 
     expect(screen.getByRole("link", { name: "Set up AI" })).toHaveAttribute(
       "href",
-      "/ai",
+      "/settings#ai",
     );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
@@ -260,7 +260,7 @@ describe("AiRun", () => {
 
       expect(
         screen.getByRole("link", { name: "Check your AI settings" }),
-      ).toHaveAttribute("href", "/ai");
+      ).toHaveAttribute("href", "/settings#ai");
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
   });

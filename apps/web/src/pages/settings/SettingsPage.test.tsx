@@ -7,13 +7,13 @@ import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderApp } from "../test/render.tsx";
-import { memoryStorage } from "../workspace/memory-storage.ts";
+import { renderApp } from "../../test/render.tsx";
+import { memoryStorage } from "../../workspace/memory-storage.ts";
 import {
   STORAGE_KEY,
   createWorkspaceStore,
   type WorkspaceStore,
-} from "../workspace/store.ts";
+} from "../../workspace/store.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,7 +38,7 @@ async function chooseFile(content: string, name = "backup.json") {
   );
 }
 
-describe("DataPage", () => {
+describe("SettingsPage", () => {
   it("downloads a backup that holds the whole workspace", async () => {
     const workspace = fixtureWorkspace("self-taught-developer");
     const createObjectURL = vi.spyOn(URL, "createObjectURL");
@@ -48,7 +48,7 @@ describe("DataPage", () => {
     ) {
       names.push(this.download);
     });
-    renderApp({ path: "/data", store: storeWith(workspace) });
+    renderApp({ path: "/settings", store: storeWith(workspace) });
 
     await userEvent.click(
       screen.getByRole("button", { name: "Download a backup" }),
@@ -64,7 +64,7 @@ describe("DataPage", () => {
 
   it("restores a backup only after confirmation", async () => {
     const backup = fixtureWorkspace("career-changer");
-    const { store } = renderApp({ path: "/data" });
+    const { store } = renderApp({ path: "/settings" });
 
     await chooseFile(JSON.stringify(backup));
     expect(
@@ -85,7 +85,7 @@ describe("DataPage", () => {
 
   it("says how many fields a backup needs fixed", async () => {
     const backup = emptyWorkspace();
-    renderApp({ path: "/data" });
+    renderApp({ path: "/settings" });
 
     await chooseFile(JSON.stringify(backup));
 
@@ -107,7 +107,7 @@ describe("DataPage", () => {
   ])("refuses %s", async (_, content, message) => {
     const workspace = fixtureWorkspace("graduate");
     const store = storeWith(workspace);
-    renderApp({ path: "/data", store });
+    renderApp({ path: "/settings", store });
 
     await chooseFile(content);
 
@@ -119,7 +119,7 @@ describe("DataPage", () => {
     const storage = memoryStorage();
     storage.setItem(STORAGE_KEY, JSON.stringify(fixtureWorkspace("graduate")));
     const { aiSettingsStore } = renderApp({
-      path: "/data",
+      path: "/settings",
       store: createWorkspaceStore(storage),
     });
     aiSettingsStore.save({
@@ -147,7 +147,7 @@ describe("DataPage", () => {
 
   describe("samples", () => {
     it("load with one click into an empty workspace", async () => {
-      const { store } = renderApp({ path: "/data" });
+      const { store } = renderApp({ path: "/settings" });
 
       await userEvent.click(screen.getByRole("button", { name: "Graduate" }));
 
@@ -163,7 +163,7 @@ describe("DataPage", () => {
     it("ask before replacing data", async () => {
       const workspace = fixtureWorkspace("graduate");
       const store = storeWith(workspace);
-      renderApp({ path: "/data", store });
+      renderApp({ path: "/settings", store });
 
       await userEvent.click(
         screen.getByRole("button", { name: "Career changer" }),

@@ -127,7 +127,7 @@ export function AiProgress({
           </Button>
         )}
         {next.settings && (
-          <ButtonLink to="/ai" state={fromThisCv} variant="primary">
+          <ButtonLink to="/settings#ai" state={fromThisCv} variant="primary">
             Check your AI settings
           </ButtonLink>
         )}

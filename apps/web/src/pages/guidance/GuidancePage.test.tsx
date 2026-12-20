@@ -40,7 +40,7 @@ describe("GuidancePage", () => {
     renderApp({ path: "/guidance" });
 
     expect(
-      screen.getByRole("link", { name: "Guidance", current: "page" }),
+      screen.getByRole("link", { name: "Advice", current: "page" }),
     ).toBeInTheDocument();
   });
 

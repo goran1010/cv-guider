@@ -351,7 +351,7 @@ describe("reading a note with AI", () => {
     expect(workspaceOf(store).resources).toHaveLength(1);
     expect(
       card("My mentor").getByRole("link", { name: "Set up AI" }),
-    ).toHaveAttribute("href", "/ai");
+    ).toHaveAttribute("href", "/settings#ai");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

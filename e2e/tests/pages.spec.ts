@@ -21,8 +21,7 @@ const PAGES = [
   "/cvs",
   "/cvs/new",
   "/guidance",
-  "/ai",
-  "/data",
+  "/settings",
   "/no-such-page",
 ];
 

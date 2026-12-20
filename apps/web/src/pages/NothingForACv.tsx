@@ -18,8 +18,8 @@ export function NothingForACv() {
         your education
       </Link>{" "}
       first. To look around before that, load a sample from{" "}
-      <Link className="underline" to="/data">
-        Your data
+      <Link className="underline" to="/settings#samples">
+        Settings
       </Link>
       .
     </Notice>

@@ -1,15 +1,14 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout.tsx";
-import { AiPage } from "./pages/ai/AiPage.tsx";
 import { CvPage } from "./pages/cv/CvPage.tsx";
 import { CvsPage } from "./pages/CvsPage.tsx";
-import { DataPage } from "./pages/DataPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
 import { GuidancePage } from "./pages/guidance/GuidancePage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { NewCvPage } from "./pages/NewCvPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { ProfilePage } from "./pages/profile/ProfilePage.tsx";
+import { SettingsPage } from "./pages/settings/SettingsPage.tsx";
 
 export const routes: RouteObject[] = [
   {
@@ -23,8 +22,10 @@ export const routes: RouteObject[] = [
       { path: "cvs/new", element: <NewCvPage /> },
       { path: "cvs/:draftId", element: <CvPage /> },
       { path: "guidance", element: <GuidancePage /> },
-      { path: "ai", element: <AiPage /> },
-      { path: "data", element: <DataPage /> },
+      { path: "settings", element: <SettingsPage /> },
+      // addresses the site has had before
+      { path: "ai", element: <Navigate to="/settings#ai" replace /> },
+      { path: "data", element: <Navigate to="/settings#backup" replace /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },
