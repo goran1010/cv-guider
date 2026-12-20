@@ -44,13 +44,17 @@ const SUPPORT_JOB = "Customer support specialist, Hilltop Outdoor Supply";
 const FRONTEND_JOB = "Frontend developer, Maple Street Digital";
 
 // opens on the default preview, PDF, unless asked for the text
-function openCv({ view, photo }: { view?: "Plain text"; photo?: string } = {}) {
+function openCv({
+  view,
+  photo,
+  tab,
+}: { view?: "Plain text"; photo?: string; tab?: string } = {}) {
   const workspace = fixtureWorkspace("self-taught-developer");
   if (photo !== undefined) workspace.profile.basics.photo = photo;
   const draft = newDraft(workspace.profile, { name: "Frontend roles" });
   workspace.drafts = [draft];
   const rendered = renderApp({
-    path: `/cvs/${draft.id}`,
+    path: `/cvs/${draft.id}${tab === undefined ? "" : `?tab=${tab}`}`,
     store: storeWith(workspace),
   });
   if (view !== undefined) {
@@ -103,26 +107,92 @@ describe("CvPage", () => {
     expect(firstJob()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("goes from what it's for to the AI to what's on it", () => {
-    openCv();
+  describe("its tabs", () => {
+    const tab = (name: string) => screen.getByRole("tab", { name });
+    const onAPhone = () =>
+      vi.spyOn(window, "matchMedia").mockReturnValue({
+        matches: false,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      } as unknown as MediaQueryList);
 
-    expect(
-      screen
-        .getAllByRole("heading", { level: 2 })
-        .map(({ textContent }) => textContent),
-    ).toEqual([
-      "What this CV is for",
-      "Write with AI",
-      "What's on the CV",
-      "Download",
-      "Preview",
-    ]);
-  });
+    it("keep editing by hand and the AI apart, with the preview beside both", async () => {
+      openCv();
+      const headings = () =>
+        screen
+          .getAllByRole("heading", { level: 2 })
+          .map(({ textContent }) => textContent);
+      expect(headings()).toEqual(["Edit by hand", "Download", "Preview"]);
+      expect(
+        screen.queryByRole("link", { name: "Set up AI" }),
+      ).not.toBeInTheDocument();
 
-  it("asks for a key in one place", () => {
-    openCv();
+      await userEvent.click(tab("AI assistant"));
 
-    expect(screen.getAllByRole("link", { name: "Set up AI" })).toHaveLength(1);
+      expect(screen.getByRole("tabpanel")).toHaveAccessibleName("AI assistant");
+      expect(screen.getAllByRole("link", { name: "Set up AI" })).toHaveLength(
+        1,
+      );
+      expect(
+        screen.queryByRole("heading", { name: "Edit by hand" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("complementary", { name: "Preview" }),
+      ).toBeInTheDocument();
+    });
+
+    it("are reached with the arrow keys", async () => {
+      openCv();
+      act(() => {
+        tab("Edit").focus();
+      });
+
+      await userEvent.keyboard("{ArrowRight}");
+      expect(tab("AI assistant")).toHaveFocus();
+      expect(tab("AI assistant")).toHaveAttribute("aria-selected", "true");
+
+      await userEvent.keyboard("{ArrowRight}");
+      expect(tab("Edit")).toHaveFocus();
+    });
+
+    it("are in the address without filling up the history", async () => {
+      const { router } = openCv();
+
+      await userEvent.click(tab("AI assistant"));
+
+      expect(router.state.location.search).toBe("?tab=ai");
+      expect(router.state.historyAction).toBe("REPLACE");
+    });
+
+    it("keep what's open in them", async () => {
+      openCv();
+      const job = () =>
+        screen.getByRole("button", { name: /^Frontend developer, Maple/ });
+      await userEvent.click(job());
+
+      await userEvent.click(tab("AI assistant"));
+      await userEvent.click(tab("Edit"));
+
+      expect(job()).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("have the preview as a third one on a phone", async () => {
+      onAPhone();
+      openCv();
+      expect(
+        screen.queryByRole("heading", { name: "Preview" }),
+      ).not.toBeInTheDocument();
+
+      await userEvent.click(tab("Preview"));
+
+      expect(screen.getByRole("tabpanel")).toHaveAccessibleName("Preview");
+      expect(
+        screen.getByRole("heading", { name: "Preview" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Edit by hand" }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("leads to an entry's facts in the profile, and back", async () => {
@@ -152,7 +222,7 @@ describe("CvPage", () => {
   });
 
   it("leads to the key setup and back", async () => {
-    const { router, draft } = openCv();
+    const { router, draft } = openCv({ tab: "ai" });
 
     await userEvent.click(screen.getByRole("link", { name: "Set up AI" }));
     expect(router.state.location.pathname).toBe("/settings");
@@ -160,7 +230,10 @@ describe("CvPage", () => {
       screen.getByRole("link", { name: "← Back to Frontend roles" }),
     );
 
-    expect(router.state.location.pathname).toBe(`/cvs/${draft().id}`);
+    expect(router.state.location).toMatchObject({
+      pathname: `/cvs/${draft().id}`,
+      search: "?tab=ai",
+    });
   });
 
   describe("checking the texts", () => {
@@ -216,9 +289,6 @@ describe("CvPage", () => {
     );
     expect(preview()).toContain("Self-taught frontend developer");
 
-    await userEvent.click(
-      screen.getByRole("heading", { name: "What this CV is for" }),
-    );
     const name = screen.getByLabelText("Name of this CV");
     await userEvent.clear(name);
     await userEvent.type(name, "Agency roles");
@@ -545,15 +615,12 @@ describe("CvPage", () => {
     vi.mocked(renderCvPdf).mockResolvedValue(
       new Blob(["<<\n/Type /Pages\n/Count 2\n/Kids [1 0 R]\n>>"]),
     );
-    openCv();
+    openCv({ tab: "ai" });
 
     expect(
       await screen.findByText(/runs to 2 pages, and it's set to one/),
     ).toBeInTheDocument();
 
-    await userEvent.click(
-      screen.getByRole("heading", { name: "What this CV is for" }),
-    );
     await userEvent.selectOptions(screen.getByLabelText("Length"), "Two pages");
 
     expect(screen.queryByText(/runs to 2 pages/)).not.toBeInTheDocument();

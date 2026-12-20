@@ -1,84 +1,16 @@
-import {
-  USUAL_SECTION_ORDER,
-  cvLabels,
-  mergeCv,
-  newSection,
-  type CvDraft,
-  type DraftSection,
-  type Profile,
-} from "@cv-guider/core";
-import { useId } from "react";
+import { mergeCv, type CvDraft } from "@cv-guider/core";
+import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { FieldNotesContext } from "../../fields/notes.ts";
-import type { Update } from "../../fields/update.ts";
-import { Button, ButtonLink } from "../../ui/Button.tsx";
+import { ButtonLink } from "../../ui/Button.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
-import {
-  useUpdateDraft,
-  useWorkspace,
-  type IssuePath,
-} from "../../workspace/hooks.ts";
+import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
+import { AiTab } from "./AiTab.tsx";
 import { CvPreview } from "./CvPreview.tsx";
+import { CvTabs } from "./CvTabs.tsx";
 import { draftNotes } from "./draft-notes.ts";
-import { HeadlineAndSummary } from "./HeadlineAndSummary.tsx";
-import { ProfileChanges } from "./ProfileChanges.tsx";
-import { PreferencesForm } from "./PreferencesForm.tsx";
-import { SectionCard } from "./SectionCard.tsx";
-import { WriteWithAi } from "./WriteWithAi.tsx";
-
-// stable while sections of other kinds move around it, so open entries stay open
-function sectionKey(sections: readonly DraftSection[], index: number): string {
-  const kind = sections[index]?.kind ?? "";
-  const nth = sections
-    .slice(0, index)
-    .filter((section) => section.kind === kind).length;
-  return `${kind}-${String(nth)}`;
-}
-
-interface DraftPartProps {
-  draft: CvDraft;
-  updateDraft: Update<CvDraft>;
-  profile: Profile;
-  path: IssuePath;
-}
-
-function AddSection({ draft, updateDraft, profile }: DraftPartProps) {
-  const headingId = useId();
-  const labels = cvLabels(draft.preferences.language);
-  return (
-    <div
-      role="group"
-      aria-labelledby={headingId}
-      className="rounded-lg border border-dashed border-stone-300 p-4"
-    >
-      <h3 id={headingId} className="text-sm font-medium text-stone-800">
-        Add a section
-      </h3>
-      <p className="mt-1 text-xs text-stone-500">
-        It starts with everything of its kind that the other sections don't
-        show. Add a kind twice to split it, such as paid and open-source work.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {USUAL_SECTION_ORDER.map((kind) => (
-          <Button
-            key={kind}
-            onClick={() => {
-              updateDraft((current) => ({
-                ...current,
-                sections: [
-                  ...current.sections,
-                  newSection(profile, kind, current.sections),
-                ],
-              }));
-            }}
-          >
-            {labels.sections[kind]}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { EditTab } from "./EditTab.tsx";
+import { panelId, tabId, useCvTab, type CvTab } from "./use-cv-tab.ts";
 
 function CvNotFound() {
   return (
@@ -102,84 +34,64 @@ export function CvPage() {
   return <CvEditor key={draftId} draft={draft} index={index} />;
 }
 
+interface PanelProps {
+  id: CvTab;
+  // the closed ones stay on the page, hidden, so what the AI is doing there goes on
+  open: CvTab;
+  className: string;
+  children: ReactNode;
+}
+
+function Panel({ id, open, className, children }: PanelProps) {
+  return (
+    <div
+      role="tabpanel"
+      id={panelId(id)}
+      aria-labelledby={tabId(id)}
+      hidden={id !== open}
+      className={`flex flex-col gap-4 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
   const { profile } = useWorkspace();
   const updateDraft = useUpdateDraft(draft.id);
+  const { tab, isWide, show } = useCvTab();
   const path = ["drafts", index];
-  const parts = { draft, updateDraft, profile, path };
+  const parts = { draft, draftIndex: index, updateDraft, profile, path };
   const notes = draftNotes(draft, profile, path);
 
   return (
     <FieldNotesContext value={notes}>
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1">
+      <div className="lg:flex lg:items-start lg:gap-8">
+        {/* on a phone its parts are in the outer box, which keeps the tabs in view all the way down */}
+        <div className="max-lg:contents lg:min-w-0 lg:flex-1">
           <p className="mb-2 text-sm">
             <Link to="/cvs" className="text-accent-800 hover:underline">
               ← All CVs
             </Link>
           </p>
-          <PageHeading title={draft.name.trim() || "Untitled CV"}>
-            Say what it's for, write it with AI or by hand, then read it through
-            and download it. Everything saves as you type.
-          </PageHeading>
-          <div className="flex flex-col gap-6">
-            <PreferencesForm
-              draft={draft}
-              updateDraft={updateDraft}
-              path={path}
-            />
-            <WriteWithAi
-              draft={draft}
-              draftIndex={index}
-              updateDraft={updateDraft}
-            />
-            <section
-              aria-labelledby="cv-content"
-              className="flex flex-col gap-4"
-            >
-              <div>
-                <h2 id="cv-content" className="text-lg font-semibold">
-                  What's on the CV
-                </h2>
-                <p className="mt-1 text-sm text-stone-600">
-                  {draft.offeredItems === undefined
-                    ? "So far that's everything in your info, and it changes when your info does. Choose, order and reword it for this CV."
-                    : "Names, dates and links come from your info. Everything else you can choose and reword for this CV."}
-                </p>
-              </div>
-              <ProfileChanges
-                draft={draft}
-                updateDraft={updateDraft}
-                profile={profile}
-              />
-              <HeadlineAndSummary {...parts} draftIndex={index} />
-              {draft.sections.length === 0 && (
-                <p className="text-sm text-stone-600">
-                  No sections yet. Add one below.
-                </p>
-              )}
-              <ol className="flex flex-col gap-4">
-                {draft.sections.map((_, sectionIndex) => (
-                  <li key={sectionKey(draft.sections, sectionIndex)}>
-                    <SectionCard
-                      draft={draft}
-                      draftIndex={index}
-                      index={sectionIndex}
-                      updateDraft={updateDraft}
-                      profile={profile}
-                      path={[...path, "sections", sectionIndex]}
-                    />
-                  </li>
-                ))}
-              </ol>
-              <AddSection {...parts} />
-            </section>
-          </div>
+          <PageHeading title={draft.name.trim() || "Untitled CV"} />
+          <CvTabs tab={tab} hasPreview={!isWide} onSelect={show} />
+          <Panel id="edit" open={tab} className="pt-4">
+            <EditTab {...parts} />
+          </Panel>
+          <Panel
+            id="ai"
+            open={tab}
+            className="rounded-b-lg border border-t-0 border-indigo-200 bg-indigo-50 p-4"
+          >
+            <AiTab {...parts} />
+          </Panel>
         </div>
         <CvPreview
           cv={mergeCv(draft, profile)}
           length={draft.preferences.length}
           checks={notes.checksUnder(path)}
+          tab={isWide ? undefined : tab}
         />
       </div>
     </FieldNotesContext>

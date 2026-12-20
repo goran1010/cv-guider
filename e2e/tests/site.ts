@@ -50,6 +50,12 @@ export const SAMPLE_STATE = fileURLToPath(
   new URL("../test-results/sample.json", import.meta.url),
 );
 
+// On a CV's page. A phone has the preview in a tab, a wide screen beside the others.
+export async function openPreview(page: Page): Promise<void> {
+  const { width = 0 } = page.viewportSize() ?? {};
+  if (width < 1024) await page.getByRole("tab", { name: "Preview" }).click();
+}
+
 // The provider isn't called: the requests are aborted or answered by the test.
 export async function setUpAi(page: Page): Promise<void> {
   await page.evaluate(() => {

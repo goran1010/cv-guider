@@ -3,12 +3,12 @@ import { useCvItCameFrom } from "../from-cv.ts";
 
 // at the top of a page that was opened from a CV
 export function ReturnToCv() {
-  const draft = useCvItCameFrom();
-  if (draft === undefined) return null;
+  const cv = useCvItCameFrom();
+  if (cv === undefined) return null;
   return (
     <p className="mb-2 text-sm">
-      <Link to={`/cvs/${draft.id}`} className="text-accent-800 hover:underline">
-        ← Back to {draft.name.trim() || "Untitled CV"}
+      <Link to={cv.to} className="text-accent-800 hover:underline">
+        ← Back to {cv.name}
       </Link>
     </p>
   );

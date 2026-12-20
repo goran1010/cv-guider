@@ -12,6 +12,8 @@
   /* keeps centred content in place between pages with and without a scrollbar */
   html {
     scrollbar-gutter: stable;
+    /* what's scrolled to isn't hidden under a CV's tabs, which stay at the top */
+    scroll-padding-top: 4rem;
   }
 
   /* what's behind an open dialog stays where it is */

@@ -12,7 +12,7 @@ import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
 import { Button } from "../ui/Button.tsx";
 import type { ButtonVariant } from "../ui/styles.ts";
-import { BY_HAND } from "./cv/by-hand.ts";
+import { AI_TAB } from "./cv/use-cv-tab.ts";
 import { NothingForACv } from "./NothingForACv.tsx";
 
 interface StartProps {
@@ -68,9 +68,8 @@ function NewCv() {
       drafts: [...current.drafts, draft],
     }));
     // going back from the CV leads to the list, not to making another one
-    void navigate(`/cvs/${draft.id}`, {
+    void navigate(`/cvs/${draft.id}${byHand ? "" : AI_TAB}`, {
       replace: true,
-      ...(byHand ? { state: BY_HAND } : {}),
     });
   }
 

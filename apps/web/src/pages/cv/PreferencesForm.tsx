@@ -1,5 +1,5 @@
 import type { CvDraft, CvPreferences } from "@cv-guider/core";
-import { useState } from "react";
+import { useId } from "react";
 import { SelectField } from "../../fields/SelectField.tsx";
 import { TextAreaField } from "../../fields/TextAreaField.tsx";
 import { TextField } from "../../fields/TextField.tsx";
@@ -8,21 +8,17 @@ import {
   withOptional,
   type Update,
 } from "../../fields/update.ts";
-import { Fold } from "../../ui/Fold.tsx";
 import { useIssues, type IssuePath } from "../../workspace/hooks.ts";
 
-const LENGTHS: readonly {
-  value: CvPreferences["length"];
-  label: string;
-  inSummary: string;
-}[] = [
-  { value: "one-page", label: "One page", inSummary: "one page" },
-  { value: "two-pages", label: "Two pages", inSummary: "two pages" },
-  { value: "auto", label: "Let the AI decide", inSummary: "any length" },
+const LENGTHS: readonly { value: CvPreferences["length"]; label: string }[] = [
+  { value: "one-page", label: "One page" },
+  { value: "two-pages", label: "Two pages" },
+  { value: "auto", label: "Let the AI decide" },
 ];
 
-type TextPreference =
-  "targetRole" | "jobDescription" | "market" | "tone" | "customInstructions";
+const MORE = ["market", "tone", "customInstructions"] as const;
+
+type TextPreference = "targetRole" | "jobDescription" | (typeof MORE)[number];
 
 interface PreferencesFormProps {
   draft: CvDraft;
@@ -32,18 +28,17 @@ interface PreferencesFormProps {
 }
 
 export function PreferencesForm({
-  draft: { name, preferences },
+  draft: { preferences },
   updateDraft,
   path,
 }: PreferencesFormProps) {
-  const [open, setOpen] = useState(false);
+  const headingId = useId();
   const issues = useIssues();
-  const toFix =
-    issues.countUnder([...path, "name"]) +
-    issues.countUnder([...path, "preferences"]);
-  const { length, targetRole } = preferences;
-  const role = targetRole?.trim();
-  const inSummary = LENGTHS.find(({ value }) => value === length)?.inSummary;
+  const filled = MORE.filter((key) => preferences[key] !== undefined).length;
+  const toFix = MORE.reduce(
+    (count, key) => count + issues.countUnder([...path, "preferences", key]),
+    0,
+  );
 
   function update(recipe: (current: CvPreferences) => CvPreferences) {
     updateDraft((draft) => ({
@@ -61,81 +56,80 @@ export function PreferencesForm({
   });
 
   return (
-    <Fold
-      title="What this CV is for"
-      inShort={
-        <>
-          <span className="text-sm text-stone-500">
-            {role === undefined || role === "" ? "No target role yet" : role},{" "}
-            {inSummary}
-          </span>
-          {toFix > 0 && (
-            <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">
-              {toFix} to fix
-            </span>
-          )}
-        </>
-      }
-      open={open}
-      onToggle={setOpen}
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      className="flex flex-col gap-4 rounded-lg border border-indigo-200 bg-white p-4"
     >
-      <p className="text-sm text-stone-600">
-        None of this is printed on the CV. The AI follows it when it writes.
-      </p>
-      <TextField
-        label="Name of this CV"
-        required
-        hint="For telling your CVs apart."
-        path={[...path, "name"]}
-        value={name}
-        className="max-w-96"
-        onChange={(value) => {
-          updateDraft((draft) => ({ ...draft, name: value }));
-        }}
-      />
-      <TextField
-        label="Target role"
-        hint="The job you're after, such as Junior frontend developer."
-        className="max-w-96"
-        {...textField("targetRole")}
-      />
+      <div>
+        <h3 id={headingId} className="font-semibold">
+          What this CV is for
+        </h3>
+        <p className="mt-1 text-sm text-stone-600">
+          Only the AI uses this. None of it is printed on the CV.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <TextField
+          label="Target role"
+          hint="The job you're after, such as Junior frontend developer."
+          {...textField("targetRole")}
+        />
+        <SelectField
+          label="Length"
+          path={[...path, "preferences", "length"]}
+          value={preferences.length}
+          options={LENGTHS}
+          onChange={(value) => {
+            update((current) => ({ ...current, length: value }));
+          }}
+        />
+      </div>
       <TextAreaField
         label="Job description"
         hint="Paste the job ad. It helps choose and order what you have, never to claim what you don't."
         {...textField("jobDescription")}
       />
-      <TextField
-        label="Market"
-        hint="Where you're applying, such as UK or Remote, Europe. What's expected of a CV differs by country."
-        className="max-w-96"
-        {...textField("market")}
-      />
-      <SelectField
-        label="Length"
-        path={[...path, "preferences", "length"]}
-        value={length}
-        options={LENGTHS}
-        onChange={(value) => {
-          update((current) => ({ ...current, length: value }));
-        }}
-      />
-      <TextField
-        label="Tone"
-        hint="How it should sound, such as Plain and direct."
-        className="max-w-96"
-        {...textField("tone")}
-      />
-      <TextAreaField
-        label="Custom instructions"
-        hint="Anything else for this CV only. When it disagrees with the advice, this wins."
-        {...textField("customInstructions")}
-      />
-      <p className="text-sm">
-        <span className="font-medium text-stone-800">Language</span>{" "}
-        <span className="text-stone-600">
-          English. It's the only one for now.
-        </span>
-      </p>
-    </Fold>
+      <details className="rounded-md border border-stone-200">
+        <summary className="px-3 py-2 text-sm font-medium">
+          More: country, tone, your own instructions
+          {filled > 0 && (
+            <span className="ml-2 font-normal text-stone-600">
+              {filled} filled in
+            </span>
+          )}
+          {toFix > 0 && (
+            <span className="ml-2 rounded-full bg-amber-100 px-2 text-xs text-amber-900">
+              {toFix} to fix
+            </span>
+          )}
+        </summary>
+        <div className="flex flex-col gap-4 border-t border-stone-200 p-3">
+          <TextField
+            label="Market"
+            hint="Where you're applying, such as UK or Remote, Europe. What's expected of a CV differs by country."
+            className="max-w-96"
+            {...textField("market")}
+          />
+          <TextField
+            label="Tone"
+            hint="How it should sound, such as Plain and direct."
+            className="max-w-96"
+            {...textField("tone")}
+          />
+          <TextAreaField
+            label="Custom instructions"
+            hint="Anything else for this CV only. When it disagrees with the advice, this wins."
+            {...textField("customInstructions")}
+          />
+          <p className="text-sm">
+            <span className="font-medium text-stone-800">Language</span>{" "}
+            <span className="text-stone-600">
+              English. It's the only one for now.
+            </span>
+          </p>
+        </div>
+      </details>
+    </div>
   );
 }

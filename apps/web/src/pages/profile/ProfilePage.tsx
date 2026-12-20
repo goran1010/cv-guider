@@ -32,10 +32,7 @@ function WayOn({ sectionId }: { sectionId: string | undefined }) {
     ];
   const toCv =
     cv !== undefined
-      ? {
-          to: `/cvs/${cv.id}`,
-          label: `Back to ${cv.name.trim() || "Untitled CV"}`,
-        }
+      ? { to: cv.to, label: `Back to ${cv.name}` }
       : profileItemNames(workspace.profile).size > 0
         ? nextStep(workspace)
         : undefined;

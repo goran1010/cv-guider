@@ -17,7 +17,9 @@ export function AiKey() {
   const { test, run, reset } = useKeyTest();
   const workspace = useWorkspace();
   const cv = useCvItCameFrom();
-  const next = nextStep(cv ? { ...workspace, drafts: [cv] } : workspace);
+  const next = cv
+    ? { to: cv.to, label: `Go on with ${cv.name}` }
+    : nextStep(workspace);
 
   return (
     <Section id="ai" title="AI key">

@@ -30,8 +30,7 @@ const role = () => screen.getByLabelText("Target role (optional)");
 const jobAd = () => screen.getByLabelText("Job description (optional)");
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
-const aiBox = () =>
-  screen.getByRole("heading", { name: "Write with AI" }).closest("details");
+const openTab = () => screen.getByRole("tab", { selected: true }).textContent;
 
 describe("NewCvPage", () => {
   it("makes nothing until it's told how to start", async () => {
@@ -59,7 +58,7 @@ describe("NewCvPage", () => {
     });
     expect(draft?.sections).toHaveLength(7);
     expect(router.state.location.pathname).toBe(`/cvs/${draft?.id ?? ""}`);
-    expect(aiBox()).toHaveAttribute("open");
+    expect(openTab()).toBe("AI assistant");
   });
 
   it("needs neither, and keeps the AI out of the way of who writes it themselves", async () => {
@@ -71,7 +70,7 @@ describe("NewCvPage", () => {
     expect(draft?.name).toBe("Untitled CV");
     expect(draft?.preferences).not.toHaveProperty("targetRole");
     expect(draft?.preferences).not.toHaveProperty("jobDescription");
-    expect(aiBox()).not.toHaveAttribute("open");
+    expect(openTab()).toBe("Edit");
   });
 
   it("goes back to the list, not to making another one", async () => {

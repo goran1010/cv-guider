@@ -8,37 +8,21 @@ import {
   withWrittenContent,
   type CvDraft,
 } from "@cv-guider/core";
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useState } from "react";
+import { Link } from "react-router";
 import { aiAction } from "../../ai/ai-action.ts";
 import { AiActions } from "../../ai/AiActions.tsx";
 import type { Update } from "../../fields/update.ts";
 import { formatTimestamp } from "../../format.ts";
 import { useFromThisCv } from "../../from-cv.ts";
-import { Fold } from "../../ui/Fold.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
-import { isByHand } from "./by-hand.ts";
 import { counted, theCounted } from "./counted.ts";
 import { GuidelineList } from "./GuidelineList.tsx";
 import { Plan } from "./Plan.tsx";
 import { useAiInputProblems } from "./use-ai-input-problems.ts";
 
 const LIST = new Intl.ListFormat("en");
-
-function inShort({ approach, writtenBy }: CvDraft): string | undefined {
-  if (writtenBy !== undefined) {
-    return `Written on ${formatTimestamp(writtenBy.at)}`;
-  }
-  if (approach !== undefined) {
-    const { recommendations } = approach;
-    const accepted = recommendations.filter(
-      ({ decision }) => decision === "accepted",
-    ).length;
-    return `Planned, ${String(accepted)} of ${counted(recommendations.length, "recommendation")} accepted`;
-  }
-  return undefined;
-}
 
 function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
   const { guidelines } = useWorkspace();
@@ -85,7 +69,7 @@ function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
 }
 
 function Record({
-  writtenBy: { recommendations, guidelineIds },
+  writtenBy: { at, recommendations, guidelineIds },
 }: {
   writtenBy: NonNullable<CvDraft["writtenBy"]>;
 }) {
@@ -97,10 +81,13 @@ function Record({
       ? [counted(guidelineIds.length, "guideline")]
       : []),
   ];
-  if (wentBy.length === 0) return null;
+  const when = `The AI wrote this CV on ${formatTimestamp(at)}`;
+  if (wentBy.length === 0) return <p className="text-stone-600">{when}.</p>;
   return (
     <details className="text-stone-600">
-      <summary>When it wrote this CV, it went by {LIST.format(wentBy)}</summary>
+      <summary>
+        {when}, going by {LIST.format(wentBy)}
+      </summary>
       <div className="mt-2 space-y-2">
         {recommendations.length > 0 && (
           <ul aria-label="Recommendations" className="list-disc space-y-1 pl-5">
@@ -125,8 +112,7 @@ interface WriteWithAiProps {
   updateDraft: Update<CvDraft>;
 }
 
-// where the AI works on the CV as a whole: the plan first, for who wants one, then the text.
-// Once there's a text it closes to one line, which leaves the page to the text
+// where the AI works on the CV as a whole: the plan first, for who wants one, then the text
 export function WriteWithAi({
   draft,
   draftIndex,
@@ -135,15 +121,7 @@ export function WriteWithAi({
   const store = useWorkspaceStore();
   const { profile, guidelines } = useWorkspace();
   const problems = useAiInputProblems(draftIndex);
-  const summaryRef = useRef<HTMLElement>(null);
   const { preferences, approach, writtenBy } = draft;
-  const locationState: unknown = useLocation().state;
-  const [open, setOpen] = useState(
-    () =>
-      writtenBy === undefined &&
-      !isByHand(locationState) &&
-      (approach !== undefined || isUntouched(draft)),
-  );
   const [latest, setLatest] = useState<
     | { did: "plan" }
     | {
@@ -153,11 +131,6 @@ export function WriteWithAi({
       }
     | null
   >(null);
-  useEffect(() => {
-    // what had the focus is inside, where the keyboard can't get to once it's closed
-    if (latest?.did === "write") summaryRef.current?.focus();
-  }, [latest]);
-
   const input = { profile, guidelines, preferences };
   const hasAim =
     preferences.targetRole !== undefined ||
@@ -187,7 +160,6 @@ export function WriteWithAi({
       ),
     }));
     setLatest({ did: "write", copy });
-    setOpen(false);
   }
 
   const plan = aiAction({
@@ -224,57 +196,48 @@ export function WriteWithAi({
     }),
     onDone: replaceContent,
   });
-  const status = inShort(draft);
 
   return (
     <div className="flex flex-col gap-3">
-      <Fold
-        title="Write with AI"
-        inShort={
-          status !== undefined && (
-            <span className="text-sm text-stone-500">{status}</span>
-          )
-        }
-        open={open}
-        onToggle={setOpen}
-        summaryRef={summaryRef}
-      >
-        <div className="flex flex-col gap-3 text-sm text-stone-700 [&_p]:max-w-[75ch]">
-          {writtenBy !== undefined && <Record writtenBy={writtenBy} />}
-          {approach !== undefined && (
-            <Plan
-              approach={approach}
-              updateDraft={updateDraft}
-              isNew={latest?.did === "plan"}
-            />
-          )}
-          {approach !== undefined && <hr className="border-stone-200" />}
-          <WhatItGoesBy approach={approach} />
-          {approach === undefined && (
-            <p>
-              Plan it first, and the AI proposes what to put forward and what to
-              leave out, with its reasons, for you to decide on. That changes
-              nothing on the CV yet.
-            </p>
-          )}
-          {!hasAim && (
-            <p>
-              There's no target role or job description yet, so it would be a
-              general CV. Say above what it's for, and it's written for that.
-            </p>
-          )}
-          <AiActions
-            actions={approach === undefined ? [plan, write] : [write, plan]}
-            problems={problems}
-            warning={({ provider }) => inputIssue(provider, input)?.message}
+      <div className="flex flex-col gap-3 rounded-lg border border-indigo-200 bg-white p-4 text-sm text-stone-700 [&_p]:max-w-[75ch]">
+        {approach !== undefined && (
+          <Plan
+            approach={approach}
+            updateDraft={updateDraft}
+            isNew={latest?.did === "plan"}
           />
-        </div>
-      </Fold>
+        )}
+        {approach !== undefined && <hr className="border-stone-200" />}
+        <WhatItGoesBy approach={approach} />
+        {approach === undefined && (
+          <p>
+            Plan it first, and the AI proposes what to put forward and what to
+            leave out, with its reasons, for you to decide on. That changes
+            nothing on the CV yet.
+          </p>
+        )}
+        {!hasAim && (
+          <p>
+            There's no target role or job description yet, so it would be a
+            general CV. Say above what it's for, and it's written for that.
+          </p>
+        )}
+        <AiActions
+          actions={approach === undefined ? [plan, write] : [write, plan]}
+          problems={problems}
+          warning={({ provider }) => inputIssue(provider, input)?.message}
+        />
+        {writtenBy !== undefined && <Record writtenBy={writtenBy} />}
+      </div>
       {latest?.did === "write" && (
         <Notice>
           <p>
-            The AI has written this CV. Read it through and change what you like
-            below, by hand or with AI.
+            The AI has written this CV. Read it through, and change what you
+            like under{" "}
+            <Link className="underline" to="?">
+              Edit
+            </Link>
+            .
           </p>
           {latest.copy !== null && (
             <p className="mt-1">

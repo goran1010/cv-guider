@@ -63,16 +63,29 @@ test.describe("with a sample", () => {
     });
   }
 
-  test("a CV without a key", async ({ page }) => {
-    await openSampleCv(page);
-    await openEverything(page);
-    await expectSoundPage(page);
-  });
+  for (const tab of ["Edit", "AI assistant"]) {
+    test(`a CV's tab ${tab} without a key`, async ({ page }) => {
+      await openSampleCv(page);
+      await page.getByRole("tab", { name: tab }).click();
+      await openEverything(page);
+      await expectSoundPage(page);
+    });
 
-  test("a CV with a key", async ({ page }) => {
+    test(`a CV's tab ${tab} with a key`, async ({ page }) => {
+      await openSampleCv(page);
+      await setUpAi(page);
+      await page.getByRole("tab", { name: tab }).click();
+      await openEverything(page);
+      await expectSoundPage(page);
+    });
+  }
+
+  test("a CV on a phone, where the preview is a tab", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
     await openSampleCv(page);
-    await setUpAi(page);
-    await openEverything(page);
+    await page.getByRole("tab", { name: "Preview" }).click();
+    await expect(page.getByRole("heading", { name: "Preview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Edit" })).toBeHidden();
     await expectSoundPage(page);
   });
 

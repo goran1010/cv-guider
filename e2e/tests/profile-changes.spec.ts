@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expectSoundPage } from "./checks.ts";
-import { expect, SAMPLE_STATE, test } from "./site.ts";
+import { expect, openPreview, SAMPLE_STATE, test } from "./site.ts";
 
 test.use({ storageState: SAMPLE_STATE });
 
@@ -27,8 +27,10 @@ async function changeProfile(page: Page): Promise<void> {
   await page.getByRole("textbox", { name: "Language" }).fill("Spanish");
 }
 
-const showAsText = (page: Page) =>
-  page.locator("label", { hasText: "Plain text" }).click();
+async function showAsText(page: Page): Promise<void> {
+  await openPreview(page);
+  await page.locator("label", { hasText: "Plain text" }).click();
+}
 
 test("a CV nobody changed follows the profile", async ({ page }) => {
   const cv = await newCv(page, "Untouched");

@@ -92,19 +92,6 @@ const startOver = (workspace: Workspace) => {
   workspace.drafts = [newDraft(workspace.profile, { name: "Frontend roles" })];
 };
 
-const summary = () => {
-  const found = screen
-    .getByRole("heading", { name: "Write with AI" })
-    .closest("summary");
-  if (!found) throw new Error("the box has no summary");
-  return found;
-};
-const box = () => {
-  const found = summary().closest("details");
-  if (!found) throw new Error("the box is gone");
-  return found;
-};
-
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
 
@@ -215,7 +202,7 @@ describe("WriteWithAi", () => {
 
     expect(
       screen.getByText(
-        "When it wrote this CV, it went by 3 recommendations and 15 guidelines",
+        /^The AI wrote this CV on .*, going by 3 recommendations and 15 guidelines$/,
       ),
     ).toBeInTheDocument();
     const list = (name: string) =>
@@ -254,49 +241,6 @@ describe("WriteWithAi", () => {
       });
     });
     expect(screen.queryByText(/asks applicants/)).not.toBeInTheDocument();
-  });
-
-  it("closes to one line once the CV is written, and keeps the keyboard's place", async () => {
-    renderPanel(startOver);
-    expect(box()).toHaveAttribute("open");
-
-    await press("Write the whole CV");
-
-    expect(box()).not.toHaveAttribute("open");
-    expect(summary()).toHaveFocus();
-    expect(summary()).toHaveTextContent("Written on");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "The AI has written this CV.",
-    );
-  });
-
-  it.each<[string, boolean, (workspace: Workspace) => void]>([
-    ["a new CV", true, startOver],
-    ["a CV with a plan", true, () => undefined],
-    [
-      "a CV the AI has written",
-      false,
-      ({ drafts: [draft] }) => {
-        if (!draft) return;
-        draft.writtenBy = {
-          at: "2026-12-20T08:00:00.000Z",
-          recommendations: [],
-          guidelineIds: [],
-          requests: [],
-        };
-      },
-    ],
-    [
-      "a CV written by hand",
-      false,
-      ({ drafts: [draft] }) => {
-        delete draft?.approach;
-      },
-    ],
-  ])("starts for %s with open: %s", (_, isOpen, change) => {
-    renderPanel(change);
-
-    expect(box().hasAttribute("open")).toBe(isOpen);
   });
 
   it("does one thing at a time", async () => {

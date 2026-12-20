@@ -14,7 +14,15 @@ Object.assign(URL, {
 
 // jsdom lays nothing out, so there's nowhere to scroll and no size to watch. Some tests run without a DOM
 if ("window" in globalThis) {
-  Object.assign(window, { scrollTo: () => undefined });
+  Object.assign(window, {
+    scrollTo: () => undefined,
+    // a wide screen, until a test says otherwise
+    matchMedia: () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
+  });
   Object.assign(Element.prototype, { scrollIntoView: () => undefined });
   Object.assign(globalThis, {
     ResizeObserver: class {

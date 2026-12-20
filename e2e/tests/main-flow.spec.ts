@@ -1,6 +1,6 @@
 import { expectSoundPage } from "./checks.ts";
 import { playProvider } from "./provider.ts";
-import { expect, test } from "./site.ts";
+import { expect, openPreview, test } from "./site.ts";
 
 const projectId = (message: string) =>
   /proj_\w+/.exec(message)?.[0] ?? "no project was sent";
@@ -98,6 +98,7 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   await press("Accept all");
   await press("Write the whole CV");
   await expect(page.getByText("The AI has written this CV.")).toBeVisible();
+  await page.getByRole("tab", { name: "Edit" }).click();
   await expect(page.getByRole("textbox", { name: /^Headline/ })).toHaveValue(
     "Junior web developer",
   );
@@ -120,6 +121,7 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   await press("Apply");
   await expect(page.getByText(/^Applied/)).toHaveCount(2);
 
+  await openPreview(page);
   const download = page.waitForEvent("download");
   await page
     .getByRole("group", { name: "Download" })

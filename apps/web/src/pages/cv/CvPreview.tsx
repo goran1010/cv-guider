@@ -13,6 +13,7 @@ import { downloadFile } from "../../files.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useIsWide } from "../../ui/use-is-wide.ts";
+import { panelId, tabId, type CvTab } from "./use-cv-tab.ts";
 import { renderPdf, usePdfPreview } from "./use-pdf.ts";
 
 const FORMATS: {
@@ -123,9 +124,11 @@ interface CvPreviewProps {
   length: CvPreferences["length"];
   // how many things in its texts are for the person to check
   checks: number;
+  // the open tab where the preview is one of them, and nothing where it's always in view
+  tab: CvTab | undefined;
 }
 
-export function CvPreview({ cv, length, checks }: CvPreviewProps) {
+export function CvPreview({ cv, length, checks, tab }: CvPreviewProps) {
   // Android Chrome, for one, can only download a PDF
   const canShowPdf = navigator.pdfViewerEnabled;
   const downloadId = useId();
@@ -166,9 +169,12 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
 
   return (
     // 6rem is the header and the page's padding, so all of it shows before any scrolling
-    <aside
-      aria-labelledby={previewId}
-      className="flex flex-col gap-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-6rem)] lg:min-w-0 lg:flex-1 xl:flex-[1.08]"
+    <div
+      id={panelId("preview")}
+      role={tab === undefined ? "complementary" : "tabpanel"}
+      aria-labelledby={tab === undefined ? previewId : tabId("preview")}
+      hidden={tab !== undefined && tab !== "preview"}
+      className="flex flex-col gap-4 max-lg:pt-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-6rem)] lg:min-w-0 lg:flex-1 xl:flex-[1.08]"
     >
       <div role="group" aria-labelledby={downloadId}>
         <h2 id={downloadId} className={headingClass}>
@@ -268,6 +274,6 @@ export function CvPreview({ cv, length, checks }: CvPreviewProps) {
           </p>
         )}
       </div>
-    </aside>
+    </div>
   );
 }

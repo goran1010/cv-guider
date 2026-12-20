@@ -19,11 +19,11 @@ async function openPreferences() {
   const draft = newDraft(workspace.profile, { name: "Graduate roles" });
   workspace.drafts = [draft];
   const store = storeWith(workspace);
-  renderApp({ path: `/cvs/${draft.id}`, store });
-  const heading = screen.getByRole("heading", { name: "What this CV is for" });
-  await userEvent.click(heading);
+  renderApp({ path: `/cvs/${draft.id}?tab=ai`, store });
+  const more = screen.getByText(/^More: country/);
+  await userEvent.click(more);
   return {
-    heading,
+    more,
     saved: () => {
       const [current] = workspaceOf(store).drafts;
       if (!current) throw new Error("the draft is gone");
@@ -34,11 +34,9 @@ async function openPreferences() {
 
 describe("PreferencesForm", () => {
   it("saves what's typed, and the AI gets all of it", async () => {
-    const { saved, heading } = await openPreferences();
+    const { saved, more } = await openPreferences();
 
-    expect(heading.parentElement).toHaveTextContent(
-      "No target role yet, one page",
-    );
+    expect(more).not.toHaveTextContent("filled in");
     await userEvent.type(
       screen.getByLabelText("Target role (optional)"),
       "Junior developer",
@@ -66,9 +64,7 @@ describe("PreferencesForm", () => {
       templateId: "classic",
       customInstructions: "Lead with the maps project.",
     });
-    expect(heading.parentElement).toHaveTextContent(
-      "Junior developer, two pages",
-    );
+    expect(more).toHaveTextContent("3 filled in");
     const message = generateUserMessage({ profile, guidelines, draft });
     for (const text of ["We build maps.", "Lead with the maps project."]) {
       expect(message).toContain(text);
@@ -85,8 +81,8 @@ describe("PreferencesForm", () => {
     expect(saved().draft.preferences).not.toHaveProperty("market");
   });
 
-  it("keeps a job ad that's too long, and says so at the field and in the header", async () => {
-    const { saved, heading } = await openPreferences();
+  it("keeps a job ad that's too long, and says so", async () => {
+    const { saved } = await openPreferences();
     const jobAd = screen.getByLabelText("Job description (optional)");
     const text = "a".repeat(JOB_DESCRIPTION_MAX_LENGTH + 1);
 
@@ -95,6 +91,5 @@ describe("PreferencesForm", () => {
     expect(saved().draft.preferences.jobDescription).toBe(text);
     expect(jobAd).toBeInvalid();
     expect(jobAd).toHaveAccessibleDescription(/at most 8,000 characters/);
-    expect(heading.parentElement).toHaveTextContent("1 to fix");
   });
 });
