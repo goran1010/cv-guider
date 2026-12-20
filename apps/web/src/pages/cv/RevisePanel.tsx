@@ -1,4 +1,5 @@
 import {
+  hasSameEntries,
   reviseSection,
   type CvDraft,
   type CvPreferences,
@@ -11,7 +12,6 @@ import { whatItsFor } from "./preferences.ts";
 import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
 import { ProfileLink } from "./ProfileLink.tsx";
 import { RevisionReview } from "./RevisionReview.tsx";
-import { hasSameEntries } from "./section-entries.ts";
 
 function suggestionsFor(
   { kind }: DraftSection,

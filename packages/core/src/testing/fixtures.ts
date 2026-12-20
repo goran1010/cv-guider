@@ -8,6 +8,7 @@ import careerChanger from "../../../../fixtures/profiles/career-changer.json" wi
 import firstDeveloperJob from "../../../../fixtures/profiles/first-developer-job.json" with { type: "json" };
 import graduate from "../../../../fixtures/profiles/graduate.json" with { type: "json" };
 import selfTaughtDeveloper from "../../../../fixtures/profiles/self-taught-developer.json" with { type: "json" };
+import { withCvsInStep } from "../cv/follow-profile.ts";
 import { defaultPack } from "../default-pack/default-pack.ts";
 import { uniqueIdList } from "../id.ts";
 import { cvDraftSchema, type CvDraft } from "../schemas/draft.ts";
@@ -80,11 +81,13 @@ export function fixtureGuidance(): FixtureGuidance {
 }
 
 export function fixtureWorkspace(persona: FixturePersona): Workspace {
-  return workspaceSchema.parse({
-    schemaVersion: WORKSPACE_SCHEMA_VERSION,
-    profile: fixtureProfile(persona),
-    ...fixtureGuidance(),
-    drafts: [fixtureDraft(persona)],
-    updatedAt: FIXTURE_TIME,
-  });
+  return withCvsInStep(
+    workspaceSchema.parse({
+      schemaVersion: WORKSPACE_SCHEMA_VERSION,
+      profile: fixtureProfile(persona),
+      ...fixtureGuidance(),
+      drafts: [fixtureDraft(persona)],
+      updatedAt: FIXTURE_TIME,
+    }),
+  );
 }

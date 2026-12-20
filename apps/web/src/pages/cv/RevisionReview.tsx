@@ -1,21 +1,19 @@
 import {
+  hasSameEntries,
+  idsOf,
+  linesIn,
   profileItemNames,
+  sameTexts,
+  sectionEntries,
   type DraftSection,
   type Profile,
   type ReviseSectionResult,
+  type SectionEntry,
 } from "@cv-guider/core";
 import type { Suggested } from "./ChangeWithAi.tsx";
 import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
 import { ProfileLink } from "./ProfileLink.tsx";
-import {
-  hasSameEntries,
-  idsOf,
-  linesIn,
-  profileFacts,
-  sameTexts,
-  sectionEntries,
-  type SectionEntry,
-} from "./section-entries.ts";
+import { profileFacts } from "./section-entries.ts";
 import { SuggestedChange, Versions } from "./SuggestedChange.tsx";
 
 const LIST = new Intl.ListFormat("en");

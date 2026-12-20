@@ -1,4 +1,4 @@
-import { PROVIDERS, type DraftSection } from "@cv-guider/core";
+import { PROVIDERS, sectionEntries, type DraftSection } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { act, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -82,7 +82,11 @@ function renderCard(kind: DraftSection["kind"] = "work") {
   );
   const sections = () => workspaceOf(store).drafts[0]?.sections ?? [];
   return {
-    section: () => sections().find((section) => section.kind === kind),
+    section: () => {
+      const found = sections().find((section) => section.kind === kind);
+      if (!found) throw new Error("the section is gone");
+      return found;
+    },
     changeSection: (change: (section: DraftSection) => void) => {
       act(() => {
         store.update((workspace) => {
@@ -144,13 +148,12 @@ describe("RevisePanel", () => {
 
     await press("Apply");
 
-    expect(section()).toEqual({
-      kind: "work",
-      items: SHORTER.section.items.map(({ profileItemId, bullets }) => ({
-        profileItemId,
-        bullets,
+    expect(sectionEntries(section())).toMatchObject(
+      SHORTER.section.items.map(({ profileItemId, bullets }) => ({
+        id: profileItemId,
+        lines: bullets,
       })),
-    });
+    );
     expect(screen.getByRole("status")).toHaveTextContent("Applied");
   });
 
@@ -209,14 +212,18 @@ describe("RevisePanel", () => {
   it("says why nothing changed", async () => {
     const { section } = renderCard();
     const current = section();
-    if (current?.kind !== "work") throw new Error("Not in the fixture");
+    if (current.kind !== "work") throw new Error("Not in the fixture");
     replyWith({
       ...SHORTER,
       itemsToChange: [],
       notFollowed: "Your profile doesn't say you led a team.",
       section: {
         kind: "work",
-        items: current.items.map((item) => ({ ...item, skillNames: [] })),
+        items: current.items.map(({ profileItemId, bullets }) => ({
+          profileItemId,
+          bullets,
+          skillNames: [],
+        })),
       },
     });
 
@@ -282,10 +289,9 @@ describe("RevisePanel", () => {
     await revise();
     await press("Apply");
 
-    expect(section()).toEqual({
-      kind: "skills",
-      groups: [{ profileItemId: "skill_je000001", items: ["TypeScript"] }],
-    });
+    expect(sectionEntries(section())).toMatchObject([
+      { id: "skill_je000001", lines: ["TypeScript"] },
+    ]);
   });
 
   it.each(["languages", "certificates"] as const)(

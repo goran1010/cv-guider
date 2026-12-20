@@ -1,5 +1,13 @@
-import { emptyWorkspace, newWorkspace, type Workspace } from "@cv-guider/core";
-import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
+import {
+  emptyWorkspace,
+  newDraft,
+  newWorkspace,
+  type Workspace,
+} from "@cv-guider/core";
+import {
+  fixtureDraft,
+  fixtureWorkspace,
+} from "@cv-guider/core/testing/fixtures.ts";
 import { describe, expect, it, vi } from "vitest";
 import { memoryStorage } from "./memory-storage.ts";
 import { STORAGE_KEY, createWorkspaceStore } from "./store.ts";
@@ -72,6 +80,44 @@ describe("createWorkspaceStore", () => {
     store.update(renamed("B"));
 
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a change in the profile over into a CV nobody changed", () => {
+    const { profile } = fixtureWorkspace("graduate");
+    const store = createWorkspaceStore(
+      storageWith({
+        ...emptyWorkspace(NOW),
+        profile,
+        drafts: [newDraft(profile, { name: "New" })],
+      }),
+      { now },
+    );
+
+    store.update((workspace) => ({
+      ...workspace,
+      profile: {
+        ...workspace.profile,
+        projects: workspace.profile.projects.map((project) => ({
+          ...project,
+          highlights: ["Used by 900 students"],
+        })),
+      },
+    }));
+
+    expect(JSON.stringify(readyWorkspace(store).drafts)).toContain(
+      "Used by 900 students",
+    );
+  });
+
+  it("marks what's somebody's own in a workspace saved before there were marks", () => {
+    const draft = fixtureDraft("graduate");
+    const store = createWorkspaceStore(
+      storageWith({ ...fixtureWorkspace("graduate"), drafts: [draft] }),
+      { now },
+    );
+
+    expect(readyWorkspace(store)).toEqual(fixtureWorkspace("graduate"));
+    expect(readyWorkspace(store).drafts).not.toEqual([draft]);
   });
 
   it("loads a saved workspace", () => {

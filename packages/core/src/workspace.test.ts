@@ -291,7 +291,7 @@ describe("profile item removal", () => {
     const result = removeProfileItem(workspace, "work_ms000001", NOW);
 
     expect(result.drafts[0]?.updatedAt).toBe(NOW.toISOString());
-    expect(result.drafts[1]).toBe(workspace.drafts[1]);
+    expect(result.drafts[1]?.updatedAt).toBe(workspace.drafts[1]?.updatedAt);
   });
 
   it("changes nothing for an unknown item", () => {

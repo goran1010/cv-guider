@@ -105,10 +105,14 @@ function draftUses(draft: CvDraft, itemId: string): boolean {
 }
 
 function draftWithout(draft: CvDraft, itemId: string, now: Date): CvDraft {
+  const { offeredItems, ...rest } = draft;
   const next: CvDraft = {
-    ...draft,
+    ...rest,
     sections: draft.sections.map((section) => sectionWithout(section, itemId)),
-    updatedAt: now.toISOString(),
+    ...(offeredItems && {
+      offeredItems: offeredItems.filter((id) => id !== itemId),
+    }),
+    ...(draftUses(draft, itemId) && { updatedAt: now.toISOString() }),
   };
   if (draft.approach) {
     next.approach = {
@@ -155,8 +159,6 @@ export function removeProfileItem(
       languages: keep(profile.languages),
       skills: keep(profile.skills),
     },
-    drafts: workspace.drafts.map((draft) =>
-      draftUses(draft, itemId) ? draftWithout(draft, itemId, now) : draft,
-    ),
+    drafts: workspace.drafts.map((draft) => draftWithout(draft, itemId, now)),
   };
 }

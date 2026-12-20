@@ -7,6 +7,7 @@ import {
   fixtureProfile,
 } from "../testing/fixtures.ts";
 import { emptyProfile } from "../workspace.ts";
+import { withMarks } from "./follow-profile.ts";
 import { mergeCv } from "./merge.ts";
 import {
   duplicateDraft,
@@ -215,35 +216,36 @@ describe("nameForNewCv", () => {
 
 describe("isUntouched", () => {
   const profile = fixtureProfile("graduate");
-  const fresh = () => newDraft(profile, { name: "New", now: NOW });
+  const fresh = newDraft(profile, { name: "New", now: NOW });
 
   it("is true for a new CV, whatever it's called and for", () => {
-    expect(isUntouched(fresh(), profile)).toBe(true);
+    const { preferences } = fixtureDraft("graduate");
+
+    expect(isUntouched(withMarks(fresh, profile))).toBe(true);
     expect(
       isUntouched(
-        {
-          ...fresh(),
-          name: "Graduate roles",
-          preferences: fixtureDraft("graduate").preferences,
-        },
-        profile,
+        withMarks({ ...fresh, name: "Graduate roles", preferences }, profile),
       ),
     ).toBe(true);
   });
 
   it("is false once there's something to lose", () => {
-    const draft = fresh();
+    const sections = fresh.sections.slice(1);
 
-    expect(isUntouched({ ...draft, summary: "Hello" }, profile)).toBe(false);
-    expect(
-      isUntouched({ ...draft, sections: draft.sections.slice(1) }, profile),
-    ).toBe(false);
+    expect(isUntouched(withMarks({ ...fresh, summary: "Hi" }, profile))).toBe(
+      false,
+    );
+    expect(isUntouched(withMarks({ ...fresh, sections }, profile))).toBe(false);
   });
 });
 
 describe("withWrittenContent", () => {
   it("takes the content and the time, and drops what wasn't written", () => {
-    const draft = { ...fixtureDraft("career-changer"), hidePhoto: true };
+    const draft = {
+      ...fixtureDraft("career-changer"),
+      hidePhoto: true,
+      offeredItems: ["work_ms000001"],
+    };
     const { headline: _, ...written } = {
       ...fixtureDraft("graduate"),
       updatedAt: NOW.toISOString(),
@@ -251,7 +253,7 @@ describe("withWrittenContent", () => {
 
     const result = withWrittenContent(draft, written);
 
-    const { headline: __, ...kept } = draft;
+    const { headline: __, offeredItems: ___, ...kept } = draft;
     expect(result).toEqual({
       ...kept,
       summary: written.summary,

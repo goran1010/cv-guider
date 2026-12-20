@@ -1,6 +1,7 @@
 import {
   newWorkspace,
   readWorkspace,
+  withCvsInStep,
   type Workspace,
   type WorkspaceIssue,
 } from "@cv-guider/core";
@@ -54,7 +55,11 @@ function load(storage: Storage, now: () => Date): WorkspaceState {
   }
   const result = readWorkspace(value);
   return result.readable
-    ? { status: "ready", workspace: result.workspace, saveFailed: false }
+    ? {
+        status: "ready",
+        workspace: withCvsInStep(result.workspace),
+        saveFailed: false,
+      }
     : { status: "unreadable", raw, issues: result.issues };
 }
 
@@ -94,10 +99,14 @@ export function createWorkspaceStore(
     update(recipe) {
       // unreadable saved data is never overwritten by an edit; the user decides first
       if (state.status !== "ready") return;
-      save({ ...recipe(state.workspace), updatedAt: now().toISOString() });
+      const before = state.workspace;
+      save({
+        ...withCvsInStep(recipe(before), before),
+        updatedAt: now().toISOString(),
+      });
     },
     replace(workspace) {
-      save(workspace);
+      save(withCvsInStep(workspace));
     },
     reset() {
       storage.removeItem(STORAGE_KEY);

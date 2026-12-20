@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sectionEntries, withEntryTexts } from "../../cv/section-entries.ts";
 import { profileForAi } from "../../profile-for-ai.ts";
 import type { DraftSection, DraftSectionKind } from "../../schemas/draft.ts";
 import { blockContent } from "../../testing/blocks.ts";
@@ -96,6 +97,28 @@ describe("reviseSection", () => {
         path: ["items", 1, "bullets", 0],
       }),
     ]);
+  });
+
+  it("only takes over what the profile said for the texts that stay", async () => {
+    const input = inputFor("projects", "Say more about the first project");
+    input.section = withEntryTexts(input.section, (entry) => ({
+      ...entry,
+      profileSaid: ["Said before"],
+    }));
+    const before = toSectionWire(input.section);
+    const changed: SectionWire = {
+      ...before,
+      items: before.items.map((item) => ({ ...item, bullets: ["Reworded"] })),
+    };
+    const client = replying(changed, {
+      itemsToChange: itemIds(before).slice(0, 1),
+    });
+
+    const { section } = await reviseSection(client, input);
+
+    const [first, second] = sectionEntries(section);
+    expect(first?.profileSaid).toBe(undefined);
+    expect(second?.profileSaid).toEqual(["Said before"]);
   });
 
   it("keeps the items the instruction isn't about as they are", async () => {

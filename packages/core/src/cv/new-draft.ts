@@ -25,8 +25,10 @@ export function asBullet(
   return keepsStop ? text : text.replace(/\.$/, "");
 }
 
-// what a CV says about an item before the user rewrites it
-export function startingBullets(
+const filled = (texts: readonly string[]) =>
+  texts.filter((text) => text.trim() !== "");
+
+function startingBullets(
   profile: Profile,
   kind: BulletSectionKind,
   itemId: string,
@@ -57,6 +59,27 @@ export function startingBullets(
   }
 }
 
+// What a CV says about an item until somebody rewrites it, or undefined when the profile
+// doesn't have the item.
+export function profileText(
+  profile: Profile,
+  kind: DraftSectionKind,
+  itemId: string,
+): string[] | undefined {
+  const items: readonly { id: string }[] = profile[kind];
+  if (!items.some(({ id }) => id === itemId)) return undefined;
+  switch (kind) {
+    case "skills":
+      return filled(
+        profile.skills.find(({ id }) => id === itemId)?.items ?? [],
+      );
+    case "languages":
+      return [];
+    default:
+      return filled(startingBullets(profile, kind, itemId));
+  }
+}
+
 export function sectionItemIds(section: DraftSection): string[] {
   return section.kind === "skills"
     ? section.groups.map(({ profileItemId }) => profileItemId)
@@ -72,35 +95,29 @@ export function newSection(
   const used = new Set(
     others.filter((section) => section.kind === kind).flatMap(sectionItemIds),
   );
-  const unused = <Item extends { id: string }>(items: readonly Item[]) =>
-    items.filter(({ id }) => !used.has(id));
+  const items: readonly { id: string }[] = profile[kind];
+  const unused = items.filter(({ id }) => !used.has(id));
+  const text = (id: string) => profileText(profile, kind, id) ?? [];
 
   switch (kind) {
     case "skills":
       return {
         kind,
-        groups: unused(profile.skills).map(({ id, items }) => ({
+        groups: unused.map(({ id }) => ({
           profileItemId: id,
-          items,
+          items: text(id),
         })),
       };
     case "languages":
+      return { kind, items: unused.map(({ id }) => ({ profileItemId: id })) };
+    default:
       return {
         kind,
-        items: unused(profile.languages).map(({ id }) => ({
+        items: unused.map(({ id }) => ({
           profileItemId: id,
+          bullets: text(id),
         })),
       };
-    default: {
-      const items: readonly { id: string }[] = profile[kind];
-      return {
-        kind,
-        items: unused(items).map(({ id }) => ({
-          profileItemId: id,
-          bullets: startingBullets(profile, kind, id),
-        })),
-      };
-    }
   }
 }
 
@@ -176,15 +193,29 @@ export function hasSameContent(a: CvDraft, b: CvDraft): boolean {
   return contentOf(a) === contentOf(b);
 }
 
-// whether a CV still is what a new one starts as, with nothing in it to lose
-export function isUntouched(draft: CvDraft, profile: Profile): boolean {
-  const { headline: _, summary: __, ...rest } = draft;
-  return hasSameContent(draft, { ...rest, sections: defaultSections(profile) });
+// whether there's nothing in a CV to lose: all it has is in the profile
+export function isUntouched({
+  headline,
+  summary,
+  offeredItems,
+}: CvDraft): boolean {
+  return (
+    headline === undefined &&
+    summary === undefined &&
+    offeredItems === undefined
+  );
 }
 
 // takes over what the AI wrote; everything else about the CV stays the person's
 export function withWrittenContent(draft: CvDraft, written: CvDraft): CvDraft {
-  const { headline: _, summary: __, writtenBy: ___, ...rest } = draft;
+  const {
+    headline: _,
+    summary: __,
+    writtenBy: ___,
+    // the AI chose from the whole profile
+    offeredItems: ____,
+    ...rest
+  } = draft;
   const { headline, summary, sections, writtenBy, updatedAt } = written;
   return {
     ...rest,

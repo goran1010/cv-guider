@@ -5,6 +5,7 @@ import { blockContent } from "../../testing/blocks.ts";
 import {
   FIXTURE_PERSONAS,
   FIXTURE_TIME,
+  fixtureDraft,
   fixtureWorkspace,
   type FixturePersona,
 } from "../../testing/fixtures.ts";
@@ -20,8 +21,8 @@ import {
 } from "./generate.ts";
 
 function inputFor(persona: FixturePersona): GenerateInput & { draft: CvDraft } {
-  const { profile, guidelines, drafts } = fixtureWorkspace(persona);
-  return { profile, guidelines, draft: itemAt(drafts) };
+  const { profile, guidelines } = fixtureWorkspace(persona);
+  return { profile, guidelines, draft: fixtureDraft(persona) };
 }
 
 function wireFromDraft(draft: CvDraft): GenerateWire {

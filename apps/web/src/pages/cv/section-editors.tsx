@@ -3,8 +3,8 @@ import {
   formatPeriod,
   normalizeSkill,
   profileEntries,
+  profileText,
   sectionItemIds,
-  startingBullets,
   type BulletDraftSection,
   type CvLanguage,
   type DraftSection,
@@ -17,7 +17,6 @@ import type { Update } from "../../fields/update.ts";
 import type { IssuePath } from "../../workspace/hooks.ts";
 import { PickList, type PickOption } from "./PickList.tsx";
 import { ProfileLink } from "./ProfileLink.tsx";
-import { sameTexts } from "./section-entries.ts";
 
 type SkillsSection = Extract<DraftSection, { kind: "skills" }>;
 type LanguagesSection = Extract<DraftSection, { kind: "languages" }>;
@@ -112,11 +111,9 @@ export function BulletSectionEditor({
       options={options}
       pick={(id) => ({
         profileItemId: id,
-        bullets: startingBullets(profile, kind, id),
+        bullets: profileText(profile, kind, id) ?? [],
       })}
-      edited={({ profileItemId, bullets }) =>
-        !sameTexts(bullets, startingBullets(profile, kind, profileItemId))
-      }
+      edited={({ profileSaid }) => profileSaid !== undefined}
       summary={({ bullets }) =>
         bullets.length > 0
           ? plural(bullets.length, "bullet", "bullets")
@@ -136,7 +133,11 @@ export function BulletSectionEditor({
               label="Bullets"
               itemLabel="Bullet"
               addLabel="Add a bullet"
-              hint="They start as your profile's highlights. Rewording them here changes only this CV."
+              hint={
+                entry.profileSaid === undefined
+                  ? "Your profile's words, which change when your profile does. Once you reword them, they're this CV's own."
+                  : "This CV's own words. Changing them leaves your profile as it is."
+              }
               path={[...path, "items", index, "bullets"]}
               items={entry.bullets}
               update={(recipe) => {
@@ -181,12 +182,11 @@ export function SkillsSectionEditor({
           label: group.trim() || "Untitled group",
           detail: plural(items.length, "skill", "skills"),
         }))}
-      pick={(id) => ({ profileItemId: id, items: groupOf(id)?.items ?? [] })}
-      edited={({ profileItemId, items }) => {
-        const all = groupOf(profileItemId)?.items ?? [];
-        const picked = shown(items);
-        return !all.every((skill) => picked.has(normalizeSkill(skill)));
-      }}
+      pick={(id) => ({
+        profileItemId: id,
+        items: profileText(profile, "skills", id) ?? [],
+      })}
+      edited={({ profileSaid }) => profileSaid !== undefined}
       summary={({ profileItemId, items }) => {
         const all = groupOf(profileItemId)?.items ?? [];
         const picked = shown(items);

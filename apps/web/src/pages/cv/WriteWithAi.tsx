@@ -142,7 +142,7 @@ export function WriteWithAi({
     () =>
       writtenBy === undefined &&
       !isByHand(locationState) &&
-      (approach !== undefined || isUntouched(draft, profile)),
+      (approach !== undefined || isUntouched(draft)),
   );
   const [latest, setLatest] = useState<
     | { did: "plan" }
@@ -208,7 +208,7 @@ export function WriteWithAi({
   const write = aiAction({
     label: "Write the whole CV",
     variant: approach ? "primary" : "secondary",
-    confirm: isUntouched(draft, profile)
+    confirm: isUntouched(draft)
       ? undefined
       : {
           question: "Write over this CV?",

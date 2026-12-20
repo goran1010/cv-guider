@@ -1,5 +1,9 @@
 import * as z from "zod";
-import { idSchema, type ProfileItemPrefix } from "../id.ts";
+import {
+  idSchema,
+  profileItemIdSchema,
+  type ProfileItemPrefix,
+} from "../id.ts";
 import { cvApproachSchema } from "./approach.ts";
 import { textSchema, timestampSchema } from "./common.ts";
 import { cvPreferencesSchema } from "./preferences.ts";
@@ -20,6 +24,10 @@ export type BulletSectionKind = Exclude<
   "skills" | "languages"
 >;
 
+// What the profile said about an item when somebody, a person or the AI, wrote the text
+// beside it. Without it, the text is the profile's own.
+const profileSaid = z.array(z.string()).optional();
+
 function bulletSection<Kind extends BulletSectionKind>(kind: Kind) {
   return z.strictObject({
     kind: z.literal(kind),
@@ -28,6 +36,7 @@ function bulletSection<Kind extends BulletSectionKind>(kind: Kind) {
       z.strictObject({
         profileItemId: idSchema(SECTION_ITEM_PREFIXES[kind]),
         bullets: z.array(textSchema),
+        profileSaid,
       }),
     ),
   });
@@ -47,6 +56,7 @@ export const draftSectionSchema = z.discriminatedUnion("kind", [
       z.strictObject({
         profileItemId: idSchema(SECTION_ITEM_PREFIXES.skills),
         items: z.array(textSchema),
+        profileSaid,
       }),
     ),
   }),
@@ -87,6 +97,9 @@ export const cvDraftSchema = z.strictObject({
   summary: textSchema.optional(),
   hidePhoto: z.boolean().optional(),
   sections: z.array(draftSectionSchema),
+  // the profile items there were when somebody chose and ordered the sections, and those
+  // they've decided on since; without it, the sections are all that's in the profile
+  offeredItems: z.array(profileItemIdSchema).optional(),
 });
 
 export type CvDraft = z.infer<typeof cvDraftSchema>;

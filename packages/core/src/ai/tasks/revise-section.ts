@@ -1,5 +1,10 @@
 import { factCheck, type FactWarning } from "../../fact-check.ts";
 import { asBullet } from "../../cv/new-draft.ts";
+import {
+  sameTexts,
+  sectionEntries,
+  withEntryTexts,
+} from "../../cv/section-entries.ts";
 import { profileForAi } from "../../profile-for-ai.ts";
 import type { DraftSection } from "../../schemas/draft.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
@@ -93,6 +98,20 @@ function withOtherBulletsKept(
   };
 }
 
+// text that stays was written from what the profile said then, not from what it says today
+function withMarksOf(
+  before: DraftSection,
+  section: DraftSection,
+): DraftSection {
+  const entriesBefore = sectionEntries(before);
+  return withEntryTexts(section, (entry) => ({
+    ...entry,
+    profileSaid: entriesBefore.find(
+      ({ id, lines }) => id === entry.id && sameTexts(lines, entry.lines),
+    )?.profileSaid,
+  }));
+}
+
 export function reviseSectionUserMessage(
   input: ReviseSectionInput,
   now?: Date,
@@ -137,8 +156,9 @@ export async function reviseSection(
       itemsShown(sent, profile.skills),
     ),
   );
-  const section = fromSectionWire(
-    withOtherBulletsKept(written, sent, data.itemsToChange),
+  const section = withMarksOf(
+    input.section,
+    fromSectionWire(withOtherBulletsKept(written, sent, data.itemsToChange)),
   );
   const revised = { sections: [section] };
   const notFollowed = data.notFollowed?.trim() ?? "";
