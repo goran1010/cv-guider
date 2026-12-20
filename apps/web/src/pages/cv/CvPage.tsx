@@ -21,6 +21,7 @@ import {
 import { CvPreview } from "./CvPreview.tsx";
 import { draftNotes } from "./draft-notes.ts";
 import { HeadlineAndSummary } from "./HeadlineAndSummary.tsx";
+import { ProfileChanges } from "./ProfileChanges.tsx";
 import { PreferencesForm } from "./PreferencesForm.tsx";
 import { SectionCard } from "./SectionCard.tsx";
 import { WriteWithAi } from "./WriteWithAi.tsx";
@@ -146,6 +147,11 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
                     : "Names, dates and links come from your profile. Everything else you can choose and reword for this CV."}
                 </p>
               </div>
+              <ProfileChanges
+                draft={draft}
+                updateDraft={updateDraft}
+                profile={profile}
+              />
               <HeadlineAndSummary {...parts} draftIndex={index} />
               {draft.sections.length === 0 && (
                 <p className="text-sm text-stone-600">

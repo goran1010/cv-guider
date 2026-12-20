@@ -24,6 +24,7 @@ export * from "./cv/json.ts";
 export * from "./cv/markdown.ts";
 export * from "./cv/merge.ts";
 export * from "./cv/new-draft.ts";
+export * from "./cv/profile-changes.ts";
 export * from "./cv/section-entries.ts";
 export * from "./cv/text.ts";
 export * from "./default-pack/default-pack.ts";

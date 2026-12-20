@@ -30,30 +30,31 @@ export function sectionEntries(section: DraftSection): SectionEntry[] {
   }
 }
 
-// languages have no text of their own to change
-export function withEntryTexts(
+export function withEntries(
   section: DraftSection,
-  change: (entry: SectionEntry) => SectionEntry,
+  entries: readonly SectionEntry[],
 ): DraftSection {
-  const changed = sectionEntries(section).map(change);
   const mark = ({ profileSaid }: SectionEntry) =>
     profileSaid === undefined ? {} : { profileSaid };
   switch (section.kind) {
     case "skills":
       return {
         ...section,
-        groups: changed.map((entry) => ({
+        groups: entries.map((entry) => ({
           profileItemId: entry.id,
           items: entry.lines,
           ...mark(entry),
         })),
       };
     case "languages":
-      return section;
+      return {
+        ...section,
+        items: entries.map(({ id }) => ({ profileItemId: id })),
+      };
     default:
       return {
         ...section,
-        items: changed.map((entry) => ({
+        items: entries.map((entry) => ({
           profileItemId: entry.id,
           bullets: entry.lines,
           ...mark(entry),
@@ -61,6 +62,11 @@ export function withEntryTexts(
       };
   }
 }
+
+export const withEntryTexts = (
+  section: DraftSection,
+  change: (entry: SectionEntry) => SectionEntry,
+) => withEntries(section, sectionEntries(section).map(change));
 
 export const sameTexts = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((text, index) => text === b[index]);

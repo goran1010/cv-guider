@@ -1,4 +1,8 @@
-import { duplicateDraft, profileItemNames } from "@cv-guider/core";
+import {
+  duplicateDraft,
+  profileChanges,
+  profileItemNames,
+} from "@cv-guider/core";
 import { Link } from "react-router";
 import { formatTimestamp } from "../format.ts";
 import { byLastEdit } from "../next-step.ts";
@@ -44,6 +48,9 @@ export function CvsPage() {
                 <p className="text-sm text-stone-500">
                   Edited {formatTimestamp(draft.updatedAt)}
                 </p>
+                <Waiting
+                  count={profileChanges(draft, workspace.profile).length}
+                />
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -83,5 +90,15 @@ export function CvsPage() {
         </ul>
       )}
     </>
+  );
+}
+
+function Waiting({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <p className="text-sm text-sky-900">
+      {count === 1 ? "1 change" : `${String(count)} changes`} in your profile to
+      decide on
+    </p>
   );
 }

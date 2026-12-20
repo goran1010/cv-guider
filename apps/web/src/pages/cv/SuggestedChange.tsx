@@ -64,7 +64,7 @@ interface VersionsProps {
   name: string;
   now: readonly string[];
   suggested: readonly string[];
-  // each line as a point in a list, with what only one of the two has marked
+  // each line as a point in a list
   isList: boolean;
   // on a line of the suggested version
   notes?: (line: number) => string[];
@@ -84,11 +84,11 @@ export function Versions({
     <li className="flex flex-col gap-2 rounded-md border border-stone-200 bg-white p-3">
       <p className="font-medium">{name}</p>
       <div className="flex flex-col gap-3 md:flex-row md:gap-6">
-        <Version label="Now" lines={now} other={suggested} isList={isList} />
+        <Version label="Now" lines={now} known={suggested} isList={isList} />
         <Version
           label="Suggested"
           lines={suggested}
-          other={now}
+          known={now}
           isList={isList}
           notes={notes}
         />
@@ -101,15 +101,16 @@ export function Versions({
 interface VersionProps {
   label: string;
   lines: readonly string[];
-  other: readonly string[];
+  // a point in a list that isn't among these is marked
+  known: readonly string[];
   isList: boolean;
   notes?: (line: number) => string[];
 }
 
-function Version({
+export function Version({
   label,
   lines,
-  other,
+  known,
   isList,
   notes = () => [],
 }: VersionProps) {
@@ -134,7 +135,7 @@ function Version({
             <li key={`${String(index)} ${line}`}>
               <span
                 className={
-                  other.includes(line) ? "" : "rounded-sm bg-accent-100"
+                  known.includes(line) ? "" : "rounded-sm bg-accent-100"
                 }
               >
                 {line}
