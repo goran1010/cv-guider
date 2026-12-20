@@ -3,12 +3,14 @@ import { idsIn, replaceIds } from "../id.ts";
 import { profileForAi } from "../profile-for-ai.ts";
 import { profileItemNames } from "../profile-items.ts";
 import { textOf } from "../profile-text.ts";
+import { INTRO_FIELDS, type CvIntro } from "../schemas/draft.ts";
 import type { Guideline } from "../schemas/guideline.ts";
 import type { CvPreferences } from "../schemas/preferences.ts";
 import type { Profile } from "../schemas/profile.ts";
 import {
   generateWireSchema,
   proposeApproachWireSchema,
+  reviseIntroWireSchema,
   reviseSectionWireSchema,
   type ProposeApproachWire,
   type SectionWire,
@@ -191,6 +193,32 @@ export function generateSchemaFor({
         });
       });
     });
+  });
+}
+
+interface IntroRequest extends Pick<Sent, "profile" | "preferences"> {
+  intro: CvIntro;
+  instruction: string;
+}
+
+export function reviseIntroSchemaFor({
+  intro: before,
+  instruction,
+  ...sent
+}: IntroRequest) {
+  const findAskedWords = askedWordsFinder(sent, instruction, before);
+
+  return reviseIntroWireSchema.check((ctx) => {
+    for (const field of INTRO_FIELDS) {
+      const text = ctx.value[field];
+      if (text === null || !ctx.value.textsToChange.includes(field)) continue;
+      for (const words of findAskedWords(
+        ctx.value.requestsToApplicants,
+        text,
+      )) {
+        ctx.issues.push(askedWords(words, text, [field]));
+      }
+    }
   });
 }
 

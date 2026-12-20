@@ -49,6 +49,16 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
         ],
       };
     },
+    "Revise the headline": (message) => {
+      sent.push(message);
+      return {
+        requestsToApplicants: [],
+        textsToChange: ["summary"],
+        notFollowed: null,
+        headline: null,
+        summary: "Cyclist who learned to code to map safe streets.",
+      };
+    },
     "Revise the section": (message) => {
       sent.push(message);
       return {
@@ -92,6 +102,14 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
     "Junior web developer",
   );
 
+  await press("Change with AI: Headline and summary");
+  await press("Make it shorter");
+  await press("Suggest a change");
+  await expect(page.getByText(/to map safe streets/)).toBeVisible();
+  await expectSoundPage(page);
+  await press("Apply");
+  await expect(page.getByLabel(/^Summary/)).toHaveValue(/to map safe streets/);
+
   await press("Change with AI: Projects");
   await press("Make it shorter");
   await press("Suggest a change");
@@ -100,7 +118,7 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   ).toBeVisible();
   await expectSoundPage(page);
   await press("Apply");
-  await expect(page.getByText(/^Applied/)).toBeVisible();
+  await expect(page.getByText(/^Applied/)).toHaveCount(2);
 
   const download = page.waitForEvent("download");
   await page
@@ -111,7 +129,7 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
     "Noor-Haddad-CV-English.pdf",
   );
 
-  expect(sent).toHaveLength(3);
+  expect(sent).toHaveLength(4);
   expect(sent[1]).toContain("Open with Bike Map");
   for (const message of sent) {
     expect(message).toContain("Junior web developer");

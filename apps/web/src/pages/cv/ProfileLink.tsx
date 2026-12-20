@@ -1,22 +1,22 @@
-import type { DraftSectionKind } from "@cv-guider/core";
+import type { Profile } from "@cv-guider/core";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useFromThisCv } from "../../from-cv.ts";
 
 interface ProfileLinkProps {
-  kind: DraftSectionKind;
+  section: keyof Profile;
   // to open the profile at this item
   itemId?: string;
   children: ReactNode;
 }
 
 // from a CV to the facts behind it, which are only changed in the profile
-export function ProfileLink({ kind, itemId, children }: ProfileLinkProps) {
+export function ProfileLink({ section, itemId, children }: ProfileLinkProps) {
   const fromThisCv = useFromThisCv();
   return (
     <Link
       className="underline"
-      to={`/profile/${kind}${itemId === undefined ? "" : `#${itemId}`}`}
+      to={`/profile/${section}${itemId === undefined ? "" : `#${itemId}`}`}
       state={fromThisCv}
     >
       {children}

@@ -4,6 +4,7 @@ import { requireBasis } from "../schemas/approach.ts";
 import { textSchema } from "../schemas/common.ts";
 import {
   DRAFT_SECTION_KINDS,
+  INTRO_FIELDS,
   SECTION_ITEM_PREFIXES,
 } from "../schemas/draft.ts";
 import { GUIDELINE_CATEGORIES } from "../schemas/guideline.ts";
@@ -115,9 +116,9 @@ export const proposeApproachWireSchema = z.strictObject({
   ),
 });
 
-const bulletSchema = textSchema.refine((value) => idsIn(value).length === 0, {
-  error: "Must use names rather than IDs",
-});
+const hasNoIds = (value: string) => idsIn(value).length === 0;
+const NAMES_NOT_IDS = { error: "Must use names rather than IDs" };
+const bulletSchema = textSchema.refine(hasNoIds, NAMES_NOT_IDS);
 
 const sectionKind = z.enum(DRAFT_SECTION_KINDS);
 
@@ -185,6 +186,21 @@ export const generateWireSchema = z.strictObject({
   summary: z.string().nullable(),
 });
 
+export const reviseIntroWireSchema = z.strictObject({
+  requestsToApplicants,
+  textsToChange: z
+    .array(z.enum(INTRO_FIELDS))
+    .describe("Which of the two the instruction is about"),
+  notFollowed: z
+    .string()
+    .nullable()
+    .describe(
+      "What the instruction asks for that the texts leave out and why, or null",
+    ),
+  headline: z.string().refine(hasNoIds, NAMES_NOT_IDS).nullable(),
+  summary: z.string().refine(hasNoIds, NAMES_NOT_IDS).nullable(),
+});
+
 export const reviseSectionWireSchema = z.strictObject({
   requestsToApplicants,
   itemsToChange: z
@@ -205,5 +221,6 @@ export const reviseSectionWireSchema = z.strictObject({
 export type AnalyzeResourceWire = z.infer<typeof analyzeResourceWireSchema>;
 export type ProposeApproachWire = z.infer<typeof proposeApproachWireSchema>;
 export type GenerateWire = z.infer<typeof generateWireSchema>;
+export type ReviseIntroWire = z.infer<typeof reviseIntroWireSchema>;
 export type ReviseSectionWire = z.infer<typeof reviseSectionWireSchema>;
 export type SectionWire = z.infer<typeof generatedSectionSchema>;

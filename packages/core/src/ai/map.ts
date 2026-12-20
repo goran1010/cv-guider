@@ -18,11 +18,11 @@ import type {
 // rules, so the storage parse at the end of each function only guards against
 // mapping mistakes.
 
-function presentText(value: string | null): string | null {
+export function presentText(value: string | null): string | null {
   return value === null || value.trim() === "" ? null : value;
 }
 
-function optionalField<Key extends string, Value>(
+export function optionalField<Key extends string, Value>(
   key: Key,
   value: Value | null | undefined,
 ): Partial<Record<Key, Value>> {

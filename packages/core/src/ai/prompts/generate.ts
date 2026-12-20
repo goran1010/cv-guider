@@ -1,4 +1,4 @@
-import { BULLET_RULES, FACT_RULES, WORD_RULES } from "./rules.ts";
+import { BULLET_RULES, FACT_RULES, introRules, WORD_RULES } from "./rules.ts";
 
 export const GENERATE_PROMPT_VERSION = "generate-v3";
 
@@ -21,10 +21,7 @@ Bullets
 ${BULLET_RULES}
 
 Headline and summary
-- headline: one short line about who the person is professionally, in plain words.
-- summary: two or three sentences, the way the person would introduce themselves to a future colleague: what they do, how they got here, and what they're looking for if the profile says so. It tells what the sections can't, so don't list technologies or repeat the bullets. Use null if the preferences or guidelines say to leave it out.
-- Like this: "Baker who learned bookkeeping to keep the family shop open, then did the books for half the street. Looking for a first full-time job in a small accounting team." Not like this: "Experienced accounting professional with a proven track record and strong communication skills, eager to contribute."
-- Neither says "I", "me" or "my": leave the subject out, as in the example. Numbers in them must appear in the profile.
+${introRules("Use null if the preferences or guidelines say to leave it out.")}
 
 Words
 ${WORD_RULES}

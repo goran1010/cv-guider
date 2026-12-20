@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "properties": {
+    "requestsToApplicants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "description": "As an instruction"
+          },
+          "exactWords": {
+            "description": "The word or phrase to write, if the request names one",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "request",
+          "exactWords"
+        ],
+        "additionalProperties": false
+      },
+      "description": "What the job description asks applicants to write in their CV; empty when there's nothing"
+    },
+    "textsToChange": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "headline",
+          "summary"
+        ]
+      },
+      "description": "Which of the two the instruction is about"
+    },
+    "notFollowed": {
+      "description": "What the instruction asks for that the texts leave out and why, or null",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "headline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "requestsToApplicants",
+    "textsToChange",
+    "notFollowed",
+    "headline",
+    "summary"
+  ],
+  "additionalProperties": false
+}

@@ -145,7 +145,7 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
                   you can choose and reword for this CV.
                 </p>
               </div>
-              <HeadlineAndSummary {...parts} />
+              <HeadlineAndSummary {...parts} draftIndex={index} />
               {draft.sections.length === 0 && (
                 <p className="text-sm text-stone-600">
                   No sections yet. Add one below.

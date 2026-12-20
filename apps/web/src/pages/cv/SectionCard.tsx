@@ -101,7 +101,7 @@ export function SectionCard({
           </h3>
           <p className="text-xs text-stone-500">
             From{" "}
-            <ProfileLink kind={section.kind}>
+            <ProfileLink section={section.kind}>
               {PROFILE_SECTION_NAMES[section.kind]} in your profile
             </ProfileLink>
           </p>

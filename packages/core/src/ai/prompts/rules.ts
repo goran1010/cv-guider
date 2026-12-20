@@ -16,4 +16,11 @@ export const BULLET_RULES = `- A bullet is one concise phrase about what the per
 - Keep the punctuation at the end of bullets the same throughout.
 - A skills section lists skill groups by ID, with skillNames copied exactly from that group's items; pick the relevant ones, and list each group you pick from. A languages section lists languages by ID. Neither has bullets.`;
 
+export const introRules = (
+  whenNoSummary: string,
+) => `- headline: one short line about who the person is professionally, in plain words.
+- summary: two or three sentences, the way the person would introduce themselves to a future colleague: what they do, how they got here, and what they're looking for if the profile says so. It tells what the sections can't, so don't list technologies or repeat the bullets. ${whenNoSummary}
+- Like this: "Baker who learned bookkeeping to keep the family shop open, then did the books for half the street. Looking for a first full-time job in a small accounting team." Not like this: "Experienced accounting professional with a proven track record and strong communication skills, eager to contribute."
+- Neither says "I", "me" or "my": leave the subject out, as in the example. Numbers in them must appear in the profile.`;
+
 export const WORD_RULES = `- Leave out what most CVs say about themselves: "passionate", "enthusiastic", "eager", "proven", "demonstrated", "hands-on", "detail-oriented", "experienced in", "skilled in", "focused on", "leveraging". Say what the person did instead.`;

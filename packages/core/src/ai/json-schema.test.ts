@@ -5,6 +5,7 @@ import {
   analyzeResourceWireSchema,
   generateWireSchema,
   proposeApproachWireSchema,
+  reviseIntroWireSchema,
   reviseSectionWireSchema,
 } from "./wire.ts";
 
@@ -56,6 +57,7 @@ const wireSchemas = [
   ["analyze-resource", analyzeResourceWireSchema],
   ["propose-approach", proposeApproachWireSchema],
   ["generate", generateWireSchema],
+  ["revise-intro", reviseIntroWireSchema],
   ["revise-section", reviseSectionWireSchema],
 ] as const;
 

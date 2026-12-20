@@ -1,6 +1,6 @@
 import { profileForAi } from "./profile-for-ai.ts";
 import { textOf } from "./profile-text.ts";
-import type { CvTexts } from "./schemas/draft.ts";
+import { INTRO_FIELDS, type CvIntro, type CvTexts } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 
 export type FactWarningKind =
@@ -13,7 +13,7 @@ export interface FactWarning {
 }
 
 export interface NumberSource {
-  field: "headline" | "summary";
+  field: keyof CvIntro;
   number: string;
   // the profile items it appears in
   itemIds: string[];
@@ -97,7 +97,7 @@ function hasNumber(known: ReadonlySet<string>, token: string): boolean {
 // Where each number in the headline and summary comes from. They speak for the whole
 // profile, so a number can be real and still be about something else.
 export function numberSources(
-  draft: Pick<CvTexts, "headline" | "summary">,
+  draft: CvIntro,
   profile: Profile,
   now = new Date(),
 ): NumberSource[] {
@@ -113,7 +113,7 @@ export function numberSources(
     }));
   const inNotes = knownNumbers([notes]);
 
-  return (["headline", "summary"] as const).flatMap((field) =>
+  return INTRO_FIELDS.flatMap((field) =>
     numberTokens(draft[field] ?? "").map((number) => ({
       field,
       number,

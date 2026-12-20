@@ -48,7 +48,7 @@ function EmptyText({ kind, any }: { kind: DraftSectionKind; any: boolean }) {
   return (
     <>
       Your profile has nothing for this section yet.{" "}
-      <ProfileLink kind={kind}>Add it to your profile</ProfileLink>.
+      <ProfileLink section={kind}>Add it to your profile</ProfileLink>.
     </>
   );
 }
@@ -65,7 +65,7 @@ function FactsLink({
 }) {
   return (
     <p className="text-xs text-stone-500">
-      <ProfileLink kind={kind} itemId={itemId}>
+      <ProfileLink section={kind} itemId={itemId}>
         Edit {name.trim() || "it"} in your profile
       </ProfileLink>
     </p>

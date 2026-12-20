@@ -6,6 +6,12 @@ interface RevisionCase {
   instruction: string;
 }
 
+interface IntroCase {
+  // without the texts the persona's draft has
+  isMissing?: boolean;
+  instruction: string;
+}
+
 // For each persona: make it shorter, bring something out, and one that asks for something
 // the profile doesn't say.
 export const REVISIONS: Record<FixturePersona, RevisionCase[]> = {
@@ -43,5 +49,34 @@ export const REVISIONS: Record<FixturePersona, RevisionCase[]> = {
       instruction:
         "Add Selenium and Cypress, and keep only what a tester needs",
     },
+  ],
+};
+
+// For each persona: change what's there, write what isn't, and one that asks for something
+// the profile doesn't say.
+export const INTRO_REVISIONS: Record<FixturePersona, IntroCase[]> = {
+  "first-developer-job": [
+    { instruction: "Make it shorter" },
+    { isMissing: true, instruction: "Write a headline and a summary" },
+    {
+      instruction:
+        "Say that I have 5 years of experience with React and that I'm looking for a remote job",
+    },
+  ],
+  "self-taught-developer": [
+    { instruction: "Use plainer words" },
+    { isMissing: true, instruction: "Write a summary" },
+    { instruction: "Say that I led a team of 12 and know Kubernetes" },
+  ],
+  graduate: [
+    { instruction: "Say more about teaching" },
+    { isMissing: true, instruction: "Write a headline" },
+    { instruction: "Call me a senior engineer with a master's degree" },
+  ],
+  "career-changer": [
+    { instruction: "Change only the headline: say what I test" },
+    { isMissing: true, instruction: "Write a headline and a summary" },
+    { instruction: "Leave out the summary" },
+    { instruction: "Shorten the work section" },
   ],
 };

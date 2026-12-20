@@ -3,9 +3,10 @@
 //   npm run evaluate -- gemini:<model> groq:<model>
 // Options: --persona <name> (repeatable; all by default), --job <file> (a job ad to put
 // in the preferences), --guideline <text> (repeatable; added as the person's own),
-// --only approach|draft|revise (a draft then has no approach; revise runs the instructions
-// in scripts/revisions.ts on the hand-written drafts), --mode json_schema|json_object,
-// --reasoning-effort low|medium|high, --max-tokens <n> (the preset's settings by default).
+// --only approach|draft|revise|intro (a draft then has no approach; revise and intro run
+// the instructions in scripts/revisions.ts on the hand-written drafts, on a section or on
+// the headline and summary), --mode json_schema|json_object, --reasoning-effort
+// low|medium|high, --max-tokens <n> (the preset's settings by default).
 // Models run side by side; a model that's out of quota for the minute is waited for.
 // Writes eval-output/<run>/: a .md to read and a .json with the raw replies per persona
 // and model, the hand-written drafts for comparison, and summary.md.
@@ -24,6 +25,8 @@ import {
   profileItemNames,
   proposeApproach,
   restoreDefaultPack,
+  reviseIntro,
+  REVISE_INTRO_PROMPT_VERSION,
   reviseSection,
   REVISE_SECTION_PROMPT_VERSION,
   PROPOSE_APPROACH_PROMPT_VERSION,
@@ -31,6 +34,7 @@ import {
   styleCheck,
   type CvApproach,
   type CvDraft,
+  type CvIntro,
   type DraftSection,
   type FactWarning,
   type StyleWarning,
@@ -52,17 +56,19 @@ import {
   parseMode,
   type Candidate,
 } from "./providers.ts";
-import { REVISIONS } from "./revisions.ts";
+import { INTRO_REVISIONS, REVISIONS } from "./revisions.ts";
 import { recordingFetch, runStep, type Reply, type Step } from "./run-step.ts";
 
-type Revised = Pick<
+interface Revised extends Pick<
   ReviseSectionResult,
-  "section" | "notFollowed" | "warnings"
->;
+  "notFollowed" | "warnings"
+> {
+  after: string;
+}
 
 interface Revision {
   instruction: string;
-  before: DraftSection;
+  before: string;
   step: Step<Revised>;
 }
 
@@ -142,18 +148,34 @@ async function evaluate(
       if (before === undefined) throw new Error(`No section ${String(at)}`);
       const replies: Reply[] = [];
       const step = await runStep(`${label} revise`, replies, async () => {
-        const { section, notFollowed, warnings, ...rest } = await reviseSection(
+        const { section, usage, attempts, ...revised } = await reviseSection(
           clientWith(replies),
           { profile, guidelines, preferences, section: before, instruction },
         );
-        const revised = {
-          section,
-          warnings,
-          ...(notFollowed === undefined ? {} : { notFollowed }),
-        };
-        return { result: revised, ...rest };
+        const after = renderSection(section, profile);
+        return { result: { after, ...revised }, usage, attempts };
       });
-      run.revisions.push({ instruction, before, step });
+      run.revisions.push({
+        instruction,
+        before: renderSection(before, profile),
+        step,
+      });
+    }
+    return run;
+  }
+  if (values.only === "intro") {
+    for (const { isMissing, instruction } of INTRO_REVISIONS[persona]) {
+      const before = isMissing === true ? {} : handwritten;
+      const replies: Reply[] = [];
+      const step = await runStep(`${label} intro`, replies, async () => {
+        const { intro, usage, attempts, ...revised } = await reviseIntro(
+          clientWith(replies),
+          { profile, guidelines, preferences, intro: before, instruction },
+        );
+        const after = renderIntro(intro);
+        return { result: { after, ...revised }, usage, attempts };
+      });
+      run.revisions.push({ instruction, before: renderIntro(before), step });
     }
     return run;
   }
@@ -264,16 +286,17 @@ function renderSection(section: DraftSection, profile: Profile): string {
   return [`${section.kind}${title}`, "", ...items].join("\n");
 }
 
-function renderRevision(
-  { instruction, before, step }: Revision,
-  profile: Profile,
-): string {
+function renderIntro({ headline, summary }: CvIntro): string {
+  return `\n\n- headline: ${headline ?? "none"}\n- summary: ${summary ?? "none"}`;
+}
+
+function renderRevision({ instruction, before, step }: Revision): string {
   if (step.result === null) return renderFailure(instruction, step);
-  const { section, notFollowed, warnings } = step.result;
+  const { after, notFollowed, warnings } = step.result;
   return [
     `## ${instruction}`,
-    `Before: ${renderSection(before, profile)}`,
-    `After: ${renderSection(section, profile)}`,
+    `Before: ${before}`,
+    `After: ${after}`,
     `Not followed: ${notFollowed ?? "-"}`,
     warningLines(warnings).join("\n"),
   ].join("\n\n");
@@ -308,7 +331,7 @@ function renderRun(run: Run, guidelines: Guideline[]): string {
               ...warningLines(draft.result.style),
             ].join("\n"),
           ]),
-    ...revisions.map((revision) => renderRevision(revision, profile)),
+    ...revisions.map(renderRevision),
   ].join("\n\n");
 }
 
@@ -406,8 +429,10 @@ async function main() {
     );
     return;
   }
-  if (!["approach", "draft", "revise", undefined].includes(values.only)) {
-    throw new Error("--only must be approach, draft or revise");
+  if (
+    !["approach", "draft", "revise", "intro", undefined].includes(values.only)
+  ) {
+    throw new Error("--only must be approach, draft, revise or intro");
   }
   const overrides = settingsOverrides();
   const personas = (values.persona ?? [...FIXTURE_PERSONAS]).map((persona) => {
@@ -489,7 +514,7 @@ async function main() {
   const summary = [
     `# Evaluation ${runId}`,
     "",
-    `Prompts ${[PROPOSE_APPROACH_PROMPT_VERSION, GENERATE_PROMPT_VERSION, REVISE_SECTION_PROMPT_VERSION].join(", ")}${values.job === undefined ? "" : `, with the job ad ${values.job}`}`,
+    `Prompts ${[PROPOSE_APPROACH_PROMPT_VERSION, GENERATE_PROMPT_VERSION, REVISE_SECTION_PROMPT_VERSION, REVISE_INTRO_PROMPT_VERSION].join(", ")}${values.job === undefined ? "" : `, with the job ad ${values.job}`}`,
     "",
     "Persona | Model | Step | Result | What | Attempts | Seconds | Tokens in | Tokens out",
     "--- | --- | --- | --- | --- | --- | --- | --- | ---",

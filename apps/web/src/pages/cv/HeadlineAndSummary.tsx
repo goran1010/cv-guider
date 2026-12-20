@@ -8,9 +8,13 @@ import {
   type Update,
 } from "../../fields/update.ts";
 import type { IssuePath } from "../../workspace/hooks.ts";
+import { ReviseIntro } from "./ReviseIntro.tsx";
+
+const TITLE = "Headline and summary";
 
 interface HeadlineAndSummaryProps {
   draft: CvDraft;
+  draftIndex: number;
   updateDraft: Update<CvDraft>;
   profile: Profile;
   // of the draft
@@ -19,18 +23,20 @@ interface HeadlineAndSummaryProps {
 
 export function HeadlineAndSummary({
   draft,
+  draftIndex,
   updateDraft,
-  profile: { basics },
+  profile,
   path,
 }: HeadlineAndSummaryProps) {
   const headingId = useId();
+  const { basics } = profile;
   return (
     <section
       aria-labelledby={headingId}
       className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
     >
       <h3 id={headingId} className="font-semibold">
-        Headline and summary
+        {TITLE}
       </h3>
       <TextField
         label="Headline"
@@ -59,6 +65,13 @@ export function HeadlineAndSummary({
             withOptional(current, "summary", emptyAsAbsent(summary)),
           );
         }}
+      />
+      <ReviseIntro
+        draft={draft}
+        draftIndex={draftIndex}
+        updateDraft={updateDraft}
+        profile={profile}
+        title={TITLE}
       />
       {isPhoto(basics.photo) && (
         <div className="flex flex-col gap-1">

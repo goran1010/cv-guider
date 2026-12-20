@@ -5,30 +5,19 @@ import {
   type DraftSection,
   type Profile,
 } from "@cv-guider/core";
-import { useState } from "react";
-import { AiRun } from "../../ai/AiRun.tsx";
-import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
-import { Button } from "../../ui/Button.tsx";
-import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
+import { ChangeWithAi } from "./ChangeWithAi.tsx";
+import { whatItsFor } from "./preferences.ts";
 import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
 import { ProfileLink } from "./ProfileLink.tsx";
-import { RevisionReview, type Revision } from "./RevisionReview.tsx";
+import { RevisionReview } from "./RevisionReview.tsx";
 import { hasSameEntries } from "./section-entries.ts";
-import { useAiInputProblems } from "./use-ai-input-problems.ts";
 
-const LONGEST_INSTRUCTION = 500;
-
-function suggestions(
+function suggestionsFor(
   { kind }: DraftSection,
-  { jobDescription, targetRole }: CvPreferences,
+  preferences: CvPreferences,
 ): string[] {
-  const aim =
-    jobDescription !== undefined
-      ? "the job description"
-      : targetRole !== undefined
-        ? "the target role"
-        : undefined;
+  const aim = whatItsFor(preferences);
   if (kind === "skills") {
     return [`Keep only what fits ${aim ?? "the rest of this CV"}`];
   }
@@ -48,155 +37,49 @@ interface RevisePanelProps {
   onApply: (revised: DraftSection) => void;
 }
 
-export function RevisePanel(props: RevisePanelProps) {
-  const [state, setState] = useState<"closed" | "open" | "applied">("closed");
-  if (state === "open") {
-    return (
-      <OpenPanel
-        {...props}
-        onApply={(revised) => {
-          props.onApply(revised);
-          setState("applied");
-        }}
-        onClose={() => {
-          setState("closed");
-        }}
-      />
-    );
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        aria-label={`Change with AI: ${props.title}`}
-        autoFocus={state === "applied"}
-        onClick={() => {
-          setState("open");
-        }}
-      >
-        Change with AI
-      </Button>
-      {state === "applied" && (
-        <p role="status" className="text-sm text-stone-600">
-          Applied. You can still change every word.
-        </p>
-      )}
-    </div>
-  );
-}
-
-function OpenPanel({
+export function RevisePanel({
   draft: { preferences },
   draftIndex,
   section,
   title,
   profile,
   onApply,
-  onClose,
-}: RevisePanelProps & { onClose: () => void }) {
+}: RevisePanelProps) {
   const { guidelines } = useWorkspace();
-  const problems = useAiInputProblems(draftIndex);
-  const [instruction, setInstruction] = useState("");
-  const [revision, setRevision] = useState<Revision | null>(null);
-  const isBlank = instruction.trim() === "";
-
-  if (
-    revision !== null &&
-    !hasSameEntries(revision.before, revision.result.section)
-  ) {
-    return (
-      <RevisionReview
-        revision={revision}
-        current={section}
-        title={title}
-        profile={profile}
-        onApply={() => {
-          onApply(revision.result.section);
-        }}
-        onDiscard={() => {
-          setRevision(null);
-        }}
-      />
-    );
-  }
   return (
-    <div
-      role="group"
-      aria-label={`Change ${title} with AI`}
-      className="flex flex-col gap-3 rounded-md border border-stone-300 bg-white p-3"
-    >
-      <FieldFrame
-        label="What should change?"
-        hint="For this section only. You see the result before it replaces anything."
-        required
-      >
-        {({ id, describedBy }) => (
-          <textarea
-            id={id}
-            rows={2}
-            autoFocus
-            maxLength={LONGEST_INSTRUCTION}
-            className={`${inputClass} field-sizing-content max-h-60 min-h-14`}
-            value={instruction}
-            aria-describedby={describedBy}
-            onChange={(event) => {
-              setInstruction(event.currentTarget.value);
-            }}
-          />
-        )}
-      </FieldFrame>
-      <p className="text-xs text-stone-600">
-        It only uses what your profile says. If you have something new to tell,
-        such as a number or a tool, add it to{" "}
-        <ProfileLink kind={section.kind}>
+    <ChangeWithAi
+      title={title}
+      draftIndex={draftIndex}
+      current={section}
+      suggestions={suggestionsFor(section, preferences)}
+      factExample="a number or a tool"
+      factsLink={
+        <ProfileLink section={section.kind}>
           {PROFILE_SECTION_NAMES[section.kind]} in your profile
-        </ProfileLink>{" "}
-        first.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {suggestions(section, preferences).map((suggestion) => (
-          <Button
-            key={suggestion}
-            variant="quiet"
-            className="border border-dashed border-stone-300"
-            onClick={() => {
-              setInstruction(suggestion);
-            }}
-          >
-            {suggestion}
-          </Button>
-        ))}
-      </div>
-      {revision !== null && (
-        <Notice tone="warning">
-          {revision.result.notFollowed ??
-            "The AI left the section as it is. Try saying what should change in other words."}
-        </Notice>
-      )}
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <AiRun
-          label="Suggest a change"
-          disabled={isBlank}
-          problems={problems}
-          work={async (client, signal) => ({
-            before: section,
-            result: await reviseSection(
-              client,
-              {
-                profile,
-                guidelines,
-                preferences,
-                section,
-                instruction: instruction.trim(),
-              },
-              { signal },
-            ),
-          })}
-          onDone={setRevision}
+        </ProfileLink>
+      }
+      ask={(client, instruction, signal) =>
+        reviseSection(
+          client,
+          { profile, guidelines, preferences, section, instruction },
+          { signal },
+        )
+      }
+      isChanged={({ before, result }) =>
+        !hasSameEntries(before, result.section)
+      }
+      onApply={({ result }) => {
+        onApply(result.section);
+      }}
+      review={(suggested, actions) => (
+        <RevisionReview
+          suggested={suggested}
+          current={section}
+          title={title}
+          profile={profile}
+          {...actions}
         />
-        <Button variant="quiet" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-    </div>
+      )}
+    />
   );
 }
