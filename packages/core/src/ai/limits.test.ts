@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { JOB_DESCRIPTION_MAX_LENGTH } from "../schemas/preferences.ts";
-import { FIXTURE_PERSONAS, fixtureWorkspace } from "../testing/fixtures.ts";
+import { defaultPack } from "../default-pack/default-pack.ts";
+import {
+  fixtureAddedSource,
+  FIXTURE_PERSONAS,
+  fixtureWorkspace,
+} from "../testing/fixtures.ts";
 import { itemAt } from "../testing/samples.ts";
-import { inputIssue, type CvInput } from "./limits.ts";
+import { guidelinesIssue, inputIssue, type CvInput } from "./limits.ts";
 
 function inputFor(persona: (typeof FIXTURE_PERSONAS)[number]): CvInput {
   const { profile, guidelines, drafts } = fixtureWorkspace(persona);
@@ -65,5 +70,52 @@ describe("inputIssue", () => {
     input.preferences.jobDescription = "a".repeat(20_000);
 
     expect(inputIssue("gemini", input)).toBeNull();
+  });
+});
+
+describe("guidelinesIssue", () => {
+  function inputWith(added: number): CvInput {
+    const input = inputFor("self-taught-developer");
+    const { guidelines } = fixtureAddedSource("opposite");
+    const [guideline] = guidelines;
+    if (!guideline) throw new Error("No guidelines");
+    return {
+      ...input,
+      guidelines: [
+        ...defaultPack().guidelines,
+        ...Array.from({ length: added }, () => guideline),
+      ],
+    };
+  }
+
+  it.each(FIXTURE_PERSONAS)("finds none for %s", (persona) => {
+    expect(guidelinesIssue("groq", inputFor(persona))).toBeNull();
+  });
+
+  it("finds none for the default guidelines and some of one's own", () => {
+    expect(guidelinesIssue("groq", inputWith(20))).toBeNull();
+  });
+
+  it("says how long a job description can still be", () => {
+    expect(guidelinesIssue("groq", inputWith(55))).toMatch(
+      /^With the guidelines that are on, Groq's free plan has room for a job description of about [\d,]+00 characters\. Many are longer\. Turn off/,
+    );
+  });
+
+  it("says when there's no room at all", () => {
+    expect(guidelinesIssue("groq", inputWith(100))).toMatch(
+      /^The guidelines that are on and your info are more than Groq's/,
+    );
+  });
+
+  it("doesn't blame the guidelines for a long profile", () => {
+    const input = inputWith(0);
+    itemAt(input.profile.work).highlights = ["a".repeat(20_000)];
+
+    expect(guidelinesIssue("groq", input)).toBeNull();
+  });
+
+  it("leaves Gemini alone, which takes far more", () => {
+    expect(guidelinesIssue("gemini", inputWith(100))).toBeNull();
   });
 });

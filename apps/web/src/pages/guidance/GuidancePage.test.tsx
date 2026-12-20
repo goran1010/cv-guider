@@ -5,9 +5,10 @@ import {
   shouldOfferDefaultPack,
   type Workspace,
 } from "@cv-guider/core";
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { renderGuidance as renderWithKey } from "../../test/guidance.tsx";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
 import { memoryStorage } from "../../workspace/memory-storage.ts";
@@ -57,6 +58,45 @@ describe("GuidancePage", () => {
     expect(
       screen.queryByRole("button", { name: RESTORE }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("with more guidelines than Groq's free plan takes", () => {
+    const workspace = fixtureWorkspace("graduate");
+    const [guideline] = workspace.guidelines;
+    if (!guideline) throw new Error("No guidelines");
+    const many = Array.from({ length: 120 }, (_, index) => ({
+      ...guideline,
+      id: `gl_mm${String(index).padStart(6, "0")}`,
+      enabled: true,
+    }));
+    const warning = () => screen.queryByText(/more than Groq's free plan/);
+
+    it("says so, until enough of them are off", () => {
+      const { store } = renderWithKey({
+        workspace: { ...workspace, guidelines: many },
+      });
+      expect(warning()).toBeInTheDocument();
+
+      act(() => {
+        store.update((current) => ({
+          ...current,
+          guidelines: current.guidelines.map((one, index) => ({
+            ...one,
+            enabled: index < 20,
+          })),
+        }));
+      });
+      expect(warning()).not.toBeInTheDocument();
+    });
+
+    it("says nothing without a key", () => {
+      renderWithKey({
+        withKey: false,
+        workspace: { ...workspace, guidelines: many },
+      });
+
+      expect(warning()).not.toBeInTheDocument();
+    });
   });
 
   describe("in a workspace from before the default guidelines", () => {

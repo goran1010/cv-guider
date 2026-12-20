@@ -1,4 +1,10 @@
-import { groupGuidance, shouldOfferDefaultPack } from "@cv-guider/core";
+import {
+  groupGuidance,
+  guidelinesIssue,
+  shouldOfferDefaultPack,
+} from "@cv-guider/core";
+import { useAiSettings } from "../../ai/hooks.ts";
+import { Notice } from "../../ui/Notice.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { DefaultPackOffer } from "./DefaultPackOffer.tsx";
@@ -11,7 +17,9 @@ import { useSourceReader } from "./use-source-reader.ts";
 export function GuidancePage() {
   const workspace = useWorkspace();
   const reader = useSourceReader();
+  const settings = useAiSettings();
   const { guidelines } = workspace;
+  const issue = settings && guidelinesIssue(settings.provider, workspace);
   const { sources, withoutSource } = groupGuidance(workspace);
   const on = guidelines.filter(({ enabled }) => enabled).length;
   const from = (origin: "user" | "default-pack") =>
@@ -48,6 +56,7 @@ export function GuidancePage() {
             {on} of {guidelines.length} guidelines are on.
           </p>
         )}
+        {issue !== null && <Notice tone="warning">{issue}</Notice>}
       </div>
 
       <OwnSources sources={from("user")} reader={reader} />

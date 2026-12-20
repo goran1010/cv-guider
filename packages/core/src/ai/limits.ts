@@ -11,6 +11,8 @@ import { guidelinesBlock, profileBlock } from "./tasks/blocks.ts";
 const CHARACTERS_PER_TOKEN = 4;
 // what Groq adds to a request for the reply it expects: 1,000 to 2,000 in its refusals
 const REPLY_TOKENS = 2_000;
+// in characters; few job descriptions are longer
+const USUAL_JOB_DESCRIPTION = 4_000;
 
 const ADVICE = {
   jobDescription: "The job description takes up the most: shorten it.",
@@ -41,6 +43,16 @@ function estimateTokens(text: string): number {
   return Math.ceil(text.length / CHARACTERS_PER_TOKEN);
 }
 
+const about = (value: number) =>
+  new Intl.NumberFormat("en-US").format(Math.round(value / 100) * 100);
+
+function promptTokens(): number {
+  return Math.max(
+    estimateTokens(GENERATE_SYSTEM_PROMPT),
+    estimateTokens(PROPOSE_APPROACH_SYSTEM_PROMPT),
+  );
+}
+
 // Checks the input that planning and writing a CV share against what the provider's free
 // plan takes in a minute. It's an estimate, and a paid plan takes more, so it's something
 // to warn about rather than a reason to refuse.
@@ -57,23 +69,43 @@ export function inputIssue(
     guidelines: estimateTokens(guidelinesBlock(guidelines)),
     profile: estimateTokens(profileBlock(profile)),
   };
-  const prompt = Math.max(
-    estimateTokens(GENERATE_SYSTEM_PROMPT),
-    estimateTokens(PROPOSE_APPROACH_SYSTEM_PROMPT),
+  const tokens = Object.values(parts).reduce(
+    (sum, part) => sum + part,
+    promptTokens(),
   );
-  const tokens = Object.values(parts).reduce((sum, part) => sum + part, prompt);
   const limit = freeTokensPerMinute - REPLY_TOKENS;
   if (tokens <= limit) return null;
 
   const largest = (Object.keys(parts) as InputPart[]).reduce((most, part) =>
     parts[part] > parts[most] ? part : most,
   );
-  const about = (value: number) =>
-    new Intl.NumberFormat("en-US").format(Math.round(value / 100) * 100);
   return {
     tokens,
     limit,
     largest,
     message: `This CV's input is about ${about(tokens)} tokens, and ${name}'s free plan takes about ${about(limit)} at a time. ${ADVICE[largest]}`,
   };
+}
+
+// The same limit seen from the advice, before there's a CV: whether the guidelines leave
+// room for a job description. Says nothing when it's the profile that's long.
+export function guidelinesIssue(
+  provider: AiProvider,
+  { profile, guidelines }: Pick<CvInput, "profile" | "guidelines">,
+): string | null {
+  const { name, freeTokensPerMinute } = PROVIDERS[provider];
+  if (freeTokensPerMinute === undefined) return null;
+
+  const advice = estimateTokens(guidelinesBlock(guidelines));
+  const info = estimateTokens(profileBlock(profile));
+  const left =
+    freeTokensPerMinute - REPLY_TOKENS - promptTokens() - advice - info;
+  const room = left * CHARACTERS_PER_TOKEN;
+  if (room >= USUAL_JOB_DESCRIPTION || info > advice) return null;
+
+  const problem =
+    room < 100
+      ? `The guidelines that are on and your info are more than ${name}'s free plan takes at a time.`
+      : `With the guidelines that are on, ${name}'s free plan has room for a job description of about ${about(room)} characters. Many are longer.`;
+  return `${problem} Turn off the guidelines that matter least to you.`;
 }
