@@ -1,0 +1,40 @@
+Curriculum vitae
+
+PERSONAL INFORMATION
+Name Ilse Verbruggen
+Address 14 Example Street, 2000 Antwerp, Belgium
+Telephone +44 7700 900 142
+E-mail ilse.verbruggen@example.com
+Date of birth 12/05/1996
+Nationality Belgian
+
+WORK EXPERIENCE
+01/09/2021 – Present Data entry and reporting clerk
+Scheldt Freight NV, Antwerp (Belgium)
+Checks shipping papers and keeps the weekly reports. Wrote Python scripts that
+fill in the customs overview, which took a colleague half a day each week.
+
+01/02/2019 – 31/08/2021 Receptionist
+Hotel De Linde, Ghent (Belgium)
+Front desk, bookings and complaints in three languages.
+
+EDUCATION AND TRAINING
+09/2024 – 06/2025 Evening course Python and Databases
+Open Evening School Antwerp
+
+2014 – 2018 Bachelor of Arts in Translation
+Leie University College, Ghent
+Thesis on subtitling jokes. Graduated with distinction.
+
+PERSONAL SKILLS
+Mother tongue: Dutch
+Other languages:
+Listening Reading Speaking Writing
+English C1 C1 C1 B2
+French B2 B2 B1 B1
+Digital skills: Python, pandas, SQLite, Excel, Git
+Driving licence: B
+
+PROJECTS
+Tram Delay Diary (2025)
+A script that stores the delays of my tram line each day and draws a chart of the month. 11 months of data so far.

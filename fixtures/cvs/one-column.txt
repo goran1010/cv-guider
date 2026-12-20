@@ -1,0 +1,44 @@
+Tessa Marlow
+
+Junior Web Developer
+Leeds, UK | tessa.marlow@example.com | 07700 900143 | github.example.com/tessa-marlow | https://tessa-
+marlow.example.com
+
+Profile
+Former pharmacy dispenser who taught herself to code in the evenings. I like small tools that take a boring
+step out of somebody's day, and I'm looking for a first role in a team that reviews each other's work.
+
+Projects
+Stock Nudge Feb 2026 - Present
+A web app that tells a small pharmacy which items run out this week. React, Node.js, Express, PostgreSQL
+https://stock-nudge.example.com | https://github.example.com/tessa-marlow/stock-nudge
+Used every morning by the 3 dispensers at my old branch
+Reads the supplier's CSV export, so nobody types in numbers by hand, and flags lines it can't read instead
+of guessing
+Wrote 48 tests with Vitest and Supertest
+
+Chess Clock Sep 2025 - Oct 2025
+An offline chess clock for phones, built with TypeScript and a service worker.
+Works with a screen reader: every press is announced
+
+Experience
+Pharmacy Dispenser, Harrow Lane Pharmacy Mar 2019 - Jan 2026
+Leeds
+Dispensed around 250 prescriptions a day with a team of three
+Moved the paper order book into a shared spreadsheet that the branch still uses
+Trained 5 new starters
+
+Sales Assistant, Corner & Co Stationers 2017 - 2019
+Ran the till and the weekly stock count
+
+Education
+Full Stack JavaScript, The Odin Project (online) Jan 2025 - Jan 2026
+BTEC Level 3 in Pharmaceutical Science, Aire Valley College 2015 - 2017
+
+Skills
+Frontend: TypeScript, React, HTML, CSS
+Backend: Node.js, Express, PostgreSQL
+Tools: Git, Vitest, C
+
+Certificates
+Accessible Web Basics, Example Academy, Nov 2025

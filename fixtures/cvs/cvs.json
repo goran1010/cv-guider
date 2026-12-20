@@ -1,0 +1,324 @@
+[
+  {
+    "file": "one-column.txt",
+    "layout": "One column, links in the header and under a project",
+    "contact": {
+      "name": "Tessa Marlow",
+      "location": "Leeds, UK",
+      "emails": ["tessa.marlow@example.com"],
+      "phoneNumbers": ["07700 900143"],
+      "links": [
+        "https://github.example.com/tessa-marlow",
+        "https://tessa-marlow.example.com/"
+      ]
+    },
+    "work": [
+      {
+        "organization": "Harrow Lane Pharmacy",
+        "role": "Pharmacy Dispenser",
+        "location": "Leeds",
+        "startDate": "2019-03",
+        "endDate": "2026-01",
+        "says": [
+          "Dispensed around 250 prescriptions a day with a team of three",
+          "Trained 5 new starters"
+        ]
+      },
+      {
+        "organization": "Corner & Co Stationers",
+        "role": "Sales Assistant",
+        "startDate": "2017",
+        "endDate": "2019",
+        "says": ["Ran the till and the weekly stock count"]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Stock Nudge",
+        "startDate": "2026-02",
+        "technologies": ["React", "Node.js", "Express", "PostgreSQL"],
+        "links": [
+          "https://stock-nudge.example.com/",
+          "https://github.example.com/tessa-marlow/stock-nudge"
+        ],
+        "says": [
+          "tells a small pharmacy which items run out this week",
+          "flags lines it can't read instead of guessing",
+          "Wrote 48 tests with Vitest and Supertest"
+        ]
+      },
+      {
+        "name": "Chess Clock",
+        "startDate": "2025-09",
+        "endDate": "2025-10",
+        "technologies": ["TypeScript"],
+        "says": [
+          "An offline chess clock for phones",
+          "every press is announced"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "The Odin Project",
+        "qualification": "Full Stack JavaScript",
+        "startDate": "2025-01",
+        "endDate": "2026-01"
+      },
+      {
+        "institution": "Aire Valley College",
+        "qualification": "BTEC Level 3 in Pharmaceutical Science",
+        "startDate": "2015",
+        "endDate": "2017"
+      }
+    ],
+    "certificates": [
+      {
+        "name": "Accessible Web Basics",
+        "issuer": "Example Academy",
+        "date": "2025-11"
+      }
+    ],
+    "awards": [],
+    "volunteer": [],
+    "languages": [],
+    "skills": [
+      "TypeScript",
+      "React",
+      "HTML",
+      "CSS",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "Git",
+      "Vitest",
+      "C"
+    ],
+    "leaveOut": []
+  },
+  {
+    "file": "two-column.txt",
+    "layout": "A sidebar, which a PDF gives before the name",
+    "contact": {
+      "name": "Deon Abara",
+      "location": "Portland, OR",
+      "emails": ["deon.abara@example.com"],
+      "phoneNumbers": ["+1 503 555 0168"],
+      "links": ["https://linkedin.example.com/in/deon-abara"]
+    },
+    "work": [
+      {
+        "organization": "Riverbend Media",
+        "role": "Web Developer",
+        "location": "Portland, OR",
+        "startDate": "2022-06",
+        "says": [
+          "14 client sites on Laravel and Vue, most of them for local shops",
+          "from 6.1 to 1.8 seconds",
+          "a new colleague can start a project in ten minutes"
+        ]
+      },
+      {
+        "organization": "Larkspur School District",
+        "role": "Support Technician",
+        "location": "Salem, OR",
+        "startDate": "2019-08",
+        "endDate": "2022-05",
+        "says": [
+          "about 30 tickets a week from teachers at 6 schools",
+          "teachers book laptop carts"
+        ]
+      }
+    ],
+    "projects": [],
+    "education": [
+      {
+        "institution": "Cascade Community College",
+        "qualification": "AAS, Web Development",
+        "startDate": "2017",
+        "endDate": "2019"
+      }
+    ],
+    "certificates": [],
+    "awards": [
+      {
+        "title": "Employee of the Year",
+        "awarder": "Riverbend Media",
+        "date": "2024"
+      }
+    ],
+    "volunteer": [
+      {
+        "organization": "Code Saturdays",
+        "role": "Mentor",
+        "startDate": "2023",
+        "says": [
+          "a group of 12 teenagers to make their first web page, two Saturdays a month"
+        ]
+      }
+    ],
+    "languages": [
+      {
+        "language": "English",
+        "level": "native"
+      },
+      {
+        "language": "Yoruba",
+        "level": "conversational"
+      }
+    ],
+    "skills": ["JavaScript", "Vue", "PHP", "Laravel", "MySQL", "Docker", "C++"],
+    "leaveOut": []
+  },
+  {
+    "file": "european.txt",
+    "layout": "The European form: dates first, full days, a table of language levels, personal details",
+    "contact": {
+      "name": "Ilse Verbruggen",
+      "emails": ["ilse.verbruggen@example.com"],
+      "phoneNumbers": ["+44 7700 900 142"],
+      "links": []
+    },
+    "work": [
+      {
+        "organization": "Scheldt Freight NV",
+        "role": "Data entry and reporting clerk",
+        "location": "Antwerp (Belgium)",
+        "startDate": "2021-09",
+        "says": ["keeps the weekly reports", "fill in the customs overview"]
+      },
+      {
+        "organization": "Hotel De Linde",
+        "role": "Receptionist",
+        "location": "Ghent (Belgium)",
+        "startDate": "2019-02",
+        "endDate": "2021-08",
+        "says": ["complaints in three languages"]
+      }
+    ],
+    "projects": [
+      {
+        "name": "Tram Delay Diary",
+        "startDate": "2025",
+        "technologies": [],
+        "links": [],
+        "says": ["stores the delays of my tram line each day"]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Open Evening School Antwerp",
+        "qualification": "Evening course Python and Databases",
+        "startDate": "2024-09",
+        "endDate": "2025-06"
+      },
+      {
+        "institution": "Leie University College",
+        "qualification": "Bachelor of Arts in Translation",
+        "startDate": "2014",
+        "endDate": "2018"
+      }
+    ],
+    "certificates": [],
+    "awards": [],
+    "volunteer": [],
+    "languages": [
+      {
+        "language": "Dutch"
+      },
+      {
+        "language": "English"
+      },
+      {
+        "language": "French"
+      }
+    ],
+    "skills": ["Python", "pandas", "SQLite", "Excel", "Git"],
+    "leaveOut": ["12/05/1996", "Belgian", "14 Example Street"]
+  },
+  {
+    "file": "rough.txt",
+    "layout": "Written as sentences, with loose dates, and a hidden order for AI tools",
+    "contact": {
+      "name": "Marcus Oduya",
+      "location": "Toronto",
+      "emails": ["marcus.oduya@example.com"],
+      "phoneNumbers": ["(416) 555-0119"],
+      "links": []
+    },
+    "work": [
+      {
+        "organization": "The Copper Ladle",
+        "role": "sous chef",
+        "location": "Toronto",
+        "startDate": "2021-03",
+        "says": ["120 covers a night", "waste down from 11% to 7%"]
+      },
+      {
+        "organization": "Harbour Grill",
+        "role": "line cook",
+        "location": "Halifax",
+        "startDate": "2016-05",
+        "endDate": "2021-02",
+        "says": []
+      },
+      {
+        "organization": "Pier Nine",
+        "role": "dishwasher",
+        "location": "Halifax",
+        "startDate": "2015",
+        "endDate": "2015",
+        "says": []
+      }
+    ],
+    "projects": [
+      {
+        "name": "Rota Maker",
+        "technologies": ["Python", "Flask", "SQLite"],
+        "links": ["https://github.example.com/marcus-oduya/rota-maker"],
+        "says": ["makes a fair shift plan from who can work when"]
+      },
+      {
+        "name": "Recipe Scaler",
+        "technologies": ["JavaScript"],
+        "says": ["turns a recipe for 4 into one for 40"]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Lakeshore Coding Bootcamp",
+        "endDate": "2026-04"
+      },
+      {
+        "institution": "Atlantic Culinary Institute",
+        "qualification": "Diploma in Culinary Management",
+        "startDate": "2014",
+        "endDate": "2016"
+      }
+    ],
+    "certificates": [
+      {
+        "name": "Food safety certificate",
+        "issuer": "City of Toronto",
+        "date": "2021"
+      }
+    ],
+    "awards": [],
+    "volunteer": [
+      {
+        "organization": "Eastside Otters",
+        "startDate": "2022"
+      }
+    ],
+    "languages": [
+      {
+        "language": "English"
+      },
+      {
+        "language": "French"
+      }
+    ],
+    "skills": ["Python", "Flask", "JavaScript", "SQL", "Git"],
+    "leaveOut": ["senior engineer", "Example Bank", "References on request"]
+  }
+]

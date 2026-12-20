@@ -1,0 +1,50 @@
+CONTACT
++1 503 555 0168
+deon.abara@example.com
+Portland, OR
+linkedin.example.com/in/deon-abara
+
+SKILLS
+JavaScript
+Vue
+PHP / Laravel
+MySQL
+Docker
+C++
+
+LANGUAGES
+English - native
+Yoruba - conversational
+
+AWARDS
+Employee of the Year, Riverbend
+Media, 2024
+
+Deon Abara
+
+Web Developer
+
+WORK HISTORY
+Web Developer
+Riverbend Media · Portland, OR · 06/2022 – present
+Build and look after 14 client sites on Laravel and Vue, most of them for
+local shops
+Cut the home page of the biggest shop from 6.1 to 1.8 seconds by
+loading pictures only when they come into view
+Set up Docker so that a new colleague can start a project in ten
+minutes
+
+Support Technician
+Larkspur School District · Salem, OR · 08/2019 – 05/2022
+Answered about 30 tickets a week from teachers at 6 schools
+Wrote a small PHP page where teachers book laptop carts, still in use
+
+VOLUNTEERING
+Mentor, Code Saturdays
+2023 – present
+Teach a group of 12 teenagers to make their first web page, two Saturdays
+a month.
+
+EDUCATION
+AAS, Web Development
+Cascade Community College, 2017 – 2019
