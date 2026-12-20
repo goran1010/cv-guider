@@ -12,7 +12,9 @@ import { useId, useState } from "react";
 import { downloadFile } from "../../files.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Notice } from "../../ui/Notice.tsx";
+import { Segments } from "../../ui/Segments.tsx";
 import { useIsWide } from "../../ui/use-is-wide.ts";
+import { SuggestionDecision, type DecisionProps } from "./SuggestionCard.tsx";
 import { panelId, tabId, type CvTab } from "./use-cv-tab.ts";
 import { renderPdf, usePdfPreview } from "./use-pdf.ts";
 
@@ -62,15 +64,19 @@ const TOOLBAR_WIDTH = 600;
 const headingClass =
   "text-sm font-semibold tracking-wide text-stone-600 uppercase";
 
-const frameClass =
-  "h-[80dvh] w-full rounded-lg border border-stone-200 bg-stone-100 lg:h-auto lg:flex-1";
+const frameColor = (isSuggestion: boolean) =>
+  isSuggestion
+    ? "border-indigo-700 ring-1 ring-indigo-700"
+    : "border-stone-200";
 
 interface PdfPanelProps {
   preview: ReturnType<typeof usePdfPreview>;
   toolbar: boolean;
+  isSuggestion: boolean;
 }
 
-function PdfPanel({ preview, toolbar }: PdfPanelProps) {
+function PdfPanel({ preview, toolbar, isSuggestion }: PdfPanelProps) {
+  const frameClass = `h-[80dvh] w-full rounded-lg border bg-stone-100 lg:h-auto lg:flex-1 ${frameColor(isSuggestion)}`;
   if (preview.failed) {
     return (
       <p role="status" className="text-sm text-stone-600">
@@ -126,17 +132,41 @@ interface CvPreviewProps {
   checks: number;
   // the open tab where the preview is one of them, and nothing where it's always in view
   tab: CvTab | undefined;
+  // while the AI's version waits for a decision
+  suggestion:
+    | {
+        isShown: boolean;
+        onShow: (isShown: boolean) => void;
+        // while it can't be made beside the preview
+        decision: DecisionProps | undefined;
+      }
+    | undefined;
 }
 
-export function CvPreview({ cv, length, checks, tab }: CvPreviewProps) {
+const VERSIONS = [
+  { value: "own", label: "Your CV" },
+  { value: "suggestion", label: "The AI's version" },
+] as const;
+
+export function CvPreview({
+  cv,
+  length,
+  checks,
+  tab,
+  suggestion,
+}: CvPreviewProps) {
+  const isSuggestion = suggestion?.isShown === true;
   // Android Chrome, for one, can only download a PDF
   const canShowPdf = navigator.pdfViewerEnabled;
   const downloadId = useId();
   const previewId = useId();
-  const viewName = useId();
   const [previewRef, fitsToolbar] = useIsWide<HTMLDivElement>(TOOLBAR_WIDTH);
   const [view, setView] = useState<View>(canShowPdf ? "pdf" : "text");
-  const preview = usePdfPreview(cv, view === "pdf" && canShowPdf);
+  const preview = usePdfPreview(
+    cv,
+    isSuggestion ? "suggestion" : "own",
+    view === "pdf" && canShowPdf,
+  );
   const pages = preview.pdf?.pages ?? 0;
   const [notice, setNotice] = useState<DownloadNotice | null>(null);
   const text = cvToText(cv);
@@ -176,7 +206,29 @@ export function CvPreview({ cv, length, checks, tab }: CvPreviewProps) {
       hidden={tab !== undefined && tab !== "preview"}
       className="flex flex-col gap-4 max-lg:pt-4 lg:sticky lg:top-4 lg:h-[calc(100dvh-6rem)] lg:min-w-0 lg:flex-1 xl:flex-[1.08]"
     >
-      <div role="group" aria-labelledby={downloadId}>
+      {suggestion !== undefined && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">
+          <Segments
+            legend="Which version to show"
+            options={VERSIONS}
+            value={isSuggestion ? "suggestion" : "own"}
+            onChange={(version) => {
+              suggestion.onShow(version === "suggestion");
+            }}
+          />
+          <p className="min-w-40 flex-1">
+            {isSuggestion
+              ? "The AI's suggestion. Your CV hasn't changed."
+              : "Your CV as it is. The AI's version is waiting."}
+          </p>
+          {isSuggestion && suggestion.decision !== undefined && (
+            <div className="flex flex-wrap gap-2">
+              <SuggestionDecision {...suggestion.decision} />
+            </div>
+          )}
+        </div>
+      )}
+      <div role="group" aria-labelledby={downloadId} hidden={isSuggestion}>
         <h2 id={downloadId} className={headingClass}>
           Download
         </h2>
@@ -230,29 +282,14 @@ export function CvPreview({ cv, length, checks, tab }: CvPreviewProps) {
       <div ref={previewRef} className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id={previewId} className={headingClass}>
-            Preview
+            {isSuggestion ? "Preview: the AI's version" : "Preview"}
           </h2>
-          <fieldset className="flex rounded-md border border-stone-300 bg-white p-0.5 text-sm">
-            <legend className="sr-only">Show the preview as</legend>
-            {VIEWS.map(({ value, label }) => (
-              <label
-                key={value}
-                className="rounded px-2.5 py-0.5 text-stone-700 has-checked:bg-stone-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-700"
-              >
-                <input
-                  type="radio"
-                  name={viewName}
-                  value={value}
-                  checked={view === value}
-                  onChange={() => {
-                    setView(value);
-                  }}
-                  className="sr-only"
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <Segments
+            legend="Show the preview as"
+            options={VIEWS}
+            value={view}
+            onChange={setView}
+          />
         </div>
         {view === "pdf" && pages > MAX_PAGES[length] && (
           <Notice tone="warning">
@@ -262,11 +299,17 @@ export function CvPreview({ cv, length, checks, tab }: CvPreviewProps) {
           </Notice>
         )}
         {view === "text" ? (
-          <pre className="min-h-0 overflow-y-auto rounded-lg border border-stone-200 bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800">
+          <pre
+            className={`min-h-0 overflow-y-auto rounded-lg border bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800 ${frameColor(isSuggestion)}`}
+          >
             {text.trim() === "" ? "Nothing to show yet." : text}
           </pre>
         ) : canShowPdf ? (
-          <PdfPanel preview={preview} toolbar={fitsToolbar} />
+          <PdfPanel
+            preview={preview}
+            toolbar={fitsToolbar}
+            isSuggestion={isSuggestion}
+          />
         ) : (
           <p className="text-sm text-stone-600">
             This browser can't show a PDF inside the page. Download it to see

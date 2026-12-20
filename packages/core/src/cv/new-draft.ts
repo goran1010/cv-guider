@@ -177,20 +177,14 @@ export function newDraft(
 
 export function duplicateDraft(draft: CvDraft, now = new Date()): CvDraft {
   const timestamp = now.toISOString();
+  const { suggestion: _, ...own } = draft;
   return {
-    ...structuredClone(draft),
+    ...structuredClone(own),
     id: newId("draft"),
     name: `${draft.name} (copy)`,
     createdAt: timestamp,
     updatedAt: timestamp,
   };
-}
-
-const contentOf = ({ headline, summary, sections }: CvDraft) =>
-  JSON.stringify({ headline, summary, sections });
-
-export function hasSameContent(a: CvDraft, b: CvDraft): boolean {
-  return contentOf(a) === contentOf(b);
 }
 
 // whether there's nothing in a CV to lose: all it has is in the profile
@@ -204,25 +198,4 @@ export function isUntouched({
     summary === undefined &&
     offeredItems === undefined
   );
-}
-
-// takes over what the AI wrote; everything else about the CV stays the person's
-export function withWrittenContent(draft: CvDraft, written: CvDraft): CvDraft {
-  const {
-    headline: _,
-    summary: __,
-    writtenBy: ___,
-    // the AI chose from the whole profile
-    offeredItems: ____,
-    ...rest
-  } = draft;
-  const { headline, summary, sections, writtenBy, updatedAt } = written;
-  return {
-    ...rest,
-    ...(headline === undefined ? {} : { headline }),
-    ...(summary === undefined ? {} : { summary }),
-    ...(writtenBy === undefined ? {} : { writtenBy }),
-    sections,
-    updatedAt,
-  };
 }

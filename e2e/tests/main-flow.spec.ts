@@ -95,13 +95,21 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   await press("Save and test");
   await next("Go on with Junior web developer");
 
-  await press("Plan it first");
+  await press("Show me a plan first");
   await expect(page.getByRole("heading", { name: "The plan" })).toBeFocused();
   await expectSoundPage(page);
   await press("Accept all");
-  await press("Write the whole CV");
-  await expect(page.getByText("The AI has written this CV.")).toBeVisible();
-  await openTab("Edit");
+  await press("Write a version");
+  await expect(
+    page.getByRole("heading", { name: "The AI's version is ready" }),
+  ).toBeFocused();
+  await expectSoundPage(page);
+  await openPreview(page);
+  await expect(page.getByRole("radio", { name: "Your CV" })).toBeVisible();
+  await expectSoundPage(page);
+  await press("Use this version");
+  await expect(page.getByText(/This is the AI's version now/)).toBeVisible();
+  await expectSoundPage(page);
   await expect(page.getByRole("textbox", { name: /^Headline/ })).toHaveValue(
     "Junior web developer",
   );

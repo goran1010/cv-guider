@@ -17,6 +17,7 @@ import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
 import { WriteWithAi } from "./WriteWithAi.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
+const onWritten = vi.fn();
 
 const WRITTEN = {
   requestsToApplicants: [],
@@ -52,6 +53,7 @@ function Panel() {
       draft={draft}
       draftIndex={0}
       updateDraft={useUpdateDraft(draft.id)}
+      onWritten={onWritten}
     />
   );
 }
@@ -98,6 +100,7 @@ const press = (name: string) =>
 beforeEach(() => {
   fetchMock.mockReset().mockImplementation(() => Promise.resolve(reply()));
   vi.stubGlobal("fetch", fetchMock);
+  onWritten.mockReset();
 });
 
 afterEach(() => {
@@ -105,63 +108,24 @@ afterEach(() => {
 });
 
 describe("WriteWithAi", () => {
-  it("fills a new CV without asking first", async () => {
-    const { draft, drafts } = renderPanel(startOver);
-    const before = draft();
-
-    await press("Write the whole CV");
-
-    expect(drafts()).toHaveLength(1);
-    expect(draft()).toMatchObject({
-      id: before.id,
-      name: "Frontend roles",
-      createdAt: before.createdAt,
-      headline: "Frontend developer",
-      sections: [{ kind: "work", title: "Web work" }],
-    });
-    expect(draft()).not.toHaveProperty("summary");
-  });
-
-  it("leaves the name, preferences, approach and photo choice alone", async () => {
-    const { draft } = renderPanel(({ drafts }) => {
-      if (drafts[0]) drafts[0].hidePhoto = true;
-    });
-    const { name, preferences, approach } = draft();
-
-    await press("Write the whole CV");
-    expect(fetchMock).not.toHaveBeenCalled();
-    await press("Write over it");
-
-    expect(draft()).toMatchObject({
-      name,
-      preferences,
-      approach,
-      hidePhoto: true,
-      headline: "Frontend developer",
-    });
-    expect(draft()).not.toHaveProperty("summary");
-  });
-
-  it("can keep a copy of what it writes over", async () => {
+  it("puts what it wrote beside the CV, which stays as it is", async () => {
     const { draft, drafts } = renderPanel();
     const before = draft();
 
-    await press("Write the whole CV");
-    await press("Keep a copy, then write over it");
+    await press("Write a version");
 
-    const [written, copy] = drafts();
-    expect(written).toMatchObject({ id: before.id, sections: [{}] });
-    expect(copy).toMatchObject({
-      name: `${before.name} (copy)`,
-      summary: before.summary,
-      sections: before.sections,
+    expect(onWritten).toHaveBeenCalledOnce();
+    expect(drafts()).toHaveLength(1);
+    const { suggestion, ...rest } = draft();
+    expect(rest).toEqual({ ...before, updatedAt: rest.updatedAt });
+    expect(suggestion).toMatchObject({
+      headline: "Frontend developer",
+      sections: [{ kind: "work", title: "Web work" }],
     });
-    expect(
-      screen.getByRole("link", { name: `${before.name} (copy)` }),
-    ).toHaveAttribute("href", `/cvs/${copy?.id ?? ""}`);
+    expect(suggestion).not.toHaveProperty("summary");
   });
 
-  it("keeps a copy when the CV was edited while the AI was writing", async () => {
+  it("keeps what's typed while the AI is writing", async () => {
     let release: () => void = () => undefined;
     fetchMock.mockImplementationOnce(
       () =>
@@ -171,83 +135,97 @@ describe("WriteWithAi", () => {
           };
         }),
     );
-    const { store, drafts } = renderPanel(startOver);
+    const { store, draft } = renderPanel(startOver);
 
-    await press("Write the whole CV");
+    await press("Write a version");
     act(() => {
       store.update((workspace) => ({
         ...workspace,
-        drafts: workspace.drafts.map((draft) => ({
-          ...draft,
+        drafts: workspace.drafts.map((current) => ({
+          ...current,
           summary: "Typed in the meantime",
         })),
       }));
     });
-    await act(() => {
+    act(() => {
       release();
-      return Promise.resolve();
     });
 
-    expect(await screen.findByText(/What was here is kept as/)).toBeVisible();
-    expect(drafts().map(({ summary }) => summary)).toEqual([
-      undefined,
-      "Typed in the meantime",
-    ]);
+    await vi.waitFor(() => {
+      expect(draft().suggestion?.headline).toBe("Frontend developer");
+    });
+    expect(draft().summary).toBe("Typed in the meantime");
   });
 
-  it("keeps a record of what the AI went by", async () => {
-    const { draft } = renderPanel();
-    await press("Write the whole CV");
-    await press("Write over it");
+  it("asks before a new version takes the place of the one that's waiting", async () => {
+    const { draft } = renderPanel(startOver);
+    await press("Write a version");
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(reply({ ...WRITTEN, headline: "Web developer" })),
+    );
+
+    await press("Write another version");
+    expect(draft().suggestion?.headline).toBe("Frontend developer");
+    await press("Yes, write another");
+
+    expect(draft().suggestion?.headline).toBe("Web developer");
+  });
+
+  it("shows what the AI went by when it wrote the CV", () => {
+    renderPanel(({ drafts: [draft], guidelines }) => {
+      const [guideline] = guidelines;
+      if (!draft || !guideline) throw new Error("Not in the fixture");
+      draft.writtenBy = {
+        at: "2026-12-01T10:00:00.000Z",
+        recommendations: ["Open with Note Weaver"],
+        guidelineIds: [guideline.id],
+        requests: [],
+      };
+    });
 
     expect(
       screen.getByText(
-        /^The AI wrote this CV on .*, going by 3 recommendations and 15 guidelines$/,
+        /^Written by the AI on .*, going by 1 recommendation and 1 guideline$/,
       ),
     ).toBeInTheDocument();
     const list = (name: string) =>
       screen.getByRole("list", { name, hidden: true });
-    expect(list("Recommendations")).toHaveTextContent(/Open with Note Weaver/);
-    expect(list("Guidelines")).toHaveTextContent(
-      /Keep the CV to one pageThe Odin Project/,
-    );
-    expect(draft().writtenBy?.recommendations).toHaveLength(3);
+    expect(list("Recommendations")).toHaveTextContent("Open with Note Weaver");
+    expect(list("Guidelines")).toHaveTextContent(/The Odin Project/);
   });
 
-  it("passes on what the job ad asks of applicants, unless the approach does", async () => {
-    const asking = {
-      ...WRITTEN,
-      requestsToApplicants: [
-        { request: "Start with the word Pineapple", exactWords: "Pineapple" },
-      ],
-    };
-    fetchMock.mockImplementation(() => Promise.resolve(reply(asking)));
-    const { store } = renderPanel(startOver);
-
-    await press("Write the whole CV");
-    expect(
-      screen.getByText(/asks applicants: "Start with the word Pineapple"/),
-    ).toBeInTheDocument();
+  it("passes on what the job ad asks of applicants, unless the plan does", () => {
+    const { approach } =
+      fixtureWorkspace("self-taught-developer").drafts[0] ?? {};
+    if (!approach) throw new Error("Not in the fixture");
+    const { store } = renderPanel((workspace) => {
+      startOver(workspace);
+      workspace.drafts = workspace.drafts.map((draft) => ({
+        ...draft,
+        writtenBy: {
+          at: "2026-12-01T10:00:00.000Z",
+          recommendations: [],
+          guidelineIds: [],
+          requests: ["The job ad asks for the word Pineapple"],
+        },
+      }));
+    });
+    expect(screen.getByText(/the word Pineapple/)).toBeInTheDocument();
 
     act(() => {
-      store.update((workspace) => {
-        const { approach } =
-          fixtureWorkspace("self-taught-developer").drafts[0] ?? {};
-        if (!approach) throw new Error("Not in the fixture");
-        return {
-          ...workspace,
-          drafts: workspace.drafts.map((draft) => ({ ...draft, approach })),
-        };
-      });
+      store.update((workspace) => ({
+        ...workspace,
+        drafts: workspace.drafts.map((draft) => ({ ...draft, approach })),
+      }));
     });
-    expect(screen.queryByText(/asks applicants/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/the word Pineapple/)).not.toBeInTheDocument();
   });
 
   it("does one thing at a time", async () => {
     fetchMock.mockImplementationOnce(() => new Promise(() => undefined));
     renderPanel(startOver);
 
-    await press("Plan it first");
+    await press("Show me a plan first");
 
     expect(screen.getByRole("status")).toHaveTextContent("Waiting for Groq");
     expect(screen.getAllByRole("button")).toEqual([

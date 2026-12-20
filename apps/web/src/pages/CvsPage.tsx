@@ -51,6 +51,11 @@ export function CvsPage() {
                 <Waiting
                   count={profileChanges(draft, workspace.profile).length}
                 />
+                {draft.suggestion !== undefined && (
+                  <p className="text-sm text-indigo-800">
+                    A version from the AI to decide on
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button

@@ -14,6 +14,7 @@ export interface RenderedPdf {
   // the CV it was made from, as JSON: a CV object can change identity without
   // changing, and the JSON export leaves out the photo
   source: string;
+  version: string;
   blob: Blob;
   url: string;
   pages: number | undefined;
@@ -24,11 +25,16 @@ async function renderCounted(cv: CvDocument) {
   return { blob, pages: await pdfPageCount(blob) };
 }
 
-// While enabled, renders the CV to a PDF once edits settle. The last PDF stays
-// available while the next one renders.
-export function usePdfPreview(cv: CvDocument, enabled: boolean) {
+// While enabled, renders the CV to a PDF once edits settle. The last PDF of the same
+// version stays available while the next one renders.
+export function usePdfPreview(
+  cv: CvDocument,
+  version: string,
+  enabled: boolean,
+) {
   const source = JSON.stringify(cv);
-  const [pdf, setPdf] = useState<RenderedPdf | null>(null);
+  const [latest, setLatest] = useState<RenderedPdf | null>(null);
+  const pdf = latest?.version === version ? latest : null;
   const [failed, setFailed] = useState<string | null>(null);
   const current = pdf?.source === source;
   const first = pdf === null;
@@ -41,7 +47,13 @@ export function usePdfPreview(cv: CvDocument, enabled: boolean) {
         renderCounted(cv).then(
           ({ blob, pages }) => {
             if (cancelled) return;
-            setPdf({ source, blob, pages, url: URL.createObjectURL(blob) });
+            setLatest({
+              source,
+              version,
+              blob,
+              pages,
+              url: URL.createObjectURL(blob),
+            });
           },
           (error: unknown) => {
             console.error(error);
@@ -55,15 +67,15 @@ export function usePdfPreview(cv: CvDocument, enabled: boolean) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [cv, source, enabled, current, failed, first]);
+  }, [cv, source, version, enabled, current, failed, first]);
 
   useEffect(() => {
-    if (pdf === null) return;
-    const { url } = pdf;
+    if (latest === null) return;
+    const { url } = latest;
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [pdf]);
+  }, [latest]);
 
   return { pdf, current, failed: failed === source };
 }

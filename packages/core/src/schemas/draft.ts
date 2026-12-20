@@ -85,23 +85,31 @@ export const writtenBySchema = z.strictObject({
   requests: z.array(textSchema),
 });
 
-export const cvDraftSchema = z.strictObject({
-  id: idSchema("draft"),
-  name: textSchema,
-  preferences: cvPreferencesSchema,
-  approach: cvApproachSchema.optional(),
+const cvContentSchema = z.strictObject({
   writtenBy: writtenBySchema.optional(),
-  createdAt: timestampSchema,
-  updatedAt: timestampSchema,
   headline: textSchema.optional(),
   summary: textSchema.optional(),
-  hidePhoto: z.boolean().optional(),
   sections: z.array(draftSectionSchema),
   // the profile items there were when somebody chose and ordered the sections, and those
   // they've decided on since; without it, the sections are all that's in the profile
   offeredItems: z.array(profileItemIdSchema).optional(),
 });
 
+export const cvDraftSchema = z.strictObject({
+  id: idSchema("draft"),
+  name: textSchema,
+  preferences: cvPreferencesSchema,
+  approach: cvApproachSchema.optional(),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+  hidePhoto: z.boolean().optional(),
+  ...cvContentSchema.shape,
+  // what the AI wrote to take the content's place, until the person decides on it
+  suggestion: cvContentSchema.optional(),
+});
+
+// what the AI replaces when it writes a whole CV
+export type CvContent = z.infer<typeof cvContentSchema>;
 export type CvDraft = z.infer<typeof cvDraftSchema>;
 // what's written in a CV, as opposed to what's said about it
 export type CvTexts = Pick<CvDraft, "headline" | "summary" | "sections">;

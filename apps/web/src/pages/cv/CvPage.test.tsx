@@ -4,6 +4,7 @@ import {
   cvToText,
   mergeCv,
   newDraft,
+  type CvContent,
   type CvDraft,
 } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
@@ -48,10 +49,19 @@ function openCv({
   view,
   photo,
   tab,
-}: { view?: "Plain text"; photo?: string; tab?: string } = {}) {
+  suggestion,
+}: {
+  view?: "Plain text";
+  photo?: string;
+  tab?: string;
+  suggestion?: CvContent;
+} = {}) {
   const workspace = fixtureWorkspace("self-taught-developer");
   if (photo !== undefined) workspace.profile.basics.photo = photo;
-  const draft = newDraft(workspace.profile, { name: "Frontend roles" });
+  const draft: CvDraft = {
+    ...newDraft(workspace.profile, { name: "Frontend roles" }),
+    ...(suggestion === undefined ? {} : { suggestion }),
+  };
   workspace.drafts = [draft];
   const rendered = renderApp({
     path: `/cvs/${draft.id}${tab === undefined ? "" : `?tab=${tab}`}`,
@@ -69,7 +79,7 @@ function openCv({
       return saved;
     },
     preview: () =>
-      within(screen.getByRole("complementary", { name: "Preview" })).getByText(
+      within(screen.getByRole("complementary", { name: /^Preview/ })).getByText(
         /./,
         { selector: "pre" },
       ).textContent,
@@ -107,15 +117,143 @@ describe("CvPage", () => {
     expect(firstJob()).toHaveAttribute("aria-expanded", "false");
   });
 
-  describe("its tabs", () => {
-    const tab = (name: string) => screen.getByRole("tab", { name });
-    const onAPhone = () =>
-      vi.spyOn(window, "matchMedia").mockReturnValue({
-        matches: false,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-      } as unknown as MediaQueryList);
+  const tab = (name: string | RegExp) => screen.getByRole("tab", { name });
+  const onAPhone = () =>
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    } as unknown as MediaQueryList);
 
+  describe("a version from the AI", () => {
+    const FROM_AI: CvContent = {
+      writtenBy: {
+        at: "2026-12-01T10:00:00.000Z",
+        recommendations: [],
+        guidelineIds: [],
+        requests: ['The job ad asks for the word "Pineapple"'],
+      },
+      headline: "Written by the AI",
+      sections: [
+        {
+          kind: "work",
+          items: [
+            {
+              profileItemId: "work_je000001",
+              bullets: ["Rebuilt the booking widget in React"],
+            },
+          ],
+        },
+      ],
+    };
+    const press = (name: string) =>
+      userEvent.click(screen.getByRole("button", { name }));
+    const pick = (name: string) =>
+      userEvent.click(screen.getByRole("radio", { name }));
+    const open = (tabName = "ai") =>
+      openCv({ view: "Plain text", tab: tabName, suggestion: FROM_AI });
+
+    it("shows in the preview, beside the CV as it is", async () => {
+      const { preview, draft } = open();
+      expect(preview()).toContain("Written by the AI");
+      expect(
+        screen.queryByRole("group", { name: "Download" }),
+      ).not.toBeInTheDocument();
+
+      await pick("Your CV");
+
+      expect(preview()).not.toContain("Written by the AI");
+      expect(
+        screen.getByRole("group", { name: "Download" }),
+      ).toBeInTheDocument();
+      expect(draft().suggestion).toEqual(FROM_AI);
+    });
+
+    it("passes on what the job ad asks for", () => {
+      open();
+      expect(screen.getByText(/the word "Pineapple"/)).toBeInTheDocument();
+    });
+
+    it("is out of the way while the CV is edited by hand", async () => {
+      const { preview } = open("edit");
+      expect(preview()).not.toContain("Written by the AI");
+      expect(tab(/^AI assistant/)).toHaveAccessibleName(
+        "AI assistant, a suggestion is waiting",
+      );
+
+      await pick("The AI's version");
+
+      expect(preview()).toContain("Written by the AI");
+      expect(
+        screen.getByRole("button", { name: "Use this version" }),
+      ).toBeInTheDocument();
+    });
+
+    it("becomes the CV, and goes on to editing it", async () => {
+      const { draft, preview, store } = open();
+
+      await press("Use this version");
+
+      expect(draft()).toMatchObject({
+        name: "Frontend roles",
+        headline: "Written by the AI",
+      });
+      expect(draft()).not.toHaveProperty("suggestion");
+      expect(workspaceOf(store).drafts).toHaveLength(1);
+      expect(tab("Edit")).toHaveAttribute("aria-selected", "true");
+      expect(preview()).toContain("Written by the AI");
+      const notice = screen.getByText(/This is the AI's version now/);
+      expect(notice.closest("[tabindex]")).toHaveFocus();
+    });
+
+    it("leaves what was there under its own name", async () => {
+      const { store } = open("edit");
+      await userEvent.type(
+        screen.getByRole("textbox", { name: /^Headline/ }),
+        "Typed by hand",
+      );
+      await userEvent.click(tab(/^AI assistant/));
+
+      await press("Use this version");
+
+      const [, earlier] = workspaceOf(store).drafts;
+      expect(earlier).toMatchObject({
+        name: "Frontend roles (earlier version)",
+        headline: "Typed by hand",
+      });
+      expect(
+        screen.getByRole("link", { name: "Frontend roles (earlier version)" }),
+      ).toHaveAttribute("href", `/cvs/${earlier?.id ?? ""}`);
+    });
+
+    it("goes when the person keeps their own", async () => {
+      const { draft, preview } = open();
+
+      await press("Keep mine");
+
+      expect(draft()).not.toHaveProperty("suggestion");
+      expect(draft()).not.toHaveProperty("headline");
+      expect(preview()).not.toContain("Written by the AI");
+      expect(
+        screen.queryByRole("radio", { name: "The AI's version" }),
+      ).not.toBeInTheDocument();
+      expect(tab("AI assistant")).toHaveFocus();
+    });
+
+    it("can be decided on from the preview on a phone", async () => {
+      onAPhone();
+      const { draft } = openCv({ tab: "ai", suggestion: FROM_AI });
+
+      await press("See it");
+      expect(tab("Preview")).toHaveAttribute("aria-selected", "true");
+      await press("Use this version");
+
+      expect(draft().headline).toBe("Written by the AI");
+      expect(tab("Edit")).toHaveAttribute("aria-selected", "true");
+    });
+  });
+
+  describe("its tabs", () => {
     it("keep editing by hand and the AI apart, with the preview beside both", async () => {
       openCv();
       const headings = () =>

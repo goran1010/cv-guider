@@ -51,7 +51,7 @@ export function withMarks(draft: CvDraft, profile: Profile): CvDraft {
 
 // for drafts with their marks: without them, somebody's own text would be taken for the
 // profile's
-function followingProfile(draft: CvDraft, profile: Profile): CvDraft {
+export function followingProfile(draft: CvDraft, profile: Profile): CvDraft {
   return {
     ...draft,
     sections:

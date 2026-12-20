@@ -6,8 +6,6 @@ export interface Confirm {
   note?: string;
   // what going through with it says
   label: string;
-  // what another way of going through with it says
-  alternativeLabel?: string;
 }
 
 interface ActionButton {
@@ -21,13 +19,13 @@ interface ActionButton {
 
 export interface AiActionOptions<Result> extends ActionButton {
   work: AiWork<Result>;
-  onDone: (result: Result, choseAlternative: boolean) => void;
+  onDone: (result: Result) => void;
 }
 
 export interface AiAction extends ActionButton {
   // the result is what to do with the reply, so actions with different replies can share
   // one runner
-  run: (choseAlternative: boolean) => AiWork<() => void>;
+  run: AiWork<() => void>;
 }
 
 export function aiAction<Result>({
@@ -37,10 +35,10 @@ export function aiAction<Result>({
 }: AiActionOptions<Result>): AiAction {
   return {
     ...button,
-    run: (choseAlternative) => async (client, signal, onStep) => {
+    run: async (client, signal, onStep) => {
       const result = await work(client, signal, onStep);
       return () => {
-        onDone(result, choseAlternative);
+        onDone(result);
       };
     },
   };

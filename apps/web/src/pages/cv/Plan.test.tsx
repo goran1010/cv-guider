@@ -67,6 +67,7 @@ function Panel() {
       draft={draft}
       draftIndex={0}
       updateDraft={useUpdateDraft(draft.id)}
+      onWritten={() => undefined}
     />
   );
 }
@@ -124,7 +125,7 @@ describe("a plan", () => {
     const { approach } = renderPanel();
     expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
 
-    await press("Plan it first");
+    await press("Show me a plan first");
 
     expect(
       screen.getByText("Open with how you got into code"),
@@ -146,7 +147,7 @@ describe("a plan", () => {
 
   it("shows what each recommendation rests on", async () => {
     renderPanel();
-    await press("Plan it first");
+    await press("Show me a plan first");
 
     const opening = itemWith("Open with how you got into code");
     expect(
@@ -277,7 +278,7 @@ describe("a plan", () => {
       ],
     });
     renderPanel();
-    await press("Plan it first");
+    await press("Show me a plan first");
 
     const conflicts = within(
       screen.getByRole("group", { name: "Where the advice disagrees" }),
@@ -307,7 +308,7 @@ describe("a plan", () => {
       ],
     });
     renderPanel();
-    await press("Plan it first");
+    await press("Show me a plan first");
 
     expect(
       itemWith("How many people use the widget?").getByRole("link", {
@@ -336,7 +337,7 @@ describe("a plan", () => {
 
   it("is only replaced after asking", async () => {
     const { approach } = renderPanel();
-    await press("Plan it first");
+    await press("Show me a plan first");
     replyWith({
       ...PROPOSED,
       recommendations: [recommendation("Start over", { general: true })],
@@ -364,7 +365,7 @@ describe("a plan", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(/guidelines/);
     expect(
-      screen.getByRole("button", { name: "Plan it first" }),
+      screen.getByRole("button", { name: "Show me a plan first" }),
     ).toBeInTheDocument();
   });
 });

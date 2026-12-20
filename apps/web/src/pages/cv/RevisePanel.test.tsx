@@ -54,7 +54,12 @@ function Tabs() {
   return (
     <>
       <EditTab {...parts} />
-      <AiTab {...parts} draftIndex={0} />
+      <AiTab
+        {...parts}
+        draftIndex={0}
+        suggestion={undefined}
+        onWritten={() => undefined}
+      />
     </>
   );
 }

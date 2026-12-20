@@ -41,7 +41,7 @@ function Problems({ problems }: { problems: readonly InputProblem[] }) {
 
 interface ActionButtonProps {
   action: AiAction;
-  onStart: (choseAlternative: boolean) => void;
+  onStart: () => void;
 }
 
 function ActionButton({
@@ -50,13 +50,7 @@ function ActionButton({
 }: ActionButtonProps) {
   if (confirm === undefined) {
     return (
-      <Button
-        variant={variant ?? "ai"}
-        disabled={disabled}
-        onClick={() => {
-          onStart(false);
-        }}
-      >
+      <Button variant={variant ?? "ai"} disabled={disabled} onClick={onStart}>
         {label}
       </Button>
     );
@@ -68,19 +62,7 @@ function ActionButton({
       question={confirm.question}
       note={confirm.note}
       confirmLabel={confirm.label}
-      onConfirm={() => {
-        onStart(false);
-      }}
-      alternative={
-        confirm.alternativeLabel === undefined
-          ? undefined
-          : {
-              label: confirm.alternativeLabel,
-              onConfirm: () => {
-                onStart(true);
-              },
-            }
-      }
+      onConfirm={onStart}
     >
       {label}
     </ConfirmButton>
@@ -101,24 +83,20 @@ export function AiActions({ actions, problems = [], warning }: AiActionsProps) {
   const settings = useAiSettings();
   const area = useRef<HTMLDivElement>(null);
   // kept for "Try again"
-  const [last, setLast] = useState({ label: "", choseAlternative: false });
+  const [last, setLast] = useState("");
   const { status, run, cancel } = useAiTask((finish: () => void) => {
     finish();
   });
 
   if (settings === null) return <NeedsKey />;
   if (problems.length > 0) return <Problems problems={problems} />;
-  const start = (
-    action: AiAction,
-    choseAlternative: boolean,
-    chosen: AiSettings = settings,
-  ) => {
+  const start = (action: AiAction, chosen: AiSettings = settings) => {
     // the button goes while it runs, and the keyboard's place with it
     area.current?.focus();
-    setLast({ label: action.label, choseAlternative });
-    void run(chosen, action.run(choseAlternative));
+    setLast(action.label);
+    void run(chosen, action.run);
   };
-  const lastAction = actions.find(({ label }) => label === last.label);
+  const lastAction = actions.find(({ label }) => label === last);
   const warningText = warning?.(settings);
   return (
     <div ref={area} tabIndex={-1} className="space-y-3 outline-none">
@@ -129,7 +107,7 @@ export function AiActions({ actions, problems = [], warning }: AiActionsProps) {
           howToShorten="Shorten the job description or turn off some guidelines, and try again."
           onCancel={cancel}
           onRetry={(chosen) => {
-            if (lastAction) start(lastAction, last.choseAlternative, chosen);
+            if (lastAction) start(lastAction, chosen);
           }}
         />
       ) : (
@@ -142,8 +120,8 @@ export function AiActions({ actions, problems = [], warning }: AiActionsProps) {
               <ActionButton
                 key={action.label}
                 action={action}
-                onStart={(choseAlternative) => {
-                  start(action, choseAlternative);
+                onStart={() => {
+                  start(action);
                 }}
               />
             ))}

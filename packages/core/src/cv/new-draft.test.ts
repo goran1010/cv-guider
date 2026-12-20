@@ -16,7 +16,6 @@ import {
   newDraft,
   newSection,
   sectionItemIds,
-  withWrittenContent,
 } from "./new-draft.ts";
 
 const NOW = new Date("2026-12-15T12:00:00.000Z");
@@ -185,10 +184,13 @@ describe("newSection", () => {
 });
 
 describe("duplicateDraft", () => {
-  it("copies everything under a new ID, name and time", () => {
+  it("copies everything but the AI's suggestion, under a new ID, name and time", () => {
     const draft = fixtureDraft("career-changer");
 
-    const copy = duplicateDraft(draft, NOW);
+    const copy = duplicateDraft(
+      { ...draft, suggestion: { sections: [] } },
+      NOW,
+    );
 
     expect(copy).toEqual({
       ...draft,
@@ -236,29 +238,5 @@ describe("isUntouched", () => {
       false,
     );
     expect(isUntouched(withMarks({ ...fresh, sections }, profile))).toBe(false);
-  });
-});
-
-describe("withWrittenContent", () => {
-  it("takes the content and the time, and drops what wasn't written", () => {
-    const draft = {
-      ...fixtureDraft("career-changer"),
-      hidePhoto: true,
-      offeredItems: ["work_ms000001"],
-    };
-    const { headline: _, ...written } = {
-      ...fixtureDraft("graduate"),
-      updatedAt: NOW.toISOString(),
-    };
-
-    const result = withWrittenContent(draft, written);
-
-    const { headline: __, offeredItems: ___, ...kept } = draft;
-    expect(result).toEqual({
-      ...kept,
-      summary: written.summary,
-      sections: written.sections,
-      updatedAt: NOW.toISOString(),
-    });
   });
 });

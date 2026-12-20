@@ -1,5 +1,5 @@
 import type * as z from "zod";
-import type { CvDraft, DraftSection } from "./schemas/draft.ts";
+import type { CvContent, CvDraft, DraftSection } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 import {
   WORKSPACE_SCHEMA_VERSION,
@@ -104,13 +104,25 @@ function draftUses(draft: CvDraft, itemId: string): boolean {
   );
 }
 
-function draftWithout(draft: CvDraft, itemId: string, now: Date): CvDraft {
-  const { offeredItems, ...rest } = draft;
-  const next: CvDraft = {
-    ...rest,
-    sections: draft.sections.map((section) => sectionWithout(section, itemId)),
+function contentWithout<Content extends CvContent>(
+  content: Content,
+  itemId: string,
+): Content {
+  const { sections, offeredItems } = content;
+  return {
+    ...content,
+    sections: sections.map((section) => sectionWithout(section, itemId)),
     ...(offeredItems && {
       offeredItems: offeredItems.filter((id) => id !== itemId),
+    }),
+  };
+}
+
+function draftWithout(draft: CvDraft, itemId: string, now: Date): CvDraft {
+  const next: CvDraft = {
+    ...contentWithout(draft, itemId),
+    ...(draft.suggestion && {
+      suggestion: contentWithout(draft.suggestion, itemId),
     }),
     ...(draftUses(draft, itemId) && { updatedAt: now.toISOString() }),
   };

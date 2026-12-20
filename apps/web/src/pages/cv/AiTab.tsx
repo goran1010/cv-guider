@@ -98,6 +98,9 @@ interface AiTabProps {
   updateDraft: Update<CvDraft>;
   profile: Profile;
   path: IssuePath;
+  // what it wrote the last time it wrote the whole CV, until that's decided on
+  suggestion: ReactNode;
+  onWritten: () => void;
 }
 
 // Everything the AI does on a CV, with the settings only it uses. What it's asked to do is
@@ -109,6 +112,8 @@ export function AiTab({
   updateDraft,
   profile,
   path,
+  suggestion,
+  onWritten,
 }: AiTabProps) {
   const [params, setParams] = useSearchParams();
   const sections = revisableSections(draft, profile);
@@ -131,6 +136,7 @@ export function AiTab({
   const shared = { draft, draftIndex, profile };
   return (
     <>
+      {suggestion}
       <div>
         <JobChoice
           job={job}
@@ -148,6 +154,7 @@ export function AiTab({
           draft={draft}
           draftIndex={draftIndex}
           updateDraft={updateDraft}
+          onWritten={onWritten}
         />
       </div>
       <div

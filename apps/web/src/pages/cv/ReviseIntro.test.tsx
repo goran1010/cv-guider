@@ -46,6 +46,8 @@ function Card() {
       updateDraft={useUpdateDraft(draft.id)}
       profile={profile}
       path={["drafts", 0]}
+      suggestion={undefined}
+      onWritten={() => undefined}
     />
   );
 }

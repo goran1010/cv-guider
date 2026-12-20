@@ -19,6 +19,21 @@ function listed(names: readonly string[]): string {
   );
 }
 
+export interface ToCheck {
+  // within the CV
+  path: IssuePath;
+  message: string;
+}
+
+// numbers and claims the profile doesn't back
+export function thingsToCheck(draft: CvDraft, profile: Profile): ToCheck[] {
+  // the editor has its own way to show items and skills the profile doesn't have
+  const aboutTexts = factCheck(draft, profile).filter(
+    ({ kind }) => kind === "unsupported-number",
+  );
+  return [...aboutTexts, ...styleCheck(draft, profile)];
+}
+
 // What the checks say about a CV's texts, by field: numbers and claims the profile doesn't
 // back, and where the headline's and summary's numbers come from.
 export function draftNotes(
@@ -32,14 +47,7 @@ export function draftNotes(
     byPath.set(key, [...(byPath.get(key) ?? []), note]);
   };
 
-  // the editor has its own way to show items and skills the profile doesn't have
-  const aboutTexts = factCheck(draft, profile).filter(
-    ({ kind }) => kind === "unsupported-number",
-  );
-  for (const { path, message } of [
-    ...aboutTexts,
-    ...styleCheck(draft, profile),
-  ]) {
+  for (const { path, message } of thingsToCheck(draft, profile)) {
     add(path, { tone: "check", text: message });
   }
 

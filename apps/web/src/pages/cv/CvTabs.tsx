@@ -23,10 +23,12 @@ const TABS: { id: CvTab; label: string; selected: string }[] = [
 interface CvTabsProps {
   tab: CvTab;
   hasPreview: boolean;
+  // whether something in the AI's tab waits for a decision
+  isWaiting: boolean;
   onSelect: (tab: CvTab) => void;
 }
 
-export function CvTabs({ tab, hasPreview, onSelect }: CvTabsProps) {
+export function CvTabs({ tab, hasPreview, isWaiting, onSelect }: CvTabsProps) {
   const list = useRef<HTMLDivElement>(null);
   const tabs = TABS.filter(({ id }) => id !== "preview" || hasPreview);
   const at = tabs.findIndex(({ id }) => id === tab);
@@ -73,6 +75,15 @@ export function CvTabs({ tab, hasPreview, onSelect }: CvTabsProps) {
           }}
         >
           {label}
+          {id === "ai" && isWaiting && (
+            <>
+              <span
+                aria-hidden="true"
+                className="ml-1.5 inline-block size-2 rounded-full bg-indigo-700 align-middle"
+              />
+              <span className="sr-only">, a suggestion is waiting</span>
+            </>
+          )}
         </button>
       ))}
     </div>

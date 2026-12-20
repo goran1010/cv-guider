@@ -5,7 +5,8 @@ import type { Workspace } from "../schemas/workspace.ts";
 import { fixtureWorkspace } from "../testing/fixtures.ts";
 import { itemAt } from "../testing/samples.ts";
 import { withCvsInStep } from "./follow-profile.ts";
-import { newDraft, withWrittenContent } from "./new-draft.ts";
+import { newDraft } from "./new-draft.ts";
+import { acceptSuggestion, withSuggestion } from "./suggestion.ts";
 import {
   decideOnChange,
   profileChanges,
@@ -153,15 +154,19 @@ describe("profileChanges", () => {
 
 describe("a CV the AI has written over", () => {
   const before = changed(withoutAwards, addLanguage);
-  const written = withWrittenContent(before.draft, {
-    ...before.draft,
+  const { offeredItems: _, ...base } = before.draft;
+  const written = {
+    ...base,
     sections: reworded(project.id, ["The AI's words"])(before.draft).sections,
-  });
-  const { drafts } = withCvsInStep({
-    ...graduate,
-    profile: before.profile,
-    drafts: [written],
-  });
+  };
+  const { drafts } = acceptSuggestion(
+    {
+      ...graduate,
+      profile: before.profile,
+      drafts: [withSuggestion(before.draft, written, before.profile)],
+    },
+    before.draft.id,
+  ).workspace;
 
   it("has nothing to decide on: the AI chose from the whole profile", () => {
     expect(before.changes).toHaveLength(1);

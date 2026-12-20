@@ -114,7 +114,7 @@ describe("AiRun", () => {
     expect(onDone).not.toHaveBeenCalled();
 
     await release();
-    expect(onDone).toHaveBeenCalledExactlyOnceWith("thought", false);
+    expect(onDone).toHaveBeenCalledExactlyOnceWith("thought");
     expect(screen.getByRole("button", { name: "Think" })).toBeInTheDocument();
   });
 
@@ -201,25 +201,6 @@ describe("AiRun", () => {
 
       expect(onDone).toHaveBeenCalledOnce();
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    });
-
-    it("still knows which way was chosen when it's tried again", async () => {
-      failWith(503);
-      const { onDone } = renderRun({
-        confirm: {
-          question: "Think again?",
-          label: "Replace it",
-          note: "The old thought goes.",
-          alternativeLabel: "Keep both",
-        },
-      });
-
-      await press("Think");
-      expect(screen.getByText("The old thought goes.")).toBeInTheDocument();
-      await press("Keep both");
-      await press("Try again");
-
-      expect(onDone).toHaveBeenCalledExactlyOnceWith("thought", true);
     });
 
     it("can switch to the other model, which stays chosen", async () => {

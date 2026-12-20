@@ -269,6 +269,23 @@ describe("profile item removal", () => {
     expect(readWorkspace(result).issues).toEqual([]);
   });
 
+  it("takes the item out of a suggestion too", () => {
+    const workspace = fixtureWorkspace("career-changer");
+    const draft = itemAt(workspace.drafts);
+    const { profile } = workspace;
+    draft.suggestion = {
+      sections: draft.sections,
+      offeredItems: profile.work.map(({ id }) => id),
+    };
+
+    const result = removeProfileItem(workspace, "work_ms000001", NOW);
+
+    expect(references(result, "work_ms000001")).toBe(0);
+    expect(itemAt(result.drafts).suggestion?.sections).toHaveLength(
+      draft.sections.length,
+    );
+  });
+
   it("keeps a missing-info question but drops its link to the item", () => {
     const result = removeProfileItem(
       fixtureWorkspace("career-changer"),

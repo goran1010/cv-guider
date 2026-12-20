@@ -1,8 +1,9 @@
 import { mergeCv, type CvDraft } from "@cv-guider/core";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { FieldNotesContext } from "../../fields/notes.ts";
 import { ButtonLink } from "../../ui/Button.tsx";
+import { Notice } from "../../ui/Notice.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
 import { AiTab } from "./AiTab.tsx";
@@ -10,7 +11,9 @@ import { CvPreview } from "./CvPreview.tsx";
 import { CvTabs } from "./CvTabs.tsx";
 import { draftNotes } from "./draft-notes.ts";
 import { EditTab } from "./EditTab.tsx";
+import { SuggestionCard } from "./SuggestionCard.tsx";
 import { panelId, tabId, useCvTab, type CvTab } from "./use-cv-tab.ts";
+import { useSuggestion } from "./use-suggestion.ts";
 
 function CvNotFound() {
   return (
@@ -56,13 +59,62 @@ function Panel({ id, open, className, children }: PanelProps) {
   );
 }
 
+interface UsedNoticeProps {
+  earlier: CvDraft | undefined;
+  isOpen: boolean;
+}
+
+// where the person goes on after using the AI's version
+function UsedNotice({ earlier, isOpen }: UsedNoticeProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const wasRead = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen || wasRead.current) return;
+    wasRead.current = true;
+    box.current?.focus();
+  }, [isOpen]);
+
+  return (
+    <div ref={box} tabIndex={-1} className="outline-none">
+      <Notice>
+        This is the AI's version now. Read it through and change what you like.
+        {earlier !== undefined && (
+          <>
+            {" "}
+            What was here before is kept as{" "}
+            <Link className="underline" to={`/cvs/${earlier.id}`}>
+              {earlier.name}
+            </Link>
+            .
+          </>
+        )}
+      </Notice>
+    </div>
+  );
+}
+
 function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
   const { profile } = useWorkspace();
   const updateDraft = useUpdateDraft(draft.id);
   const { tab, isWide, show } = useCvTab();
+  const suggestion = useSuggestion(draft, tab);
+  const { suggested, used } = suggestion;
+  const [isNew, setIsNew] = useState(false);
   const path = ["drafts", index];
   const parts = { draft, draftIndex: index, updateDraft, profile, path };
   const notes = draftNotes(draft, profile, path);
+  const decision = {
+    onUse() {
+      suggestion.use();
+      show("edit");
+    },
+    onKeep() {
+      suggestion.drop();
+      // the button that was pressed goes, and the keyboard's place with it
+      document.getElementById(tabId(tab))?.focus();
+    },
+  };
 
   return (
     <FieldNotesContext value={notes}>
@@ -75,8 +127,21 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
             </Link>
           </p>
           <PageHeading title={draft.name.trim() || "Untitled CV"} />
-          <CvTabs tab={tab} hasPreview={!isWide} onSelect={show} />
+          <CvTabs
+            tab={tab}
+            hasPreview={!isWide}
+            isWaiting={suggested !== undefined}
+            onSelect={show}
+          />
           <Panel id="edit" open={tab} className="pt-4">
+            {used !== undefined && suggested === undefined && (
+              <UsedNotice
+                // another one is to be read too
+                key={draft.writtenBy?.at}
+                earlier={used.earlier}
+                isOpen={tab === "edit"}
+              />
+            )}
             <EditTab {...parts} />
           </Panel>
           <Panel
@@ -84,14 +149,46 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
             open={tab}
             className="rounded-b-lg border border-t-0 border-indigo-200 bg-indigo-50 p-4"
           >
-            <AiTab {...parts} />
+            <AiTab
+              {...parts}
+              onWritten={() => {
+                setIsNew(true);
+              }}
+              suggestion={
+                suggested && (
+                  <SuggestionCard
+                    suggested={suggested}
+                    profile={profile}
+                    isNew={isNew}
+                    onSee={
+                      isWide
+                        ? undefined
+                        : () => {
+                            show("preview");
+                          }
+                    }
+                    {...decision}
+                  />
+                )
+              }
+            />
           </Panel>
         </div>
         <CvPreview
-          cv={mergeCv(draft, profile)}
+          cv={mergeCv(
+            suggested && suggestion.isShown ? suggested : draft,
+            profile,
+          )}
           length={draft.preferences.length}
           checks={notes.checksUnder(path)}
           tab={isWide ? undefined : tab}
+          suggestion={
+            suggested && {
+              isShown: suggestion.isShown,
+              onShow: suggestion.show,
+              decision: tab === "ai" ? undefined : decision,
+            }
+          }
         />
       </div>
     </FieldNotesContext>
