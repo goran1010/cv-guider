@@ -107,7 +107,7 @@ export async function fetchPage(
     resolve = resolveName,
     connect = buildConnector({ timeout: 5_000 }),
     timeoutMs = 10_000,
-    maxBytes = 3 * 1024 * 1024,
+    maxBytes = 2 * 1024 * 1024,
   }: FetchPageOptions = {},
 ): Promise<Page> {
   let url = pageUrl(address);

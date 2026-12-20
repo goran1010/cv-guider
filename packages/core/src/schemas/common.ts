@@ -20,6 +20,9 @@ export const partialDateSchema = z
     error: "Expected a date as YYYY or YYYY-MM",
   });
 
+// when something was published, as far as it's known
+export const publishedSchema = z.union([partialDateSchema, z.iso.date()]);
+
 export const timestampSchema = z.iso.datetime();
 
 export const httpUrlSchema = z.url({

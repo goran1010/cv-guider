@@ -2,7 +2,7 @@ import * as z from "zod";
 import { idSchema } from "../id.ts";
 import {
   httpUrlSchema,
-  partialDateSchema,
+  publishedSchema,
   textSchema,
   timestampSchema,
 } from "./common.ts";
@@ -14,7 +14,7 @@ const resourceFields = {
   linkedFrom: idSchema("res").optional(),
   title: textSchema,
   author: textSchema.optional(),
-  published: z.union([partialDateSchema, z.iso.date()]).optional(),
+  published: publishedSchema.optional(),
   summary: textSchema.optional(),
   ignored: z
     .array(z.strictObject({ advice: textSchema, reason: textSchema }))
