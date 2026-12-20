@@ -126,7 +126,7 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
           <BackLink to="/cvs">All CVs</BackLink>
           <PageHeading
             title={draft.name.trim() || "Untitled CV"}
-            sign={<Saved />}
+            sign={<Saved key={tab} />}
           />
           <CvTabs
             tab={tab}

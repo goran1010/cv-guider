@@ -84,11 +84,21 @@ describe("ProfilePage", () => {
     expect(cv()?.closest("li")).toHaveTextContent("1 change");
   });
 
-  it("says whether what's typed is saved", () => {
-    const { unmount } = renderApp({ path: "/profile/basics" });
-    expect(screen.getByText("Saved")).toBeInTheDocument();
-    unmount();
+  it("says that a change is saved until the next section is opened", async () => {
+    renderApp({ path: "/profile/basics" });
+    const name = screen.getByRole("textbox", { name: /^Full name/ });
+    await userEvent.click(name);
+    await userEvent.tab();
+    expect(screen.queryByText("Saved")).not.toBeInTheDocument();
 
+    await userEvent.type(name, "A");
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("link", { name: /^Projects/ }));
+    expect(screen.queryByText("Saved")).not.toBeInTheDocument();
+  });
+
+  it("says at once that nothing can be saved", () => {
     renderApp({
       path: "/profile/basics",
       store: createWorkspaceStore(memoryStorage(), { persistent: false }),

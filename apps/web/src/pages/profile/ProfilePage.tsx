@@ -79,7 +79,11 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeading title="Your info" sign={<Saved />} action={<DeleteInfo />}>
+      <PageHeading
+        title="Your info"
+        sign={<Saved key={section.id} />}
+        action={<DeleteInfo />}
+      >
         Your career facts, written once and used by every CV. What you change
         here is on your CVs right away, except where a CV has its own text.
       </PageHeading>
