@@ -2,6 +2,9 @@ import { defineConfig } from "@playwright/test";
 
 const PORT = 4173;
 
+// the live site's server, which the site's CSP allows; the tests play its part
+const API_URL = "https://api.cv-guider.goranjovic.dev";
+
 export default defineConfig({
   testDir: "./tests",
   outputDir: "./test-results",
@@ -34,6 +37,7 @@ export default defineConfig({
     // the preview serves the same headers as the live site, its CSP among them
     command: `npm run build && npm run preview -w @cv-guider/web -- --port ${String(PORT)} --strictPort`,
     cwd: "..",
+    env: { VITE_API_URL: API_URL },
     port: PORT,
     reuseExistingServer: false,
   },

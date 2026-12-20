@@ -9,7 +9,7 @@ Contributions are welcome: bug reports, fixes, features, documentation and tests
 3. Install dependencies from the repo root: `npm ci`
 4. Start the web app and the server: `npm run dev`
 
-The app works without the server too: `npm run dev -w @cv-guider/web` starts it alone. Neither needs an `.env` file. AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
+The app works without the server too: `npm run dev -w @cv-guider/web` starts it alone. Only reading an article from its link needs the server; without it you paste the text. `VITE_API_URL= npm run dev -w @cv-guider/web` shows the app as it is where no server is set up. Neither needs an `.env` file. AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
 
 ## Project layout
 

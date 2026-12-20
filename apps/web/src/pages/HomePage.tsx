@@ -1,6 +1,7 @@
 import { profileItemNames, type Workspace } from "@cv-guider/core";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { canReadLinks } from "../api/read-link.ts";
 import { nextStep, type NextStep } from "../next-step.ts";
 import { ButtonLink } from "../ui/Button.tsx";
 import { useWorkspace } from "../workspace/hooks.ts";
@@ -87,7 +88,10 @@ export function HomePage() {
       <p className="mt-4 text-sm text-stone-600">
         Everything you enter is saved in this browser only. When you use the AI,
         the provider you chose gets your career facts, without your name,
-        contact details and photo. Download a backup from{" "}
+        contact details and photo.{" "}
+        {canReadLinks() &&
+          "When you add an article by its link, the app's server gets the link, reads the page for you and keeps nothing. "}
+        Download a backup from{" "}
         <Link className="underline" to="/data">
           Your data
         </Link>{" "}

@@ -19,5 +19,5 @@ CVGuider is built to keep user data in the browser and to send AI requests strai
 - An API key reaching anything other than the chosen provider, or ending up in logs, URLs or the built bundle
 - Script injection through content the app treats as untrusted: fetched articles, uploaded files and AI output
 - Profile data, above all contact details, reaching an AI provider or the server when it shouldn't
-- The server fetching addresses it shouldn't, such as internal networks or redirects to them, once link fetching exists
+- The server fetching addresses it shouldn't, such as internal networks or redirects to them
 - Ways around the limits of the shared demo, once it exists
