@@ -29,17 +29,3 @@ updates:
     commit-message:
       prefix: ci
       include: scope
-
-  - package-ecosystem: docker
-    directory: /apps/server
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: build
-      include: scope
-    ignore:
-      # the Node major follows .nvmrc
-      - dependency-name: node
-        update-types: ["version-update:semver-major"]

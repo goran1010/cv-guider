@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint_type_check:
+    uses: ./.github/workflows/lint_type_check.yml
+
+  spell_format:
+    uses: ./.github/workflows/spell_format_check.yml
+
+  test:
+    uses: ./.github/workflows/test.yml
+
+  build:
+    uses: ./.github/workflows/build.yml
+
+  e2e:
+    uses: ./.github/workflows/e2e.yml

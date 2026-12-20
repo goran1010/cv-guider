@@ -37,14 +37,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["apps/server/**/*.ts"],
-    ignores: ["apps/server/src/log.ts"],
-    rules: {
-      "no-console": "error",
-    },
-  },
-  {
-    // core also runs on the server; its DOM lib is only for globals Node shares
+    // core also runs in Node, for scripts/; its DOM lib is only for globals Node shares
     files: ["packages/**/*.ts"],
     rules: {
       "no-restricted-globals": [
@@ -61,8 +54,7 @@ export default defineConfig([
           "alert",
         ].map((name) => ({
           name,
-          message:
-            "Browser-only: keep it in apps/web, core also runs on the server.",
+          message: "Browser-only: keep it in apps/web, core also runs in Node.",
         })),
       ],
     },

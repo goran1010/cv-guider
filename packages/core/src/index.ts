@@ -50,7 +50,6 @@ export * from "./schemas/guideline.ts";
 export * from "./schemas/preferences.ts";
 export * from "./schemas/profile.ts";
 export * from "./schemas/resource.ts";
-export * from "./schemas/server.ts";
 export * from "./schemas/workspace.ts";
 export * from "./sources.ts";
 export * from "./style-check.ts";
