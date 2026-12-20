@@ -2,7 +2,9 @@
 // approach, then a draft written with every recommendation accepted.
 //   npm run evaluate -- gemini:<model> groq:<model>
 // Options: --persona <name> (repeatable; all by default), --job <file> (a job ad to put
-// in the preferences), --guideline <text> (repeatable; added as the person's own),
+// in the preferences), --length one-page|two-pages|auto (the persona's own by default),
+// --guideline <text> (repeatable; added as the person's own), --source <name>
+// (repeatable; a source from fixtures/added-sources.json, as if the person had added it),
 // --only approach|draft|revise|intro (a draft then has no approach; revise and intro run
 // the instructions in scripts/revisions.ts on the hand-written drafts, on a section or on
 // the headline and summary), --mode json_schema|json_object, --reasoning-effort
@@ -35,6 +37,7 @@ import {
   type CvApproach,
   type CvDraft,
   type CvIntro,
+  type CvPreferences,
   type DraftSection,
   type FactWarning,
   type StyleWarning,
@@ -45,6 +48,8 @@ import {
   type ReviseSectionResult,
 } from "@cv-guider/core";
 import {
+  ADDED_SOURCES,
+  fixtureAddedSource,
   FIXTURE_PERSONAS,
   fixtureWorkspace,
   type FixturePersona,
@@ -114,17 +119,14 @@ async function evaluate(
   candidate: Candidate,
   apiKey: string,
   settings: ModelSettings,
-  jobDescription: string | undefined,
+  changed: Partial<CvPreferences>,
   guidelines: Guideline[],
 ): Promise<Run> {
   const { profile, drafts } = fixtureWorkspace(persona);
   const [handwritten] = drafts;
   if (handwritten === undefined) throw new Error(`No draft for ${persona}`);
   const { id, name } = handwritten;
-  const preferences = {
-    ...handwritten.preferences,
-    ...(jobDescription === undefined ? {} : { jobDescription }),
-  };
+  const preferences = { ...handwritten.preferences, ...changed };
   const label = `${persona} ${candidate.model}`;
   const clientWith = (replies: Reply[]) =>
     createLlmClient({
@@ -389,18 +391,41 @@ function summaryRows({
   ];
 }
 
+const LENGTHS = ["one-page", "two-pages", "auto"] as const;
+
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     persona: { type: "string", multiple: true },
     job: { type: "string" },
+    length: { type: "string" },
     guideline: { type: "string", multiple: true, default: [] },
+    source: { type: "string", multiple: true, default: [] },
     only: { type: "string" },
     mode: { type: "string" },
     "reasoning-effort": { type: "string" },
     "max-tokens": { type: "string" },
   },
 });
+
+function lengthOverride(): Partial<CvPreferences> {
+  if (values.length === undefined) return {};
+  const length = LENGTHS.find((option) => option === values.length);
+  if (length === undefined) {
+    throw new Error(`--length must be one of ${LENGTHS.join(", ")}`);
+  }
+  return { length };
+}
+
+function addedGuidelines(): Guideline[] {
+  return values.source.flatMap((name) => {
+    const source = ADDED_SOURCES.find((option) => option === name);
+    if (source === undefined) {
+      throw new Error(`--source must be one of ${ADDED_SOURCES.join(", ")}`);
+    }
+    return fixtureAddedSource(source).guidelines;
+  });
+}
 
 function settingsOverrides(): Partial<ModelSettings> {
   const mode = parseMode(values.mode);
@@ -445,6 +470,7 @@ async function main() {
   });
   const guidelines: Guideline[] = [
     ...restoreDefaultPack(fixtureWorkspace("graduate")).guidelines,
+    ...addedGuidelines(),
     ...values.guideline.map((text): Guideline => ({
       id: newId("gl"),
       text,
@@ -453,10 +479,15 @@ async function main() {
       enabled: true,
     })),
   ];
-  const jobDescription =
-    values.job === undefined ? undefined : await readFile(values.job, "utf8");
+  const changed = {
+    ...lengthOverride(),
+    ...(values.job === undefined
+      ? {}
+      : { jobDescription: await readFile(values.job, "utf8") }),
+  };
 
-  const runId = new Date().toISOString().replaceAll(/[:.]/g, "-");
+  // the process keeps runs apart that start at the same moment
+  const runId = `${new Date().toISOString().replaceAll(/[:.]/g, "-")}-${String(process.pid)}`;
   const outDir = join(import.meta.dirname, "..", "eval-output", runId);
   await mkdir(outDir, { recursive: true });
   for (const persona of personas) {
@@ -488,7 +519,7 @@ async function main() {
           candidate,
           apiKey,
           settings,
-          jobDescription,
+          changed,
           guidelines,
         );
         const name = `${persona}.${provider}.${model.replaceAll(/[^\w.-]+/g, "-")}`;
@@ -515,6 +546,8 @@ async function main() {
     `# Evaluation ${runId}`,
     "",
     `Prompts ${[PROPOSE_APPROACH_PROMPT_VERSION, GENERATE_PROMPT_VERSION, REVISE_SECTION_PROMPT_VERSION, REVISE_INTRO_PROMPT_VERSION].join(", ")}${values.job === undefined ? "" : `, with the job ad ${values.job}`}`,
+    "",
+    `Added sources: ${values.source.join(", ") || "none"}. Length: ${values.length ?? "the persona's own"}`,
     "",
     "Persona | Model | Step | Result | What | Attempts | Seconds | Tokens in | Tokens out",
     "--- | --- | --- | --- | --- | --- | --- | --- | ---",

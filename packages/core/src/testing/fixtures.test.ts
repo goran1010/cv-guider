@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { defaultPack } from "../default-pack/default-pack.ts";
 import type { CvDraft } from "../schemas/draft.ts";
 import type { Profile } from "../schemas/profile.ts";
 import {
+  ADDED_SOURCES,
+  fixtureAddedSource,
   FIXTURE_PERSONAS,
   fixtureDraft,
   fixtureGuidance,
@@ -166,5 +169,19 @@ describe("fixture guidance", () => {
   it("returns a fresh copy on every call", () => {
     itemAt(fixtureGuidance().guidelines).text = "Changed";
     expect(itemAt(fixtureGuidance().guidelines).text).not.toBe("Changed");
+  });
+});
+
+describe.each(ADDED_SOURCES)("added source %s", (name) => {
+  it("fits next to the default pack, all of it on", () => {
+    const { resources, guidelines } = fixtureAddedSource(name);
+    const pack = defaultPack();
+    const ids = [...pack.guidelines, ...guidelines].map(({ id }) => id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(guidelines.every(({ enabled }) => enabled)).toBe(true);
+    expect(new Set(guidelines.map(({ resourceId }) => resourceId))).toEqual(
+      new Set(resources.map(({ id }) => id)),
+    );
   });
 });

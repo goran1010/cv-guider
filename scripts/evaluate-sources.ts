@@ -163,7 +163,8 @@ async function main() {
   const sources = (await readSources(dir)).filter(
     ({ file }) => values.only?.includes(file) ?? true,
   );
-  const runId = new Date().toISOString().replaceAll(/[:.]/g, "-");
+  // the process keeps runs apart that start at the same moment
+  const runId = `${new Date().toISOString().replaceAll(/[:.]/g, "-")}-${String(process.pid)}`;
   const outDir = join(root, "eval-output", `${runId}-sources`);
   await mkdir(outDir, { recursive: true });
 

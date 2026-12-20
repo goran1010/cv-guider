@@ -1,0 +1,139 @@
+{
+  "opposite": {
+    "resource": {
+      "id": "res_as000001",
+      "kind": "url",
+      "origin": "user",
+      "title": "What I look for after twenty years of recruiting",
+      "author": "Konrad Weiss",
+      "url": "https://weiss.example.com/what-i-look-for",
+      "status": "analyzed",
+      "addedAt": "2026-12-15T09:00:00.000Z"
+    },
+    "guidelines": [
+      {
+        "id": "gl_as000101",
+        "text": "Use two full pages: a single page looks as if you had little to say",
+        "category": "length",
+        "origin": "extracted",
+        "resourceId": "res_as000001",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000102",
+        "text": "Put education first, then work experience, and projects at the very end",
+        "category": "structure",
+        "origin": "extracted",
+        "resourceId": "res_as000001",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000103",
+        "text": "Leave out every job that has nothing to do with the role you want",
+        "category": "content",
+        "origin": "extracted",
+        "resourceId": "res_as000001",
+        "enabled": true
+      }
+    ]
+  },
+  "something-new": {
+    "resource": {
+      "id": "res_as000002",
+      "kind": "file",
+      "origin": "user",
+      "title": "Notes from the CV workshop",
+      "fileName": "cv-workshop.pdf",
+      "status": "analyzed",
+      "addedAt": "2026-12-15T09:00:00.000Z"
+    },
+    "guidelines": [
+      {
+        "id": "gl_as000201",
+        "text": "Leave out the summary at the top and start with the first section",
+        "category": "structure",
+        "origin": "extracted",
+        "resourceId": "res_as000002",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000202",
+        "text": "Give each job and each project two bullets at most",
+        "category": "length",
+        "origin": "extracted",
+        "resourceId": "res_as000002",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000203",
+        "text": "Make skills the first section of the CV",
+        "category": "structure",
+        "origin": "extracted",
+        "resourceId": "res_as000002",
+        "enabled": true
+      }
+    ]
+  },
+  "repeats": {
+    "resource": {
+      "id": "res_as000003",
+      "kind": "url",
+      "origin": "user",
+      "title": "Six rules for a first developer CV",
+      "author": "Nora Crane",
+      "url": "https://crane.example.com/six-rules",
+      "status": "analyzed",
+      "addedAt": "2026-12-15T09:00:00.000Z"
+    },
+    "guidelines": [
+      {
+        "id": "gl_as000301",
+        "text": "Fit everything on a single page",
+        "category": "length",
+        "origin": "extracted",
+        "resourceId": "res_as000003",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000302",
+        "text": "Give your projects a place where nobody can miss them",
+        "category": "structure",
+        "origin": "extracted",
+        "resourceId": "res_as000003",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000303",
+        "text": "Adapt the CV to the kind of job you are applying for",
+        "category": "content",
+        "origin": "extracted",
+        "resourceId": "res_as000003",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000304",
+        "text": "Show a skill by what you did with it, not by its name alone",
+        "category": "wording",
+        "origin": "extracted",
+        "resourceId": "res_as000003",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000305",
+        "text": "Keep jobs from other fields: they show that people could rely on you",
+        "category": "content",
+        "origin": "extracted",
+        "resourceId": "res_as000003",
+        "enabled": true
+      },
+      {
+        "id": "gl_as000306",
+        "text": "Sound like a person, not like a list of technologies",
+        "category": "wording",
+        "origin": "extracted",
+        "resourceId": "res_as000003",
+        "enabled": true
+      }
+    ]
+  }
+}

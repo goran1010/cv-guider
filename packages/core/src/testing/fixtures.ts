@@ -1,4 +1,5 @@
 import * as z from "zod";
+import addedSources from "../../../../fixtures/added-sources.json" with { type: "json" };
 import careerChangerDraft from "../../../../fixtures/drafts/career-changer.json" with { type: "json" };
 import firstDeveloperJobDraft from "../../../../fixtures/drafts/first-developer-job.json" with { type: "json" };
 import graduateDraft from "../../../../fixtures/drafts/graduate.json" with { type: "json" };
@@ -78,6 +79,17 @@ export function fixtureGuidance(): FixtureGuidance {
       ...own.guidelines,
     ],
   });
+}
+
+// made-up sources a person might add: one that contradicts the default advice, one that
+// brings something new and one that only repeats it
+export const ADDED_SOURCES = ["opposite", "something-new", "repeats"] as const;
+
+export type AddedSource = (typeof ADDED_SOURCES)[number];
+
+export function fixtureAddedSource(name: AddedSource): FixtureGuidance {
+  const { resource, guidelines } = structuredClone(addedSources[name]);
+  return guidanceSchema.parse({ resources: [resource], guidelines });
 }
 
 export function fixtureWorkspace(persona: FixturePersona): Workspace {
