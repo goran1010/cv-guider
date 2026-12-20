@@ -58,7 +58,12 @@ type Reply =
 
 const completionSchema = z.object({
   choices: z
-    .array(z.object({ message: z.object({ content: z.string().nullish() }) }))
+    .array(
+      z.object({
+        message: z.object({ content: z.string().nullish() }),
+        finish_reason: z.string().nullish(),
+      }),
+    )
     .min(1),
   usage: z
     .object({ prompt_tokens: z.number(), completion_tokens: z.number() })
@@ -312,6 +317,18 @@ export function createLlmClient({
       );
     }
     const { choices, usage } = parsed.data;
+    // a model held to a schema closes its JSON when it runs out of room, so a reply with
+    // half of it missing is valid and looks complete
+    if (
+      choices[0]?.finish_reason === "length" ||
+      (usage?.completion_tokens ?? 0) >= (maxOutputTokens ?? Infinity)
+    ) {
+      throw llmError(
+        "too-large",
+        `The answer got too long for ${model} and was cut off.`,
+        { detail: `${String(usage?.completion_tokens)} tokens` },
+      );
+    }
     return {
       ok: true,
       content: choices[0]?.message.content ?? "",

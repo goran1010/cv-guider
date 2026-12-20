@@ -302,6 +302,28 @@ describe("completeJson retry", () => {
 });
 
 describe("completeJson errors", () => {
+  it("doesn't take a reply that was cut off for a whole one", async () => {
+    const atTheCap = stubFetch(completion(VALID, 100, 1_000));
+    const saysSo = stubFetch(
+      jsonResponse({
+        choices: [{ message: { content: VALID }, finish_reason: "length" }],
+      }),
+    );
+    const error = {
+      kind: "too-large",
+      message: "The answer got too long for gemini-test and was cut off.",
+    };
+
+    await expect(
+      client(atTheCap.fetch, {
+        settings: { mode: "json_schema", maxOutputTokens: 1_000 },
+      }).completeJson(request),
+    ).rejects.toMatchObject(error);
+    await expect(
+      client(saysSo.fetch).completeJson(request),
+    ).rejects.toMatchObject(error);
+  });
+
   it.each<[string, Response | Error, Record<string, unknown>]>([
     [
       "a 401",
