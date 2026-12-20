@@ -7,7 +7,7 @@ import {
   useMatch,
   type Location,
 } from "react-router";
-import { ReturnToCv } from "../pages/ReturnToCv.tsx";
+import { ReturnLink } from "../pages/ReturnLink.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useWorkspaceState, useWorkspaceStore } from "../workspace/hooks.ts";
 import { Footer } from "./Footer.tsx";
@@ -56,7 +56,7 @@ function Content() {
           </Notice>
         </div>
       )}
-      <ReturnToCv />
+      <ReturnLink />
       <Outlet />
     </>
   );

@@ -1,12 +1,12 @@
 import { useId } from "react";
 import { Link } from "react-router";
 import type { Conflict } from "../../core/index.ts";
-import { useFromThisCv } from "../../from-cv.ts";
+import { useFromHere } from "../../way-back.ts";
 import { GuidelineList } from "./GuidelineList.tsx";
 
 export function Conflicts({ conflicts }: { conflicts: readonly Conflict[] }) {
   const headingId = useId();
-  const fromThisCv = useFromThisCv();
+  const fromHere = useFromHere();
   if (conflicts.length === 0) return null;
   return (
     <div
@@ -33,7 +33,7 @@ export function Conflicts({ conflicts }: { conflicts: readonly Conflict[] }) {
       </ul>
       <p>
         Rather settle it yourself?{" "}
-        <Link className="underline" to="/guidance" state={fromThisCv}>
+        <Link className="underline" to="/guidance" state={fromHere}>
           Turn one off
         </Link>{" "}
         and plan it again.

@@ -8,6 +8,7 @@ type AiRunProps<Result> = AiActionOptions<Result> &
 export function AiRun<Result>({
   problems,
   warning,
+  howToShorten,
   ...action
 }: AiRunProps<Result>) {
   return (
@@ -15,6 +16,7 @@ export function AiRun<Result>({
       actions={[aiAction(action)]}
       problems={problems}
       warning={warning}
+      howToShorten={howToShorten}
     />
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { Profile } from "../../core/index.ts";
-import { useFromThisCv } from "../../from-cv.ts";
+import { useFromHere } from "../../way-back.ts";
 
 interface ProfileLinkProps {
   section: keyof Profile;
@@ -12,12 +12,12 @@ interface ProfileLinkProps {
 
 // from a CV to the facts behind it, which are only changed in the profile
 export function ProfileLink({ section, itemId, children }: ProfileLinkProps) {
-  const fromThisCv = useFromThisCv();
+  const fromHere = useFromHere();
   return (
     <Link
       className="underline"
       to={`/profile/${section}${itemId === undefined ? "" : `#${itemId}`}`}
-      state={fromThisCv}
+      state={fromHere}
     >
       {children}
     </Link>

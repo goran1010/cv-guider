@@ -2,10 +2,10 @@ import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import { useAiSettings, useAiSettingsStore } from "../../ai/hooks.ts";
 import { useKeyTest } from "../../ai/use-key-test.ts";
-import { useCvItCameFrom } from "../../from-cv.ts";
 import { nextStep } from "../../next-step.ts";
 import { Notice } from "../../ui/Notice.tsx";
 import { Section } from "../../ui/Section.tsx";
+import { useWayBack } from "../../way-back.ts";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { KeyForm } from "./KeyForm.tsx";
 import { KeyStatus } from "./KeyStatus.tsx";
@@ -18,9 +18,9 @@ export function AiKey() {
   const [rememberFailed, setRememberFailed] = useState(false);
   const { test, run, reset } = useKeyTest();
   const workspace = useWorkspace();
-  const cv = useCvItCameFrom();
-  const next = cv
-    ? { to: cv.to, label: `Go on with ${cv.name}` }
+  const back = useWayBack();
+  const next = back
+    ? { to: back.to, label: `Go on with ${back.name}` }
     : nextStep(workspace);
 
   const closeForm = () => {

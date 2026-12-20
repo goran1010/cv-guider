@@ -7,6 +7,7 @@ import { ExampleCvPage } from "./pages/examples/ExampleCvPage.tsx";
 import { loadExampleCv } from "./pages/examples/load-example-cv.ts";
 import { GuidancePage } from "./pages/guidance/GuidancePage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
+import { ImportPage } from "./pages/import/ImportPage.tsx";
 import { NewCvPage } from "./pages/NewCvPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { ProfilePage } from "./pages/profile/ProfilePage.tsx";
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: "profile", element: <Navigate to="/profile/basics" replace /> },
+      { path: "profile/import", element: <ImportPage /> },
       { path: "profile/:section", element: <ProfilePage /> },
       { path: "cvs", element: <CvsPage /> },
       { path: "cvs/new", element: <NewCvPage /> },

@@ -5,7 +5,7 @@ import {
   type MissingInfo,
   type Profile,
 } from "../../core/index.ts";
-import { useFromThisCv } from "../../from-cv.ts";
+import { useFromHere } from "../../way-back.ts";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { PROFILE_SECTIONS } from "../profile/sections.tsx";
 
@@ -18,14 +18,14 @@ function sectionOf(profile: Profile, itemId: string): string | undefined {
 
 function ItemLink({ itemId }: { itemId: string }) {
   const { profile } = useWorkspace();
-  const fromThisCv = useFromThisCv();
+  const fromHere = useFromHere();
   const section = sectionOf(profile, itemId);
   if (section === undefined) return null;
   return (
     <Link
       className="text-accent-800 underline"
       to={`/profile/${section}#${itemId}`}
-      state={fromThisCv}
+      state={fromHere}
     >
       Add it to {profileItemNames(profile).get(itemId)}
     </Link>

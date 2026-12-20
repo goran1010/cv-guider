@@ -12,8 +12,8 @@ import {
   type PreferenceForAi,
 } from "../../core/index.ts";
 import type { Update } from "../../fields/update.ts";
-import { useFromThisCv } from "../../from-cv.ts";
 import { Notice } from "../../ui/Notice.tsx";
+import { useFromHere } from "../../way-back.ts";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { counted, theCounted } from "./counted.ts";
 import { Plan } from "./Plan.tsx";
@@ -34,7 +34,7 @@ const PREFERENCE_NAMES: Record<PreferenceForAi, string> = {
 
 function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
   const { guidelines } = useWorkspace();
-  const fromThisCv = useFromThisCv();
+  const fromHere = useFromHere();
   const on = guidelines.filter(({ enabled }) => enabled).length;
   const recommendations = approach?.recommendations ?? [];
   const having = (wanted: "accepted" | "pending") =>
@@ -66,7 +66,7 @@ function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
       {on === 0 && (
         <p>
           No guidelines are on, so it goes by common practice. See{" "}
-          <Link className="underline" to="/guidance" state={fromThisCv}>
+          <Link className="underline" to="/guidance" state={fromHere}>
             Advice
           </Link>
           .

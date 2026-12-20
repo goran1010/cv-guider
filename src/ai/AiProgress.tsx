@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { PROVIDERS, type AiSettings } from "../core/index.ts";
-import { useFromThisCv } from "../from-cv.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
+import { useFromHere } from "../way-back.ts";
 import { useAiSettings, useAiSettingsStore } from "./hooks.ts";
 import { errorMessage, nextSteps, otherModel } from "./messages.ts";
 import type { AiTaskStatus, AiTaskStep } from "./use-ai-task.ts";
@@ -79,7 +79,7 @@ export function AiProgress({
   onRetry,
 }: AiProgressProps) {
   const store = useAiSettingsStore();
-  const fromThisCv = useFromThisCv();
+  const fromHere = useFromHere();
   // the key may have been changed or removed since the task started
   const settings = useAiSettings();
 
@@ -127,7 +127,7 @@ export function AiProgress({
           </Button>
         )}
         {next.settings && (
-          <ButtonLink to="/settings#ai" state={fromThisCv} variant="primary">
+          <ButtonLink to="/settings#ai" state={fromHere} variant="primary">
             Check your AI settings
           </ButtonLink>
         )}

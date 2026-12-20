@@ -2,12 +2,12 @@ import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation, useParams } from "react-router";
 import { isEmptyProfile, profileItemNames } from "../../core/index.ts";
-import { useCvItCameFrom } from "../../from-cv.ts";
 import { nextStep } from "../../next-step.ts";
 import { ButtonLink } from "../../ui/Button.tsx";
 import { IconTile } from "../../ui/IconTile.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { Saved } from "../../ui/Saved.tsx";
+import { useWayBack } from "../../way-back.ts";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { CvsToDecideOn } from "./CvsToDecideOn.tsx";
@@ -31,14 +31,14 @@ const badgeClass =
 function WayOn({ sectionId }: { sectionId: string | undefined }) {
   const workspace = useWorkspace();
   const state: unknown = useLocation().state;
-  const cv = useCvItCameFrom();
+  const back = useWayBack();
   const next =
     PROFILE_SECTIONS[
       PROFILE_SECTIONS.findIndex(({ id }) => id === sectionId) + 1
     ];
   const toCv =
-    cv !== undefined
-      ? { to: cv.to, label: `Back to ${cv.name}` }
+    back !== undefined
+      ? { to: back.to, label: `Back to ${back.name}` }
       : profileItemNames(workspace.profile).size > 0
         ? nextStep(workspace)
         : undefined;

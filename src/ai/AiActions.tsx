@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import type { AiSettings } from "../core/index.ts";
-import { useFromThisCv } from "../from-cv.ts";
 import { Button } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { Notice } from "../ui/Notice.tsx";
+import { useFromHere } from "../way-back.ts";
 import type { AiAction } from "./ai-action.ts";
 import { AiProgress } from "./AiProgress.tsx";
 import { useAiSettings } from "./hooks.ts";
@@ -18,7 +18,7 @@ export interface InputProblem {
 }
 
 function Problems({ problems }: { problems: readonly InputProblem[] }) {
-  const fromThisCv = useFromThisCv();
+  const fromHere = useFromHere();
   return (
     <Notice tone="warning">
       <p>Before the AI can help with this CV:</p>
@@ -28,7 +28,7 @@ function Problems({ problems }: { problems: readonly InputProblem[] }) {
             {to === undefined ? (
               text
             ) : (
-              <Link className="underline" to={to} state={fromThisCv}>
+              <Link className="underline" to={to} state={fromHere}>
                 {text}
               </Link>
             )}
@@ -75,11 +75,18 @@ export interface AiActionsProps {
   problems?: readonly InputProblem[] | undefined;
   // what may go wrong with these settings, though it's worth a try
   warning?: ((settings: AiSettings) => string | undefined) | undefined;
+  // what to do about a request that turns out too large
+  howToShorten?: string | undefined;
 }
 
 // the buttons for AI tasks that don't run side by side, with everything around them: the
 // key they need, the wait and what went wrong
-export function AiActions({ actions, problems = [], warning }: AiActionsProps) {
+export function AiActions({
+  actions,
+  problems = [],
+  warning,
+  howToShorten = "Shorten the job description or turn off some guidelines, and try again.",
+}: AiActionsProps) {
   const settings = useAiSettings();
   const area = useRef<HTMLDivElement>(null);
   // kept for "Try again"
@@ -104,7 +111,7 @@ export function AiActions({ actions, problems = [], warning }: AiActionsProps) {
         <AiProgress
           status={status}
           disabled={lastAction?.disabled ?? false}
-          howToShorten="Shorten the job description or turn off some guidelines, and try again."
+          howToShorten={howToShorten}
           onCancel={cancel}
           onRetry={(chosen) => {
             if (lastAction) start(lastAction, chosen);

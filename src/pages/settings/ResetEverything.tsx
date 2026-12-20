@@ -5,6 +5,7 @@ import { Notice } from "../../ui/Notice.tsx";
 import { Section } from "../../ui/Section.tsx";
 import { useWorkspaceStore } from "../../workspace/hooks.ts";
 import { ConfirmWithBackup } from "../ConfirmWithBackup.tsx";
+import { forgetImport } from "../import/import-session.ts";
 
 export function ResetEverything({ onReset }: { onReset: () => void }) {
   const store = useWorkspaceStore();
@@ -31,6 +32,7 @@ export function ResetEverything({ onReset }: { onReset: () => void }) {
         onConfirm={() => {
           store.reset();
           aiSettingsStore.forget();
+          forgetImport();
           setResets((count) => count + 1);
           onReset();
         }}

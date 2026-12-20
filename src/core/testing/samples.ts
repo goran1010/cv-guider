@@ -1,8 +1,11 @@
 import type {
   AnalyzeResourceWire,
   GenerateWire,
+  ImportCvWire,
   ProposeApproachWire,
 } from "../ai/wire.ts";
+import { takeOutPersonalDetails } from "../cv-import/personal-details.ts";
+import { numberPieces } from "../cv-import/pieces.ts";
 import type { CvApproach } from "../schemas/approach.ts";
 import type { CvDraft } from "../schemas/draft.ts";
 import type { Guideline } from "../schemas/guideline.ts";
@@ -395,5 +398,67 @@ export function sampleGenerateWire(): GenerateWire {
     ],
     headline: "Frontend developer who ships accessible dashboards",
     summary: null,
+  };
+}
+
+export const SAMPLE_CV = `Ada Westbrook
+Junior Web Developer
+Leeds, UK | ada.westbrook@example.com | 07700 900143
+https://github.example.com/ada-westbrook
+
+Former dispenser who learned to code in the evenings.
+
+Projects
+Stock Nudge Feb 2026 - present
+Tells a small pharmacy what runs out this week.
+https://stock-nudge.example.com
+Used every morning by 3 dispensers
+
+Experience
+Dispenser, Harrow Lane Pharmacy Mar 2019 - Jan 2026
+Trained 5 new starters
+Weekend work at the market hall
+
+Skills
+Frontend: TypeScript, React
+I speak French
+`;
+
+// what the AI makes of SAMPLE_CV, with a skill that isn't in it
+export function sampleImportCvWire(): ImportCvWire {
+  const { pieces } = numberPieces(takeOutPersonalDetails(SAMPLE_CV).text);
+  const piece = (start: string) =>
+    pieces.findIndex((text) => text.startsWith(start)) + 1;
+  return {
+    addressedToAi: [],
+    headline: "Junior Web Developer",
+    summary: [piece("Former dispenser")],
+    work: [
+      {
+        organization: "Harrow Lane Pharmacy",
+        role: "Dispenser",
+        location: null,
+        dates: "Mar 2019 - Jan 2026",
+        description: [],
+        highlights: [[piece("Trained 5")]],
+      },
+    ],
+    projects: [
+      {
+        name: "Stock Nudge",
+        role: null,
+        dates: "Feb 2026 - present",
+        links: ["[link 1]"],
+        technologies: [],
+        description: [piece("Tells a small pharmacy")],
+        highlights: [[piece("Used every morning")]],
+      },
+    ],
+    education: [],
+    certificates: [],
+    awards: [],
+    volunteer: [],
+    languages: [{ language: "French", level: null }],
+    skills: [{ group: "Frontend", items: ["TypeScript", "React", "Vue"] }],
   };
 }
