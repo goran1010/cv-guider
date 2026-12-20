@@ -40,6 +40,7 @@ Run them from the repo root:
 | `npm run ping`             | Check which models and output modes work with the keys in `.env`      |
 | `npm run evaluate`         | Run the AI steps on the fixture personas with real models, for review |
 | `npm run evaluate-sources` | Run the analysis of sources with real models, for review              |
+| `npm run evaluate-import`  | Run the import of a CV with real models, for review                   |
 
 CI runs lint, typecheck, format check, spell check, tests, build and the browser checks on every pull request and every push to `main`. On `main` it then builds the server's image and deploys it, if the server changed ([Deployment](DEPLOYMENT.md)).
 
@@ -50,6 +51,8 @@ CI runs lint, typecheck, format check, spell check, tests, build and the browser
 `npm run evaluate -- gemini:<model> groq:<model>` proposes an approach for each fixture persona on each model, then writes a draft with every recommendation accepted, and fact-checks it. Each run goes to its own folder in `eval-output/` (gitignored): per persona and model a `.md` to read and a `.json` with the raw replies, the hand-written fixture drafts for comparison, and a `summary.md`. `--persona` picks personas, `--job fixtures/jobs/<file>` adds a job ad, `--guideline "<text>"` adds one of your own, `--only approach` or `--only draft` runs one step (a draft then has no approach), `--only revise` and `--only intro` run the instructions in `scripts/revisions.ts` on the hand-written drafts, on a section or on the headline and summary, `--mode` forces a structured-output mode. Run it after changing a prompt or a model, and read what it wrote.
 
 `npm run evaluate-sources -- gemini:<model> groq:<model>` does the same for the step that takes the advice from a source. It reads the made-up sources in `fixtures/sources/` and compares what came out with the points listed for each in `sources.json`, going by the quotes: what was missed, what should have been set aside, and what isn't on the list and has to be read. `--runs 5` repeats it, since answers differ from run to run, `--only <file>` picks sources, and `--sources <folder>` reads another folder with a `sources.json`. Saved articles go in `pack-sources/` (gitignored), never in the repo.
+
+`npm run evaluate-import -- gemini:<model> groq:<model>` has the models read the made-up CVs in `fixtures/cvs/` and counts which of the facts listed for each came out, with what was missed, what the app left out because the CV doesn't say it, and what found no place. `--cvs <folder>` takes another folder with a `cvs.json`.
 
 Both scripts read keys from `.env` and spend your own free quota, so they never run in CI.
 

@@ -36,6 +36,7 @@
     "ping": "node --env-file-if-exists=.env scripts/ping-providers.ts",
     "build-pack": "node --env-file-if-exists=.env scripts/build-pack.ts",
     "evaluate": "node --env-file-if-exists=.env scripts/evaluate.ts",
+    "evaluate-import": "node --env-file-if-exists=.env scripts/evaluate-import.ts",
     "evaluate-sources": "node --env-file-if-exists=.env scripts/evaluate-sources.ts"
   },
   "devDependencies": {

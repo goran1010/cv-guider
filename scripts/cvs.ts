@@ -3,7 +3,12 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { partialDateSchema } from "@cv-guider/core";
+import {
+  normalizeSkill,
+  partialDateSchema,
+  sourceWords,
+  type ImportCvResult,
+} from "@cv-guider/core";
 import * as z from "zod";
 
 const texts = z.array(z.string());
@@ -97,4 +102,130 @@ export async function readCvs(dir: string): Promise<CvToTry[]> {
       text: await readFile(join(dir, cv.file), "utf8"),
     })),
   );
+}
+
+export interface CvScore {
+  // how many of the listed facts came out
+  found: number;
+  missed: string[];
+  // items and skills that aren't on the list, to be read
+  unlisted: string[];
+  // what had to stay out and didn't
+  said: string[];
+}
+
+type Item = Record<string, unknown>;
+
+const KEYS = {
+  work: "organization",
+  projects: "name",
+  education: "institution",
+  certificates: "name",
+  awards: "title",
+  volunteer: "organization",
+  languages: "language",
+} as const;
+
+const strings = (value: unknown): string[] =>
+  typeof value === "string"
+    ? [value]
+    : typeof value === "object" && value !== null
+      ? Object.values(value).flatMap(strings)
+      : [];
+
+function hasListed(item: Item, field: string, value: string): boolean {
+  if (/date$/i.test(field)) return item[field] === value;
+  const among =
+    field === "says"
+      ? [item["description"], item["highlights"]]
+      : field === "links"
+        ? [item["url"], item["repoUrl"]]
+        : item[field];
+  const actual = strings(among);
+  if (field === "says" || field === "institution") {
+    return sourceWords(actual.join("\n")).has(value);
+  }
+  // as long as each other, so that a place left in an employer's name counts as a
+  // mistake; a school has no field of its own for it
+  return actual.some(
+    (text) => sourceWords(text).has(value) && sourceWords(value).has(text),
+  );
+}
+
+// Facts count one by one: a job with the wrong end date has the rest right.
+export function scoreCv(
+  cv: ListedCv,
+  { profile }: Pick<ImportCvResult, "profile">,
+): CvScore {
+  const missed: string[] = [];
+  const unlisted: string[] = [];
+  let found = 0;
+  const count = (ok: boolean, what: string) => {
+    if (ok) found += 1;
+    else missed.push(what);
+  };
+  const factsIn = (entry: Item) =>
+    Object.entries(entry).flatMap(([field, values]) =>
+      strings(values).map((value) => ({ field, value })),
+    );
+
+  for (const [list, key] of Object.entries(KEYS)) {
+    const items: Item[] = profile[list as keyof typeof KEYS];
+    const listed: Item[] = cv[list as keyof typeof KEYS];
+    // of two jobs at one place, the one that has more of the entry right
+    const matching = (entry: Item) => {
+      const right = (item: Item) =>
+        factsIn(entry).filter(({ field, value }) =>
+          hasListed(item, field, value),
+        ).length;
+      return items
+        .filter((item) =>
+          sourceWords(strings(item[key]).join("")).has(
+            strings(entry[key]).join(""),
+          ),
+        )
+        .toSorted((a, b) => right(b) - right(a))[0];
+    };
+    for (const entry of listed) {
+      const item = matching(entry);
+      for (const { field, value } of factsIn(entry)) {
+        const is =
+          item === undefined || field === "says"
+            ? ""
+            : ` (is ${JSON.stringify(item[field])})`;
+        count(
+          item !== undefined && hasListed(item, field, value),
+          `${list}, ${strings(entry[key]).join("")}: ${field} ${value}${is}`,
+        );
+      }
+    }
+    const known = new Set(listed.map(matching));
+    unlisted.push(
+      ...items
+        .filter((item) => !known.has(item))
+        .map((item) => `${list}: ${strings(item[key]).join("")}`),
+    );
+  }
+
+  const skills = profile.skills.flatMap(({ items }) =>
+    items.map(normalizeSkill),
+  );
+  const listedSkills = cv.skills.map(normalizeSkill);
+  listedSkills.forEach((skill) => {
+    count(skills.includes(skill), `skills: ${skill}`);
+  });
+  unlisted.push(
+    ...skills
+      .filter((skill) => !listedSkills.includes(skill))
+      .map((skill) => `skill: ${skill}`),
+  );
+
+  const { basics: _, ...items } = profile;
+  const all = sourceWords(strings(items).join("\n"));
+  return {
+    found,
+    missed,
+    unlisted,
+    said: cv.leaveOut.filter((words) => all.has(words)),
+  };
 }

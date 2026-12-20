@@ -1,7 +1,13 @@
 import { join } from "node:path";
-import { findContactDetails, sourceWords } from "@cv-guider/core";
+import {
+  emptyProfile,
+  findContactDetails,
+  sourceWords,
+  takeOutPersonalDetails,
+  type Profile,
+} from "@cv-guider/core";
 import { describe, expect, it } from "vitest";
-import { readCvs } from "./cvs.ts";
+import { readCvs, scoreCv } from "./cvs.ts";
 
 const cvs = await readCvs(join(import.meta.dirname, "..", "fixtures", "cvs"));
 
@@ -59,3 +65,83 @@ describe.each(cvs.map((cv) => [cv.file, cv] as const))(
     });
   },
 );
+
+describe.each(cvs.map((cv) => [cv.file, cv] as const))(
+  "what the app takes out of %s by itself",
+  (_, { contact, text, leaveOut }) => {
+    const { basics, text: sent } = takeOutPersonalDetails(text);
+
+    it("is who the person is", () => {
+      expect(basics).toMatchObject({
+        name: contact.name,
+        email: contact.emails[0],
+        phone: contact.phoneNumbers[0],
+      });
+      expect(basics.location).toBe(contact.location);
+      expect(basics.links.map(({ url }) => url)).toEqual(contact.links);
+    });
+
+    it("isn't sent", () => {
+      const found = sourceWords(sent);
+      const personal = leaveOut.filter((value) => /\d|Belgian/.test(value));
+
+      expect(
+        [
+          contact.name,
+          ...contact.emails,
+          ...contact.phoneNumbers,
+          ...contact.links,
+          ...personal,
+        ].filter((value) => found.has(value)),
+      ).toEqual([]);
+    });
+  },
+);
+
+describe("scoreCv", () => {
+  const cv = cvs.find(({ file }) => file === "two-column.txt");
+  const perfect = {
+    ...emptyProfile(),
+    work: cv?.work.map((item) => ({
+      ...item,
+      startDate: item.startDate ?? "",
+      description: item.says.join(". "),
+      highlights: [],
+    })),
+    education: cv?.education,
+    awards: cv?.awards,
+    volunteer: cv?.volunteer.map((item) => ({
+      ...item,
+      description: "",
+      highlights: item.says,
+    })),
+    languages: cv?.languages,
+    skills: [{ group: "Skills", items: cv?.skills }],
+  } as unknown as Profile;
+
+  it("finds every listed fact in a profile that has them all", () => {
+    expect(cv && scoreCv(cv, { profile: perfect })).toMatchObject({
+      missed: [],
+      unlisted: [],
+      said: [],
+    });
+  });
+
+  it("tells a wrong, a missing and an unlisted one apart", () => {
+    const [first, ...others] = perfect.work;
+    const profile = {
+      ...perfect,
+      work: [{ ...first, endDate: "2024" }, ...others],
+      languages: perfect.languages.slice(1),
+      awards: [...perfect.awards, { id: "", title: "Best in Show" }],
+    } as Profile;
+
+    expect(cv && scoreCv(cv, { profile })).toMatchObject({
+      missed: [
+        "languages, English: language English",
+        "languages, English: level native",
+      ],
+      unlisted: ["awards: Best in Show"],
+    });
+  });
+});
