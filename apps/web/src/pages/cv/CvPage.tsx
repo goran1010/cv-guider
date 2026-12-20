@@ -12,6 +12,7 @@ import { CvPreview } from "./CvPreview.tsx";
 import { CvTabs } from "./CvTabs.tsx";
 import { draftNotes } from "./draft-notes.ts";
 import { EditTab } from "./EditTab.tsx";
+import { Saved } from "../../ui/Saved.tsx";
 import { SuggestionCard } from "./SuggestionCard.tsx";
 import { panelId, tabId, useCvTab, type CvTab } from "./use-cv-tab.ts";
 import { useSuggestion } from "./use-suggestion.ts";
@@ -123,7 +124,10 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
         {/* on a phone its parts are in the outer box, which keeps the tabs in view all the way down */}
         <div className="max-lg:contents lg:min-w-0 lg:flex-1">
           <BackLink to="/cvs">All CVs</BackLink>
-          <PageHeading title={draft.name.trim() || "Untitled CV"} />
+          <PageHeading
+            title={draft.name.trim() || "Untitled CV"}
+            sign={<Saved />}
+          />
           <CvTabs
             tab={tab}
             hasPreview={!isWide}

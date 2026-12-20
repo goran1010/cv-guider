@@ -2,14 +2,21 @@ import type { ReactNode } from "react";
 
 interface PageHeadingProps {
   title: string;
+  // beside the title
+  sign?: ReactNode;
   children?: ReactNode;
 }
 
-export function PageHeading({ title, children }: PageHeadingProps) {
+export function PageHeading({ title, sign, children }: PageHeadingProps) {
   return (
     <div className="mb-6">
       <title>{`${title} - CVGuider`}</title>
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">
+          {title}
+        </h1>
+        {sign}
+      </div>
       {Boolean(children) && (
         <div className="mt-2 max-w-prose text-pretty text-stone-600">
           {children}

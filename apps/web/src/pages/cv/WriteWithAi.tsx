@@ -1,9 +1,11 @@
 import {
+  changedPreferences,
   generate,
   inputIssue,
   proposeApproach,
   withSuggestion,
   type CvDraft,
+  type PreferenceForAi,
 } from "@cv-guider/core";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -19,6 +21,16 @@ import { useAiInputProblems } from "./use-ai-input-problems.ts";
 import { WrittenBy } from "./WrittenBy.tsx";
 
 const LIST = new Intl.ListFormat("en");
+
+const PREFERENCE_NAMES: Record<PreferenceForAi, string> = {
+  targetRole: "the target role",
+  length: "the length",
+  jobDescription: "the job description",
+  market: "the market",
+  tone: "the tone",
+  customInstructions: "your own instructions",
+  language: "the language",
+};
 
 function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
   const { guidelines } = useWorkspace();
@@ -82,6 +94,7 @@ export function WriteWithAi({
   const problems = useAiInputProblems(draftIndex);
   const { preferences, approach, writtenBy, suggestion } = draft;
   const [hasNewPlan, setHasNewPlan] = useState(false);
+  const changed = changedPreferences(draft);
   const input = { profile, guidelines, preferences };
   const hasAim =
     preferences.targetRole !== undefined ||
@@ -122,6 +135,14 @@ export function WriteWithAi({
 
   return (
     <div className="flex flex-col gap-3">
+      {changed.length > 0 && (
+        <Notice>
+          You've changed{" "}
+          {LIST.format(changed.map((key) => PREFERENCE_NAMES[key]))} since the
+          AI wrote {suggestion ? "its version" : "this CV"}. The text stays as
+          it is until you ask for another version.
+        </Notice>
+      )}
       <div className="flex flex-col gap-3 rounded-lg border border-indigo-200 bg-white p-4 text-sm text-stone-700 [&_p]:max-w-[75ch]">
         {approach !== undefined && (
           <Plan

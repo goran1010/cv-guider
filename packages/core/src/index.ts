@@ -17,6 +17,7 @@ export * from "./ai/tasks/revise-intro.ts";
 export * from "./ai/tasks/revise-section.ts";
 export * from "./ai/wire.ts";
 export * from "./contact-details.ts";
+export * from "./cv/changed-preferences.ts";
 export * from "./cv/dates.ts";
 export * from "./cv/follow-profile.ts";
 export * from "./cv/labels.ts";

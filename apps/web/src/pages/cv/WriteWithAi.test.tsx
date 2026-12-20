@@ -221,6 +221,31 @@ describe("WriteWithAi", () => {
     expect(screen.queryByText(/the word Pineapple/)).not.toBeInTheDocument();
   });
 
+  it("says when the CV is for something else than when it was written", async () => {
+    const { store } = renderPanel();
+    const note = () => screen.queryByText(/^You've changed/);
+    await press("Write a version");
+    expect(note()).not.toBeInTheDocument();
+
+    act(() => {
+      store.update((workspace) => ({
+        ...workspace,
+        drafts: workspace.drafts.map((draft) => ({
+          ...draft,
+          preferences: {
+            ...draft.preferences,
+            targetRole: "Team lead",
+            length: "two-pages",
+          },
+        })),
+      }));
+    });
+
+    expect(note()).toHaveTextContent(
+      "You've changed the target role and the length since the AI wrote its version. The text stays as it is until you ask for another version.",
+    );
+  });
+
   it("does one thing at a time", async () => {
     fetchMock.mockImplementationOnce(() => new Promise(() => undefined));
     renderPanel(startOver);

@@ -7,8 +7,10 @@ import { nextStep } from "../../next-step.ts";
 import { ButtonLink } from "../../ui/Button.tsx";
 import { IconTile } from "../../ui/IconTile.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
+import { Saved } from "../../ui/Saved.tsx";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
+import { CvsToDecideOn } from "./CvsToDecideOn.tsx";
 import { SECTION_ICONS } from "./section-icons.ts";
 import { PROFILE_SECTIONS } from "./sections.tsx";
 
@@ -76,60 +78,64 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeading title="Your info">
-        Your career facts, written once and used by every CV. Everything saves
-        as you type.
+      <PageHeading title="Your info" sign={<Saved />}>
+        Your career facts, written once and used by every CV. What you change
+        here is on your CVs right away, except where a CV has its own text.
       </PageHeading>
       <div className="flex flex-col gap-6 md:flex-row">
-        <nav aria-label="Parts of your info" className="md:w-48 md:shrink-0">
-          {/* relative keeps the hidden badge labels inside the scrolling list */}
-          <ul
-            ref={menuRef}
-            className="relative flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0"
-          >
-            {PROFILE_SECTIONS.map(({ id, label, count, isFilled }) => {
-              const Icon = SECTION_ICONS[id];
-              const issueCount = issues.countUnder(["profile", id]);
-              const itemCount = count?.(profile) ?? 0;
-              return (
-                <li key={id}>
-                  <NavLink
-                    to={`/profile/${id}`}
-                    state={state}
-                    className={navClass}
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    {label}
-                    <span className="ml-auto flex items-center gap-1">
-                      {started && issueCount > 0 && (
-                        <span
-                          className={`${badgeClass} bg-amber-100 font-medium text-amber-900`}
-                          title={`${String(issueCount)} to fix`}
-                        >
-                          <span aria-hidden="true">!</span>
-                          <span className="sr-only">{issueCount} to fix</span>
-                        </span>
-                      )}
-                      {issueCount === 0 && isFilled?.(profile) === true && (
-                        <span className={`${badgeClass} text-accent-800`}>
-                          <Check className="mx-auto size-4" />
-                          <span className="sr-only">filled in</span>
-                        </span>
-                      )}
-                      {itemCount > 0 && (
-                        <span
-                          className={`${badgeClass} bg-stone-200/70 text-stone-700`}
-                        >
-                          {itemCount}
-                        </span>
-                      )}
-                    </span>
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        {/* on a phone its parts are in the outer box, so the CVs can come last there */}
+        <div className="max-md:contents md:sticky md:top-4 md:flex md:w-48 md:shrink-0 md:flex-col md:gap-4 md:self-start">
+          <nav aria-label="Parts of your info">
+            {/* relative keeps the hidden badge labels inside the scrolling list */}
+            <ul
+              ref={menuRef}
+              className="relative flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0"
+            >
+              {PROFILE_SECTIONS.map(({ id, label, count, isFilled }) => {
+                const Icon = SECTION_ICONS[id];
+                const issueCount = issues.countUnder(["profile", id]);
+                const itemCount = count?.(profile) ?? 0;
+                return (
+                  <li key={id}>
+                    <NavLink
+                      to={`/profile/${id}`}
+                      state={state}
+                      className={navClass}
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      {label}
+                      <span className="ml-auto flex items-center gap-1">
+                        {started && issueCount > 0 && (
+                          <span
+                            className={`${badgeClass} bg-amber-100 font-medium text-amber-900`}
+                            title={`${String(issueCount)} to fix`}
+                          >
+                            <span aria-hidden="true">!</span>
+                            <span className="sr-only">{issueCount} to fix</span>
+                          </span>
+                        )}
+                        {issueCount === 0 && isFilled?.(profile) === true && (
+                          <span className={`${badgeClass} text-accent-800`}>
+                            <Check className="mx-auto size-4" />
+                            <span className="sr-only">filled in</span>
+                          </span>
+                        )}
+                        {itemCount > 0 && (
+                          <span
+                            className={`${badgeClass} bg-stone-200/70 text-stone-700`}
+                          >
+                            {itemCount}
+                          </span>
+                        )}
+                      </span>
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <CvsToDecideOn />
+        </div>
         <section className="min-w-0 flex-1" aria-labelledby="profile-section">
           <div className="mb-5 flex gap-3">
             <IconTile icon={SECTION_ICONS[section.id]} />

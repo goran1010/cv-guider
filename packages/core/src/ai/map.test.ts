@@ -150,7 +150,12 @@ describe("fromGenerateWire", () => {
       fromGenerateWire(sampleGenerateWire(), base, WENT_BY, NOW),
     ).toStrictEqual({
       ...base,
-      writtenBy: { at: NOW, ...WENT_BY, requests: [] },
+      writtenBy: {
+        at: NOW,
+        ...WENT_BY,
+        requests: [],
+        preferences: base.preferences,
+      },
       createdAt: NOW,
       updatedAt: NOW,
       headline: "Frontend developer who ships accessible dashboards",

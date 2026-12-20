@@ -7,6 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PhotoError, photoFromFile } from "../../photo.ts";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
+import { memoryStorage } from "../../workspace/memory-storage.ts";
+import { createWorkspaceStore } from "../../workspace/store.ts";
 
 // jsdom has no canvas to resize on; the resize runs in a real browser
 vi.mock(import("../../photo.ts"), async (importOriginal) => ({
@@ -56,6 +58,42 @@ describe("ProfilePage", () => {
     expect(within("summary", second.role)).toHaveFocus();
     expect(within("details", second.role)).toHaveAttribute("open");
     expect(within("details", first.role)).not.toHaveAttribute("open");
+  });
+
+  it("names the CVs that have their own text for what was changed", async () => {
+    const workspace = fixtureWorkspace("self-taught-developer");
+    renderApp({ path: "/profile/projects", store: storeWith(workspace) });
+    const cv = () =>
+      screen.queryByRole("link", { name: "Frontend developer roles" });
+    expect(cv()).not.toBeInTheDocument();
+
+    const project = screen.getByText("Note Weaver").closest("details");
+    if (!project) throw new Error("Not in the list");
+    await userEvent.type(
+      within(project).getByRole("textbox", {
+        name: "Highlight 1",
+        hidden: true,
+      }),
+      ", more every week",
+    );
+
+    expect(cv()).toHaveAttribute(
+      "href",
+      `/cvs/${workspace.drafts[0]?.id ?? ""}`,
+    );
+    expect(cv()?.closest("li")).toHaveTextContent("1 change");
+  });
+
+  it("says whether what's typed is saved", () => {
+    const { unmount } = renderApp({ path: "/profile/basics" });
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+    unmount();
+
+    renderApp({
+      path: "/profile/basics",
+      store: createWorkspaceStore(memoryStorage(), { persistent: false }),
+    });
+    expect(screen.getByText("Not saved")).toBeInTheDocument();
   });
 
   it("leads on to the next section, and to a CV once there's something for one", async () => {

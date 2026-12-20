@@ -198,6 +198,7 @@ export function fromGenerateWire(
       recommendations: [...recommendations],
       guidelineIds: [...guidelineIds],
       requests: wire.requestsToApplicants.map(toQuestion),
+      preferences: base.preferences,
     },
     createdAt: now,
     updatedAt: now,

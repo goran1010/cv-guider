@@ -83,6 +83,8 @@ export const writtenBySchema = z.strictObject({
   guidelineIds: z.array(idSchema("gl")),
   // what the job description asks of applicants, for the person to decide on
   requests: z.array(textSchema),
+  // what the CV was for
+  preferences: cvPreferencesSchema.optional(),
 });
 
 const cvContentSchema = z.strictObject({
