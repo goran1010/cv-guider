@@ -4,6 +4,7 @@ import {
   Outlet,
   ScrollRestoration,
   useMatch,
+  type Location,
 } from "react-router";
 import { ReturnToCv } from "../pages/ReturnToCv.tsx";
 import { Notice } from "../ui/Notice.tsx";
@@ -17,6 +18,11 @@ const NAV_ITEMS = [
   { to: "/ai", label: "AI" },
   { to: "/data", label: "Your data" },
 ];
+
+// every page opened by its address has the key "default"
+function scrollKey({ key, pathname }: Location): string {
+  return key === "default" ? pathname : key;
+}
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   const base = "block rounded-md px-1.5 py-1 font-medium sm:px-3 sm:py-1.5";
@@ -99,7 +105,7 @@ export function AppLayout() {
           .
         </div>
       </footer>
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }
