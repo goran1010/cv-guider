@@ -1,0 +1,47 @@
+# The server on the VPS. CI builds the image, and the shared Caddy in the vps-proxy stack
+# reaches it over the "web" network; docs/DEPLOYMENT.md has the setup.
+services:
+  server:
+    image: ghcr.io/goran1010/cv-guider-server:latest
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    environment:
+      WEB_ORIGIN: ${WEB_ORIGIN:-https://cv-guider.goranjovic.dev}
+      # Caddy
+      TRUSTED_PROXIES: 1
+    networks:
+      web:
+        aliases:
+          - cv-guider-server
+    # it reads pages from strangers, and needs none of this for it
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 200
+    # five pages at once, each made to use as much as it may, take about 800 MB
+    mem_limit: 1g
+    memswap_limit: 1g
+    # node:26-slim has no curl or wget
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://localhost:3001/health").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    # Docker keeps logs forever by default
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  web:
+    external: true
