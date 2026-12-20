@@ -7,16 +7,17 @@ Contributions are welcome: bug reports, fixes, features, documentation and tests
 1. Install Node 26 (the version is in `.nvmrc`; with nvm, run `nvm use`)
 2. Fork the repository and create a branch from `main`
 3. Install dependencies from the repo root: `npm ci`
-4. Start the web app: `npm run dev`
+4. Start the web app and the server: `npm run dev`
 
-The app needs no `.env` file. AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
+The app works without the server too: `npm run dev -w @cv-guider/web` starts it alone. Neither needs an `.env` file. AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
 
 ## Project layout
 
 npm workspaces with one lockfile at the root:
 
 - `apps/web` - the React app (Vite)
-- `packages/core` - shared TypeScript for the data model, AI tasks and exports, used by the web app as source with no build step
+- `apps/server` - a small server (Express) that keeps nothing and runs its TypeScript without a build. Its settings, with their defaults, are in `src/settings.ts`
+- `packages/core` - shared TypeScript for the data model, AI tasks and exports, used by both as source with no build step
 - `e2e` - checks of the built site in a browser (Playwright)
 
 ## Scripts
@@ -25,7 +26,7 @@ Run them from the repo root:
 
 | Command                    | What it does                                                          |
 | -------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`              | Start the web app in development mode                                 |
+| `npm run dev`              | Start the web app and the server in development mode                  |
 | `npm run build`            | Build every workspace that has a build step                           |
 | `npm run preview`          | Serve the web app's build with the production headers (CSP included)  |
 | `npm run typecheck`        | Type-check every workspace and `scripts/`                             |

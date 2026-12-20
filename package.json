@@ -22,7 +22,7 @@
     "e2e"
   ],
   "scripts": {
-    "dev": "npm run dev -w @cv-guider/web",
+    "dev": "concurrently --names web,server \"npm run dev -w @cv-guider/web\" \"npm run dev -w @cv-guider/server\"",
     "build": "npm run build --workspaces --if-present",
     "preview": "npm run preview -w @cv-guider/web",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
@@ -41,6 +41,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
     "cspell": "^10.7.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",

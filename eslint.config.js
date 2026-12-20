@@ -37,6 +37,13 @@ export default defineConfig([
     },
   },
   {
+    files: ["apps/server/**/*.ts"],
+    ignores: ["apps/server/src/log.ts"],
+    rules: {
+      "no-console": "error",
+    },
+  },
+  {
     // core also runs on the server; its DOM lib is only for globals Node shares
     files: ["packages/**/*.ts"],
     rules: {
