@@ -14,6 +14,12 @@ export interface SourceText {
   content: string;
 }
 
+export interface ArticleDetails {
+  author?: string | undefined;
+  // a year, a month or a day
+  published?: string | undefined;
+}
+
 const newSource = ({ title, content }: SourceText, now: Date) => ({
   id: newId("res"),
   origin: "user" as const,
@@ -34,6 +40,14 @@ export function newFile(
   now = new Date(),
 ): Resource {
   return { ...newSource(text, now), kind: "file", fileName };
+}
+
+export function newLink(
+  text: SourceText,
+  { url, ...details }: ArticleDetails & { url: string },
+  now = new Date(),
+): Resource {
+  return { ...newSource(text, now), ...details, kind: "url", url };
 }
 
 const takenFrom = (workspace: Workspace, resourceId: string) =>
@@ -133,17 +147,22 @@ export function changeSource(
   workspace: Workspace,
   resourceId: string,
   { title, content }: SourceText,
+  details?: ArticleDetails,
 ): Workspace {
+  const change = (resource: Resource): Resource => {
+    const { author: _author, published: _published, ...rest } = resource;
+    return {
+      ...(details === undefined ? resource : { ...rest, ...details }),
+      title,
+      content,
+      status: content === resource.content ? resource.status : "pending",
+    };
+  };
   return {
     ...workspace,
     resources: workspace.resources.map((resource) =>
-      resource.id === resourceId && resource.kind !== "url"
-        ? {
-            ...resource,
-            title,
-            content,
-            status: content === resource.content ? resource.status : "pending",
-          }
+      resource.id === resourceId && resource.origin === "user"
+        ? change(resource)
         : resource,
     ),
     guidelines: workspace.guidelines.map((guideline) =>

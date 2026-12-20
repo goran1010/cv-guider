@@ -9,6 +9,7 @@ import {
   costOfReplacing,
   isWordForWord,
   newFile,
+  newLink,
   newNote,
   takeWordForWord,
 } from "./sources.ts";
@@ -178,6 +179,36 @@ describe("changeSource", () => {
       ...file,
       ...change,
     });
+  });
+
+  it("changes who wrote an article and when, and never its address", () => {
+    const { workspace } = withNote();
+    const link = newLink(
+      { title: "Guide", content: TEXT },
+      { url: "https://blog.example/guide", author: "Robin", published: "2024" },
+      NOW,
+    );
+    const before = read({ ...workspace, resources: [link] });
+
+    const after = read(
+      changeSource(before, link.id, change, { published: "2025-03" }),
+    );
+
+    const { author: _, ...rest } = link;
+    expect(after.resources).toEqual([
+      { ...rest, ...change, published: "2025-03" },
+    ]);
+  });
+
+  it("leaves a default source as it is", () => {
+    const { workspace } = withNote();
+    const { id } = itemAt(
+      workspace.resources.filter(({ origin }) => origin === "default-pack"),
+    );
+
+    expect(changeSource(workspace, id, change).resources).toEqual(
+      workspace.resources,
+    );
   });
 
   it("leaves the reading alone when only the title changes", async () => {

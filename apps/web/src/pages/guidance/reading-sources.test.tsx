@@ -7,19 +7,12 @@ import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
+import { aiReply, press, READ, renderGuidance } from "../../test/guidance.tsx";
+import { workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore, renderApp } from "../../test/render.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
 const TEXT = "Be brief, and come across as a human being.";
-const READ = "See what the AI takes from it";
-
-const replyWith = (content: object) =>
-  new Response(
-    JSON.stringify({
-      choices: [{ message: { content: JSON.stringify(content) } }],
-    }),
-  );
 
 // a reply that comes when it's told to, unless the request is cancelled first
 function heldReply() {
@@ -28,7 +21,7 @@ function heldReply() {
     (_, init) =>
       new Promise((resolve, reject) => {
         release = () => {
-          resolve(replyWith(sampleAnalyzeResourceWire()));
+          resolve(aiReply(sampleAnalyzeResourceWire()));
         };
         init?.signal?.addEventListener("abort", () => {
           reject(new DOMException("Aborted", "AbortError"));
@@ -41,25 +34,6 @@ function heldReply() {
       return Promise.resolve();
     });
 }
-
-function renderGuidance({
-  withKey = true,
-  model = PROVIDERS.groq.defaultModel,
-} = {}) {
-  const aiSettingsStore = memoryAiSettingsStore();
-  if (withKey) {
-    aiSettingsStore.save({
-      provider: "groq",
-      apiKey: "gsk_test1234",
-      model,
-      remember: false,
-    });
-  }
-  return renderApp({ path: "/guidance", store: storeWith(), aiSettingsStore });
-}
-
-const press = (name: string | RegExp) =>
-  userEvent.click(screen.getByRole("button", { name }));
 
 async function addNote(title: string, how = READ) {
   await press("Add a note");
@@ -79,7 +53,7 @@ beforeEach(() => {
   fetchMock
     .mockReset()
     .mockImplementation(() =>
-      Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+      Promise.resolve(aiReply(sampleAnalyzeResourceWire())),
     );
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -153,7 +127,7 @@ describe("reading a note with AI", () => {
         guideline.caveat = "From 2014: most employers now take a PDF";
         guideline.mayBeOutOfDate = true;
       }
-      fetchMock.mockImplementation(() => Promise.resolve(replyWith(wire)));
+      fetchMock.mockImplementation(() => Promise.resolve(aiReply(wire)));
       renderGuidance();
 
       await addNote("My mentor");
@@ -174,7 +148,7 @@ describe("reading a note with AI", () => {
     it("can be nothing, and the note still used word for word", async () => {
       fetchMock.mockImplementation(() =>
         Promise.resolve(
-          replyWith({ ...sampleAnalyzeResourceWire(), guidelines: [] }),
+          aiReply({ ...sampleAnalyzeResourceWire(), guidelines: [] }),
         ),
       );
       const { store } = renderGuidance();
@@ -207,7 +181,7 @@ describe("reading a note with AI", () => {
     expect(workspaceOf(store).guidelines).toEqual([]);
 
     fetchMock.mockImplementation(() =>
-      Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+      Promise.resolve(aiReply(sampleAnalyzeResourceWire())),
     );
     await press("Try again");
     await waitFor(() => {
@@ -289,7 +263,7 @@ describe("reading a note with AI", () => {
       const { store } = renderGuidance();
       fetchMock
         .mockImplementationOnce(() =>
-          Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+          Promise.resolve(aiReply(sampleAnalyzeResourceWire())),
         )
         .mockImplementation(unavailable);
 
@@ -303,7 +277,7 @@ describe("reading a note with AI", () => {
       fetchMock
         .mockClear()
         .mockImplementation(() =>
-          Promise.resolve(replyWith(sampleAnalyzeResourceWire())),
+          Promise.resolve(aiReply(sampleAnalyzeResourceWire())),
         );
       await press("Try again");
       await waitFor(() => {

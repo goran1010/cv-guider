@@ -1,3 +1,5 @@
+import { httpUrlSchema } from "@cv-guider/core";
+
 const timestampFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -23,4 +25,10 @@ export function formatPublished(date: string): string {
   const parsed = new Date(date);
   if (date.length === 4 || Number.isNaN(parsed.getTime())) return date;
   return (date.length === 7 ? monthFormat : dayFormat).format(parsed);
+}
+
+// undefined for text that isn't a web address
+export function siteOf(url: string): string | undefined {
+  if (!httpUrlSchema.safeParse(url).success) return undefined;
+  return new URL(url).hostname.replace(/^www\./, "");
 }

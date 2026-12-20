@@ -1,34 +1,17 @@
-import { PROVIDERS, SOURCE_TEXT_LIMIT } from "@cv-guider/core";
+import { SOURCE_TEXT_LIMIT } from "@cv-guider/core";
 import { sampleAnalyzeResourceWire } from "@cv-guider/core/testing/samples.ts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fixtureFile } from "../../test/fixture-files.ts";
-import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
-import { memoryAiSettingsStore, renderApp } from "../../test/render.tsx";
+import { aiReply, press, READ, renderGuidance } from "../../test/guidance.tsx";
+import { workspaceOf } from "../../test/render-with-store.tsx";
 
 // Vite's address for the worker means nothing to Node, where pdfjs finds its own
 vi.mock("../../source-files/pdf-worker.ts", () => ({}));
 
 const fetchMock = vi.fn<typeof fetch>();
-const READ = "See what the AI takes from it";
 const EMAIL = "careers@westbrook.example.com";
-
-function renderGuidance({ withKey = true } = {}) {
-  const aiSettingsStore = memoryAiSettingsStore();
-  if (withKey) {
-    aiSettingsStore.save({
-      provider: "groq",
-      apiKey: "gsk_test1234",
-      model: PROVIDERS.groq.defaultModel,
-      remember: false,
-    });
-  }
-  return renderApp({ path: "/guidance", store: storeWith(), aiSettingsStore });
-}
-
-const press = (name: string) =>
-  userEvent.click(screen.getByRole("button", { name }));
 
 const choose = (file: File) =>
   userEvent.upload(screen.getByLabelText("Source file"), file);
@@ -46,21 +29,11 @@ let handout: File;
 
 beforeEach(async () => {
   handout = await fixtureFile("careers-handout.pdf");
-  fetchMock.mockReset().mockImplementation(() =>
-    Promise.resolve(
-      new Response(
-        JSON.stringify({
-          choices: [
-            {
-              message: {
-                content: JSON.stringify(sampleAnalyzeResourceWire()),
-              },
-            },
-          ],
-        }),
-      ),
-    ),
-  );
+  fetchMock
+    .mockReset()
+    .mockImplementation(() =>
+      Promise.resolve(aiReply(sampleAnalyzeResourceWire())),
+    );
   vi.stubGlobal("fetch", fetchMock);
 });
 

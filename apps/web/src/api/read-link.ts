@@ -13,20 +13,21 @@ const LOCAL_SERVER = "http://localhost:3001";
 const MAX_SECONDS = 30;
 
 const OUR_FAULT =
-  "Something went wrong on the app's server. Try again in a while.";
+  "Something went wrong on the app's server. Try again in a while, or paste the text instead.";
+
+const PASTE = "Open it yourself and paste the text instead.";
 
 const PROBLEMS: Record<ServerProblem, string> = {
   "bad-address":
     "There's no public page at that address. Check the link for a typo.",
   "page-not-found":
     "That site has no page at that address. Check the link for a typo.",
-  "site-refused": "That site doesn't let the app read its pages.",
+  "site-refused": `That site doesn't let the app read its pages. ${PASTE}`,
   "site-unreachable": "That site doesn't answer. It may be down for a while.",
   "not-a-web-page":
     "That link leads to a file, not to a page. Download it and add it as a file.",
-  "page-too-large": "That page is too big for the app to read.",
-  "no-article":
-    "The app found no article on that page. Some sites show the text only after you log in.",
+  "page-too-large": `That page is too big for the app to read. ${PASTE}`,
+  "no-article": `The app found no article on that page. ${PASTE}`,
   "too-many-requests":
     "You've added a lot of links in a short time. Try again in a few minutes.",
   busy: "The app's server is busy right now. Try again in a minute.",
@@ -90,7 +91,7 @@ export async function readLink(
   } catch (error) {
     signal.throwIfAborted();
     throw new LinkError(
-      "The app can't reach its server. Check your connection and try again.",
+      "The app can't reach its server. Check your connection and try again, or paste the text instead.",
       { cause: error },
     );
   }

@@ -1,6 +1,5 @@
 import {
   changeSource,
-  httpUrlSchema,
   isWordForWord,
   recommendationsLost,
   removeSource,
@@ -8,7 +7,7 @@ import {
   type GuidanceSource,
 } from "@cv-guider/core";
 import { useEffect, useRef, useState } from "react";
-import { formatPublished } from "../../format.ts";
+import { formatPublished, siteOf } from "../../format.ts";
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
@@ -16,7 +15,9 @@ import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { GuidelineItem } from "./GuidelineItem.tsx";
 import { lossNote } from "./loss-note.ts";
 import { ReadAgain, ReadingStatus, ReadSource } from "./ReadSource.tsx";
+import { cardId } from "./show-source.ts";
 import { SourceForm } from "./SourceForm.tsx";
+import { SourceLink } from "./SourceLink.tsx";
 import {
   isReadable,
   type ReadableSource,
@@ -30,27 +31,13 @@ function describeSource(resource: Resource): string {
   const { kind, author, published } = resource;
   if (kind === "note") return "Your note";
   if (kind === "file") return `Your file ${resource.fileName}`;
-  return [
+  const byline = [
     author,
     published === undefined ? undefined : formatPublished(published),
   ]
     .filter((part) => part !== undefined)
     .join(", ");
-}
-
-// a restored backup can hold any text here, so only a web address becomes a link
-function SourceLink({ url }: { url: string }) {
-  if (!httpUrlSchema.safeParse(url).success) return null;
-  return (
-    <a
-      className="text-sm font-medium text-accent-700 underline hover:text-accent-800"
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-    >
-      Read it on {new URL(url).hostname.replace(/^www\./, "")}
-    </a>
-  );
+  return byline || (siteOf(resource.url) ?? "");
 }
 
 function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
@@ -95,13 +82,19 @@ function ChangeSource({
     <SourceForm
       label={`Change ${source.title}`}
       initial={source}
+      article={source.kind === "url" ? source : undefined}
       actions={[
         {
           label: "Save",
           wordForWord,
-          onSubmit: (content) => {
+          onSubmit: (text, details) => {
             store.update((workspace) =>
-              changeSource(workspace, source.id, content),
+              changeSource(
+                workspace,
+                source.id,
+                text,
+                source.kind === "url" ? details : undefined,
+              ),
             );
             onClose();
           },
@@ -198,11 +191,11 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
   // the text was changed after the guidelines were taken from it
   const isStale = !isRead && !isUnread && !wordForWord && isReadable(resource);
   const isReading = reader.statusOf(resource).state === "running";
-  const canChange = isReadable(resource) && resource.kind !== "url";
 
   return (
     <li className="space-y-3">
       <details
+        id={cardId(resource.id)}
         className="group rounded-lg border border-stone-200 bg-white"
         open={open}
         onToggle={(event) => {
@@ -277,7 +270,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           {guidelines.length === 0 && !isReading && form !== "open" && (
             <WordForWordButton resource={resource} />
           )}
-          {canChange && form === "open" && (
+          {isReadable(resource) && form === "open" && (
             <ChangeSource
               source={resource}
               wordForWord={wordForWord}
@@ -288,7 +281,7 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           )}
           {form !== "open" && (
             <div className="flex flex-wrap items-start gap-2 border-t border-stone-200 pt-3">
-              {canChange && !isReading && (
+              {isReadable(resource) && !isReading && (
                 <Button
                   autoFocus={form === "closed"}
                   onClick={() => {

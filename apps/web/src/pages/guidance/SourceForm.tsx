@@ -1,14 +1,17 @@
 import {
+  publishedSchema,
   SOURCE_TEXT_LIMIT,
   textUpTo,
   withoutContactDetails,
   WORD_FOR_WORD_LIMIT,
+  type ArticleDetails,
   type SourceText,
 } from "@cv-guider/core";
 import { useRef, useState } from "react";
 import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { ContactDetailsNote } from "./ContactDetailsNote.tsx";
+import { SourceLink } from "./SourceLink.tsx";
 
 const textSchema = textUpTo(SOURCE_TEXT_LIMIT);
 const number = new Intl.NumberFormat("en-US");
@@ -17,7 +20,8 @@ export interface SourceAction {
   label: string;
   // the text goes to the AI as it is with every request, so it has to be short
   wordForWord?: boolean;
-  onSubmit: (text: SourceText) => void;
+  // the details are empty for anything but an article
+  onSubmit: (text: SourceText, details: ArticleDetails) => void;
 }
 
 function contentProblem(
@@ -32,12 +36,62 @@ function contentProblem(
   return problem && `${problem}. Keep the part about CVs.`;
 }
 
+interface LineFieldProps {
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  autoFocus?: boolean;
+  placeholder?: string;
+  problem?: string | undefined;
+}
+
+function LineField({
+  label,
+  hint,
+  value,
+  onChange,
+  required = false,
+  autoFocus = false,
+  placeholder,
+  problem,
+}: LineFieldProps) {
+  return (
+    <FieldFrame
+      label={label}
+      required={required}
+      hint={hint}
+      messages={problem === undefined ? [] : [problem]}
+    >
+      {({ id, describedBy, invalid }) => (
+        <input
+          id={id}
+          type="text"
+          autoFocus={autoFocus}
+          autoComplete="off"
+          className={inputClass}
+          value={value}
+          placeholder={placeholder}
+          aria-describedby={describedBy}
+          aria-invalid={invalid}
+          onChange={(event) => {
+            onChange(event.currentTarget.value);
+          }}
+        />
+      )}
+    </FieldFrame>
+  );
+}
+
 interface SourceFormProps {
   label: string;
   textHint?: string;
   hint?: string;
-  initial?: SourceText;
-  // Enter in the title does the first one
+  initial?: SourceText | undefined;
+  // the page the text is from, which adds fields for who wrote it and when
+  article?: (ArticleDetails & { url: string }) | undefined;
+  // Enter in a field does the first one
   actions: [SourceAction, ...SourceAction[]];
   onCancel: () => void;
 }
@@ -47,14 +101,18 @@ export function SourceForm({
   textHint,
   hint,
   initial = { title: "", content: "" },
+  article,
   actions,
   onCancel,
 }: SourceFormProps) {
   const [title, setTitle] = useState(initial.title);
   const [content, setContent] = useState(initial.content);
+  const [author, setAuthor] = useState(article?.author ?? "");
+  const [published, setPublished] = useState(article?.published ?? "");
   const [problems, setProblems] = useState<{
     title?: string | undefined;
     content?: string | undefined;
+    published?: string | undefined;
   }>(() => ({
     // a file can bring too much
     content:
@@ -66,14 +124,22 @@ export function SourceForm({
 
   const submit = ({ wordForWord = false, onSubmit }: SourceAction) => {
     const text = { title: title.trim(), content: content.trim() };
+    const by = author.trim();
+    const when = published.trim();
     const found = {
       title: text.title === "" ? "Give it a title first." : undefined,
       content: contentProblem(text.content, wordForWord),
+      published:
+        when === "" || publishedSchema.safeParse(when).success
+          ? undefined
+          : "Write it like 2024, 2024-05 or 2024-05-17, or leave it empty.",
     };
     setProblems(found);
-    if (found.title === undefined && found.content === undefined) {
-      onSubmit(text);
-    }
+    if (Object.values(found).some((problem) => problem !== undefined)) return;
+    onSubmit(text, {
+      ...(by === "" ? {} : { author: by }),
+      ...(when === "" ? {} : { published: when }),
+    });
   };
 
   return (
@@ -86,29 +152,32 @@ export function SourceForm({
         submit(actions[0]);
       }}
     >
-      <FieldFrame
+      {article !== undefined && <SourceLink url={article.url} />}
+      <LineField
         label="Title"
         required
+        autoFocus
         hint="So you recognize it later."
-        messages={problems.title === undefined ? [] : [problems.title]}
-      >
-        {({ id, describedBy, invalid }) => (
-          <input
-            id={id}
-            type="text"
-            autoFocus
-            autoComplete="off"
-            className={inputClass}
-            value={title}
-            placeholder="Advice from my mentor"
-            aria-describedby={describedBy}
-            aria-invalid={invalid}
-            onChange={(event) => {
-              setTitle(event.currentTarget.value);
-            }}
+        placeholder={
+          article === undefined ? "Advice from my mentor" : "How to write a CV"
+        }
+        value={title}
+        onChange={setTitle}
+        problem={problems.title}
+      />
+      {article !== undefined && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <LineField label="Author" value={author} onChange={setAuthor} />
+          <LineField
+            label="Published"
+            hint="Old advice may be out of date, so the AI looks at this."
+            placeholder="YYYY, YYYY-MM or YYYY-MM-DD"
+            value={published}
+            onChange={setPublished}
+            problem={problems.published}
           />
-        )}
-      </FieldFrame>
+        </div>
+      )}
       <FieldFrame
         label="Text"
         required
@@ -142,10 +211,13 @@ export function SourceForm({
         {actions.map((action, index) => (
           <Button
             key={action.label}
-            variant={index === 0 ? "primary" : "secondary"}
-            onClick={() => {
-              submit(action);
-            }}
+            {...(index === 0
+              ? { type: "submit", variant: "primary" }
+              : {
+                  onClick: () => {
+                    submit(action);
+                  },
+                })}
           >
             {action.label}
           </Button>
