@@ -1,12 +1,12 @@
 import { restoreDefaultPack } from "@cv-guider/core";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Button } from "../../ui/Button.tsx";
+import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { ConfirmWithBackup } from "../ConfirmWithBackup.tsx";
 import type { Example } from "./examples.ts";
-import { hasData } from "./has-data.ts";
+import { EXAMPLE_TIME, hasOwnData, isExample } from "./own-data.ts";
 
 // puts a made-up person in the place of what's there, and opens their CV
 export function LoadExample({ persona, label }: Example) {
@@ -20,7 +20,7 @@ export function LoadExample({ persona, label }: Example) {
       const { fixtureWorkspace } =
         await import("@cv-guider/core/testing/fixtures.ts");
       const example = restoreDefaultPack(fixtureWorkspace(persona));
-      store.replace({ ...example, updatedAt: new Date().toISOString() });
+      store.replace({ ...example, updatedAt: EXAMPLE_TIME });
       const [draft] = example.drafts;
       if (draft !== undefined) await navigate(`/cvs/${draft.id}`);
     } catch {
@@ -31,7 +31,7 @@ export function LoadExample({ persona, label }: Example) {
   const name = `Try it out: ${label}`;
   return (
     <>
-      {hasData(workspace) ? (
+      {hasOwnData(workspace) ? (
         <ConfirmWithBackup
           aria-label={name}
           question="Replace everything you have here?"
@@ -42,9 +42,30 @@ export function LoadExample({ persona, label }: Example) {
           Try it out
         </ConfirmWithBackup>
       ) : (
-        <Button aria-label={name} onClick={() => void load()}>
+        <ConfirmButton
+          aria-label={name}
+          question="Fill the app with placeholder data?"
+          note={
+            <>
+              <p>
+                Placeholder data of a made-up person goes into Your info, Advice
+                and CVs, so that you can click around.{" "}
+                {isExample(workspace)
+                  ? "It takes the place of the example that's there."
+                  : "You have nothing there yet, so nothing is lost."}
+              </p>
+              <p>
+                To start with your own afterwards, choose "Reset everything" in
+                Settings.
+              </p>
+            </>
+          }
+          confirmLabel="Fill it in"
+          confirmVariant="primary"
+          onConfirm={() => void load()}
+        >
           Try it out
-        </Button>
+        </ConfirmButton>
       )}
       {hasFailed && (
         <Notice tone="warning">

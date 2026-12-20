@@ -4,7 +4,7 @@ import {
   fixtureProfile,
   fixtureWorkspace,
 } from "@cv-guider/core/testing/fixtures.ts";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadFile } from "../../files.ts";
@@ -66,20 +66,77 @@ describe("the examples", () => {
     ).toBeInTheDocument();
   });
 
-  it("load with one click when there's nothing to lose", async () => {
-    const { store, router } = renderApp({ path: "/cvs" });
-
-    await press("Try it out: Graduate");
-
+  describe("with nothing of one's own", () => {
     const { drafts } = fixtureWorkspace("graduate");
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe(
-        `/cvs/${drafts[0]?.id ?? ""}`,
+
+    async function tryGraduate() {
+      const app = renderApp({ path: "/cvs" });
+      await press("Try it out: Graduate");
+      await press("Fill it in");
+      await waitFor(() => {
+        expect(app.router.state.location.pathname).toBe(
+          `/cvs/${drafts[0]?.id ?? ""}`,
+        );
+      });
+      return app;
+    }
+
+    it("say what gets filled in, without offering a backup", async () => {
+      const { store } = renderApp({ path: "/cvs" });
+      const before = workspaceOf(store);
+
+      await press("Try it out: Graduate");
+
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+        /Placeholder data .* goes into Your info, Advice and CVs.* nothing is lost/,
       );
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+      await press("Cancel");
+      expect(workspaceOf(store)).toBe(before);
     });
-    expect(workspaceOf(store)).toMatchObject({
-      drafts,
-      defaultPackVersion: DEFAULT_PACK_VERSION,
+
+    it("load and open the CV", async () => {
+      const { store } = await tryGraduate();
+
+      expect(workspaceOf(store)).toMatchObject({
+        drafts,
+        defaultPackVersion: DEFAULT_PACK_VERSION,
+      });
+    });
+
+    it("take each other's place the same way", async () => {
+      const { store, router } = await tryGraduate();
+      await act(() => router.navigate("/cvs"));
+
+      await press("Try it out: Career changer");
+
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+        /takes the place of the example/,
+      );
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+      await press("Fill it in");
+      await waitFor(() => {
+        expect(workspaceOf(store).profile.basics.name).toBe(
+          "Milica Stojanović",
+        );
+      });
+    });
+
+    it("count as one's own once something in them is changed", async () => {
+      const { store, router } = await tryGraduate();
+      act(() => {
+        store.update((workspace) => ({
+          ...workspace,
+          profile: { ...workspace.profile, notes: "My own note" },
+        }));
+      });
+      await act(() => router.navigate("/cvs"));
+
+      await press("Try it out: Career changer");
+
+      expect(
+        screen.getByRole("checkbox", { name: "Download a backup first" }),
+      ).toBeChecked();
     });
   });
 

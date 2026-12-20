@@ -3,8 +3,8 @@ import { ButtonLink } from "../../ui/Button.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { ExamplePicture } from "./ExamplePicture.tsx";
 import { EXAMPLES } from "./examples.ts";
-import { hasData } from "./has-data.ts";
 import { LoadExample } from "./LoadExample.tsx";
+import { hasOwnData } from "./own-data.ts";
 
 export function Examples() {
   const workspace = useWorkspace();
@@ -15,7 +15,7 @@ export function Examples() {
       </h2>
       <p className="mt-1 max-w-[75ch] text-stone-600">
         CVs of made-up people. Looking at one changes nothing.{" "}
-        {hasData(workspace)
+        {hasOwnData(workspace)
           ? "Trying one out replaces your info, CVs and advice with that person's, and asks you first."
           : "Try one out to click around with that person's info filled in."}
       </p>

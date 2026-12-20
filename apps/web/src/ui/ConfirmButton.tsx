@@ -9,6 +9,8 @@ interface QuestionProps {
   // what else to know before going through with it
   note?: ReactNode;
   confirmLabel: string;
+  // red unless nothing is lost by it
+  confirmVariant?: ButtonVariant;
   // something to choose on the way, as a box that's ticked or not
   option?: { label: string; isOn?: boolean } | undefined;
   onConfirm: (option: boolean) => void;
@@ -26,6 +28,7 @@ function Question({
   question,
   note,
   confirmLabel,
+  confirmVariant = "danger",
   option,
   onConfirm,
   onClose,
@@ -48,7 +51,7 @@ function Question({
       )}
       <Button onClick={onClose}>Cancel</Button>
       <Button
-        variant="danger"
+        variant={confirmVariant}
         onClick={() => {
           onClose();
           onConfirm(isOn);
