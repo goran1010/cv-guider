@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as z from "zod";
+import type { CvPreferences } from "../schemas/preferences.ts";
 import { fixtureWorkspace } from "../testing/fixtures.ts";
 import { withChange } from "../testing/issues.ts";
 import { itemAt } from "../testing/samples.ts";
@@ -39,8 +40,12 @@ describe("proposeApproachSchemaFor", () => {
     ],
     conflicts: [
       {
-        guidelineIds: ["gl_dp000107"],
+        guidelines: [
+          { id: "gl_dp000107", group: "default advice" },
+          { id: "gl_dp000102", group: "default advice" },
+        ],
         description: "One page or more",
+        winner: "gl_dp000107",
         suggestion: "One page",
       },
     ],
@@ -57,13 +62,16 @@ describe("proposeApproachSchemaFor", () => {
   it("names each made-up ID and where it is", () => {
     const reply = withChange(structuredClone(approach), (draft) => {
       itemAt(draft.recommendations).basis.guidelineIds[1] = "gl_zz000001";
-      itemAt(draft.conflicts).guidelineIds = ["gl_zz000002"];
+      itemAt(draft.conflicts).guidelines.push({
+        id: "gl_zz000002",
+        group: "default advice",
+      });
       itemAt(draft.missingInfo).profileItemId = "proj_zz000003";
     });
 
     expect(problems(schema, reply)).toEqual([
       'recommendations.0.basis.guidelineIds.1: No guideline in the input has the ID "gl_zz000001"',
-      'conflicts.0.guidelineIds.0: No guideline in the input has the ID "gl_zz000002"',
+      'conflicts.0.guidelines.2: No guideline in the input has the ID "gl_zz000002"',
       'missingInfo.0.profileItemId: No profile item in the input has the ID "proj_zz000003"',
     ]);
   });
@@ -105,6 +113,72 @@ describe("proposeApproachSchemaFor", () => {
     });
 
     expect(problems(schema, reply)).toHaveLength(1);
+  });
+
+  describe("with guidelines that disagree", () => {
+    const FROM_THE_PERSON = "gl_fx000016";
+    const FROM_THEIR_SOURCE = "gl_fx000011";
+    const DEFAULT = "gl_dp000107";
+
+    function winnerProblems(
+      winner: string,
+      ids: string[],
+      changed: Partial<CvPreferences> = {},
+    ) {
+      const reply = withChange(structuredClone(approach), (draft) => {
+        Object.assign(itemAt(draft.conflicts), {
+          guidelines: ids.map((id) => ({ id, group: "default advice" })),
+          winner,
+        });
+      });
+      const sent = { ...preferences, length: "auto", ...changed } as const;
+      return problems(
+        proposeApproachSchemaFor({ ...workspace, preferences: sent }),
+        reply,
+      );
+    }
+
+    it.each([
+      [FROM_THE_PERSON, FROM_THEIR_SOURCE],
+      [FROM_THE_PERSON, DEFAULT],
+      [FROM_THEIR_SOURCE, DEFAULT],
+    ])("lets %s win over %s, not the other way round", (stronger, weaker) => {
+      const ids = [weaker, stronger];
+      expect(winnerProblems(stronger, ids)).toEqual([]);
+      expect(winnerProblems(weaker, ids)).toEqual([
+        expect.stringMatching(
+          /^conflicts\.0\.winner: .* is from a stronger group/,
+        ),
+      ]);
+    });
+
+    it("lets either of two from the same group win", () => {
+      const ids = [DEFAULT, "gl_dp000102"];
+      for (const id of ids) expect(winnerProblems(id, ids)).toEqual([]);
+    });
+
+    it("lets a preference settle it only where the person set one", () => {
+      const ids = [FROM_THEIR_SOURCE, DEFAULT];
+      expect(winnerProblems("length", ids, { length: "one-page" })).toEqual([]);
+      expect(winnerProblems("length", ids)).toEqual([
+        expect.stringMatching(/^conflicts\.0\.winner: .* left "length" open/),
+      ]);
+      expect(winnerProblems("tone", ids)).toHaveLength(1);
+    });
+
+    it.each(["", "preferences", "gl_dp000102"])(
+      "doesn't take \"%s\", which isn't part of it",
+      (winner) => {
+        expect(winnerProblems(winner, [FROM_THEIR_SOURCE, DEFAULT])).toEqual([
+          expect.stringMatching(/^conflicts\.0\.winner: Must be one of/),
+        ]);
+      },
+    );
+
+    it("doesn't send back a guideline that nothing disagrees with", () => {
+      expect(winnerProblems(DEFAULT, [DEFAULT])).toEqual([]);
+      expect(winnerProblems("length", [DEFAULT])).toEqual([]);
+    });
   });
 
   it("asks for the same JSON Schema", () => {

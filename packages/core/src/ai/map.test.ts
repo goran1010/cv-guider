@@ -120,7 +120,14 @@ describe("fromProposeApproachWire", () => {
           decision: "pending",
         },
       ],
-      conflicts: wire.conflicts,
+      conflicts: [
+        {
+          guidelineIds: ["gl_e5f6g7h8", "gl_i9j0k1l2"],
+          description:
+            "One guideline wants detail in every bullet, another a single page",
+          suggestion: "Keep two bullets per job",
+        },
+      ],
       missingInfo: [
         {
           question: "How many users does the dashboard serve?",

@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { idSchema, idsIn, profileItemIdSchema } from "../id.ts";
+import { GUIDELINE_GROUPS } from "./guideline-strength.ts";
 import { requireBasis } from "../schemas/approach.ts";
 import { textSchema } from "../schemas/common.ts";
 import {
@@ -8,6 +9,7 @@ import {
   SECTION_ITEM_PREFIXES,
 } from "../schemas/draft.ts";
 import { GUIDELINE_CATEGORIES } from "../schemas/guideline.ts";
+import type { CvPreferences } from "../schemas/preferences.ts";
 
 // What the AI returns, kept to the strict structured-output subset: every property
 // required, null instead of absent, no string formats. Field order is generation
@@ -77,12 +79,32 @@ const requestsToApplicants = z
     "What the job description asks applicants to write in their CV; empty when there's nothing",
   );
 
+// what the person can have asked for on this CV that decides between two guidelines
+export const SETTLING_PREFERENCES = [
+  "length",
+  "customInstructions",
+  "market",
+  "tone",
+] as const satisfies (keyof CvPreferences)[];
+
 export const proposeApproachWireSchema = z.strictObject({
   requestsToApplicants,
   conflicts: z.array(
     z.strictObject({
-      guidelineIds,
+      // whose advice each one is, written down just before the winner is named: without
+      // it a small model names the one it likes better
+      guidelines: z.array(
+        z.strictObject({
+          id: idSchema("gl").describe("Copied exactly"),
+          group: z.enum(GUIDELINE_GROUPS.map(({ name }) => name)),
+        }),
+      ),
       description: textSchema,
+      winner: z
+        .string()
+        .describe(
+          `ID of the guideline that wins, or the preference that settles it: ${SETTLING_PREFERENCES.join(", ")}`,
+        ),
       suggestion: textSchema,
     }),
   ),

@@ -271,8 +271,12 @@ describe("a plan", () => {
       ...PROPOSED,
       conflicts: [
         {
-          guidelineIds: [HUMAN_VOICE, NO_HOBBIES],
+          guidelines: [
+            { id: HUMAN_VOICE, group: "default advice" },
+            { id: NO_HOBBIES, group: "written by the person" },
+          ],
           description: "One wants your story, the other leaves hobbies out.",
+          winner: NO_HOBBIES,
           suggestion: "Tell the story through the work.",
         },
       ],

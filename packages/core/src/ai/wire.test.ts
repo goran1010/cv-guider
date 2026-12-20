@@ -106,9 +106,9 @@ describe("proposeApproachWireSchema checks", () => {
     [
       "a made-up guideline ID in a conflict",
       (o) => {
-        itemAt(o.conflicts).guidelineIds = ["gl_1", "gl_e5f6g7h8"];
+        itemAt(itemAt(o.conflicts).guidelines).id = "gl_1";
       },
-      "conflicts.0.guidelineIds.0",
+      "conflicts.0.guidelines.0.id",
     ],
     [
       "a guideline ID where a profile item ID belongs",

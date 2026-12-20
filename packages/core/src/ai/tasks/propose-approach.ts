@@ -3,7 +3,11 @@ import type { Guideline } from "../../schemas/guideline.ts";
 import type { CvPreferences } from "../../schemas/preferences.ts";
 import type { Profile } from "../../schemas/profile.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
-import { proposeApproachSchemaFor, withNamesForIds } from "../known-ids.ts";
+import {
+  proposeApproachSchemaFor,
+  withNamesForIds,
+  withoutAgreements,
+} from "../known-ids.ts";
 import { fromProposeApproachWire } from "../map.ts";
 import { PROPOSE_APPROACH_SYSTEM_PROMPT } from "../prompts/propose-approach.ts";
 import { guidelinesBlock, preferencesBlocks, profileBlock } from "./blocks.ts";
@@ -50,8 +54,12 @@ export async function proposeApproach(
     schema: proposeApproachSchemaFor(input),
     ...(signal === undefined ? {} : { signal }),
   });
+  const wire = withNamesForIds(
+    withoutAgreements(data, input.preferences),
+    input,
+  );
   return {
-    approach: fromProposeApproachWire(withNamesForIds(data, input), now),
+    approach: fromProposeApproachWire(wire, now),
     usage,
     attempts,
   };

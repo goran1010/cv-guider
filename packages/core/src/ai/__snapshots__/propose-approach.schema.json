@@ -31,23 +31,46 @@
       "items": {
         "type": "object",
         "properties": {
-          "guidelineIds": {
+          "guidelines": {
             "type": "array",
             "items": {
-              "type": "string"
-            },
-            "description": "IDs of the guidelines this draws on, copied exactly"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Copied exactly"
+                },
+                "group": {
+                  "type": "string",
+                  "enum": [
+                    "written by the person",
+                    "from sources the person added",
+                    "default advice"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "group"
+              ],
+              "additionalProperties": false
+            }
           },
           "description": {
             "type": "string"
+          },
+          "winner": {
+            "type": "string",
+            "description": "ID of the guideline that wins, or the preference that settles it: length, customInstructions, market, tone"
           },
           "suggestion": {
             "type": "string"
           }
         },
         "required": [
-          "guidelineIds",
+          "guidelines",
           "description",
+          "winner",
           "suggestion"
         ],
         "additionalProperties": false

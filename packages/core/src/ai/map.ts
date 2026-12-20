@@ -87,7 +87,13 @@ export function fromProposeApproachWire(
       basis,
       decision: "pending",
     })),
-    conflicts: wire.conflicts,
+    conflicts: wire.conflicts.map(
+      ({ guidelines, description, suggestion }) => ({
+        guidelineIds: guidelines.map(({ id }) => id),
+        description,
+        suggestion,
+      }),
+    ),
     missingInfo: [
       ...wire.requestsToApplicants.map((request) => ({
         question: toQuestion(request),

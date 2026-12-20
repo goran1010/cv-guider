@@ -195,14 +195,12 @@ describe("generateUserMessage", () => {
     const sent = blockContent(generateUserMessage(input), "guidelines");
     const enabled = input.guidelines.filter(({ enabled }) => enabled);
 
-    expect(sent).toEqual(
-      enabled.map(({ id, text, category, origin }) => ({
-        id,
-        text,
-        category,
-        origin,
-      })),
+    expect(Object.values(sent as Record<string, unknown[]>).flat()).toEqual(
+      expect.arrayContaining(
+        enabled.map(({ id, text, category }) => ({ id, text, category })),
+      ),
     );
+    expect(JSON.stringify(sent)).not.toContain("quote");
     expect(enabled.length).toBeLessThan(input.guidelines.length);
   });
 

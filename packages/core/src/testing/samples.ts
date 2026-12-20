@@ -328,9 +328,13 @@ export function sampleProposeApproachWire(): ProposeApproachWire {
     ],
     conflicts: [
       {
-        guidelineIds: ["gl_e5f6g7h8", "gl_i9j0k1l2"],
+        guidelines: [
+          { id: "gl_e5f6g7h8", group: "written by the person" },
+          { id: "gl_i9j0k1l2", group: "default advice" },
+        ],
         description:
           "One guideline wants detail in every bullet, another a single page",
+        winner: "gl_e5f6g7h8",
         suggestion: "Keep two bullets per job",
       },
     ],

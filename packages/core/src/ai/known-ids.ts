@@ -7,11 +7,13 @@ import { INTRO_FIELDS, type CvIntro } from "../schemas/draft.ts";
 import type { Guideline } from "../schemas/guideline.ts";
 import type { CvPreferences } from "../schemas/preferences.ts";
 import type { Profile } from "../schemas/profile.ts";
+import { strengthOf } from "./guideline-strength.ts";
 import {
   generateWireSchema,
   proposeApproachWireSchema,
   reviseIntroWireSchema,
   reviseSectionWireSchema,
+  SETTLING_PREFERENCES,
   type ProposeApproachWire,
   type SectionWire,
 } from "./wire.ts";
@@ -80,6 +82,54 @@ function askedWords(words: string, text: string, path: Path) {
   };
 }
 
+type WireConflict = ProposeApproachWire["conflicts"][number];
+
+const settlingPreference = (winner: string) =>
+  SETTLING_PREFERENCES.find((name) => name === winner);
+
+function isOpen(
+  preference: (typeof SETTLING_PREFERENCES)[number],
+  preferences: CvPreferences,
+): boolean {
+  const value = preferences[preference];
+  return value === undefined || value === "auto";
+}
+
+// Models also list a guideline that nothing disagrees with: it wins against nothing, or
+// against a preference the person left open.
+function isDisagreement(
+  { guidelines, winner }: WireConflict,
+  preferences: CvPreferences,
+): boolean {
+  if (guidelines.length > 1) return true;
+  const preference = settlingPreference(winner);
+  return preference !== undefined && !isOpen(preference, preferences);
+}
+
+// Models argue for the advice they find better, which isn't theirs to decide.
+function winnerProblem(
+  winner: string,
+  involved: readonly Guideline[],
+  preferences: CvPreferences,
+): string | undefined {
+  const preference = settlingPreference(winner);
+  if (preference !== undefined) {
+    return isOpen(preference, preferences)
+      ? `The person left "${preference}" open, so it settles nothing: the guideline from the stronger group wins`
+      : undefined;
+  }
+  const named = involved.find(({ id }) => id === winner);
+  if (named === undefined) {
+    return `Must be one of this conflict's guidelines, or one of ${SETTLING_PREFERENCES.join(", ")}`;
+  }
+  const stronger = involved.find(
+    (guideline) => strengthOf(guideline) > strengthOf(named),
+  );
+  return stronger === undefined
+    ? undefined
+    : `"${stronger.text}" is from a stronger group than "${named.text}", so it wins. Suggest following it, and let the recommendations follow it too`;
+}
+
 export function proposeApproachSchemaFor({
   profile,
   guidelines,
@@ -114,9 +164,26 @@ export function proposeApproachSchemaFor({
         ctx.issues.push(askedWords(words, text, [...path, "text"]));
       }
     });
-    conflicts.forEach(({ guidelineIds, description, suggestion }, index) => {
+    conflicts.forEach((conflict, index) => {
+      // left out of the plan, so not worth another request
+      if (!isDisagreement(conflict, preferences)) return;
+      const { description, winner, suggestion } = conflict;
+      const guidelineIds = conflict.guidelines.map(({ id }) => id);
       const path = ["conflicts", index];
-      checkGuidelines(guidelineIds, [...path, "guidelineIds"]);
+      checkGuidelines(guidelineIds, [...path, "guidelines"]);
+      const problem = winnerProblem(
+        winner,
+        guidelines.filter(({ id }) => guidelineIds.includes(id)),
+        preferences,
+      );
+      if (problem !== undefined) {
+        ctx.issues.push({
+          code: "custom",
+          message: problem,
+          path: [...path, "winner"],
+          input: winner,
+        });
+      }
       checkText(description, [...path, "description"]);
       checkText(suggestion, [...path, "suggestion"]);
     });
@@ -130,6 +197,18 @@ export function proposeApproachSchemaFor({
       checkText(question, [...path, "question"]);
     });
   });
+}
+
+export function withoutAgreements(
+  wire: ProposeApproachWire,
+  preferences: CvPreferences,
+): ProposeApproachWire {
+  return {
+    ...wire,
+    conflicts: wire.conflicts.filter((conflict) =>
+      isDisagreement(conflict, preferences),
+    ),
+  };
 }
 
 // Models cite IDs in their texts even when told not to; a person reads the names.

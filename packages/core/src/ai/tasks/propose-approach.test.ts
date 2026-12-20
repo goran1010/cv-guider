@@ -36,8 +36,12 @@ function replyFor({ profile }: ProposeApproachInput): ProposeApproachWire {
     ],
     conflicts: [
       {
-        guidelineIds: ["gl_dp000105", "gl_dp000107"],
+        guidelines: [
+          { id: "gl_dp000105", group: "default advice" },
+          { id: "gl_dp000107", group: "default advice" },
+        ],
         description: "One asks for the whole story, another for one page",
+        winner: "gl_dp000107",
         suggestion: "Keep to one page",
       },
     ],
@@ -82,7 +86,13 @@ describe("proposeApproach", () => {
           decision: "pending",
         },
       ],
-      conflicts: reply.conflicts,
+      conflicts: [
+        {
+          guidelineIds: ["gl_dp000105", "gl_dp000107"],
+          description: "One asks for the whole story, another for one page",
+          suggestion: "Keep to one page",
+        },
+      ],
       missingInfo: [
         itemAt(reply.missingInfo),
         { question: "Which kind of team do you want?" },
@@ -90,6 +100,29 @@ describe("proposeApproach", () => {
       createdAt: FIXTURE_TIME,
     });
   });
+});
+
+describe("a conflict of one guideline", () => {
+  it.each([
+    ["itself", "gl_dp000107", "one-page", 0],
+    ["a length left open", "length", "auto", 0],
+    ["a length the person set", "length", "two-pages", 1],
+  ] as const)(
+    "with %s stays only when they disagree",
+    async (_other, winner, length, count) => {
+      const input = inputFor("graduate");
+      input.preferences.length = length;
+      const reply = replyFor(input);
+      const conflict = itemAt(reply.conflicts);
+      conflict.guidelines = [{ id: "gl_dp000107", group: "default advice" }];
+      conflict.winner = winner;
+      const client = mockLlmClient({ proposeApproach: () => reply });
+
+      const { approach } = await proposeApproach(client, input);
+
+      expect(approach.conflicts).toHaveLength(count);
+    },
+  );
 });
 
 describe("a request the job description makes of applicants", () => {
@@ -154,6 +187,12 @@ describe("a made-up guideline ID", () => {
   });
 });
 
+const guidelinesSent = (input: ProposeApproachInput) =>
+  blockContent(proposeApproachUserMessage(input), "guidelines") as Record<
+    string,
+    unknown[]
+  >;
+
 describe("proposeApproachUserMessage", () => {
   it.each(FIXTURE_PERSONAS)(
     "keeps the contact details and other basics of %s out",
@@ -176,20 +215,35 @@ describe("proposeApproachUserMessage", () => {
     },
   );
 
-  it("sends the guidelines that are on, with whose they are", () => {
+  it("sends the guidelines that are on by whose they are, the strongest first", () => {
     const input = inputFor("graduate");
-    const sent = blockContent(proposeApproachUserMessage(input), "guidelines");
+    const sent = guidelinesSent(input);
 
-    expect(sent).toHaveLength(
-      input.guidelines.filter(({ enabled }) => enabled).length,
-    );
-    expect(sent).toContainEqual({
+    expect(Object.keys(sent)).toEqual([
+      "written by the person",
+      "from sources the person added",
+      "default advice",
+    ]);
+    expect(sent["written by the person"]).toContainEqual({
       id: "gl_fx000016",
       text: "Leave out hobbies unless they relate to the job",
       category: "content",
-      origin: "user",
     });
+    expect(Object.values(sent).flat()).toHaveLength(
+      input.guidelines.filter(({ enabled }) => enabled).length,
+    );
     expect(JSON.stringify(sent)).not.toContain("gl_fx000014");
+  });
+
+  it("leaves out a group with nothing in it", () => {
+    const input = inputFor("graduate");
+    const guidelines = input.guidelines.filter(
+      ({ origin }) => origin === "default-pack",
+    );
+
+    expect(Object.keys(guidelinesSent({ ...input, guidelines }))).toEqual([
+      "default advice",
+    ]);
   });
 
   it("says where a guideline with a caveat holds", () => {
@@ -200,12 +254,11 @@ describe("proposeApproachUserMessage", () => {
     photo.enabled = true;
 
     expect(
-      blockContent(proposeApproachUserMessage(input), "guidelines"),
+      guidelinesSent(input)["from sources the person added"],
     ).toContainEqual({
       id: photo.id,
       text: photo.text,
       category: "market",
-      origin: "extracted",
       caveat: photo.caveat,
     });
   });
@@ -230,5 +283,14 @@ describe("proposeApproachUserMessage", () => {
     expect(
       blockContent(proposeApproachUserMessage(input), "preferences"),
     ).toEqual(preferences);
+  });
+
+  it("says in words that the length is left open", () => {
+    const input = inputFor("graduate");
+    input.preferences.length = "auto";
+
+    expect(
+      blockContent(proposeApproachUserMessage(input), "preferences"),
+    ).toHaveProperty("length", "left open");
   });
 });
