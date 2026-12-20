@@ -19,7 +19,7 @@ export function CvsPage() {
   return (
     <>
       <PageHeading title="CVs">
-        One CV for each kind of role, or for each job, made from your profile.
+        One CV for each kind of role, or for each job, made from your info.
       </PageHeading>
       {profileItemNames(workspace.profile).size === 0 && (
         <div className="mb-6">
@@ -71,7 +71,7 @@ export function CvsPage() {
                 <ConfirmButton
                   variant="danger"
                   question={`Delete "${draft.name}"?`}
-                  note="This can't be undone. Your profile stays as it is."
+                  note="This can't be undone. Your info stays as it is."
                   confirmLabel="Yes, delete it"
                   onConfirm={() => {
                     store.update((current) => ({
@@ -97,7 +97,7 @@ function Waiting({ count }: { count: number }) {
   if (count === 0) return null;
   return (
     <p className="text-sm text-sky-900">
-      {count === 1 ? "1 change" : `${String(count)} changes`} in your profile to
+      {count === 1 ? "1 change" : `${String(count)} changes`} in your info to
       decide on
     </p>
   );

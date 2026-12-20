@@ -99,8 +99,7 @@ export function KeyGuide({ provider }: { provider: AiProvider }) {
         <h3 className="font-medium text-stone-900">What the AI gets</h3>
         <p>
           Your jobs, education, projects and skills, your CV's preferences and
-          the guidance you use. Your name, contact details and photo are left
-          out.
+          the advice you use. Your name, contact details and photo are left out.
         </p>
         <p>{dataUse}</p>
       </div>

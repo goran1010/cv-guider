@@ -50,7 +50,7 @@ function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
   const accepted = having("accepted");
   const pending = having("pending");
   const sources = [
-    "your profile",
+    "your info",
     "what this CV is for",
     ...(accepted > 0
       ? [`${theCounted(accepted, "recommendation")} you accepted`]
@@ -75,7 +75,7 @@ function WhatItGoesBy({ approach }: Pick<CvDraft, "approach">) {
         <p>
           No guidelines are on, so it goes by common practice. See{" "}
           <Link className="underline" to="/guidance" state={fromThisCv}>
-            Guidance
+            Advice
           </Link>
           .
         </p>

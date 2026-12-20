@@ -89,7 +89,7 @@ describe("AppLayout", () => {
 
       expect(storage.getItem(STORAGE_KEY)).toBeNull();
       expect(
-        screen.getByRole("heading", { level: 1, name: "Profile" }),
+        screen.getByRole("heading", { level: 1, name: "Your info" }),
       ).toBeInTheDocument();
     });
   });

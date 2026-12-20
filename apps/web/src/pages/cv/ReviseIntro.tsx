@@ -62,7 +62,7 @@ export function ReviseIntro({
     ...(summary === undefined ? {} : { summary }),
   };
   const factsLink = (
-    <ProfileLink section="notes">Notes in your profile</ProfileLink>
+    <ProfileLink section="notes">Notes in your info</ProfileLink>
   );
   return (
     <ChangeWithAi

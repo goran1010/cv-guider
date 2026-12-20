@@ -133,7 +133,7 @@ describe("CvPage", () => {
 
     await userEvent.click(
       screen.getByRole("link", {
-        name: "Edit Frontend developer in your profile",
+        name: "Edit Frontend developer in your info",
       }),
     );
     expect(router.state.location).toMatchObject({
@@ -177,7 +177,7 @@ describe("CvPage", () => {
       await userEvent.type(bullet, "Significantly sped up 75 sites");
 
       expect(bullet).toHaveAccessibleDescription(
-        /The number 75 doesn't appear in this item.*"significantly" isn't in your profile/,
+        /The number 75 doesn't appear in this item.*"significantly" isn't in your info/,
       );
       expect(bullet).toBeValid();
       expect(screen.getByText("2 to check")).toBeInTheDocument();
@@ -202,7 +202,7 @@ describe("CvPage", () => {
         /60 is in Hilltop Outdoor Supply/,
       );
       expect(summary).toHaveAccessibleDescription(
-        /The number 987 doesn't appear anywhere in the profile/,
+        /The number 987 doesn't appear anywhere in your info/,
       );
     });
   });

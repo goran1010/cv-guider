@@ -339,7 +339,7 @@ describe("WriteWithAi", () => {
 
     expect(
       screen.getByText(
-        /from your profile, what this CV is for, the 2 recommendations you accepted, and the 15 guidelines that are on\./,
+        /from your info, what this CV is for, the 2 recommendations you accepted, and the 15 guidelines that are on\./,
       ),
     ).toBeInTheDocument();
     expect(

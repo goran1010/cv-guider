@@ -8,7 +8,7 @@ import { useWorkspace } from "../workspace/hooks.ts";
 
 const STEPS: { title: string; text: string }[] = [
   {
-    title: "Fill in your profile",
+    title: "Fill in your info",
     text: "What you've built, done and learned, in your own words. You write it once, and every CV uses it.",
   },
   {
@@ -29,7 +29,7 @@ const STEPS: { title: string; text: string }[] = [
 function otherStep({ profile, drafts }: Workspace): NextStep {
   if (drafts.length > 0) return { to: "/cvs/new", label: "New CV" };
   return profileItemNames(profile).size > 0
-    ? { to: "/profile", label: "Your profile" }
+    ? { to: "/profile", label: "Your info" }
     : { to: "/settings#samples", label: "Look around with a sample" };
 }
 
@@ -83,7 +83,7 @@ export function HomePage() {
         <Link className="underline" to="/guidance">
           every piece of it
         </Link>
-        . It only writes from what's in your profile.
+        . It only writes from what's in your info.
       </p>
       <p className="mt-4 text-sm text-stone-600">
         Everything you enter is saved in this browser only. When you use the AI,

@@ -143,8 +143,8 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
                 </h2>
                 <p className="mt-1 text-sm text-stone-600">
                   {draft.offeredItems === undefined
-                    ? "So far that's everything in your profile, and it changes when your profile does. Choose, order and reword it for this CV."
-                    : "Names, dates and links come from your profile. Everything else you can choose and reword for this CV."}
+                    ? "So far that's everything in your info, and it changes when your info does. Choose, order and reword it for this CV."
+                    : "Names, dates and links come from your info. Everything else you can choose and reword for this CV."}
                 </p>
               </div>
               <ProfileChanges

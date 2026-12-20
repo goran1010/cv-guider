@@ -11,7 +11,7 @@ describe("CvsPage", () => {
     renderApp({ path: "/cvs", store: storeWith(emptyWorkspace()) });
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "There's nothing in your profile to put on a CV yet.",
+      "There's nothing in your info to put on a CV yet.",
     );
     expect(screen.getByText("No CVs yet.")).toBeInTheDocument();
   });

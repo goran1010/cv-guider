@@ -68,7 +68,7 @@ describe("SettingsPage", () => {
 
     await chooseFile(JSON.stringify(backup));
     expect(
-      await screen.findByText(/^Profile of Milica Stojanović, 1 CV/),
+      await screen.findByText(/^Milica Stojanović, 1 CV/),
     ).toBeInTheDocument();
     expect(workspaceOf(store).profile.basics.name).toBe("");
 
@@ -140,9 +140,7 @@ describe("SettingsPage", () => {
 
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
     expect(aiSettingsStore.getState()).toBeNull();
-    expect(
-      screen.getByText(/^Profile of no name yet, 0 CVs/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/^No name yet, 0 CVs/)).toBeInTheDocument();
   });
 
   describe("samples", () => {
@@ -151,9 +149,7 @@ describe("SettingsPage", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Graduate" }));
 
-      expect(
-        await screen.findByText(/^Profile of Sam Carter/),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/^Sam Carter/)).toBeInTheDocument();
       expect(workspaceOf(store)).toMatchObject({
         drafts: fixtureWorkspace("graduate").drafts,
         defaultPackVersion: DEFAULT_PACK_VERSION,
@@ -175,9 +171,7 @@ describe("SettingsPage", () => {
         ).getByRole("button", { name: "Replace my data with it" }),
       );
 
-      expect(
-        await screen.findByText(/^Profile of Milica Stojanović/),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/^Milica Stojanović/)).toBeInTheDocument();
     });
   });
 });

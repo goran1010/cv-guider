@@ -141,7 +141,7 @@ function OpenPanel<Part, Result extends { notFollowed?: string | undefined }>({
         )}
       </FieldFrame>
       <p className="text-xs text-stone-600">
-        It only uses what your profile says. If you have something new to tell,
+        It only uses what your info says. If you have something new to tell,
         such as {factExample}, add it to {factsLink} first.
       </p>
       <div className="flex flex-wrap gap-2">

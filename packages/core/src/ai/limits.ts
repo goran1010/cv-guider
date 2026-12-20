@@ -18,7 +18,7 @@ const ADVICE = {
   guidelines:
     "The guidelines take up the most: turn off the ones that matter least.",
   profile:
-    "Your profile takes up the most: shorten its longest descriptions and highlights.",
+    "Your info takes up the most: shorten its longest descriptions and highlights.",
 };
 
 export type InputPart = keyof typeof ADVICE;

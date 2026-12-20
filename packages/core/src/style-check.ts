@@ -104,7 +104,7 @@ const CHECKS = [
     kind: "qualifier",
     pattern: matcher(QUALIFIERS),
     advice:
-      "isn't in your profile. Keep it only if it's true, or say it with a fact.",
+      "isn't in your info. Keep it only if it's true, or say it with a fact.",
   },
 ] as const;
 

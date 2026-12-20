@@ -58,7 +58,7 @@ describe("factCheck", () => {
 
   it.each<[string, (draft: CvDraft) => void, FactWarning["kind"], Path]>([
     [
-      "an item that isn't in the profile",
+      "an item that isn't in your info",
       (d) => {
         itemAt(bulletItems(d, WORK)).profileItemId = "work_zz999999";
       },
@@ -74,7 +74,7 @@ describe("factCheck", () => {
       ["sections", PROJECTS, "items", 2, "profileItemId"],
     ],
     [
-      "a language that isn't in the profile",
+      "a language that isn't in your info",
       (d) => {
         const languages = itemAt(d.sections, LANGUAGES);
         if (languages.kind !== "languages") throw new Error("Not languages");
@@ -180,9 +180,9 @@ describe("factCheck", () => {
       itemAt(skillGroups(d), 1).items.push("Docker");
     });
     expect(warnings.map(({ message }) => message)).toEqual([
-      "proj_zz999999 isn't in the profile",
-      "The number 50 doesn't appear in this item in the profile",
-      `"Docker" isn't in the profile's "Frameworks and tools" skills`,
+      "proj_zz999999 isn't in your info",
+      "The number 50 doesn't appear in this item in your info",
+      `"Docker" isn't in the "Frameworks and tools" skills in your info`,
     ]);
   });
 
@@ -191,8 +191,8 @@ describe("factCheck", () => {
       setBullet(d, WORK, "Shipped 50 sites, then 50 more, for 7 clients");
     });
     expect(warnings.map(({ message }) => message)).toEqual([
-      "The number 50 doesn't appear in this item in the profile",
-      "The number 7 doesn't appear in this item in the profile",
+      "The number 50 doesn't appear in this item in your info",
+      "The number 7 doesn't appear in this item in your info",
     ]);
   });
 
@@ -230,8 +230,8 @@ describe("factCheck", () => {
     });
 
     expect(warnings.map(({ message }) => message)).toEqual([
-      "The number 10 doesn't appear in this item in the profile",
-      "The number 3 doesn't appear in this item in the profile",
+      "The number 10 doesn't appear in this item in your info",
+      "The number 3 doesn't appear in this item in your info",
     ]);
   });
 

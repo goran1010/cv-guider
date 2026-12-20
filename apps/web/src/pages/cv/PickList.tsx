@@ -24,7 +24,7 @@ interface PickListProps<Entry extends { profileItemId: string }> {
   children?: (entry: Entry, update: Update<Entry>) => ReactNode;
 }
 
-const MISSING: PickOption = { id: "", label: "No longer in your profile" };
+const MISSING: PickOption = { id: "", label: "No longer in your info" };
 
 // what one section shows from the profile: the entries in their CV order, and
 // the items left out, ready to put back
@@ -238,7 +238,7 @@ function LeaveOutButton({
     <ConfirmButton
       variant="quiet"
       question={`Leave out "${label}"?`}
-      note="What you changed in it for this CV is lost. Your profile stays as it is."
+      note="What you changed in it for this CV is lost. Your info stays as it is."
       confirmLabel="Yes, leave it out"
       onConfirm={onLeaveOut}
     >

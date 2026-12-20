@@ -51,7 +51,7 @@ function openCv(path = "/cvs/") {
   };
 }
 
-const box = () => screen.getByRole("group", { name: "New in your profile" });
+const box = () => screen.getByRole("group", { name: "New in your info" });
 const press = (name: string) =>
   userEvent.click(within(box()).getByRole("button", { name }));
 
@@ -64,7 +64,7 @@ describe("ProfileChanges", () => {
     });
 
     expect(
-      screen.queryByRole("group", { name: "New in your profile" }),
+      screen.queryByRole("group", { name: "New in your info" }),
     ).not.toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe("ProfileChanges", () => {
         .getAllByRole("listitem")
         .map(({ textContent }) => textContent);
     expect(lines("On this CV")).toEqual(["My words"]);
-    expect(lines("In your profile")).toContain(NEW_TEXT);
+    expect(lines("In your info")).toContain(NEW_TEXT);
     expect(box()).toHaveTextContent(project.highlights[0] ?? "-");
     expect(saved()).toContain("My words");
     expect(saved()).not.toContain("lang_new00001");
@@ -88,7 +88,7 @@ describe("ProfileChanges", () => {
     await press("Add to this CV: Spanish");
     expect(saved()).toContain("lang_new00001");
     expect(box()).toHaveFocus();
-    await press(`Use the profile's text: ${project.name}`);
+    await press(`Use the new text: ${project.name}`);
 
     expect(saved()).toContain(NEW_TEXT);
     expect(saved()).not.toContain("My words");
@@ -109,7 +109,7 @@ describe("ProfileChanges", () => {
     openCv("/cvs");
 
     expect(
-      screen.getByText("2 changes in your profile to decide on"),
+      screen.getByText("2 changes in your info to decide on"),
     ).toBeVisible();
   });
 });

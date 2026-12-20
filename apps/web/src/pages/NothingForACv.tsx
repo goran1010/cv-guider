@@ -5,7 +5,7 @@ import { Notice } from "../ui/Notice.tsx";
 export function NothingForACv() {
   return (
     <Notice>
-      There's nothing in your profile to put on a CV yet. Add{" "}
+      There's nothing in your info to put on a CV yet. Add{" "}
       <Link className="underline" to="/profile/projects">
         a project
       </Link>

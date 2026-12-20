@@ -120,7 +120,7 @@ describe("generate", () => {
       ],
     });
     expect(warnings.map(({ message }) => message)).toEqual([
-      `"Cobol" isn't in the profile's "Languages" skills`,
+      `"Cobol" isn't in the "Languages" skills in your info`,
     ]);
   });
 

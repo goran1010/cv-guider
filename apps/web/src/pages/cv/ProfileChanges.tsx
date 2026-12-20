@@ -62,17 +62,17 @@ export function ProfileChanges({
       className="rounded-lg border border-sky-200 bg-sky-50 p-4"
     >
       <h3 id={headingId} className="font-semibold">
-        New in your profile
+        New in your info
       </h3>
       {changes.length === 0 ? (
         <p role="status" className="mt-1 text-sm text-stone-700">
-          That's everything. When your profile changes again, it shows here.
+          That's everything. When your info changes again, it shows here.
         </p>
       ) : (
         <>
           <p className="mt-1 max-w-[75ch] text-sm text-stone-700">
-            Your profile has changed since you wrote or arranged this CV. What
-            you did here stays as it is until you decide.
+            Your info has changed since you wrote or arranged this CV. What you
+            did here stays as it is until you decide.
             {changes.some(({ type }) => type === "other-text") &&
               " You can also reword an entry below first, by hand or with AI."}
           </p>
@@ -165,11 +165,11 @@ function Change({ change, name, onDecide }: ChangeProps) {
         <Item name={name} what={<>Changed in {section}</>}>
           <div className="flex flex-col gap-3 md:flex-row md:gap-6">
             <Version label="On this CV" lines={onCv} known={onCv} isList />
-            <Version label="In your profile" lines={says} known={said} isList />
+            <Version label="In your info" lines={says} known={said} isList />
           </div>
           {gone.length > 0 && (
             <div className="text-sm text-stone-600">
-              <p>No longer in your profile:</p>
+              <p>No longer in your info:</p>
               <ul className="list-disc pl-5">
                 {gone.map((line) => (
                   <li key={line}>{line}</li>
@@ -177,7 +177,7 @@ function Change({ change, name, onDecide }: ChangeProps) {
               </ul>
             </div>
           )}
-          {choices("Use the profile's text", "Keep this CV's text")}
+          {choices("Use the new text", "Keep this CV's text")}
         </Item>
       );
     }

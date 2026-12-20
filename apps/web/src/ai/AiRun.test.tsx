@@ -156,13 +156,13 @@ describe("AiRun", () => {
   it("lists what to fix instead of running", () => {
     renderRun({
       problems: [
-        { text: "Work in your profile: 2 to fix", to: "/profile/work" },
+        { text: "Work in your info: 2 to fix", to: "/profile/work" },
         { text: "What this CV is for: 1 to fix" },
       ],
     });
 
     expect(
-      screen.getByRole("link", { name: "Work in your profile: 2 to fix" }),
+      screen.getByRole("link", { name: "Work in your info: 2 to fix" }),
     ).toHaveAttribute("href", "/profile/work");
     expect(screen.getByRole("status")).toHaveTextContent(
       "What this CV is for: 1 to fix",

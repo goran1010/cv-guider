@@ -15,7 +15,7 @@ describe("nextStep", () => {
     [
       "a new visitor",
       () => undefined,
-      "Start with your profile",
+      "Start with your info",
       "/profile/basics",
     ],
     [
@@ -23,7 +23,7 @@ describe("nextStep", () => {
       (workspace) => {
         workspace.profile.basics.name = "Noor";
       },
-      "Go on with your profile",
+      "Go on with your info",
       "/profile/projects",
     ],
     [
@@ -31,7 +31,7 @@ describe("nextStep", () => {
       (workspace) => {
         workspace.profile.notes = "Open to remote work";
       },
-      "Go on with your profile",
+      "Go on with your info",
       "/profile/basics",
     ],
     [

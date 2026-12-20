@@ -28,12 +28,12 @@ export function nextStep({ profile, drafts }: Workspace): NextStep {
     return { to: "/cvs/new", label: "Make your first CV" };
   }
   return isEmptyProfile(profile)
-    ? { to: "/profile/basics", label: "Start with your profile" }
+    ? { to: "/profile/basics", label: "Start with your info" }
     : {
         to:
           profile.basics.name.trim() === ""
             ? "/profile/basics"
             : "/profile/projects",
-        label: "Go on with your profile",
+        label: "Go on with your info",
       };
 }

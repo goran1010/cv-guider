@@ -68,7 +68,7 @@ export function RevisionReview({
       notFollowed={notFollowed}
       factsLink={
         <ProfileLink section={section.kind}>
-          {PROFILE_SECTION_NAMES[section.kind]} in your profile
+          {PROFILE_SECTION_NAMES[section.kind]} in your info
         </ProfileLink>
       }
       outdated={
@@ -103,7 +103,7 @@ export function RevisionReview({
             >
               {facts.length > 0 && (
                 <details className="text-sm text-stone-600">
-                  <summary>What your profile says</summary>
+                  <summary>What your info says</summary>
                   <ul className="mt-1 list-disc space-y-1 pl-5">
                     {facts.map((fact) => (
                       <li key={fact}>{fact}</li>

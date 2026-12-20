@@ -140,7 +140,7 @@ describe("RevisePanel", () => {
     ).toHaveLength(3);
     expect(review).toHaveTextContent("Left out: Hilltop Outdoor Supply");
     expect(review).toHaveTextContent(
-      "The number 99 doesn't appear in this item in the profile",
+      "The number 99 doesn't appear in this item in your info",
     );
     expect(review).toHaveTextContent(
       "Builds websites and web apps for small businesses",
@@ -203,9 +203,9 @@ describe("RevisePanel", () => {
     const panel = within(
       screen.getByRole("group", { name: "Change Experience with AI" }),
     );
-    expect(panel.getByText(/only uses what your profile says/)).toBeVisible();
+    expect(panel.getByText(/only uses what your info says/)).toBeVisible();
     expect(
-      panel.getByRole("link", { name: "Work in your profile" }),
+      panel.getByRole("link", { name: "Work in your info" }),
     ).toHaveAttribute("href", "/profile/work");
   });
 
@@ -216,7 +216,7 @@ describe("RevisePanel", () => {
     replyWith({
       ...SHORTER,
       itemsToChange: [],
-      notFollowed: "Your profile doesn't say you led a team.",
+      notFollowed: "Your info doesn't say you led a team.",
       section: {
         kind: "work",
         items: current.items.map(({ profileItemId, bullets }) => ({
@@ -230,7 +230,7 @@ describe("RevisePanel", () => {
     await revise("Say I led a team");
 
     expect(
-      screen.getByText("Your profile doesn't say you led a team."),
+      screen.getByText("Your info doesn't say you led a team."),
     ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Apply" }),

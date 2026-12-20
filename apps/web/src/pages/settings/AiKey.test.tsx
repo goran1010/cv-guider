@@ -230,7 +230,7 @@ describe("AiKey", () => {
         await screen.findByText("It works: Groq answered."),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("link", { name: "Start with your profile" }),
+        screen.getByRole("link", { name: "Start with your info" }),
       ).toHaveAttribute("href", "/profile/basics");
       expect(fetchMock).toHaveBeenCalledOnce();
       const [url, init] = fetchMock.mock.calls[0] ?? [];

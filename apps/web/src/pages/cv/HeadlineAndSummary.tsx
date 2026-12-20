@@ -43,7 +43,7 @@ export function HeadlineAndSummary({
         hint={
           basics.headline === undefined
             ? "A short line under your name, such as the role you're after."
-            : "Leave empty to use the headline from your profile."
+            : "Leave empty to use the headline from your info."
         }
         placeholder={basics.headline}
         path={[...path, "headline"]}

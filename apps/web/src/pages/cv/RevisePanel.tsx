@@ -55,7 +55,7 @@ export function RevisePanel({
       factExample="a number or a tool"
       factsLink={
         <ProfileLink section={section.kind}>
-          {PROFILE_SECTION_NAMES[section.kind]} in your profile
+          {PROFILE_SECTION_NAMES[section.kind]} in your info
         </ProfileLink>
       }
       ask={(client, instruction, signal) =>

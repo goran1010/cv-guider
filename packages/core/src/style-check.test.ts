@@ -39,7 +39,7 @@ describe("styleCheck", () => {
     ).toEqual([
       '"passionate" is on most CVs. Say what you did instead.',
       '"proven track record" is on most CVs. Say what you did instead.',
-      `"significantly" isn't in your profile. Keep it only if it's true, or say it with a fact.`,
+      `"significantly" isn't in your info. Keep it only if it's true, or say it with a fact.`,
     ]);
   });
 

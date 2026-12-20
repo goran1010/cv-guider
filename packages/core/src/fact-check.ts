@@ -166,7 +166,7 @@ export function factCheck(
       warnings.push({
         kind: "unknown-item",
         path: [...path, "profileItemId"],
-        message: `${id} isn't in the profile`,
+        message: `${id} isn't in your info`,
       });
     }
     return item;
@@ -178,7 +178,7 @@ export function factCheck(
     now,
   )) {
     if (itemIds.length === 0 && !inNotes) {
-      unsupported(number, [field], "anywhere in the profile");
+      unsupported(number, [field], "anywhere in your info");
     }
   }
 
@@ -194,7 +194,7 @@ export function factCheck(
             warnings.push({
               kind: "unknown-skill",
               path: [...path, "items", skillIndex],
-              message: `"${skill}" isn't in the profile's "${found.group}" skills`,
+              message: `"${skill}" isn't in the "${found.group}" skills in your info`,
             });
           }
         });
@@ -225,7 +225,7 @@ export function factCheck(
             unsupported(
               number,
               [...path, "bullets", bulletIndex],
-              "in this item in the profile",
+              "in this item in your info",
             );
           }
         }

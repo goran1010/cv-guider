@@ -24,13 +24,13 @@ describe("HomePage", () => {
         .getAllByRole("heading", { level: 3 })
         .map(({ textContent }) => textContent),
     ).toEqual([
-      "Fill in your profile",
+      "Fill in your info",
       "Say what the CV is for",
       "Write it, with AI or yourself",
       "Read it through and download it",
     ]);
     expect(links()).toEqual([
-      ["Start with your profile", "/profile/basics"],
+      ["Start with your info", "/profile/basics"],
       ["Look around with a sample", "/settings#samples"],
     ]);
   });
@@ -42,7 +42,7 @@ describe("HomePage", () => {
 
     expect(links()).toEqual([
       ["Make your first CV", "/cvs/new"],
-      ["Your profile", "/profile"],
+      ["Your info", "/profile"],
     ]);
   });
 

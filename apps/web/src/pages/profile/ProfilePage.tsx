@@ -75,12 +75,12 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeading title="Profile">
+      <PageHeading title="Your info">
         Your career facts, written once and used by every CV. Everything saves
         as you type.
       </PageHeading>
       <div className="flex flex-col gap-6 md:flex-row">
-        <nav aria-label="Profile sections" className="md:w-48 md:shrink-0">
+        <nav aria-label="Parts of your info" className="md:w-48 md:shrink-0">
           {/* relative keeps the hidden badge labels inside the scrolling list */}
           <ul
             ref={menuRef}

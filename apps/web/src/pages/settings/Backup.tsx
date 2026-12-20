@@ -21,9 +21,9 @@ type Restore =
   | { step: "done" };
 
 function summarize(workspace: Workspace): string {
-  const name = workspace.profile.basics.name.trim() || "no name yet";
+  const name = workspace.profile.basics.name.trim() || "No name yet";
   const cvs = workspace.drafts.length;
-  return `Profile of ${name}, ${String(cvs)} ${cvs === 1 ? "CV" : "CVs"}, saved ${formatTimestamp(workspace.updatedAt)}.`;
+  return `${name}, ${String(cvs)} ${cvs === 1 ? "CV" : "CVs"}, saved ${formatTimestamp(workspace.updatedAt)}.`;
 }
 
 function isNewerVersion(value: unknown): boolean {
@@ -68,8 +68,8 @@ export function Backup() {
     <>
       <Section id="backup" title="Back up">
         <p>
-          A backup is one file with your profile, CVs and guidance, but not your
-          AI key. Keep it somewhere safe, or restore it in another browser.
+          A backup is one file with your info, CVs and advice, but not your AI
+          key. Keep it somewhere safe, or restore it in another browser.
         </p>
         <p className="text-sm text-stone-500">{summarize(workspace)}</p>
         <Button
@@ -135,9 +135,9 @@ export function Backup() {
         )}
         {restore.step === "done" && (
           <Notice>
-            Restored. Carry on with your{" "}
+            Restored. Carry on with{" "}
             <Link className="underline" to="/profile">
-              profile
+              your info
             </Link>
             .
           </Notice>

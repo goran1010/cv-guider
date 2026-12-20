@@ -102,7 +102,7 @@ export function SectionCard({
           <p className="text-xs text-stone-500">
             From{" "}
             <ProfileLink section={section.kind}>
-              {PROFILE_SECTION_NAMES[section.kind]} in your profile
+              {PROFILE_SECTION_NAMES[section.kind]} in your info
             </ProfileLink>
           </p>
         </div>
@@ -130,7 +130,7 @@ export function SectionCard({
           <ConfirmButton
             variant="quiet"
             question={`Remove the section "${title}"?`}
-            note="What you wrote in it for this CV goes with it. Your profile stays as it is."
+            note="What you wrote in it for this CV goes with it. Your info stays as it is."
             confirmLabel="Yes, remove it"
             onConfirm={() => {
               updateDraft((current) => ({

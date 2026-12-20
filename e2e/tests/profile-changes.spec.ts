@@ -54,9 +54,9 @@ test("a CV somebody changed asks what to do with each change", async ({
   await page.goto("/cvs");
   await expect(
     page.getByRole("listitem").filter({ hasText: "My own" }),
-  ).toContainText("2 changes in your profile");
+  ).toContainText("2 changes in your info");
   await page.goto(cv);
-  const box = page.getByRole("group", { name: "New in your profile" });
+  const box = page.getByRole("group", { name: "New in your info" });
   await expectSoundPage(page);
   await box.getByRole("button", { name: "Add to this CV: Spanish" }).click();
   await box.getByRole("button", { name: "Keep this CV's text" }).click();

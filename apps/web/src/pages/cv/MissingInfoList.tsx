@@ -45,7 +45,7 @@ export function MissingInfoList({
         Questions that would make it stronger
       </h3>
       <p className="mt-1">
-        Answer the ones you can in your profile, since a CV only states what's
+        Answer the ones you can in your info, since a CV only states what's
         there.
       </p>
       <ul className="mt-2 list-disc space-y-2 pl-5">

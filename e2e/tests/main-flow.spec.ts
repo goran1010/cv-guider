@@ -71,7 +71,7 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   });
 
   await page.goto("/");
-  await next("Start with your profile");
+  await next("Start with your info");
   await page.getByLabel("Full name").fill("Noor Haddad");
   await next("Next: Projects");
   await press("Add a project");

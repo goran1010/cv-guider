@@ -46,8 +46,8 @@ function EmptyText({ kind, any }: { kind: DraftSectionKind; any: boolean }) {
   }
   return (
     <>
-      Your profile has nothing for this section yet.{" "}
-      <ProfileLink section={kind}>Add it to your profile</ProfileLink>.
+      Your info has nothing for this section yet.{" "}
+      <ProfileLink section={kind}>Add it to your info</ProfileLink>.
     </>
   );
 }
@@ -65,7 +65,7 @@ function FactsLink({
   return (
     <p className="text-xs text-stone-500">
       <ProfileLink section={kind} itemId={itemId}>
-        Edit {name.trim() || "it"} in your profile
+        Edit {name.trim() || "it"} in your info
       </ProfileLink>
     </p>
   );
@@ -135,8 +135,8 @@ export function BulletSectionEditor({
               addLabel="Add a bullet"
               hint={
                 entry.profileSaid === undefined
-                  ? "Your profile's words, which change when your profile does. Once you reword them, they're this CV's own."
-                  : "This CV's own words. Changing them leaves your profile as it is."
+                  ? "The words from your info, which change when it does. Once you reword them, they're this CV's own."
+                  : "This CV's own words. Changing them leaves your info as it is."
               }
               path={[...path, "items", index, "bullets"]}
               items={entry.bullets}

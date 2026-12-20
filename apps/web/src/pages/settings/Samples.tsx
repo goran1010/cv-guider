@@ -50,7 +50,7 @@ export function Samples() {
   return (
     <Section id="samples" title="Try a sample">
       <p>
-        Load a made-up profile with a CV to see how CVGuider works.{" "}
+        Load a made-up person with a CV to see how CVGuider works.{" "}
         {hasData(workspace) && "It replaces your data, so back it up first."}
       </p>
       <div className="flex flex-wrap gap-2">

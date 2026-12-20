@@ -127,7 +127,7 @@ export function PreferencesForm({
       />
       <TextAreaField
         label="Custom instructions"
-        hint="Anything else for this CV only. When it disagrees with your guidance, this wins."
+        hint="Anything else for this CV only. When it disagrees with the advice, this wins."
         {...textField("customInstructions")}
       />
       <p className="text-sm">

@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 function sectionNav() {
-  return within(screen.getByRole("navigation", { name: "Profile sections" }));
+  return within(screen.getByRole("navigation", { name: "Parts of your info" }));
 }
 
 describe("ProfilePage", () => {
@@ -104,7 +104,7 @@ describe("ProfilePage", () => {
     renderApp({ path: "/profile/basics" });
 
     expect(
-      screen.getByRole("navigation", { name: "Profile sections" }),
+      screen.getByRole("navigation", { name: "Parts of your info" }),
     ).not.toHaveTextContent(/\d/);
   });
 

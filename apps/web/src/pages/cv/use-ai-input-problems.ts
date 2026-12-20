@@ -14,7 +14,7 @@ export function useAiInputProblems(draftIndex: number): InputProblem[] {
   if (profileItemNames(profile).size === 0) {
     return [
       {
-        text: "Your profile has nothing to work with yet: add a project, a job or your education",
+        text: "Your info has nothing to work with yet: add a project, a job or your education",
         to: "/profile/projects",
       },
     ];
@@ -28,7 +28,7 @@ export function useAiInputProblems(draftIndex: number): InputProblem[] {
           ? []
           : [
               {
-                text: `${label} in your profile: ${toFix(count)}`,
+                text: `${label} in your info: ${toFix(count)}`,
                 to: `/profile/${id}`,
               },
             ];

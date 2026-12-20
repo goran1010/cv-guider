@@ -133,7 +133,7 @@ describe("ReviseIntro", () => {
       `HeadlineNow${before.headline ?? ""}SuggestedComputer science graduate`,
     );
     expect(summary).toHaveTextContent(
-      "The number 99 doesn't appear anywhere in the profile",
+      "The number 99 doesn't appear anywhere in your info",
     );
 
     await press("Apply");
@@ -219,16 +219,16 @@ describe("ReviseIntro", () => {
     renderCard();
     replyWith({
       textsToChange: [],
-      notFollowed: "Your profile doesn't say you led a team.",
+      notFollowed: "Your info doesn't say you led a team.",
     });
 
     await ask("Use plainer words");
 
     expect(
-      screen.getByText("Your profile doesn't say you led a team."),
+      screen.getByText("Your info doesn't say you led a team."),
     ).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Notes in your profile" }),
+      screen.getByRole("link", { name: "Notes in your info" }),
     ).toHaveAttribute("href", "/profile/notes");
     expect(
       screen.queryByRole("button", { name: "Apply" }),

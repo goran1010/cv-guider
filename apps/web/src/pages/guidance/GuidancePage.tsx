@@ -14,7 +14,7 @@ export function GuidancePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeading title="Guidance">
+      <PageHeading title="Advice">
         The advice the AI follows when it works on your CVs, and where each
         piece comes from. Only the guidelines that are on reach it: turn off
         what doesn't fit you, or put it in your own words.

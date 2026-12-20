@@ -128,7 +128,7 @@ function NewCv() {
               create(false);
             }}
           >
-            The AI writes it from your profile, after a plan you can agree on
+            The AI writes it from your info, after a plan you can agree on
             first. You can change every word afterwards.
             {!hasKey &&
               " It needs a free AI key of your own, which takes a couple of minutes to get."}
@@ -140,7 +140,7 @@ function NewCv() {
               create(true);
             }}
           >
-            It starts with everything in your profile. You take out what doesn't
+            It starts with everything in your info. You take out what doesn't
             fit and reword the rest, and the AI can still help later.
           </Start>
         </div>
