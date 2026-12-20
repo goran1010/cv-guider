@@ -8,7 +8,7 @@
     ".git/**",
     "package-lock.json",
     "LICENSE",
-    "apps/web/src/pdf/fonts/OFL.txt"
+    "src/pdf/fonts/OFL.txt"
   ],
   "words": [
     "Abara",

@@ -1,0 +1,10 @@
+{
+  // no jsx and no types of Vite or Node: what core uses has to run in both
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.core.tsbuildinfo",
+    "lib": ["ES2023", "DOM"],
+    "types": []
+  },
+  "include": ["src/core"]
+}

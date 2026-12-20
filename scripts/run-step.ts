@@ -3,7 +3,7 @@
 // an answer that didn't work.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { LlmError, type TokenUsage } from "@cv-guider/core";
+import { LlmError, type TokenUsage } from "../src/core/index.ts";
 import { redact } from "./providers.ts";
 
 const MAX_WAITS = 8;

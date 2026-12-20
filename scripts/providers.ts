@@ -2,7 +2,7 @@ import {
   AI_PROVIDERS,
   type AiProvider,
   type OutputMode,
-} from "@cv-guider/core";
+} from "../src/core/index.ts";
 
 export const KEY_VARIABLES: Record<AiProvider, string> = {
   groq: "GROQ_API_KEY",

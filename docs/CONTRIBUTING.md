@@ -13,10 +13,9 @@ It needs no `.env` file: AI provider keys are entered in the app and stay in the
 
 ## Project layout
 
-npm workspaces with one lockfile at the root:
-
-- `apps/web` - the React app (Vite)
-- `packages/core` - TypeScript for the data model, AI tasks and exports, without anything that needs a browser, so the scripts can run it in Node. Used as source, with no build step
+- `src` - the React app (Vite)
+- `src/core` - the data model, the AI tasks and the exports. Nothing in it needs a browser or React, so the scripts can run it in Node; a TypeScript project of its own and a lint rule keep it that way
+- `scripts` - run by hand in Node: checks of the AI providers, evaluations of the prompts, the default guidelines
 - `e2e` - checks of the built site in a browser (Playwright)
 
 The code has its own names for what people see. "Your info" is the `profile`, a CV is a `draft`, and "Advice" is the `guidance`: `resources` (the sources) and the `guidelines` taken from them.
@@ -28,9 +27,9 @@ Run them from the repo root:
 | Command                    | What it does                                                          |
 | -------------------------- | --------------------------------------------------------------------- |
 | `npm run dev`              | Start the app in development mode                                     |
-| `npm run build`            | Build every workspace that has a build step                           |
-| `npm run preview`          | Serve the web app's build with the production headers (CSP included)  |
-| `npm run typecheck`        | Type-check every workspace and `scripts/`                             |
+| `npm run build`            | Build the site into `dist/`                                           |
+| `npm run preview`          | Serve the build with the production headers (CSP included)            |
+| `npm run typecheck`        | Type-check everything                                                 |
 | `npm run lint`             | Lint with ESLint                                                      |
 | `npm run format`           | Format with Prettier (`format:check` only checks)                     |
 | `npm run spell`            | Spell check with cspell; add real words to `words` in `.cspell.json`  |
@@ -69,10 +68,10 @@ These keep users' data and keys safe. A pull request that breaks one can't be me
 
 ## The default guidelines
 
-The advice a new user starts with is in `packages/core/src/default-pack/`. To change it:
+The advice a new user starts with is in `src/core/default-pack/`. To change it:
 
 - Read the source itself, write the guideline in your own words and quote it word for word, in 25 words at most. Never add an article's full text to the repository.
-- Put advice from The Odin Project's lessons in `odin-project.json`, which is under [CC BY-NC-SA 4.0](../packages/core/src/default-pack/odin-project.LICENSE.md) like the lessons, and everything else in `linked-articles.json`. What you contribute to a file is under that file's license.
+- Put advice from The Odin Project's lessons in `odin-project.json`, which is under [CC BY-NC-SA 4.0](../src/core/default-pack/odin-project.LICENSE.md) like the lessons, and everything else in `linked-articles.json`. What you contribute to a file is under that file's license.
 - Give advice that holds only in some cases, such as one country, a `caveat`, which is shown with it. Leave out advice that's out of date.
 - Raise `DEFAULT_PACK_VERSION`, and keep the ID of every guideline that still says the same thing.
 

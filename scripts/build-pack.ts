@@ -10,8 +10,8 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import {
-  analyzeResource,
   ANALYZE_RESOURCE_PROMPT_VERSION,
+  analyzeResource,
   createLlmClient,
   guidelineSchema,
   LlmError,
@@ -20,7 +20,7 @@ import {
   type AnalyzeResourceResult,
   type Guideline,
   type Resource,
-} from "@cv-guider/core";
+} from "../src/core/index.ts";
 import { KEY_VARIABLES, keyFor, parseCandidates } from "./providers.ts";
 import { readSources } from "./sources.ts";
 

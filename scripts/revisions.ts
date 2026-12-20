@@ -1,4 +1,4 @@
-import type { FixturePersona } from "../packages/core/src/testing/fixtures.ts";
+import type { FixturePersona } from "../src/core/testing/fixtures.ts";
 
 interface RevisionCase {
   // its place in the persona's hand-written draft

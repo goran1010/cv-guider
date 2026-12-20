@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { quoteAppears, type Guideline } from "@cv-guider/core";
 import { describe, expect, it } from "vitest";
+import { quoteAppears, type Guideline } from "../src/core/index.ts";
 import { readSources, scoreSource, type Source } from "./sources.ts";
 
 const dir = join(import.meta.dirname, "..", "fixtures", "sources");

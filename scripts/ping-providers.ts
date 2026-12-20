@@ -14,7 +14,7 @@ import {
   PROVIDERS,
   type AiProvider,
   type OutputMode,
-} from "@cv-guider/core";
+} from "../src/core/index.ts";
 import {
   KEY_VARIABLES,
   keyFor,

@@ -3,8 +3,8 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { quoteAppears, type AnalyzeResourceResult } from "@cv-guider/core";
 import * as z from "zod";
+import { quoteAppears, type AnalyzeResourceResult } from "../src/core/index.ts";
 
 const pointSchema = z.strictObject({
   point: z.string(),

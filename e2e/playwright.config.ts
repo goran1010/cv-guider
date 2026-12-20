@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   webServer: {
     // the preview serves the same headers as the live site, its CSP among them
-    command: `npm run build && npm run preview -w @cv-guider/web -- --port ${String(PORT)} --strictPort`,
+    command: `npm run build && npm run preview -- --port ${String(PORT)} --strictPort`,
     cwd: "..",
     port: PORT,
     reuseExistingServer: false,

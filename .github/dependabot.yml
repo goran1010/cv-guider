@@ -16,6 +16,10 @@ updates:
       # TypeScript majors wait until typescript-eslint supports them
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # babel-plugin-react-compiler is written for Babel 7: with 8 it skips every
+      # component that has default values in its props, without an error
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
       # @types/node majors follow the Node major in .nvmrc
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

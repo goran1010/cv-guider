@@ -3,13 +3,13 @@
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import * as z from "zod";
 import {
   normalizeSkill,
   partialDateSchema,
   sourceWords,
   type ImportCvResult,
-} from "@cv-guider/core";
-import * as z from "zod";
+} from "../src/core/index.ts";
 
 const texts = z.array(z.string());
 

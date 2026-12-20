@@ -7,9 +7,9 @@ The app is static files on Netlify at <https://cv-guider.goranjovic.dev>, deploy
 | Setting           | Value                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Repository        | `goran1010/cv-guider`, branch `main`                                                                              |
-| Base directory    | Unset (the repo root): npm installs the workspaces there, and the web app builds against `packages/core`'s source |
-| Package directory | `apps/web` (only settable in the UI). Netlify reads `apps/web/netlify.toml` from it                               |
-| Build and publish | From `netlify.toml`: `npm run build -w @cv-guider/web`, publishing `apps/web/dist`                                |
+| Base directory    | Unset (the repo root)                                                                                             |
+| Package directory | Unset                                                                                                             |
+| Build and publish | From `netlify.toml`: `npm run build`, publishing `dist`                                                           |
 | Node version      | The root `.nvmrc`                                                                                                 |
 | Site name         | `cv-guider`, so `cv-guider.netlify.app` matches its redirect in `netlify.toml`; change the redirect if it differs |
 
@@ -32,7 +32,7 @@ Beyond `'self'`, the policy allows five things. The first three are for the PDF 
 - `connect-src data:`: the WebAssembly module is inlined in the script as a `data:` URL, which its loader fetches. Without this the loader decodes the module itself and works, but the console shows a blocked request. A `data:` URL reaches no server, so it can't carry anything out of the page.
 - `frame-src blob:`: the preview shows the PDF, made in the page as a `blob:` URL, in a frame.
 - `img-src data:`: the profile photo is stored as a `data:` URL and shown as one, and so are the small pictures of CVs, which the page draws itself. An image can't run script.
-- `connect-src https://api.groq.com https://generativelanguage.googleapis.com`: the AI providers, which the browser calls straight with the user's own key. A new provider in `packages/core/src/ai/providers.ts` needs its origin here.
+- `connect-src https://api.groq.com https://generativelanguage.googleapis.com`: the AI providers, which the browser calls straight with the user's own key. A new provider in `src/core/ai/providers.ts` needs its origin here.
 
 `npm run preview` serves the build with the same headers, read from `netlify.toml`, so a policy change can be tried before it deploys:
 

@@ -1,12 +1,12 @@
 import { join } from "node:path";
+import { describe, expect, it } from "vitest";
 import {
   emptyProfile,
   findContactDetails,
   sourceWords,
   takeOutPersonalDetails,
   type Profile,
-} from "@cv-guider/core";
-import { describe, expect, it } from "vitest";
+} from "../src/core/index.ts";
 import { readCvs, scoreCv } from "./cvs.ts";
 
 const cvs = await readCvs(join(import.meta.dirname, "..", "fixtures", "cvs"));

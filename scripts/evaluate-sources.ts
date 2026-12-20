@@ -12,8 +12,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
-  analyzeResource,
   ANALYZE_RESOURCE_PROMPT_VERSION,
+  analyzeResource,
   createLlmClient,
   modelSettings,
   newId,
@@ -22,7 +22,7 @@ import {
   type AnalyzeResourceResult,
   type PartRead,
   type Resource,
-} from "@cv-guider/core";
+} from "../src/core/index.ts";
 import {
   KEY_VARIABLES,
   keyFor,

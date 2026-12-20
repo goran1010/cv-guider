@@ -17,7 +17,7 @@ export default defineConfig([
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["*.js", "*.ts"],
+          allowDefaultProject: ["*.js"],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -31,14 +31,14 @@ export default defineConfig([
     },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}", "packages/**/*.ts"],
+    files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-console": ["warn", { allow: ["error", "warn"] }],
     },
   },
   {
     // core also runs in Node, for scripts/; its DOM lib is only for globals Node shares
-    files: ["packages/**/*.ts"],
+    files: ["src/core/**/*.ts"],
     rules: {
       "no-restricted-globals": [
         "error",
@@ -54,13 +54,15 @@ export default defineConfig([
           "alert",
         ].map((name) => ({
           name,
-          message: "Browser-only: keep it in apps/web, core also runs in Node.",
+          message:
+            "Browser-only: keep it out of core, which also runs in Node.",
         })),
       ],
     },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/core/**"],
     extends: [
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,

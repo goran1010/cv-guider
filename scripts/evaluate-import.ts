@@ -17,7 +17,7 @@ import {
   modelSettings,
   takeOutPersonalDetails,
   type ImportCvResult,
-} from "@cv-guider/core";
+} from "../src/core/index.ts";
 import { readCvs, scoreCv, type CvToTry } from "./cvs.ts";
 import {
   KEY_VARIABLES,
