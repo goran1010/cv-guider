@@ -9,6 +9,7 @@ import {
   type SourceText,
   type Workspace,
 } from "@cv-guider/core";
+import { FileUp, Link, StickyNote } from "lucide-react";
 import { useRef, useState } from "react";
 import { useAiSettings } from "../../ai/hooks.ts";
 import {
@@ -85,6 +86,7 @@ function PickSource({
           disabled={isReading}
           onClick={onLink}
         >
+          <Link />
           Add a link
         </Button>
         <Button
@@ -94,6 +96,7 @@ function PickSource({
             input.current?.click();
           }}
         >
+          <FileUp />
           Add a file
         </Button>
         <Button
@@ -101,6 +104,7 @@ function PickSource({
           disabled={isReading}
           onClick={onNote}
         >
+          <StickyNote />
           Add a note
         </Button>
         <input

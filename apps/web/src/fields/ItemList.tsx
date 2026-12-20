@@ -90,7 +90,7 @@ export function ItemList<Item extends { id: string }>({
               >
                 <summary
                   ref={item.id === linkedId ? focusOn : undefined}
-                  className="flex gap-3 rounded-lg px-4 py-3 hover:bg-stone-50"
+                  className="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-stone-50"
                 >
                   <SummaryChevron />
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

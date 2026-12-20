@@ -1,4 +1,5 @@
 import { newId, type Guideline } from "@cv-guider/core";
+import { PenLine, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../ui/Button.tsx";
 import { Section } from "../../ui/Section.tsx";
@@ -11,7 +12,7 @@ export function OwnGuidelines({ guidelines }: { guidelines: Guideline[] }) {
   const [adding, setAdding] = useState(false);
 
   return (
-    <Section title="Your own guidelines">
+    <Section title="Your own guidelines" icon={PenLine}>
       {guidelines.length === 0 ? (
         <p>
           Rules of your own for every CV, such as "Leave out hobbies unless they
@@ -48,6 +49,7 @@ export function OwnGuidelines({ guidelines }: { guidelines: Guideline[] }) {
             setAdding(true);
           }}
         >
+          <Plus />
           Write your own
         </Button>
       )}

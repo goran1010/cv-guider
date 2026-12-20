@@ -1,0 +1,44 @@
+import type { GuidanceSource } from "@cv-guider/core";
+import { useState } from "react";
+import { AddSource } from "./AddSource.tsx";
+import { showSource } from "./show-source.ts";
+import { SourceCard } from "./SourceCard.tsx";
+import type { SourceReader } from "./use-source-reader.ts";
+
+interface OwnSourcesProps {
+  sources: GuidanceSource[];
+  reader: SourceReader;
+}
+
+export function OwnSources({ sources, reader }: OwnSourcesProps) {
+  const [addedId, setAddedId] = useState<string>();
+  return (
+    <section aria-labelledby="own-sources" className="space-y-3">
+      <div>
+        <h2 id="own-sources" className="text-lg font-semibold">
+          Your sources
+        </h2>
+        <p className="mt-1 max-w-[75ch] text-stone-700">
+          Got advice from a mentor, a course or an article? Add it, and the AI
+          follows it on your CVs.
+        </p>
+      </div>
+      <AddSource reader={reader} onAdded={setAddedId} onShow={showSource} />
+      <p role="status" className="sr-only">
+        {reader.announcement}
+      </p>
+      {sources.length > 0 && (
+        <ul className="space-y-3">
+          {sources.map((source) => (
+            <SourceCard
+              key={source.resource.id}
+              source={source}
+              reader={reader}
+              isNew={source.resource.id === addedId}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

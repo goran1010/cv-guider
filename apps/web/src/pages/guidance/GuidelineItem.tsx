@@ -12,7 +12,7 @@ import {
   useWorkspace,
   useWorkspaceStore,
 } from "../../workspace/hooks.ts";
-import { CATEGORY_LABELS } from "./categories.ts";
+import { CATEGORY_ICONS, CATEGORY_LABELS } from "./categories.ts";
 import { GuidelineForm } from "./GuidelineForm.tsx";
 import { lossNote } from "./loss-note.ts";
 
@@ -32,6 +32,7 @@ export function GuidelineItem({
   const update = useUpdateGuideline(id);
   const checkboxId = useId();
   const [editing, setEditing] = useState(false);
+  const CategoryIcon = CATEGORY_ICONS[category];
 
   if (editing) {
     return (
@@ -81,7 +82,10 @@ export function GuidelineItem({
         )}
         {!isNote && (
           <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-stone-500">
-            {CATEGORY_LABELS[category]}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700">
+              <CategoryIcon className="size-3.5 shrink-0" />
+              {CATEGORY_LABELS[category]}
+            </span>
             <span className="ml-auto flex flex-wrap justify-end">
               <Button
                 variant="quiet"

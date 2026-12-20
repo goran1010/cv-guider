@@ -131,6 +131,23 @@ describe("GuidancePage", () => {
     ).toHaveTextContent("About applying, not about the CV");
   });
 
+  it("keeps what the person added apart from what comes with the app", () => {
+    renderGuidance();
+    const group = (name: string) =>
+      within(screen.getByRole("region", { name }));
+
+    expect(
+      group("Your sources").getByText("Careers office CV checklist"),
+    ).toBeInTheDocument();
+    const defaults = group("From The Odin Project");
+    expect(
+      defaults.getByText("Project: Building Your Resume"),
+    ).toBeInTheDocument();
+    expect(
+      defaults.queryByText("Careers office CV checklist"),
+    ).not.toBeInTheDocument();
+  });
+
   it("lists an article under the lesson that links it", () => {
     renderGuidance();
 

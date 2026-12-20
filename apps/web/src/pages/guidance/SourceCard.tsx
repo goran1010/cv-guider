@@ -6,17 +6,21 @@ import {
   sourcesLinkedFrom,
   type GuidanceSource,
 } from "@cv-guider/core";
+import { Check, CornerDownRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatPublished, siteOf } from "../../format.ts";
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { IconTile } from "../../ui/IconTile.tsx";
 import { Notice } from "../../ui/Notice.tsx";
+import { SummaryChevron } from "../../ui/SummaryChevron.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
 import { GuidelineItem } from "./GuidelineItem.tsx";
 import { lossNote } from "./loss-note.ts";
 import { ReadAgain, ReadingStatus, ReadSource } from "./ReadSource.tsx";
 import { cardId } from "./show-source.ts";
 import { SourceForm } from "./SourceForm.tsx";
+import { sourceLook } from "./source-look.ts";
 import { SourceLink } from "./SourceLink.tsx";
 import {
   isReadable,
@@ -56,16 +60,34 @@ function SetAside({ ignored }: { ignored: NonNullable<Resource["ignored"]> }) {
   );
 }
 
-function countText(
-  { resource, guidelines }: GuidanceSource,
-  isReading: boolean,
-): string {
-  if (isReading) return "Reading it...";
+function CountPill({
+  source: { resource, guidelines },
+  isReading,
+}: {
+  source: GuidanceSource;
+  isReading: boolean;
+}) {
+  const base =
+    "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
+  const quiet = `${base} bg-stone-100 text-stone-700`;
+  if (isReading) return <span className={quiet}>Reading it...</span>;
   if (guidelines.length === 0) {
-    return resource.status === "analyzed" ? "No guidelines" : "Not read yet";
+    return resource.status === "analyzed" ? (
+      <span className={quiet}>No guidelines</span>
+    ) : (
+      <span className={`${base} bg-amber-100 text-amber-900`}>
+        Not read yet
+      </span>
+    );
   }
   const on = guidelines.filter(({ enabled }) => enabled).length;
-  return `${String(on)} of ${String(guidelines.length)} on`;
+  const isAllOn = on === guidelines.length;
+  return (
+    <span className={isAllOn ? `${base} bg-accent-50 text-accent-800` : quiet}>
+      {isAllOn && <Check className="size-3.5" />}
+      {on} of {guidelines.length} on
+    </span>
+  );
 }
 
 function ChangeSource({
@@ -202,21 +224,22 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
           setOpen(event.currentTarget.open);
         }}
       >
-        <summary ref={summaryRef} className="flex gap-x-3 px-4 py-3">
-          <span
-            aria-hidden="true"
-            className="inline-block self-start text-stone-400 transition-transform group-open:rotate-90"
-          >
-            ▸
-          </span>
-          <span className="flex flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-medium">{title}</span>
-            {description !== "" && (
-              <span className="text-sm text-stone-500">{description}</span>
-            )}
-            <span className="ml-auto text-sm text-stone-500">
-              {countText(source, isReading)}
+        <summary
+          ref={summaryRef}
+          className="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-stone-50"
+        >
+          <SummaryChevron />
+          <IconTile {...sourceLook(resource)} />
+          <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="min-w-0">
+              <span className="block font-medium">{title}</span>
+              {description !== "" && (
+                <span className="block text-sm text-stone-500">
+                  {description}
+                </span>
+              )}
             </span>
+            <CountPill source={source} isReading={isReading} />
           </span>
         </summary>
         <div className="space-y-3 border-t border-stone-200 px-4 py-4">
@@ -315,7 +338,10 @@ export function SourceCard({ source, reader, isNew = false }: SourceCardProps) {
       </details>
       {linked.length > 0 && (
         <div className="ml-4 space-y-2 border-l-2 border-stone-200 pl-4">
-          <p className="text-sm text-stone-600">Linked from {title}</p>
+          <p className="flex items-center gap-1.5 text-sm text-stone-600">
+            <CornerDownRight className="size-4 shrink-0" />
+            Linked from {title}
+          </p>
           <ul aria-label={`Linked from ${title}`} className="space-y-3">
             {linked.map((entry) => (
               <SourceCard

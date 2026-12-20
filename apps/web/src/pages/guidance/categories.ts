@@ -1,4 +1,15 @@
 import type { GuidelineCategory } from "@cv-guider/core";
+import {
+  Globe,
+  LayoutList,
+  PenLine,
+  Ruler,
+  ScanText,
+  Tag,
+  TextQuote,
+  Type,
+  type LucideIcon,
+} from "lucide-react";
 
 export const CATEGORY_LABELS: Record<GuidelineCategory, string> = {
   structure: "Structure",
@@ -9,4 +20,15 @@ export const CATEGORY_LABELS: Record<GuidelineCategory, string> = {
   ats: "Applicant tracking systems",
   market: "Country or market",
   other: "Other",
+};
+
+export const CATEGORY_ICONS: Record<GuidelineCategory, LucideIcon> = {
+  structure: LayoutList,
+  content: TextQuote,
+  wording: PenLine,
+  length: Ruler,
+  formatting: Type,
+  ats: ScanText,
+  market: Globe,
+  other: Tag,
 };
