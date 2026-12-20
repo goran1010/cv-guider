@@ -3,7 +3,7 @@ import { parse } from "smol-toml";
 import { expect, it } from "vitest";
 import netlifyConfig from "../../netlify.toml?raw";
 
-it("the production policy lets the page call the AI providers and nobody else", () => {
+it("the production policy lets the page call the AI providers, our server and nobody else", () => {
   const { headers } = parse(netlifyConfig) as {
     headers: { values: Record<string, string> }[];
   };
@@ -16,5 +16,6 @@ it("the production policy lets the page call the AI providers and nobody else", 
     "'self'",
     "data:",
     ...Object.values(PROVIDERS).map(({ baseUrl }) => new URL(baseUrl).origin),
+    "https://api.cv-guider.goranjovic.dev",
   ]);
 });
