@@ -1,7 +1,55 @@
+import { profileItemNames, type Workspace } from "@cv-guider/core";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { nextStep, type NextStep } from "../next-step.ts";
 import { ButtonLink } from "../ui/Button.tsx";
+import { useWorkspace } from "../workspace/hooks.ts";
+
+const STEPS: { title: string; text: string }[] = [
+  {
+    title: "Fill in your profile",
+    text: "What you've built, done and learned, in your own words. You write it once, and every CV uses it.",
+  },
+  {
+    title: "Say what the CV is for",
+    text: "The role you're after, or the ad for one job.",
+  },
+  {
+    title: "Write it, with AI or yourself",
+    text: "The AI needs a free key of your own, which takes a couple of minutes to get. Everything else works without one.",
+  },
+  {
+    title: "Read it through and download it",
+    text: "Change any part, by hand or with AI, and take it as a PDF or as text for application forms.",
+  },
+];
+
+// beside the next step, for whoever has something else in mind
+function otherStep({ profile, drafts }: Workspace): NextStep {
+  if (drafts.length > 0) return { to: "/cvs/new", label: "New CV" };
+  return profileItemNames(profile).size > 0
+    ? { to: "/profile", label: "Your profile" }
+    : { to: "/data", label: "Look around with a sample" };
+}
+
+function Step({ number, children }: { number: number; children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        aria-hidden="true"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-50 text-sm font-semibold text-accent-800"
+      >
+        {number}
+      </span>
+      <div>{children}</div>
+    </li>
+  );
+}
 
 export function HomePage() {
+  const workspace = useWorkspace();
+  const next = nextStep(workspace);
+  const other = otherStep(workspace);
   return (
     <div className="max-w-prose">
       <title>CVGuider</title>
@@ -13,26 +61,37 @@ export function HomePage() {
         another career. Write down once what you've built, done and learned,
         then make a CV for each kind of role.
       </p>
-      <p className="mt-3 text-stone-700">
-        Write it yourself, or let AI draft it from what you wrote. The AI
-        follows CV advice from The Odin Project's lessons and the articles they
-        link, and you can read, change or turn off{" "}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <ButtonLink to={next.to} variant="primary">
+          {next.label}
+        </ButtonLink>
+        <ButtonLink to={other.to}>{other.label}</ButtonLink>
+      </div>
+      <h2 className="mt-10 text-lg font-semibold">How it works</h2>
+      <ol className="mt-4 flex flex-col gap-4">
+        {STEPS.map(({ title, text }, index) => (
+          <Step key={title} number={index + 1}>
+            <h3 className="font-medium">{title}</h3>
+            <p className="text-stone-700">{text}</p>
+          </Step>
+        ))}
+      </ol>
+      <p className="mt-8 text-stone-700">
+        The AI follows CV advice from The Odin Project's lessons and the
+        articles they link, and you can read, change or turn off{" "}
         <Link className="underline" to="/guidance">
           every piece of it
         </Link>
-        .
+        . It only writes from what's in your profile.
       </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <ButtonLink to="/profile" variant="primary">
-          Start with your profile
-        </ButtonLink>
-        <ButtonLink to="/cvs">Your CVs</ButtonLink>
-      </div>
-      <p className="mt-8 text-sm text-stone-600">
+      <p className="mt-4 text-sm text-stone-600">
         Everything you enter is saved in this browser only. When you use the AI,
         the provider you chose gets your career facts, without your name,
-        contact details and photo. Download a backup from <em>Your data</em> to
-        keep it safe or move it to another device.
+        contact details and photo. Download a backup from{" "}
+        <Link className="underline" to="/data">
+          Your data
+        </Link>{" "}
+        to keep it safe or move it to another device.
       </p>
     </div>
   );

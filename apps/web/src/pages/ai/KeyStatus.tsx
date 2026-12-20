@@ -1,12 +1,15 @@
 import { PROVIDERS, type AiSettings } from "@cv-guider/core";
 import type { KeyTest } from "../../ai/use-key-test.ts";
-import { Button } from "../../ui/Button.tsx";
+import type { NextStep } from "../../next-step.ts";
+import { Button, ButtonLink } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 
 interface KeyStatusProps {
   settings: AiSettings;
   test: KeyTest;
+  // where to go on once the key works
+  next: NextStep;
   onTest: () => void;
   onChange: () => void;
   onForget: () => void;
@@ -15,6 +18,7 @@ interface KeyStatusProps {
 export function KeyStatus({
   settings,
   test,
+  next,
   onTest,
   onChange,
   onForget,
@@ -36,7 +40,12 @@ export function KeyStatus({
         <Notice>Testing your key with {PROVIDERS[provider].name}...</Notice>
       )}
       {test.state === "works" && (
-        <Notice>It works: {PROVIDERS[provider].name} answered.</Notice>
+        <>
+          <Notice>It works: {PROVIDERS[provider].name} answered.</Notice>
+          <ButtonLink to={next.to} variant="primary">
+            {next.label}
+          </ButtonLink>
+        </>
       )}
       {test.state === "failed" && (
         <Notice tone="warning">{test.message}</Notice>

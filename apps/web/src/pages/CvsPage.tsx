@@ -1,19 +1,12 @@
-import {
-  duplicateDraft,
-  profileItemNames,
-  type CvDraft,
-} from "@cv-guider/core";
+import { duplicateDraft, profileItemNames } from "@cv-guider/core";
 import { Link } from "react-router";
 import { formatTimestamp } from "../format.ts";
+import { byLastEdit } from "../next-step.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
 import { NothingForACv } from "./NothingForACv.tsx";
-
-function byLastEdit(a: CvDraft, b: CvDraft): number {
-  return b.updatedAt.localeCompare(a.updatedAt);
-}
 
 export function CvsPage() {
   const workspace = useWorkspace();
@@ -41,7 +34,7 @@ export function CvsPage() {
               key={draft.id}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-stone-200 bg-white px-4 py-3"
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-60">
                 <Link
                   to={`/cvs/${draft.id}`}
                   className="font-medium text-accent-800 hover:underline"

@@ -57,6 +57,37 @@ describe("ProfilePage", () => {
     expect(summary(first.role)?.parentElement).not.toHaveAttribute("open");
   });
 
+  it("leads on to the next section, and to a CV once there's something for one", async () => {
+    renderApp({ path: "/profile/basics" });
+    const toCv = () => screen.queryByRole("link", { name: /first CV$/ });
+    expect(toCv()).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("link", { name: "Next: Projects" }));
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Projects" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Add a project" }),
+    );
+
+    expect(toCv()).toHaveAttribute("href", "/cvs/new");
+  });
+
+  it("has no next section after the last", () => {
+    renderApp({
+      path: "/profile/notes",
+      store: storeWith(fixtureWorkspace("graduate")),
+    });
+
+    expect(
+      screen.queryByRole("link", { name: /^Next/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Go on with/ })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/cvs\/draft_/),
+    );
+  });
+
   it("counts items and issues per section", () => {
     renderApp({
       path: "/profile/basics",

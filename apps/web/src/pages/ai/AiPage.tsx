@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { useAiSettings, useAiSettingsStore } from "../../ai/hooks.ts";
 import { useKeyTest } from "../../ai/use-key-test.ts";
+import { useCvItCameFrom } from "../../from-cv.ts";
+import { nextStep } from "../../next-step.ts";
 import { Notice } from "../../ui/Notice.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { Section } from "../../ui/Section.tsx";
+import { useWorkspace } from "../../workspace/hooks.ts";
 import { KeyForm } from "./KeyForm.tsx";
 import { KeyStatus } from "./KeyStatus.tsx";
 
@@ -13,6 +16,9 @@ export function AiPage() {
   const [editing, setEditing] = useState(false);
   const [rememberFailed, setRememberFailed] = useState(false);
   const { test, run, reset } = useKeyTest();
+  const workspace = useWorkspace();
+  const cv = useCvItCameFrom();
+  const next = nextStep(cv ? { ...workspace, drafts: [cv] } : workspace);
 
   return (
     <div className="space-y-6">
@@ -45,6 +51,7 @@ export function AiPage() {
           <KeyStatus
             settings={settings}
             test={test}
+            next={next}
             onTest={() => void run(settings)}
             onChange={() => {
               reset();
