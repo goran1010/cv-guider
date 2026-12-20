@@ -59,7 +59,7 @@
       "repoUrl": "https://git.example.com/robin-hale/pantry",
       "startDate": "2025-10",
       "endDate": "2026-01",
-      "description": "An inventory app that keeps track of what is in the kitchen and when it expires.",
+      "description": "An inventory app that keeps track of what is in the kitchen and when it expires. It grew out of The Odin Project's Inventory Application.",
       "technologies": ["Node.js", "Express", "EJS", "PostgreSQL"],
       "highlights": [
         "Covered the routes with 35 tests",
@@ -73,18 +73,18 @@
       "repoUrl": "https://git.example.com/robin-hale/battleship",
       "startDate": "2025-06",
       "endDate": "2025-07",
-      "description": "The board game in the browser, against a computer player. A course project.",
+      "description": "The board game in the browser, against a computer player. A project from The Odin Project.",
       "technologies": ["JavaScript", "Jest"],
       "highlights": ["Written test first"]
     },
     {
       "id": "proj_rh000004",
-      "name": "Open Course Site",
+      "name": "The Odin Project",
       "kind": "open-source",
       "role": "Contributor",
-      "repoUrl": "https://git.example.com/open-course/site",
+      "repoUrl": "https://git.example.com/the-odin-project/site",
       "startDate": "2026-05",
-      "description": "The website of a free web development course.",
+      "description": "The website of a free, open-source web development course.",
       "technologies": ["JavaScript", "CSS"],
       "highlights": [
         "3 pull requests merged: two fixes to the mobile menu and one to a lesson"
@@ -94,8 +94,8 @@
   "education": [
     {
       "id": "edu_rh000001",
-      "institution": "Open Course (free, online)",
-      "qualification": "Full-stack web development course",
+      "institution": "The Odin Project (free, online)",
+      "qualification": "Full Stack JavaScript path",
       "startDate": "2024-11",
       "endDate": "2026-04",
       "notes": "HTML, CSS, JavaScript, React, Node.js, databases, testing and Git, all through projects. Done next to a full-time job."

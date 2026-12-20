@@ -3,13 +3,23 @@ import {
   profileChanges,
   profileItemNames,
 } from "@cv-guider/core";
+import {
+  Copy,
+  FileText,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { Link } from "react-router";
 import { formatTimestamp } from "../format.ts";
 import { byLastEdit } from "../next-step.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { IconTile } from "../ui/IconTile.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
+import { Examples } from "./examples/Examples.tsx";
 import { NothingForACv } from "./NothingForACv.tsx";
 
 export function CvsPage() {
@@ -27,10 +37,13 @@ export function CvsPage() {
         </div>
       )}
       <ButtonLink to="/cvs/new" variant="primary">
+        <Plus />
         New CV
       </ButtonLink>
       {workspace.drafts.length === 0 ? (
-        <p className="mt-6 text-stone-600">No CVs yet.</p>
+        <p className="mt-6 rounded-lg border border-dashed border-stone-300 px-4 py-6 text-center text-stone-600">
+          No CVs yet.
+        </p>
       ) : (
         <ul className="mt-6 flex flex-col gap-3">
           {workspace.drafts.toSorted(byLastEdit).map((draft) => (
@@ -38,7 +51,8 @@ export function CvsPage() {
               key={draft.id}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-stone-200 bg-white px-4 py-3"
             >
-              <div className="min-w-0 flex-1 basis-60">
+              <IconTile icon={FileText} />
+              <div className="min-w-0 flex-1 basis-48">
                 <Link
                   to={`/cvs/${draft.id}`}
                   className="font-medium text-accent-800 hover:underline"
@@ -52,8 +66,9 @@ export function CvsPage() {
                   count={profileChanges(draft, workspace.profile).length}
                 />
                 {draft.suggestion !== undefined && (
-                  <p className="text-sm text-indigo-800">
-                    A version from the AI to decide on
+                  <p className="flex items-center gap-1.5 text-sm text-indigo-800">
+                    <Sparkles className="size-4 shrink-0" />A version from the
+                    AI to decide on
                   </p>
                 )}
               </div>
@@ -71,6 +86,7 @@ export function CvsPage() {
                     }));
                   }}
                 >
+                  <Copy />
                   Duplicate
                 </Button>
                 <ConfirmButton
@@ -87,6 +103,7 @@ export function CvsPage() {
                     }));
                   }}
                 >
+                  <Trash2 />
                   Delete
                 </ConfirmButton>
               </div>
@@ -94,6 +111,9 @@ export function CvsPage() {
           ))}
         </ul>
       )}
+      <div className="mt-12">
+        <Examples />
+      </div>
     </>
   );
 }
@@ -101,7 +121,8 @@ export function CvsPage() {
 function Waiting({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <p className="text-sm text-sky-900">
+    <p className="flex items-center gap-1.5 text-sm text-sky-900">
+      <RefreshCw className="size-4 shrink-0" />
       {count === 1 ? "1 change" : `${String(count)} changes`} in your info to
       decide on
     </p>

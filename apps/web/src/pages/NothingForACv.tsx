@@ -17,9 +17,9 @@ export function NothingForACv() {
       <Link className="underline" to="/profile/education">
         your education
       </Link>{" "}
-      first. To look around before that, load a sample from{" "}
-      <Link className="underline" to="/settings#samples">
-        Settings
+      first. For an idea of where it leads, see{" "}
+      <Link className="underline" to="/cvs#examples">
+        the examples
       </Link>
       .
     </Notice>

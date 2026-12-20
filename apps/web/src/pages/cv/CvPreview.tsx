@@ -141,6 +141,8 @@ interface CvPreviewProps {
         decision: DecisionProps | undefined;
       }
     | undefined;
+  // a made-up person's CV, which is only to look at
+  isExample?: boolean;
 }
 
 const VERSIONS = [
@@ -154,6 +156,7 @@ export function CvPreview({
   checks,
   tab,
   suggestion,
+  isExample = false,
 }: CvPreviewProps) {
   const isSuggestion = suggestion?.isShown === true;
   // Android Chrome, for one, can only download a PDF
@@ -228,7 +231,11 @@ export function CvPreview({
           )}
         </div>
       )}
-      <div role="group" aria-labelledby={downloadId} hidden={isSuggestion}>
+      <div
+        role="group"
+        aria-labelledby={downloadId}
+        hidden={isSuggestion || isExample}
+      >
         <h2 id={downloadId} className={headingClass}>
           Download
         </h2>

@@ -1,8 +1,12 @@
 import { expect, SAMPLE_STATE, test } from "./site.ts";
 
-test("load a sample", async ({ page }) => {
-  await page.goto("/settings");
-  await page.getByRole("button", { name: "First developer job" }).click();
-  await expect(page.getByText(/^Robin Hale/)).toBeVisible();
+test("load an example", async ({ page }) => {
+  await page.goto("/cvs");
+  await page
+    .getByRole("button", { name: "Try it out: First developer job" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Junior web developer roles" }),
+  ).toBeVisible();
   await page.context().storageState({ path: SAMPLE_STATE });
 });

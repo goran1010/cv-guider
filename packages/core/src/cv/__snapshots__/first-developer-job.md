@@ -18,9 +18,9 @@ Technologies: React, Node.js, Express, PostgreSQL
 - Fixed a bug that let two people take the same shift by putting the swap in a database transaction
 - Added an email to staff when a swap is approved
 
-### Open Course Site, Contributor
+### The Odin Project, Contributor
 
-May 2026 - Present · [Code](<https://git.example.com/open-course/site>)  
+May 2026 - Present · [Code](<https://git.example.com/the-odin-project/site>)  
 Technologies: JavaScript, CSS
 
 - Had 3 pull requests merged on the site of a free web development course: two fixes to the mobile menu and one to a lesson
@@ -62,7 +62,7 @@ Columbus, Ohio · Aug 2019 - May 2022
 
 ## Education
 
-### Full-stack web development course, Open Course (free, online)
+### Full Stack JavaScript path, The Odin Project (free, online)
 
 Nov 2024 - Apr 2026
 

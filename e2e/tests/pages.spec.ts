@@ -20,6 +20,7 @@ const PAGES = [
   ...PROFILE_SECTIONS.map((section) => `/profile/${section}`),
   "/cvs",
   "/cvs/new",
+  "/cvs/examples/graduate",
   "/guidance",
   "/settings",
   "/no-such-page",

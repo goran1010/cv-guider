@@ -1,10 +1,6 @@
-import {
-  DEFAULT_PACK_VERSION,
-  emptyWorkspace,
-  type Workspace,
-} from "@cv-guider/core";
+import { emptyWorkspace, type Workspace } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../../test/render.tsx";
@@ -141,37 +137,5 @@ describe("SettingsPage", () => {
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
     expect(aiSettingsStore.getState()).toBeNull();
     expect(screen.getByText(/^No name yet, 0 CVs/)).toBeInTheDocument();
-  });
-
-  describe("samples", () => {
-    it("load with one click into an empty workspace", async () => {
-      const { store } = renderApp({ path: "/settings" });
-
-      await userEvent.click(screen.getByRole("button", { name: "Graduate" }));
-
-      expect(await screen.findByText(/^Sam Carter/)).toBeInTheDocument();
-      expect(workspaceOf(store)).toMatchObject({
-        drafts: fixtureWorkspace("graduate").drafts,
-        defaultPackVersion: DEFAULT_PACK_VERSION,
-      });
-    });
-
-    it("ask before replacing data", async () => {
-      const workspace = fixtureWorkspace("graduate");
-      const store = storeWith(workspace);
-      renderApp({ path: "/settings", store });
-
-      await userEvent.click(
-        screen.getByRole("button", { name: "Career changer" }),
-      );
-      expect(workspaceOf(store)).toEqual(workspace);
-      await userEvent.click(
-        within(
-          screen.getByRole("dialog", { name: "Load the career changer?" }),
-        ).getByRole("button", { name: "Replace my data with it" }),
-      );
-
-      expect(await screen.findByText(/^Milica Stojanović/)).toBeInTheDocument();
-    });
   });
 });

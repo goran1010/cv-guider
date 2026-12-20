@@ -45,7 +45,7 @@
       "repoUrl": "https://git.example.com/milica-stojanovic/library-tests",
       "startDate": "2024-11",
       "endDate": "2025-01",
-      "description": "A practice test suite for an open demo library app, written during the course.",
+      "description": "A practice test suite for a library app built from The Odin Project's Library project, written during the course.",
       "technologies": ["Playwright", "TypeScript", "GitHub Actions"],
       "highlights": ["Covers 40 user journeys and runs on every push"]
     }

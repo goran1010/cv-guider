@@ -57,13 +57,13 @@
     },
     {
       "id": "proj_je000002",
-      "name": "Open Recipe Box",
+      "name": "Odin Recipe Box",
       "kind": "open-source",
       "role": "Contributor",
-      "repoUrl": "https://git.example.com/open-recipe-box/site",
+      "repoUrl": "https://git.example.com/odin-recipe-box/site",
       "startDate": "2022-05",
       "endDate": "2022-11",
-      "description": "Accessibility work on a community recipe website.",
+      "description": "Accessibility work on a community recipe website that started as a first HTML page.",
       "technologies": ["Svelte", "CSS"],
       "highlights": [
         "Fixed 14 accessibility issues from an audit, including keyboard traps in the menu"
@@ -97,7 +97,7 @@
       "organization": "Library Code Club",
       "role": "Volunteer mentor",
       "startDate": "2022-01",
-      "description": "Runs a monthly web workshop for beginners at the local library.",
+      "description": "Runs a monthly web workshop for beginners at the local library, with The Odin Project's Foundations course.",
       "highlights": ["Mentored 25 beginners through their first website"]
     }
   ],
@@ -126,5 +126,5 @@
       "items": ["Accessibility (WCAG 2.2)", "Automated testing", "Code review"]
     }
   ],
-  "notes": "Learned to code from free online courses and open source. Wants a product company where they can own frontend features end to end."
+  "notes": "Learned to code from The Odin Project and open source. Wants a product company where they can own frontend features end to end."
 }

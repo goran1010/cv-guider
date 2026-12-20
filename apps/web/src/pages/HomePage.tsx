@@ -30,7 +30,7 @@ function otherStep({ profile, drafts }: Workspace): NextStep {
   if (drafts.length > 0) return { to: "/cvs/new", label: "New CV" };
   return profileItemNames(profile).size > 0
     ? { to: "/profile", label: "Your info" }
-    : { to: "/settings#samples", label: "Look around with a sample" };
+    : { to: "/cvs#examples", label: "See an example" };
 }
 
 function Step({ number, children }: { number: number; children: ReactNode }) {

@@ -14,7 +14,7 @@ Sample data for tests, prompt work and the editor. Use these instead of real CVs
 
 Rules:
 
-- People, organizations and projects are invented. Emails and links use `example.com`; phone numbers use ranges set aside for fiction (555-0100 to 555-0199 in North America, 07700 900000 to 900999 in the UK), or are left out
+- People, organizations and projects are invented, except The Odin Project: some of the people learned there, as a nod to it. Emails and links use `example.com`; phone numbers use ranges set aside for fiction (555-0100 to 555-0199 in North America, 07700 900000 to 900999 in the UK), or are left out
 - The handout, the note and everything in `sources/` and `files/` are invented. Advice from real sources belongs in the default pack (`packages/core/src/default-pack/`), and a draft's approach refers to its guidelines by ID
 - IDs are written by hand and stay stable, so tests and drafts can refer to them
 - Every file is parsed with the core schemas in `packages/core/src/testing/fixtures.ts`; a fixture that doesn't fit the data model fails the tests. `fixtureWorkspace(persona)` puts a profile, the guidance and the draft together

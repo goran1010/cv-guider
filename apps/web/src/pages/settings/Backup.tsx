@@ -6,14 +6,13 @@ import {
 import { Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { downloadFile, localDate } from "../../files.ts";
+import { downloadBackup } from "../../backup.ts";
 import { formatTimestamp } from "../../format.ts";
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { Section } from "../../ui/Section.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
-import { REPLACES_ALL } from "./replaces-all.ts";
 
 type Restore =
   | { step: "idle" }
@@ -76,11 +75,7 @@ export function Backup() {
         <Button
           variant="primary"
           onClick={() => {
-            downloadFile(
-              `cv-guider-backup-${localDate(new Date())}.json`,
-              JSON.stringify(workspace, null, 2),
-              "application/json",
-            );
+            downloadBackup(workspace);
           }}
         >
           Download a backup
@@ -122,7 +117,7 @@ export function Backup() {
               <ConfirmButton
                 variant="primary"
                 question="Restore this backup?"
-                note={REPLACES_ALL}
+                note="It takes the place of everything you have here, which can't be undone."
                 confirmLabel="Replace my data with it"
                 onConfirm={() => {
                   store.replace(restore.workspace);

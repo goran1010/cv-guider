@@ -3,6 +3,8 @@ import { AppLayout } from "./layout/AppLayout.tsx";
 import { CvPage } from "./pages/cv/CvPage.tsx";
 import { CvsPage } from "./pages/CvsPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
+import { ExampleCvPage } from "./pages/examples/ExampleCvPage.tsx";
+import { loadExampleCv } from "./pages/examples/load-example-cv.ts";
 import { GuidancePage } from "./pages/guidance/GuidancePage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { NewCvPage } from "./pages/NewCvPage.tsx";
@@ -21,6 +23,12 @@ export const routes: RouteObject[] = [
       { path: "cvs", element: <CvsPage /> },
       { path: "cvs/new", element: <NewCvPage /> },
       { path: "cvs/:draftId", element: <CvPage /> },
+      {
+        path: "cvs/examples/:persona",
+        element: <ExampleCvPage />,
+        loader: loadExampleCv,
+        hydrateFallbackElement: <p>Loading the example…</p>,
+      },
       { path: "guidance", element: <GuidancePage /> },
       { path: "settings", element: <SettingsPage /> },
       // addresses the site has had before

@@ -5,7 +5,7 @@ Frontend developer who builds fast, accessible websites
 jordan.ellis@example.com · \+1 503 555 0142 · Portland, Oregon  
 [GitHub](<https://git.example.com/jordan-ellis>) · [Portfolio](<https://jordan-ellis.example.com>)
 
-Went from answering support tickets at an outdoor gear shop to building websites for small businesses, learning from free courses and open source. Looking to own frontend features end to end at a product company.
+Went from answering support tickets at an outdoor gear shop to building websites for small businesses, learning from The Odin Project and open source. Looking to own frontend features end to end at a product company.
 
 ## Open source and projects
 
@@ -18,9 +18,9 @@ Technologies: TypeScript, Node.js
 - Downloaded about 8,000 times a week from npm
 - Wrote the contributor guide and triages 20 to 30 issues a month
 
-### Open Recipe Box, Contributor
+### Odin Recipe Box, Contributor
 
-May 2022 - Nov 2022 · [Code](<https://git.example.com/open-recipe-box/site>)  
+May 2022 - Nov 2022 · [Code](<https://git.example.com/odin-recipe-box/site>)  
 Technologies: Svelte, CSS
 
 - Fixed 14 accessibility issues on a community recipe website, including keyboard traps in the menu

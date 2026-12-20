@@ -3,7 +3,6 @@ import { PageHeading } from "../../ui/PageHeading.tsx";
 import { AiKey } from "./AiKey.tsx";
 import { Backup } from "./Backup.tsx";
 import { DeleteEverything } from "./DeleteEverything.tsx";
-import { Samples } from "./Samples.tsx";
 
 export function SettingsPage() {
   const [deletions, setDeletions] = useState(0);
@@ -16,7 +15,6 @@ export function SettingsPage() {
       <AiKey />
       {/* a backup that was being restored has nothing to do with what's left */}
       <Backup key={deletions} />
-      <Samples />
       <DeleteEverything
         onDeleted={() => {
           setDeletions((count) => count + 1);

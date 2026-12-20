@@ -5,7 +5,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageHeading title="Page not found">
-        There's nothing at this address.
+        There's nothing at this address. Odin's ravens looked too.
       </PageHeading>
       <ButtonLink to="/">Go to the start</ButtonLink>
     </>
