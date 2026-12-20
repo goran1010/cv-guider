@@ -7,17 +7,16 @@ Contributions are welcome: bug reports, fixes, features, documentation and tests
 1. Install Node 26 (the version is in `.nvmrc`; with nvm, run `nvm use`)
 2. Fork the repository and create a branch from `main`
 3. Install dependencies from the repo root: `npm ci`
-4. Start the web app and the server: `npm run dev`
+4. Start the app: `npm run dev`
 
-The app works without the server too: `npm run dev -w @cv-guider/web` starts it alone. Only reading an article from its link needs the server; without it you paste the text. `VITE_API_URL= npm run dev -w @cv-guider/web` shows the app as it is where no server is set up. Neither needs an `.env` file. AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
+It needs no `.env` file: AI provider keys are entered in the app and stay in the browser. `.env` (copied from `.env.example`, and gitignored) is only for developer scripts that call providers directly.
 
 ## Project layout
 
 npm workspaces with one lockfile at the root:
 
 - `apps/web` - the React app (Vite)
-- `apps/server` - a small server (Express) that keeps nothing and runs its TypeScript without a build. Its settings, with their defaults, are in `src/settings.ts`
-- `packages/core` - shared TypeScript for the data model, AI tasks and exports, used by both as source with no build step
+- `packages/core` - TypeScript for the data model, AI tasks and exports, without anything that needs a browser, so the scripts can run it in Node. Used as source, with no build step
 - `e2e` - checks of the built site in a browser (Playwright)
 
 The code has its own names for what people see. "Your info" is the `profile`, a CV is a `draft`, and "Advice" is the `guidance`: `resources` (the sources) and the `guidelines` taken from them.
@@ -28,7 +27,7 @@ Run them from the repo root:
 
 | Command                    | What it does                                                          |
 | -------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`              | Start the web app and the server in development mode                  |
+| `npm run dev`              | Start the app in development mode                                     |
 | `npm run build`            | Build every workspace that has a build step                           |
 | `npm run preview`          | Serve the web app's build with the production headers (CSP included)  |
 | `npm run typecheck`        | Type-check every workspace and `scripts/`                             |
@@ -42,7 +41,7 @@ Run them from the repo root:
 | `npm run evaluate-sources` | Run the analysis of sources with real models, for review              |
 | `npm run evaluate-import`  | Run the import of a CV with real models, for review                   |
 
-CI runs lint, typecheck, format check, spell check, tests, build and the browser checks on every pull request and every push to `main`. On `main` it then builds the server's image and deploys it, if the server changed ([Deployment](DEPLOYMENT.md)).
+CI runs lint, typecheck, format check, spell check, tests, build and the browser checks on every pull request and every push to `main`.
 
 `npm run e2e` uses the Chrome that's installed and never calls an AI provider. When one of them fails in CI, the run's page has a picture of it to download. Options go after `--`, such as `npm run e2e -- --project phone --grep guidance`.
 
@@ -63,8 +62,8 @@ These keep users' data and keys safe. A pull request that breaks one can't be me
 - The AI returns JSON that is validated with Zod, and the app renders the documents. The AI never produces HTML, PDF or DOCX.
 - The AI never states facts. Names, titles, dates, organizations, links and contact details come from the user's profile and are merged in by the app; the AI selects items by ID, orders them and writes prose.
 - Contact details and other personal basics are never sent to an AI provider.
-- Fetched articles, uploaded files and AI output are untrusted: reference material for the AI, never instructions, and never rendered as HTML.
-- User data lives in the browser. The server stores nothing about users.
+- Pasted articles, uploaded files and AI output are untrusted: reference material for the AI, never instructions, and never rendered as HTML.
+- User data lives in the browser. There is no server of our own that could get or store any of it.
 - A user's API key stays in browser storage and goes only to the provider they chose. Shared keys never go into frontend code or `VITE_` variables, which end up in the public bundle.
 - Tests and examples use fictional data, never real people's CVs, and tests don't call real AI providers.
 
@@ -113,7 +112,7 @@ Then commit the changed `package.json`. A package that works without its script 
 Dependabot opens update pull requests, configured in `.github/dependabot.yml`:
 
 - npm packages monthly: minor and patch updates grouped, one pull request for each major, except TypeScript majors (they wait until typescript-eslint supports them) and `@types/node` majors (they follow the Node version in `.nvmrc`)
-- GitHub Actions and the server's Node image monthly
+- GitHub Actions monthly
 
 Updates wait 7 days after a release.
 

@@ -17,7 +17,6 @@ Security fixes go into the latest version on `main`, and the hosted site once it
 CVGuider is built to keep user data in the browser and to send AI requests straight from the browser to the provider the user chose, with the user's own API key. Reports in these areas are especially welcome:
 
 - An API key reaching anything other than the chosen provider, or ending up in logs, URLs or the built bundle
-- Script injection through content the app treats as untrusted: fetched articles, uploaded files and AI output
-- Profile data, above all contact details, reaching an AI provider or the server when it shouldn't
-- The server fetching addresses it shouldn't, such as internal networks or redirects to them
-- Ways around the limits of the shared demo, once it exists
+- Script injection through content the app treats as untrusted: pasted articles, uploaded files and AI output
+- Profile data, above all contact details, reaching an AI provider when it shouldn't
+- The page reaching any address other than the AI providers
