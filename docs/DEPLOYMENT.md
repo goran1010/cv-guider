@@ -1,7 +1,7 @@
 # Deployment
 
 - **Web app:** static files on Netlify at <https://cv-guider.goranjovic.dev>, deployed on every push to `main`.
-- **Server:** none yet. Everything runs in the browser and user data stays there. A server arrives with fetching article links and the shared demo, and will run on a VPS behind the shared Caddy from [vps-proxy](https://github.com/goran1010/vps-proxy).
+- **Server:** reads the articles behind the links people add, at `https://api.cv-guider.goranjovic.dev`. A Docker container on a VPS, behind the shared Caddy from [vps-proxy](https://github.com/goran1010/vps-proxy), deployed by CI when it changed. It has no database and keeps nothing about anybody; user data stays in the browser.
 
 ## Netlify site
 
@@ -16,6 +16,48 @@
 | Site name         | `cv-guider`, so `cv-guider.netlify.app` matches its redirect in `netlify.toml`; change the redirect if it differs                                                 |
 
 Netlify builds on its own, apart from CI: a commit that fails lint or tests still deploys if the build passes. The `ignore` command in `netlify.toml` skips the build when nothing the site is made of has changed, such as after a commit to the docs or the server. Deploy previews build the same way at their own `netlify.app` addresses, which aren't redirected.
+
+## Server
+
+`docker-compose.yml` describes the container: no access to its own files, no privileges, and 1 GB of memory, which is what five pages made to do harm take at once (`PAGES_AT_ONCE` in `apps/server/src/app.ts`). Its settings are in `apps/server/src/settings.ts`; on the VPS the compose file sets them all, so there's no `.env` and no secret.
+
+Every push to `main` runs the checks. If the server, `packages/core` or the packages changed since the last run that succeeded, CI builds the image, pushes it to `ghcr.io/goran1010/cv-guider-server`, and has the VPS pull and start it. The run fails if the new container doesn't get healthy. **Run workflow** on the "CI and Deploy" page deploys without a change.
+
+### Setting it up
+
+In this order, so that nothing points at something that isn't there yet:
+
+1. **DNS:** an `A` record for `api.cv-guider.goranjovic.dev` with the VPS's IP. Go on when `dig +short api.cv-guider.goranjovic.dev` shows it: Caddy asks for the certificate as soon as it knows the name. At Cloudflare set the record to "DNS only": behind its proxy, the limits would count Cloudflare's addresses and not the visitors'.
+2. **Image:** push to `main` and wait for "CI and Deploy". It skips the deploy while `VPS_HOST` isn't set. A new package on GitHub is private: on the package's settings page, change its visibility to public, so the VPS can pull it without logging in.
+3. **VPS:** start the server. It needs the `web` network, which vps-proxy's README creates.
+
+   ```bash
+   git clone https://github.com/goran1010/cv-guider.git /root/cv-guider
+   cd /root/cv-guider
+   docker compose up -d --no-build --wait
+   ```
+
+4. **Caddy:** with the block for `api.cv-guider.goranjovic.dev` in vps-proxy's `caddy/Caddyfile`, reload it as its README describes. `curl https://api.cv-guider.goranjovic.dev/health` then answers `{"status":"ok"}`.
+5. **Deploys:** a key for CI alone, made on the VPS:
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C cv-guider-ci -f /root/cv-guider-ci
+   cat /root/cv-guider-ci.pub >> /root/.ssh/authorized_keys
+   cat /root/cv-guider-ci    # for the secret below; delete both files afterwards
+   ```
+
+   In the repository's settings, under Secrets and variables > Actions, add the secret `VPS_SSH_KEY` with the private key and the variable `VPS_HOST` with the VPS's IP. Run "CI and Deploy" by hand once to see the deploy pass.
+
+6. **Web app:** set `VITE_API_URL` for the build, see [Netlify site](#netlify-site).
+
+### Logs
+
+One line of JSON for each request, with the route, the status and how long it took. Never the link, the article or an IP address. A deploy starts the log over.
+
+```bash
+cd /root/cv-guider
+docker compose logs --tail 200 server
+```
 
 ## Domains
 

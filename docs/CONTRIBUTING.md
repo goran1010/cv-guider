@@ -39,7 +39,7 @@ Run them from the repo root:
 | `npm run evaluate`         | Run the AI steps on the fixture personas with real models, for review |
 | `npm run evaluate-sources` | Run the analysis of sources with real models, for review              |
 
-CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`.
+CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`. On `main` it then builds the server's image and deploys it, if the server changed ([Deployment](DEPLOYMENT.md)).
 
 `npm run e2e` uses the Chrome that's installed and never calls an AI provider. It isn't part of CI yet, so run it after a change to the app. Options go after `--`, such as `npm run e2e -- --project phone --grep guidance`.
 
@@ -108,7 +108,7 @@ Then commit the changed `package.json`. A package that works without its script 
 Dependabot opens update pull requests, configured in `.github/dependabot.yml`:
 
 - npm packages monthly: minor and patch updates grouped, one pull request for each major, except TypeScript majors (they wait until typescript-eslint supports them) and `@types/node` majors (they follow the Node version in `.nvmrc`)
-- GitHub Actions monthly
+- GitHub Actions and the server's Node image monthly
 
 Updates wait 7 days after a release.
 
