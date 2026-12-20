@@ -109,3 +109,17 @@ export function guidelinesIssue(
       : `With the guidelines that are on, ${name}'s free plan has room for a job description of about ${about(room)} characters. Many are longer.`;
   return `${problem} Turn off the guidelines that matter least to you.`;
 }
+
+// In characters, two to three full pages. Groq counts the reply it expects to a request,
+// up to 3,400 tokens after long ones, so a CV of 7,000 always fits and one of 10,000 was
+// refused.
+const CV_AT_ONCE = 7_000;
+
+// The same limit for reading a CV somebody has already.
+export function cvTextIssue(provider: AiProvider, text: string): string | null {
+  const { name, freeTokensPerMinute } = PROVIDERS[provider];
+  if (freeTokensPerMinute === undefined || text.length <= CV_AT_ONCE) {
+    return null;
+  }
+  return `This CV has about ${about(text.length)} characters, and ${name}'s free plan takes about ${about(CV_AT_ONCE)} at a time. Import it in parts, or use Gemini for this.`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shareFoundIn, sourceWords } from "./same-words.ts";
+import { sourceWords, wordsMissingFrom } from "./same-words.ts";
 
 describe("sourceWords", () => {
   const { has } = sourceWords(
@@ -26,14 +26,13 @@ describe("sourceWords", () => {
   });
 });
 
-describe("shareFoundIn", () => {
-  it("is the share of a text's words that the others have", () => {
+describe("wordsMissingFrom", () => {
+  it("counts the words that none of the others has", () => {
     expect(
-      shareFoundIn("Mentor, Code Saturdays 2023", ["mentor", "Code Saturdays"]),
-    ).toBe(0.75);
-  });
-
-  it("counts a text without words as found", () => {
-    expect(shareFoundIn("---", [])).toBe(1);
+      wordsMissingFrom(
+        ["mentor", "Code Saturdays"],
+        "Mentor, Code Saturdays (online), 2023",
+      ),
+    ).toEqual({ all: 5, missing: 2 });
   });
 });

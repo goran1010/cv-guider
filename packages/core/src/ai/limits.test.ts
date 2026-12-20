@@ -7,7 +7,12 @@ import {
   fixtureWorkspace,
 } from "../testing/fixtures.ts";
 import { itemAt } from "../testing/samples.ts";
-import { guidelinesIssue, inputIssue, type CvInput } from "./limits.ts";
+import {
+  cvTextIssue,
+  guidelinesIssue,
+  inputIssue,
+  type CvInput,
+} from "./limits.ts";
 
 function inputFor(persona: (typeof FIXTURE_PERSONAS)[number]): CvInput {
   const { profile, guidelines, drafts } = fixtureWorkspace(persona);
@@ -117,5 +122,18 @@ describe("guidelinesIssue", () => {
 
   it("leaves Gemini alone, which takes far more", () => {
     expect(guidelinesIssue("gemini", inputWith(100))).toBeNull();
+  });
+});
+
+describe("cvTextIssue", () => {
+  it("says when a CV is long for Groq's free plan", () => {
+    expect(cvTextIssue("groq", "a".repeat(7_000))).toBeNull();
+    expect(cvTextIssue("groq", "a".repeat(9_840))).toBe(
+      "This CV has about 9,800 characters, and Groq's free plan takes about 7,000 at a time. Import it in parts, or use Gemini for this.",
+    );
+  });
+
+  it("leaves Gemini alone", () => {
+    expect(cvTextIssue("gemini", "a".repeat(15_000))).toBeNull();
   });
 });

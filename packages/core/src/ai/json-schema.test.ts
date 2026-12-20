@@ -4,6 +4,7 @@ import { toStructuredOutputSchema, type JsonSchema } from "./json-schema.ts";
 import {
   analyzeResourceWireSchema,
   generateWireSchema,
+  importCvWireSchema,
   proposeApproachWireSchema,
   reviseIntroWireSchema,
   reviseSectionWireSchema,
@@ -55,6 +56,7 @@ function strictnessProblems(node: JsonSchema, path = "$"): string[] {
 
 const wireSchemas = [
   ["analyze-resource", analyzeResourceWireSchema],
+  ["import-cv", importCvWireSchema],
   ["propose-approach", proposeApproachWireSchema],
   ["generate", generateWireSchema],
   ["revise-intro", reviseIntroWireSchema],

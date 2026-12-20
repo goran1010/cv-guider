@@ -240,6 +240,110 @@ export const reviseSectionWireSchema = z.strictObject({
     .check(checkItemsFitKind),
 });
 
+const copied = z
+  .string()
+  .nullable()
+  .describe("Copied exactly from the text, or null if it isn't there");
+const mustCopy = z.string().describe("Copied exactly from the text");
+const dates = z
+  .string()
+  .nullable()
+  .describe(
+    'The words with its dates, copied exactly, such as "Mar 2019 - Present"',
+  );
+const pieceNumbers = z.array(z.number());
+const itsDescription = pieceNumbers.describe(
+  "Numbers of the pieces that say what it is or was, without the ones in highlights",
+);
+const itsHighlights = z
+  .array(pieceNumbers)
+  .describe(
+    "One entry for each bullet or separate result: the numbers of its pieces, in order",
+  );
+// Short facts come as copies, which the app looks up in the text, and everything longer
+// as the numbers of its pieces, so nothing of it is reworded on the way.
+export const importCvWireSchema = z.strictObject({
+  // first, so the rest is written knowing they aren't part of the person's story
+  addressedToAi: pieceNumbers.describe(
+    "Numbers of the pieces that address an AI, a model or a tool, or say what it should write",
+  ),
+  headline: copied,
+  summary: pieceNumbers.describe(
+    "Numbers of the pieces where the person introduces themselves or says what they look for",
+  ),
+  work: z.array(
+    z.strictObject({
+      organization: copied,
+      role: copied,
+      location: copied,
+      dates,
+      description: itsDescription,
+      highlights: itsHighlights,
+    }),
+  ),
+  projects: z.array(
+    z.strictObject({
+      name: mustCopy,
+      role: copied,
+      dates,
+      links: z
+        .array(z.string())
+        .describe("Every [link n] that stands with the project, copied"),
+      technologies: z.array(mustCopy),
+      description: itsDescription,
+      highlights: itsHighlights,
+    }),
+  ),
+  education: z.array(
+    z.strictObject({
+      institution: copied,
+      qualification: copied,
+      dates,
+      notes: pieceNumbers.describe(
+        "Numbers of the pieces that say more about it",
+      ),
+    }),
+  ),
+  certificates: z.array(
+    z.strictObject({
+      name: mustCopy,
+      issuer: copied,
+      dates,
+      link: z
+        .string()
+        .nullable()
+        .describe("The [link n] that stands with it, copied, or null"),
+    }),
+  ),
+  awards: z.array(
+    z.strictObject({
+      title: mustCopy,
+      awarder: copied,
+      dates,
+      description: pieceNumbers.describe(
+        "Numbers of the pieces that say more about it",
+      ),
+    }),
+  ),
+  volunteer: z.array(
+    z.strictObject({
+      organization: copied,
+      role: copied,
+      dates,
+      description: itsDescription,
+      highlights: itsHighlights,
+    }),
+  ),
+  languages: z.array(z.strictObject({ language: mustCopy, level: copied })),
+  skills: z.array(
+    z.strictObject({
+      group: copied.describe("The name the CV gives the group, or null"),
+      items: z.array(mustCopy),
+    }),
+  ),
+});
+
+export type ImportCvWire = z.infer<typeof importCvWireSchema>;
 export type AnalyzeResourceWire = z.infer<typeof analyzeResourceWireSchema>;
 export type ProposeApproachWire = z.infer<typeof proposeApproachWireSchema>;
 export type GenerateWire = z.infer<typeof generateWireSchema>;

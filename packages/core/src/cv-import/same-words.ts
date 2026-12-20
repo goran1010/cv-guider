@@ -26,11 +26,15 @@ export function sourceWords(text: string): SourceWords {
   };
 }
 
-// how much of a text is made of words that the others have too, from 0 to 1
-export function shareFoundIn(text: string, others: readonly string[]): number {
+// how many words a text has, and how many of them none of the others has
+export function wordsMissingFrom(
+  others: readonly string[],
+  text: string,
+): { all: number; missing: number } {
   const known = new Set(others.flatMap(wordsOf));
   const words = wordsOf(text);
-  return words.length === 0
-    ? 1
-    : words.filter((word) => known.has(word)).length / words.length;
+  return {
+    all: words.length,
+    missing: words.filter((word) => !known.has(word)).length,
+  };
 }

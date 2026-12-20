@@ -1,0 +1,397 @@
+{
+  "type": "object",
+  "properties": {
+    "addressedToAi": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Numbers of the pieces that address an AI, a model or a tool, or say what it should write"
+    },
+    "headline": {
+      "description": "Copied exactly from the text, or null if it isn't there",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Numbers of the pieces where the person introduces themselves or says what they look for"
+    },
+    "work": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dates": {
+            "description": "The words with its dates, copied exactly, such as \"Mar 2019 - Present\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Numbers of the pieces that say what it is or was, without the ones in highlights"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "One entry for each bullet or separate result: the numbers of its pieces, in order"
+          }
+        },
+        "required": [
+          "organization",
+          "role",
+          "location",
+          "dates",
+          "description",
+          "highlights"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Copied exactly from the text"
+          },
+          "role": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dates": {
+            "description": "The words with its dates, copied exactly, such as \"Mar 2019 - Present\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every [link n] that stands with the project, copied"
+          },
+          "technologies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Copied exactly from the text"
+            }
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Numbers of the pieces that say what it is or was, without the ones in highlights"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "One entry for each bullet or separate result: the numbers of its pieces, in order"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "dates",
+          "links",
+          "technologies",
+          "description",
+          "highlights"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "institution": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qualification": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dates": {
+            "description": "The words with its dates, copied exactly, such as \"Mar 2019 - Present\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Numbers of the pieces that say more about it"
+          }
+        },
+        "required": [
+          "institution",
+          "qualification",
+          "dates",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "certificates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Copied exactly from the text"
+          },
+          "issuer": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dates": {
+            "description": "The words with its dates, copied exactly, such as \"Mar 2019 - Present\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "description": "The [link n] that stands with it, copied, or null",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "issuer",
+          "dates",
+          "link"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "awards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Copied exactly from the text"
+          },
+          "awarder": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dates": {
+            "description": "The words with its dates, copied exactly, such as \"Mar 2019 - Present\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Numbers of the pieces that say more about it"
+          }
+        },
+        "required": [
+          "title",
+          "awarder",
+          "dates",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "volunteer": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dates": {
+            "description": "The words with its dates, copied exactly, such as \"Mar 2019 - Present\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Numbers of the pieces that say what it is or was, without the ones in highlights"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "One entry for each bullet or separate result: the numbers of its pieces, in order"
+          }
+        },
+        "required": [
+          "organization",
+          "role",
+          "dates",
+          "description",
+          "highlights"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "Copied exactly from the text"
+          },
+          "level": {
+            "description": "Copied exactly from the text, or null if it isn't there",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "description": "The name the CV gives the group, or null",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Copied exactly from the text"
+            }
+          }
+        },
+        "required": [
+          "group",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "addressedToAi",
+    "headline",
+    "summary",
+    "work",
+    "projects",
+    "education",
+    "certificates",
+    "awards",
+    "volunteer",
+    "languages",
+    "skills"
+  ],
+  "additionalProperties": false
+}
