@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expectSoundPage } from "./checks.ts";
-import { expect, loadSample, setUpAi, test } from "./site.ts";
+import { expect, SAMPLE_STATE, setUpAi, test } from "./site.ts";
 
 const PROFILE_SECTIONS = [
   "basics",
@@ -41,47 +41,46 @@ async function openSampleCv(page: Page): Promise<void> {
   ).toBeVisible();
 }
 
-for (const path of PAGES) {
-  test(`${path}, new visitor`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expectSoundPage(page);
-  });
-}
-
-test("every page with a sample", async ({ page }) => {
-  test.slow();
-  await loadSample(page);
+test.describe("a new visitor", () => {
   for (const path of PAGES) {
-    await test.step(path, async () => {
+    test(path, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectSoundPage(page);
+    });
+  }
+});
+
+test.describe("with a sample", () => {
+  test.use({ storageState: SAMPLE_STATE });
+
+  for (const path of PAGES) {
+    test(path, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await openEverything(page);
       await expectSoundPage(page);
     });
   }
-});
 
-test("a CV without a key", async ({ page }) => {
-  await loadSample(page);
-  await openSampleCv(page);
-  await openEverything(page);
-  await expectSoundPage(page);
-});
+  test("a CV without a key", async ({ page }) => {
+    await openSampleCv(page);
+    await openEverything(page);
+    await expectSoundPage(page);
+  });
 
-test("a CV with a key", async ({ page }) => {
-  await loadSample(page);
-  await openSampleCv(page);
-  await setUpAi(page);
-  await openEverything(page);
-  await expectSoundPage(page);
-});
+  test("a CV with a key", async ({ page }) => {
+    await openSampleCv(page);
+    await setUpAi(page);
+    await openEverything(page);
+    await expectSoundPage(page);
+  });
 
-test("a question before something is deleted", async ({ page }) => {
-  await loadSample(page);
-  await page.goto("/cvs");
-  await page.getByRole("button", { name: "Delete" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
-  await expectSoundPage(page);
+  test("a question before something is deleted", async ({ page }) => {
+    await page.goto("/cvs");
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await expectSoundPage(page);
+  });
 });

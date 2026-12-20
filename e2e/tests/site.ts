@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test as base, expect, type Page } from "@playwright/test";
 
 const IGNORED_MESSAGES = [
@@ -44,11 +45,10 @@ export const test = base.extend<SiteFixtures>({
 
 export { expect };
 
-export async function loadSample(page: Page): Promise<void> {
-  await page.goto("/data");
-  await page.getByRole("button", { name: "First developer job" }).click();
-  await expect(page.getByText(/^Profile of Robin Hale/)).toBeVisible();
-}
+// what a browser holds once the sample is loaded, for test.use({ storageState })
+export const SAMPLE_STATE = fileURLToPath(
+  new URL("../test-results/sample.json", import.meta.url),
+);
 
 // The provider isn't called: the requests are aborted or answered by the test.
 export async function setUpAi(page: Page): Promise<void> {

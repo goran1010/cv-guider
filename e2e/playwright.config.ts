@@ -18,8 +18,17 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
-    { name: "phone", use: { viewport: { width: 360, height: 740 } } },
+    { name: "sample", testMatch: "sample.setup.ts" },
+    {
+      name: "desktop",
+      use: { viewport: { width: 1280, height: 800 } },
+      dependencies: ["sample"],
+    },
+    {
+      name: "phone",
+      use: { viewport: { width: 360, height: 740 } },
+      dependencies: ["sample"],
+    },
   ],
   webServer: {
     // the preview serves the same headers as the live site, its CSP among them
