@@ -37,7 +37,7 @@ In this order, so that nothing points at something that isn't there yet:
    docker compose up -d --no-build --wait
    ```
 
-4. **Caddy:** with the block for `api.cv-guider.goranjovic.dev` in vps-proxy's `caddy/Caddyfile`, reload it as its README describes. `curl https://api.cv-guider.goranjovic.dev/health` then answers `{"status":"ok"}`.
+4. **Caddy:** with the block for `api.cv-guider.goranjovic.dev` in vps-proxy's `caddy/Caddyfile`, reload it as its README describes. `curl https://api.cv-guider.goranjovic.dev/health` then answers `{"status":"ok"}`, usually within a minute. If it ends in a TLS error instead, see [No certificate](#no-certificate).
 5. **Deploys:** a key for CI alone, made on the VPS:
 
    ```bash
@@ -49,6 +49,23 @@ In this order, so that nothing points at something that isn't there yet:
    In the repository's settings, under Secrets and variables > Actions, add the secret `VPS_SSH_KEY` with the private key and the variable `VPS_HOST` with the VPS's IP. Run "CI and Deploy" by hand once to see the deploy pass.
 
 6. **Web app:** `VITE_API_URL` in `apps/web/netlify.toml` points the site at the server. Push it last, or the site offers to read links before anything can.
+
+### No certificate
+
+A TLS error ("internal error") means that Caddy has no certificate for the name. Its log says why:
+
+```bash
+cd /root/vps-proxy
+docker compose logs --since 1h caddy | grep -i cv-guider
+```
+
+After "job failed" Caddy doesn't try again by itself, and a reload with the same Caddyfile is skipped. Once the cause is gone, `--force` makes it ask again, without a restart:
+
+```bash
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile --force
+```
+
+Let's Encrypt gives out only a few certificates a week for the same name, so read the log before every try. If the log says "Certificate not found", the fault was on their side and a second try is enough.
 
 ### Logs
 
