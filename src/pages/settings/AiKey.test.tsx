@@ -87,6 +87,33 @@ describe("AiKey", () => {
     ).toBeInTheDocument();
   });
 
+  it("says that a key is free, and leads to one step by step", async () => {
+    renderApp({ path: "/settings" });
+    const steps = () =>
+      screen.getAllByRole("listitem").map(({ textContent }) => textContent);
+
+    expect(screen.getByText(/needs no payment card/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Both are free, and you need only one."),
+    ).toBeInTheDocument();
+    expect(steps()).toContain(
+      "Press Create API Key, type a name for it, such as CVGuider, and press Submit.",
+    );
+    expect(steps()).toContain(
+      "Come back here, paste it into Groq key below and press Save and test.",
+    );
+    expect(
+      screen.getByText(/You don't need Groq's Developer plan/),
+    ).toBeVisible();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Gemini" }));
+
+    expect(steps()).toContain("Copy the key from the list.");
+    expect(
+      screen.getByText(/make the key in a project without billing/),
+    ).toBeVisible();
+  });
+
   it("never shows a key in the open", () => {
     renderApp({ path: "/settings" });
 

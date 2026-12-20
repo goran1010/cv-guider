@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { KEY_IS_FREE } from "../ai/key-cost.ts";
 import { profileItemNames, type Workspace } from "../core/index.ts";
 import { nextStep, type NextStep } from "../next-step.ts";
 import { ButtonLink } from "../ui/Button.tsx";
@@ -16,7 +17,7 @@ const STEPS: { title: string; text: string }[] = [
   },
   {
     title: "Write it, with AI or yourself",
-    text: "The AI needs a free key of your own, which takes a couple of minutes to get. Everything else works without one.",
+    text: `The AI needs a key of your own. ${KEY_IS_FREE} Everything else works without one.`,
   },
   {
     title: "Read it through and download it",

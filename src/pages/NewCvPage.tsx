@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useAiSettings } from "../ai/hooks.ts";
+import { KEY_IS_FREE } from "../ai/key-cost.ts";
 import {
   cvPreferencesSchema,
   nameForNewCv,
@@ -130,8 +131,7 @@ function NewCv() {
           >
             The AI writes it from your info, after a plan you can agree on
             first. You can change every word afterwards.
-            {!hasKey &&
-              " It needs a free AI key of your own, which takes a couple of minutes to get."}
+            {!hasKey && ` It needs an AI key of your own. ${KEY_IS_FREE}`}
           </Start>
           <Start
             label="Write it myself"

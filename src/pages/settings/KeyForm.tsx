@@ -99,6 +99,9 @@ export function KeyForm({
     >
       <fieldset>
         <legend className="text-sm font-medium text-stone-800">Provider</legend>
+        <p className="text-xs text-stone-500">
+          Both are free, and you need only one.
+        </p>
         <div className="mt-1 grid gap-2 sm:grid-cols-2">
           {AI_PROVIDERS.map((option) => (
             <label

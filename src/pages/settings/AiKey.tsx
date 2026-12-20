@@ -1,6 +1,7 @@
 import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import { useAiSettings, useAiSettingsStore } from "../../ai/hooks.ts";
+import { KEY_IS_FREE } from "../../ai/key-cost.ts";
 import { useKeyTest } from "../../ai/use-key-test.ts";
 import { nextStep } from "../../next-step.ts";
 import { Notice } from "../../ui/Notice.tsx";
@@ -30,10 +31,19 @@ export function AiKey() {
 
   return (
     <Section id="ai" title="AI key" icon={KeyRound}>
+      {settings === null && (
+        <p>
+          The AI runs on a key of your own: a code that lets the app use Groq's
+          or Google's AI with your account there.{" "}
+          <strong className="font-medium text-stone-900">{KEY_IS_FREE}</strong>{" "}
+          When a day's free use is up, the AI stops until later. You aren't
+          charged.
+        </p>
+      )}
       <p>
-        CVGuider's AI runs on your own free key. Your browser sends requests
-        straight to the provider you choose. The key stays in this browser: it
-        isn't in your backups, and CVGuider never sees it.
+        Your browser sends requests straight to the provider you choose. The key
+        stays in this browser: it isn't in your backups, and CVGuider never sees
+        it. Treat it like a password.
       </p>
       {settings === null || editing ? (
         <KeyForm

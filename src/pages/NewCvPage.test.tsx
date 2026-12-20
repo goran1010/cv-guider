@@ -102,7 +102,9 @@ describe("NewCvPage", () => {
     });
     const withAi = () =>
       screen.getByRole("button", { name: "Write it with AI" });
-    expect(withAi()).toHaveAccessibleDescription(/a free AI key of your own/);
+    expect(withAi()).toHaveAccessibleDescription(
+      /an AI key of your own. It's free, needs no payment card/,
+    );
     unmount();
 
     aiSettingsStore.save({
