@@ -1,6 +1,8 @@
 import type { GuidanceSource } from "@cv-guider/core";
 import { useState } from "react";
 import { AddSource } from "./AddSource.tsx";
+import { DeleteGuidance } from "./DeleteGuidance.tsx";
+import { GroupHeading } from "./GroupHeading.tsx";
 import { showSource } from "./show-source.ts";
 import { SourceCard } from "./SourceCard.tsx";
 import type { SourceReader } from "./use-source-reader.ts";
@@ -14,15 +16,14 @@ export function OwnSources({ sources, reader }: OwnSourcesProps) {
   const [addedId, setAddedId] = useState<string>();
   return (
     <section aria-labelledby="own-sources" className="space-y-3">
-      <div>
-        <h2 id="own-sources" className="text-lg font-semibold">
-          Your sources
-        </h2>
-        <p className="mt-1 max-w-[75ch] text-stone-700">
-          Got advice from a mentor, a course or an article? Add it, and the AI
-          follows it on your CVs.
-        </p>
-      </div>
+      <GroupHeading
+        id="own-sources"
+        title="Your sources"
+        action={<DeleteGuidance things="your sources" group={{ sources }} />}
+      >
+        Got advice from a mentor, a course or an article? Add it, and the AI
+        follows it on your CVs.
+      </GroupHeading>
       <AddSource reader={reader} onAdded={setAddedId} onShow={showSource} />
       <p role="status" className="sr-only">
         {reader.announcement}

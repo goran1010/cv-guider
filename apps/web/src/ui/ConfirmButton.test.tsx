@@ -7,27 +7,26 @@ import { ConfirmButton } from "./ConfirmButton.tsx";
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
 
-function renderButton() {
+function renderButton(option?: { label: string; isOn?: boolean }) {
   const onConfirm = vi.fn();
-  const onAlternative = vi.fn();
   render(
     <StrictMode>
       <ConfirmButton
         question="Delete the page?"
         note="It can't be undone."
         confirmLabel="Yes, delete it"
+        option={option}
         onConfirm={onConfirm}
-        alternative={{ label: "Keep a copy", onConfirm: onAlternative }}
       >
         Delete
       </ConfirmButton>
     </StrictMode>,
   );
-  return { onConfirm, onAlternative };
+  return onConfirm;
 }
 
 it("asks in a dialog, with the keyboard on the way out", async () => {
-  const { onConfirm } = renderButton();
+  const onConfirm = renderButton();
   expect(screen.queryByRole("dialog")).toBeNull();
 
   await press("Delete");
@@ -40,23 +39,41 @@ it("asks in a dialog, with the keyboard on the way out", async () => {
 });
 
 it.each([
-  ["Yes, delete it", 1, 0],
-  ["Keep a copy", 0, 1],
-  ["Cancel", 0, 0],
-])("closes on %s", async (name, confirmed, alternative) => {
-  const { onConfirm, onAlternative } = renderButton();
+  ["Yes, delete it", 1],
+  ["Cancel", 0],
+])("closes on %s", async (name, times) => {
+  const onConfirm = renderButton();
 
   await press("Delete");
   await press(name);
 
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(onConfirm).toHaveBeenCalledTimes(confirmed);
-  expect(onAlternative).toHaveBeenCalledTimes(alternative);
+  expect(onConfirm).toHaveBeenCalledTimes(times);
   expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
 });
 
+it.each([false, true])(
+  "has a box to tick that starts as %s every time",
+  async (isOn) => {
+    const onConfirm = renderButton({ label: "Keep a copy", isOn });
+    const box = () =>
+      screen.getByRole<HTMLInputElement>("checkbox", { name: "Keep a copy" });
+
+    await press("Delete");
+    expect(box()).toHaveFocus();
+    await userEvent.click(box());
+    await press("Cancel");
+    await press("Delete");
+    expect(box().checked).toBe(isOn);
+    await userEvent.click(box());
+    await press("Yes, delete it");
+
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(!isOn);
+  },
+);
+
 it("closes on a click beside it, but not inside", async () => {
-  const { onConfirm } = renderButton();
+  const onConfirm = renderButton();
 
   await press("Delete");
   await userEvent.click(screen.getByText("It can't be undone."));

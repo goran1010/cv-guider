@@ -2,10 +2,10 @@ import { useState } from "react";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { AiKey } from "./AiKey.tsx";
 import { Backup } from "./Backup.tsx";
-import { DeleteEverything } from "./DeleteEverything.tsx";
+import { ResetEverything } from "./ResetEverything.tsx";
 
 export function SettingsPage() {
-  const [deletions, setDeletions] = useState(0);
+  const [resets, setResets] = useState(0);
   return (
     <div className="space-y-6">
       <PageHeading title="Settings">
@@ -14,10 +14,10 @@ export function SettingsPage() {
       </PageHeading>
       <AiKey />
       {/* a backup that was being restored has nothing to do with what's left */}
-      <Backup key={deletions} />
-      <DeleteEverything
-        onDeleted={() => {
-          setDeletions((count) => count + 1);
+      <Backup key={resets} />
+      <ResetEverything
+        onReset={() => {
+          setResets((count) => count + 1);
         }}
       />
     </div>

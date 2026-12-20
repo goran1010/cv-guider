@@ -4,10 +4,17 @@ interface PageHeadingProps {
   title: string;
   // beside the title
   sign?: ReactNode;
+  // what can be done with the whole page
+  action?: ReactNode;
   children?: ReactNode;
 }
 
-export function PageHeading({ title, sign, children }: PageHeadingProps) {
+export function PageHeading({
+  title,
+  sign,
+  action,
+  children,
+}: PageHeadingProps) {
   return (
     <div className="mb-6">
       <title>{`${title} - CVGuider`}</title>
@@ -16,6 +23,7 @@ export function PageHeading({ title, sign, children }: PageHeadingProps) {
           {title}
         </h1>
         {sign}
+        <div className="ml-auto">{action}</div>
       </div>
       {Boolean(children) && (
         <div className="mt-2 max-w-prose text-pretty text-stone-600">

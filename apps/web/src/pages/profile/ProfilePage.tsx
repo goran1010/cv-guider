@@ -11,6 +11,7 @@ import { Saved } from "../../ui/Saved.tsx";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { CvsToDecideOn } from "./CvsToDecideOn.tsx";
+import { DeleteInfo } from "./DeleteInfo.tsx";
 import { SECTION_ICONS } from "./section-icons.ts";
 import { PROFILE_SECTIONS } from "./sections.tsx";
 
@@ -78,7 +79,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeading title="Your info" sign={<Saved />}>
+      <PageHeading title="Your info" sign={<Saved />} action={<DeleteInfo />}>
         Your career facts, written once and used by every CV. What you change
         here is on your CVs right away, except where a CV has its own text.
       </PageHeading>

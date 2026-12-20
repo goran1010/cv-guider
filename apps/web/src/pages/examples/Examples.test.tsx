@@ -98,7 +98,10 @@ describe("the examples", () => {
 
       await press(NAME);
       expect(workspaceOf(store)).toEqual(workspace);
-      await press("Replace without a backup");
+      await userEvent.click(
+        screen.getByRole("checkbox", { name: "Download a backup first" }),
+      );
+      await press("Yes, replace it all");
 
       await waitFor(() => {
         expect(workspaceOf(store).profile.basics.name).toBe(
@@ -108,7 +111,7 @@ describe("the examples", () => {
       expect(downloadFile).not.toHaveBeenCalled();
     });
 
-    it("can save a backup of it on the way", async () => {
+    it("save a backup of it on the way", async () => {
       const workspace = fixtureWorkspace("graduate");
       const { store } = renderApp({
         path: "/cvs",
@@ -116,7 +119,7 @@ describe("the examples", () => {
       });
 
       await press(NAME);
-      await press("Download a backup, then replace");
+      await press("Yes, replace it all");
 
       await waitFor(() => {
         expect(workspaceOf(store).profile.basics.name).toBe(

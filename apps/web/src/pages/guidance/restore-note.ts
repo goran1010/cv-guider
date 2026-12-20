@@ -1,7 +1,5 @@
 import type { DefaultPackChanges } from "@cv-guider/core";
-
-const counted = (count: number, one: string) =>
-  `${String(count)} ${one}${count === 1 ? "" : "s"}`;
+import { counted } from "../../format.ts";
 
 // what restoring the default guidelines changes, or undefined when they're as they came
 export function restoreNote({

@@ -168,6 +168,29 @@ export function removeGuideline(
   return withoutGuidelines(workspace, new Set([guidelineId]), now);
 }
 
+function withoutSources(
+  workspace: Workspace,
+  gone: ReadonlySet<string>,
+  now: Date,
+): Workspace {
+  const guidelineIds = workspace.guidelines
+    .filter(
+      ({ resourceId }) => resourceId !== undefined && gone.has(resourceId),
+    )
+    .map(({ id }) => id);
+
+  return {
+    ...withoutGuidelines(workspace, new Set(guidelineIds), now),
+    resources: workspace.resources
+      .filter(({ id }) => !gone.has(id))
+      .map(({ linkedFrom, ...resource }) =>
+        linkedFrom === undefined || gone.has(linkedFrom)
+          ? resource
+          : { ...resource, linkedFrom },
+      ),
+  };
+}
+
 // Removes a source with its guidelines. The sources it links either go too or stay
 // as sources of their own.
 export function removeSource(
@@ -181,18 +204,25 @@ export function removeSource(
       gone.add(id);
     }
   }
-  const guidelineIds = workspace.guidelines
-    .filter(({ resourceId: from }) => from !== undefined && gone.has(from))
-    .map(({ id }) => id);
+  return withoutSources(workspace, gone, now);
+}
 
-  return {
-    ...withoutGuidelines(workspace, new Set(guidelineIds), now),
-    resources: workspace.resources
-      .filter(({ id }) => !gone.has(id))
-      .map(({ linkedFrom, ...resource }) =>
-        linkedFrom === undefined || gone.has(linkedFrom)
-          ? resource
-          : { ...resource, linkedFrom },
-      ),
-  };
+const sourceIds = (sources: readonly GuidanceSource[]): string[] =>
+  sources.flatMap(({ resource, linked }) => [
+    resource.id,
+    ...sourceIds(linked),
+  ]);
+
+// removes everything in a group: its sources down to the last one they link, and its
+// guidelines that have no source
+export function removeGuidance(
+  workspace: Workspace,
+  { sources, withoutSource }: GroupedGuidance,
+  now = new Date(),
+): Workspace {
+  return withoutGuidelines(
+    withoutSources(workspace, new Set(sourceIds(sources)), now),
+    new Set(withoutSource.map(({ id }) => id)),
+    now,
+  );
 }

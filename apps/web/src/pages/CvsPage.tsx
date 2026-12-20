@@ -12,13 +12,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { Link } from "react-router";
-import { formatTimestamp } from "../format.ts";
+import { counted, formatTimestamp } from "../format.ts";
 import { byLastEdit } from "../next-step.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
 import { IconTile } from "../ui/IconTile.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
+import { DeleteAll } from "./DeleteAll.tsx";
 import { Examples } from "./examples/Examples.tsx";
 import { NothingForACv } from "./NothingForACv.tsx";
 
@@ -28,7 +29,7 @@ export function CvsPage() {
 
   return (
     <>
-      <PageHeading title="CVs">
+      <PageHeading title="CVs" action={<DeleteCvs />}>
         One CV for each kind of role, or for each job, made from your info.
       </PageHeading>
       {profileItemNames(workspace.profile).size === 0 && (
@@ -118,13 +119,27 @@ export function CvsPage() {
   );
 }
 
+function DeleteCvs() {
+  const { drafts } = useWorkspace();
+  const store = useWorkspaceStore();
+  return (
+    <DeleteAll
+      things="CVs"
+      isEmpty={drafts.length === 0}
+      note={`That's ${counted(drafts.length, "CV")}. Your info and advice stay as they are.`}
+      onDelete={() => {
+        store.update((current) => ({ ...current, drafts: [] }));
+      }}
+    />
+  );
+}
+
 function Waiting({ count }: { count: number }) {
   if (count === 0) return null;
   return (
     <p className="flex items-center gap-1.5 text-sm text-sky-900">
       <RefreshCw className="size-4 shrink-0" />
-      {count === 1 ? "1 change" : `${String(count)} changes`} in your info to
-      decide on
+      {counted(count, "change")} in your info to decide on
     </p>
   );
 }

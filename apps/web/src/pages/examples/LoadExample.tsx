@@ -1,11 +1,10 @@
 import { restoreDefaultPack } from "@cv-guider/core";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { downloadBackup } from "../../backup.ts";
 import { Button } from "../../ui/Button.tsx";
-import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
+import { ConfirmWithBackup } from "../ConfirmWithBackup.tsx";
 import type { Example } from "./examples.ts";
 import { hasData } from "./has-data.ts";
 
@@ -33,22 +32,15 @@ export function LoadExample({ persona, label }: Example) {
   return (
     <>
       {hasData(workspace) ? (
-        <ConfirmButton
+        <ConfirmWithBackup
           aria-label={name}
           question="Replace everything you have here?"
           note="This example takes the place of your info, your CVs and your advice, which can't be undone. With a backup you can bring them back from Settings."
-          confirmLabel="Replace without a backup"
+          confirmLabel="Yes, replace it all"
           onConfirm={() => void load()}
-          alternative={{
-            label: "Download a backup, then replace",
-            onConfirm: () => {
-              downloadBackup(workspace);
-              void load();
-            },
-          }}
         >
           Try it out
-        </ConfirmButton>
+        </ConfirmWithBackup>
       ) : (
         <Button aria-label={name} onClick={() => void load()}>
           Try it out

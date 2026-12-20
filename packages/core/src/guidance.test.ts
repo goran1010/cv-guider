@@ -3,6 +3,7 @@ import {
   describeOrigin,
   groupGuidance,
   recommendationsLost,
+  removeGuidance,
   removeGuideline,
   removeSource,
   sourcesLinkedFrom,
@@ -210,6 +211,63 @@ describe("removeSource", () => {
 
     expect(result.resources.map(({ id }) => id)).toContain(LESSON);
     expect(idsOf(result.guidelines)).toEqual(guidelineIdsWithout(ARTICLE));
+  });
+});
+
+describe("removeGuidance", () => {
+  const before = () => fixtureWorkspace("self-taught-developer");
+
+  it("removes sources with what they link, and leaves the rest", () => {
+    const workspace = before();
+    const { sources } = groupGuidance(workspace);
+
+    const result = removeGuidance(
+      workspace,
+      {
+        sources: sources.filter(({ resource }) => resource.id === LESSON),
+        withoutSource: [],
+      },
+      NOW,
+    );
+
+    expect(readWorkspace(result).issues).toEqual([]);
+    expect(idsOf(result.resources)).toEqual(
+      idsOf(workspace.resources).filter(
+        (id) => id !== LESSON && id !== ARTICLE,
+      ),
+    );
+    expect(idsOf(result.guidelines)).toEqual(
+      guidelineIdsWithout(LESSON, ARTICLE),
+    );
+  });
+
+  it("removes guidelines that have no source", () => {
+    const workspace = before();
+    const { withoutSource } = groupGuidance(workspace);
+    expect(withoutSource).not.toEqual([]);
+
+    const result = removeGuidance(
+      workspace,
+      { sources: [], withoutSource },
+      NOW,
+    );
+
+    expect(result.resources).toEqual(workspace.resources);
+    expect(groupGuidance(result).withoutSource).toEqual([]);
+    expect(result.guidelines).toHaveLength(
+      workspace.guidelines.length - withoutSource.length,
+    );
+  });
+
+  it("takes along what rested on it when all of it goes", () => {
+    const workspace = before();
+
+    const result = removeGuidance(workspace, groupGuidance(workspace), NOW);
+
+    expect(result.resources).toEqual([]);
+    expect(result.guidelines).toEqual([]);
+    expect(recommendationsLost(workspace, result)).toBeGreaterThan(0);
+    expect(readWorkspace(result).issues).toEqual([]);
   });
 });
 

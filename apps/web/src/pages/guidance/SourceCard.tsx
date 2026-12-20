@@ -162,28 +162,27 @@ function DeleteSource({ resource }: { resource: Resource }) {
       removeSource(workspace, resource.id, { withLinked }),
     );
 
-  const remove = (withLinked: boolean) => () => {
-    store.update((current) =>
-      removeSource(current, resource.id, { withLinked }),
-    );
-  };
   return (
     <ConfirmButton
       variant="danger"
       aria-label={`Delete source: ${resource.title}`}
       question={`Delete "${resource.title}"?`}
-      confirmLabel={
-        linked === 0
-          ? "Yes, delete it and its guidelines"
-          : `Delete it and the ${linked === 1 ? "article" : `${String(linked)} articles`} it links`
-      }
-      note={lossNote(lost(false), lost(true))}
-      onConfirm={remove(true)}
-      alternative={
+      note={["Its guidelines go too.", lossNote(lost(false), lost(true))]
+        .filter((part) => part !== undefined)
+        .join(" ")}
+      confirmLabel="Yes, delete it"
+      option={
         linked === 0
           ? undefined
-          : { label: "Delete only this one", onConfirm: remove(false) }
+          : {
+              label: `Also delete the ${linked === 1 ? "article" : `${String(linked)} articles`} it links`,
+            }
       }
+      onConfirm={(withLinked) => {
+        store.update((current) =>
+          removeSource(current, resource.id, { withLinked }),
+        );
+      }}
     >
       Delete source
     </ConfirmButton>

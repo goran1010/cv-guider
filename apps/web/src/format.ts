@@ -1,5 +1,8 @@
 import { httpUrlSchema } from "@cv-guider/core";
 
+export const counted = (count: number, one: string) =>
+  `${String(count)} ${one}${count === 1 ? "" : "s"}`;
+
 const timestampFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",

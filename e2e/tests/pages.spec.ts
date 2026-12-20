@@ -90,11 +90,27 @@ test.describe("with a sample", () => {
     await expectSoundPage(page);
   });
 
-  test("a question before something is deleted", async ({ page }) => {
+  test("a question before a CV is deleted", async ({ page }) => {
     await page.goto("/cvs");
-    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await expectSoundPage(page);
+  });
+
+  test("a question before every CV is deleted", async ({ page }) => {
+    await page.goto("/cvs");
+    await page.getByRole("button", { name: "Delete all CVs" }).click();
+    await expect(
+      page.getByRole("checkbox", { name: "Download a backup first" }),
+    ).toBeFocused();
+    await expectSoundPage(page);
+
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Yes, delete all" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^cv-guider-backup-/);
+    await expect(page.getByText("Deleted all CVs.")).toBeFocused();
+    await expect(page.getByText("No CVs yet.")).toBeVisible();
     await expectSoundPage(page);
   });
 });

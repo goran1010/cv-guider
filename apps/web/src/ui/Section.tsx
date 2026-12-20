@@ -8,10 +8,19 @@ interface SectionProps {
   title: string;
   icon?: LucideIcon;
   tone?: IconTone;
+  // what can be done with all of it
+  action?: ReactNode;
   children: ReactNode;
 }
 
-export function Section({ id, title, icon, tone, children }: SectionProps) {
+export function Section({
+  id,
+  title,
+  icon,
+  tone,
+  action,
+  children,
+}: SectionProps) {
   const headingId = useId();
   return (
     <section
@@ -24,6 +33,7 @@ export function Section({ id, title, icon, tone, children }: SectionProps) {
         <h2 id={headingId} className="text-lg font-semibold">
           {title}
         </h2>
+        <div className="ml-auto">{action}</div>
       </div>
       <div className="mt-3 space-y-3 text-stone-700 [&_p]:max-w-[75ch]">
         {children}

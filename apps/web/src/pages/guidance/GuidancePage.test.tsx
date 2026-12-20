@@ -291,7 +291,7 @@ describe("GuidancePage", () => {
       renderGuidance();
 
       await press("Delete source: Careers office CV checklist");
-      await press("Yes, delete it and its guidelines");
+      await press("Yes, delete it");
 
       expect(screen.queryByText("Careers office CV checklist")).toBeNull();
       expect(
@@ -303,17 +303,22 @@ describe("GuidancePage", () => {
       renderGuidance();
 
       await press("Delete source: Project: Building Your Resume");
-      await press("Delete it and the article it links");
+      await userEvent.click(
+        screen.getByRole("checkbox", {
+          name: "Also delete the article it links",
+        }),
+      );
+      await press("Yes, delete it");
 
       expect(screen.queryByText("Getting Your Résumé Read")).toBeNull();
       expect(screen.getByText("5 of 6 guidelines are on.")).toBeInTheDocument();
     });
 
-    it("can keep the article it links", async () => {
+    it("keeps the article it links unless told otherwise", async () => {
       renderGuidance();
 
       await press("Delete source: Project: Building Your Resume");
-      await press("Delete only this one");
+      await press("Yes, delete it");
 
       expect(screen.getByText("Getting Your Résumé Read")).toBeInTheDocument();
       expect(screen.queryByText(/^Linked from/)).toBeNull();

@@ -37,7 +37,7 @@ if ("window" in globalThis) {
     showModal(this: HTMLDialogElement) {
       focusedBefore.set(this, document.activeElement);
       this.open = true;
-      this.querySelector("button")?.focus();
+      this.querySelector<HTMLElement>("input, button")?.focus();
     },
     close(this: HTMLDialogElement) {
       if (!this.open) return;

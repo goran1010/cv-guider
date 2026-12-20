@@ -111,7 +111,7 @@ describe("SettingsPage", () => {
     expect(workspaceOf(store)).toEqual(workspace);
   });
 
-  it("deletes all data only after confirmation", async () => {
+  it("resets everything only after confirmation", async () => {
     const storage = memoryStorage();
     storage.setItem(STORAGE_KEY, JSON.stringify(fixtureWorkspace("graduate")));
     const { aiSettingsStore } = renderApp({
@@ -126,16 +126,22 @@ describe("SettingsPage", () => {
     });
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Delete all my data" }),
+      screen.getByRole("button", { name: "Reset everything" }),
     );
     expect(storage.getItem(STORAGE_KEY)).not.toBeNull();
     expect(aiSettingsStore.getState()).not.toBeNull();
     await userEvent.click(
-      screen.getByRole("button", { name: "Yes, delete all my data" }),
+      screen.getByRole("checkbox", { name: "Download a backup first" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Yes, reset everything" }),
     );
 
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
     expect(aiSettingsStore.getState()).toBeNull();
     expect(screen.getByText(/^No name yet, 0 CVs/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Everything is as on your first visit."),
+    ).toBeInTheDocument();
   });
 });

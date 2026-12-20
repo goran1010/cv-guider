@@ -1,4 +1,5 @@
 import type * as z from "zod";
+import { profileItemNames } from "./profile-items.ts";
 import type { CvContent, CvDraft, DraftSection } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 import {
@@ -173,4 +174,16 @@ export function removeProfileItem(
     },
     drafts: workspace.drafts.map((draft) => draftWithout(draft, itemId, now)),
   };
+}
+
+// empties the profile, and takes out every reference to what was in it
+export function clearProfile(
+  workspace: Workspace,
+  now = new Date(),
+): Workspace {
+  const without = [...profileItemNames(workspace.profile).keys()].reduce(
+    (current, itemId) => removeProfileItem(current, itemId, now),
+    workspace,
+  );
+  return { ...without, profile: emptyProfile() };
 }

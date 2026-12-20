@@ -3,50 +3,72 @@ import { Button } from "./Button.tsx";
 import { Dialog } from "./Dialog.tsx";
 import type { ButtonVariant } from "./styles.ts";
 
-interface ConfirmButtonProps {
-  children: ReactNode;
+interface QuestionProps {
   // what the dialog asks; it covers the page, so it names the thing it's about
   question: string;
   // what else to know before going through with it
   note?: ReactNode;
   confirmLabel: string;
-  onConfirm: () => void;
-  // a second way to go through with it
-  alternative?: { label: string; onConfirm: () => void } | undefined;
+  // something to choose on the way, as a box that's ticked or not
+  option?: { label: string; isOn?: boolean } | undefined;
+  onConfirm: (option: boolean) => void;
+}
+
+export interface ConfirmButtonProps extends QuestionProps {
+  children: ReactNode;
   variant?: ButtonVariant;
   disabled?: boolean;
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
+}
+
+// rendered only while it's asked, so the box starts as it should every time
+function Question({
+  question,
+  note,
+  confirmLabel,
+  option,
+  onConfirm,
+  onClose,
+}: QuestionProps & { onClose: () => void }) {
+  const [isOn, setIsOn] = useState(option?.isOn ?? false);
+  return (
+    <Dialog title={question} note={note} onClose={onClose}>
+      {option && (
+        <label className="mb-2 flex basis-full items-center gap-2">
+          <input
+            type="checkbox"
+            className="size-4 shrink-0 accent-accent-700"
+            checked={isOn}
+            onChange={(event) => {
+              setIsOn(event.currentTarget.checked);
+            }}
+          />
+          {option.label}
+        </label>
+      )}
+      <Button onClick={onClose}>Cancel</Button>
+      <Button
+        variant="danger"
+        onClick={() => {
+          onClose();
+          onConfirm(isOn);
+        }}
+      >
+        {confirmLabel}
+      </Button>
+    </Dialog>
+  );
 }
 
 // a button that asks first, for actions that can't be undone
 export function ConfirmButton({
   children,
-  question,
-  note,
-  confirmLabel,
-  onConfirm,
-  alternative,
   variant = "secondary",
   disabled = false,
   "aria-label": ariaLabel,
+  ...question
 }: ConfirmButtonProps) {
   const [asking, setAsking] = useState(false);
-
-  const close = () => {
-    setAsking(false);
-  };
-  const choice = (label: string, act: () => void) => (
-    <Button
-      variant="danger"
-      onClick={() => {
-        close();
-        act();
-      }}
-    >
-      {label}
-    </Button>
-  );
-
   return (
     <>
       <Button
@@ -61,11 +83,12 @@ export function ConfirmButton({
         {children}
       </Button>
       {asking && (
-        <Dialog title={question} note={note} onClose={close}>
-          <Button onClick={close}>Cancel</Button>
-          {alternative && choice(alternative.label, alternative.onConfirm)}
-          {choice(confirmLabel, onConfirm)}
-        </Dialog>
+        <Question
+          {...question}
+          onClose={() => {
+            setAsking(false);
+          }}
+        />
       )}
     </>
   );

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_PERSONAS, fixtureWorkspace } from "./testing/fixtures.ts";
+import { profileItemNames } from "./profile-items.ts";
 import { withChange } from "./testing/issues.ts";
 import { itemAt, sampleWorkspace } from "./testing/samples.ts";
 import { JOB_DESCRIPTION_MAX_LENGTH } from "./schemas/preferences.ts";
 import type { Workspace } from "./schemas/workspace.ts";
 import {
+  clearProfile,
   draftsUsingItem,
   emptyProfile,
   emptyWorkspace,
@@ -317,5 +319,27 @@ describe("profile item removal", () => {
     expect(removeProfileItem(workspace, "work_unknown1", NOW)).toEqual(
       workspace,
     );
+  });
+
+  it("can take all of them, which leaves a CV with only its own text", () => {
+    const workspace = fixtureWorkspace("career-changer");
+    const draft = itemAt(workspace.drafts);
+
+    const result = clearProfile(workspace, NOW);
+
+    expect(isEmptyProfile(result.profile)).toBe(true);
+    for (const itemId of profileItemNames(workspace.profile).keys()) {
+      expect(references(result, itemId)).toBe(0);
+    }
+    expect(itemAt(result.drafts)).toMatchObject({
+      name: draft.name,
+      headline: draft.headline,
+      summary: draft.summary,
+      updatedAt: NOW.toISOString(),
+    });
+    expect(result.guidelines).toEqual(workspace.guidelines);
+    expect(readWorkspace(result).issues.map(({ path }) => path)).toEqual([
+      ["profile", "basics", "name"],
+    ]);
   });
 });
