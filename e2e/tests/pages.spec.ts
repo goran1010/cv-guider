@@ -126,4 +126,17 @@ test.describe("with a sample", () => {
     await expect(page.getByText("No CVs yet.")).toBeVisible();
     await expectSoundPage(page);
   });
+
+  test("everything reset, with the message in view", async ({ page }) => {
+    await page.goto("/settings");
+    await setUpAi(page);
+    await page.getByRole("button", { name: "Reset everything" }).click();
+    await page.getByLabel("Download a backup first").uncheck();
+    await page.getByRole("button", { name: "Yes, reset everything" }).click();
+    await expect(
+      page.getByText("Everything is as on your first visit."),
+    ).toBeInViewport();
+    await expect(page.getByText(/^No name yet, 0 CVs/)).toBeVisible();
+    await expectSoundPage(page);
+  });
 });

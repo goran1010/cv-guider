@@ -14,6 +14,7 @@ export function AiKey() {
   const store = useAiSettingsStore();
   const settings = useAiSettings();
   const [editing, setEditing] = useState(false);
+  const [wasFormClosed, setWasFormClosed] = useState(false);
   const [rememberFailed, setRememberFailed] = useState(false);
   const { test, run, reset } = useKeyTest();
   const workspace = useWorkspace();
@@ -21,6 +22,11 @@ export function AiKey() {
   const next = cv
     ? { to: cv.to, label: `Go on with ${cv.name}` }
     : nextStep(workspace);
+
+  const closeForm = () => {
+    setEditing(false);
+    setWasFormClosed(true);
+  };
 
   return (
     <Section id="ai" title="AI key" icon={KeyRound}>
@@ -36,20 +42,15 @@ export function AiKey() {
           onSave={(next) => {
             const saved = store.save(next);
             setRememberFailed(next.remember && !saved.remember);
-            setEditing(false);
+            closeForm();
             void run(saved);
           }}
-          onCancel={
-            settings === null
-              ? undefined
-              : () => {
-                  setEditing(false);
-                }
-          }
+          onCancel={settings === null ? undefined : closeForm}
         />
       ) : (
         <KeyStatus
           settings={settings}
+          isAfterForm={wasFormClosed}
           test={test}
           next={next}
           onTest={() => void run(settings)}

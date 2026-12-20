@@ -1,4 +1,5 @@
 import { PROVIDERS, type AiSettings } from "@cv-guider/core";
+import { useEffect, useRef } from "react";
 import type { KeyTest } from "../../ai/use-key-test.ts";
 import type { NextStep } from "../../next-step.ts";
 import { Button, ButtonLink } from "../../ui/Button.tsx";
@@ -7,6 +8,8 @@ import { Notice } from "../../ui/Notice.tsx";
 
 interface KeyStatusProps {
   settings: AiSettings;
+  // in the place of the form that was just filled in
+  isAfterForm: boolean;
   test: KeyTest;
   // where to go on once the key works
   next: NextStep;
@@ -17,6 +20,7 @@ interface KeyStatusProps {
 
 export function KeyStatus({
   settings,
+  isAfterForm,
   test,
   next,
   onTest,
@@ -24,8 +28,14 @@ export function KeyStatus({
   onForget,
 }: KeyStatusProps) {
   const { provider, apiKey, model, remember } = settings;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // the form is much longer, so the page may have moved past this
+    if (isAfterForm) box.current?.focus();
+  }, [isAfterForm]);
+
   return (
-    <>
+    <div ref={box} tabIndex={-1} className="space-y-3 outline-none">
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
         <dt className="text-stone-500">Provider</dt>
         <dd>{PROVIDERS[provider].name}</dd>
@@ -65,6 +75,6 @@ export function KeyStatus({
           Forget my key
         </ConfirmButton>
       </div>
-    </>
+    </div>
   );
 }

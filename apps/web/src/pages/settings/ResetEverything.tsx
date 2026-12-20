@@ -1,5 +1,5 @@
 import { RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAiSettingsStore } from "../../ai/hooks.ts";
 import { Notice } from "../../ui/Notice.tsx";
 import { Section } from "../../ui/Section.tsx";
@@ -9,7 +9,13 @@ import { ConfirmWithBackup } from "../ConfirmWithBackup.tsx";
 export function ResetEverything({ onReset }: { onReset: () => void }) {
   const store = useWorkspaceStore();
   const aiSettingsStore = useAiSettingsStore();
-  const [isDone, setIsDone] = useState(false);
+  const [resets, setResets] = useState(0);
+  const done = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // the sections above change their height, which moves the page
+    if (resets > 0) done.current?.focus();
+  }, [resets]);
+
   return (
     <Section title="Reset everything" icon={RotateCcw} tone="red">
       <p>
@@ -25,13 +31,17 @@ export function ResetEverything({ onReset }: { onReset: () => void }) {
         onConfirm={() => {
           store.reset();
           aiSettingsStore.forget();
-          setIsDone(true);
+          setResets((count) => count + 1);
           onReset();
         }}
       >
         Reset everything
       </ConfirmWithBackup>
-      {isDone && <Notice>Everything is as on your first visit.</Notice>}
+      {resets > 0 && (
+        <div ref={done} tabIndex={-1} className="outline-none">
+          <Notice>Everything is as on your first visit.</Notice>
+        </div>
+      )}
     </Section>
   );
 }

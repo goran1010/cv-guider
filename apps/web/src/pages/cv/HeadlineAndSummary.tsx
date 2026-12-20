@@ -41,7 +41,9 @@ export function HeadlineAndSummary({
             {INTRO_PART.title}
           </h3>
         </div>
-        <AskAi part={INTRO_PART.id} title={INTRO_PART.title} />
+        <div className="shrink-0">
+          <AskAi part={INTRO_PART.id} title={INTRO_PART.title} />
+        </div>
       </div>
       <TextField
         label="Headline"

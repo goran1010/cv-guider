@@ -93,6 +93,7 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   await page.getByRole("radio", { name: "Gemini" }).check();
   await page.getByLabel("Gemini key").fill("not-a-real-key");
   await press("Save and test");
+  await expect(page.getByText(/^It works/)).toBeInViewport();
   await next("Go on with Junior web developer");
 
   await press("Show me a plan first");
