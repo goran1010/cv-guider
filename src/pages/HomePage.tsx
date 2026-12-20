@@ -4,12 +4,13 @@ import { KEY_IS_FREE } from "../ai/key-cost.ts";
 import { profileItemNames, type Workspace } from "../core/index.ts";
 import { nextStep, type NextStep } from "../next-step.ts";
 import { ButtonLink } from "../ui/Button.tsx";
+import { IMPORT_PATH } from "../way-back.ts";
 import { useWorkspace } from "../workspace/hooks.ts";
 
 const STEPS: { title: string; text: string }[] = [
   {
     title: "Fill in your info",
-    text: "What you've built, done and learned, in your own words. You write it once, and every CV uses it.",
+    text: "What you've built, done and learned, in your own words. You write it once, and every CV uses it. If you have a CV already, the AI can fill in most of it from that.",
   },
   {
     title: "Say what the CV is for",
@@ -26,11 +27,14 @@ const STEPS: { title: string; text: string }[] = [
 ];
 
 // beside the next step, for whoever has something else in mind
-function otherStep({ profile, drafts }: Workspace): NextStep {
-  if (drafts.length > 0) return { to: "/cvs/new", label: "New CV" };
+function otherSteps({ profile, drafts }: Workspace): NextStep[] {
+  if (drafts.length > 0) return [{ to: "/cvs/new", label: "New CV" }];
   return profileItemNames(profile).size > 0
-    ? { to: "/profile", label: "Your info" }
-    : { to: "/cvs#examples", label: "See an example" };
+    ? [{ to: "/profile", label: "Your info" }]
+    : [
+        { to: IMPORT_PATH, label: "Import your CV" },
+        { to: "/cvs#examples", label: "See an example" },
+      ];
 }
 
 function Step({ number, children }: { number: number; children: ReactNode }) {
@@ -50,7 +54,6 @@ function Step({ number, children }: { number: number; children: ReactNode }) {
 export function HomePage() {
   const workspace = useWorkspace();
   const next = nextStep(workspace);
-  const other = otherStep(workspace);
   return (
     <div className="max-w-prose">
       <title>CVGuider</title>
@@ -66,7 +69,11 @@ export function HomePage() {
         <ButtonLink to={next.to} variant="primary">
           {next.label}
         </ButtonLink>
-        <ButtonLink to={other.to}>{other.label}</ButtonLink>
+        {otherSteps(workspace).map(({ to, label }) => (
+          <ButtonLink key={to} to={to}>
+            {label}
+          </ButtonLink>
+        ))}
       </div>
       <h2 className="mt-10 text-lg font-semibold">How it works</h2>
       <ol className="mt-4 flex flex-col gap-4">

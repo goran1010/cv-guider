@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, FileUp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation, useParams } from "react-router";
 import { isEmptyProfile, profileItemNames } from "../../core/index.ts";
@@ -7,7 +7,7 @@ import { ButtonLink } from "../../ui/Button.tsx";
 import { IconTile } from "../../ui/IconTile.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { Saved } from "../../ui/Saved.tsx";
-import { useWayBack } from "../../way-back.ts";
+import { IMPORT_PATH, useWayBack } from "../../way-back.ts";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
 import { CvsToDecideOn } from "./CvsToDecideOn.tsx";
@@ -82,7 +82,15 @@ export function ProfilePage() {
       <PageHeading
         title="Your info"
         sign={<Saved key={section.id} />}
-        action={<DeleteInfo />}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <ButtonLink to={IMPORT_PATH}>
+              <FileUp />
+              Import your CV
+            </ButtonLink>
+            <DeleteInfo />
+          </div>
+        }
       >
         Your career facts, written once and used by every CV. What you change
         here is on your CVs right away, except where a CV has its own text.

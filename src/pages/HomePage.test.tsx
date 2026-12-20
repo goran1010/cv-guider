@@ -5,10 +5,10 @@ import { fixtureWorkspace } from "../core/testing/fixtures.ts";
 import { storeWith } from "../test/render-with-store.tsx";
 import { renderApp } from "../test/render.tsx";
 
-const links = () =>
+const links = (count: number) =>
   within(screen.getByRole("main"))
     .getAllByRole("link")
-    .slice(0, 2)
+    .slice(0, count)
     .map((link) => [link.textContent, link.getAttribute("href")]);
 
 describe("HomePage", () => {
@@ -25,8 +25,9 @@ describe("HomePage", () => {
       "Write it, with AI or yourself",
       "Read it through and download it",
     ]);
-    expect(links()).toEqual([
+    expect(links(3)).toEqual([
       ["Start with your info", "/profile/basics"],
+      ["Import your CV", "/profile/import"],
       ["See an example", "/cvs#examples"],
     ]);
   });
@@ -36,7 +37,7 @@ describe("HomePage", () => {
     workspace.drafts = [];
     renderApp({ store: storeWith(workspace) });
 
-    expect(links()).toEqual([
+    expect(links(2)).toEqual([
       ["Make your first CV", "/cvs/new"],
       ["Your info", "/profile"],
     ]);
@@ -46,7 +47,7 @@ describe("HomePage", () => {
     const workspace = fixtureWorkspace("career-changer");
     renderApp({ store: storeWith(workspace) });
 
-    expect(links()).toEqual([
+    expect(links(2)).toEqual([
       [
         "Go on with QA automation roles",
         `/cvs/${workspace.drafts[0]?.id ?? ""}`,

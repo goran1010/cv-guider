@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Notice } from "../ui/Notice.tsx";
+import { IMPORT_PATH } from "../way-back.ts";
 
 // shown where a CV would be made while the profile has nothing to put on one
 export function NothingForACv() {
@@ -17,7 +18,11 @@ export function NothingForACv() {
       <Link className="underline" to="/profile/education">
         your education
       </Link>{" "}
-      first. For an idea of where it leads, see{" "}
+      first, or{" "}
+      <Link className="underline" to={IMPORT_PATH}>
+        import a CV
+      </Link>{" "}
+      you have already. For an idea of where it leads, see{" "}
       <Link className="underline" to="/cvs#examples">
         the examples
       </Link>
