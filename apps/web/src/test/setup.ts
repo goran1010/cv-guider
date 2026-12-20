@@ -29,6 +29,10 @@ if ("window" in globalThis) {
       observe = () => undefined;
       disconnect = () => undefined;
     },
+    IntersectionObserver: class {
+      observe = () => undefined;
+      disconnect = () => undefined;
+    },
   });
 
   // nor has it modal dialogs: these move the keyboard in and back as a browser does

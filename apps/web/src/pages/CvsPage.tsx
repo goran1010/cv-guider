@@ -1,24 +1,18 @@
 import {
   duplicateDraft,
+  mergeCv,
   profileChanges,
   profileItemNames,
 } from "@cv-guider/core";
-import {
-  Copy,
-  FileText,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { Copy, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import { counted, formatTimestamp } from "../format.ts";
 import { byLastEdit } from "../next-step.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { IconTile } from "../ui/IconTile.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
+import { CvPicture } from "./CvPicture.tsx";
 import { DeleteAll } from "./DeleteAll.tsx";
 import { Examples } from "./examples/Examples.tsx";
 import { NothingForACv } from "./NothingForACv.tsx";
@@ -46,17 +40,21 @@ export function CvsPage() {
           No CVs yet.
         </p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
           {workspace.drafts.toSorted(byLastEdit).map((draft) => (
             <li
               key={draft.id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-stone-200 bg-white px-4 py-3"
+              className="flex gap-3 rounded-lg border border-stone-200 bg-white p-3 sm:gap-4 sm:p-4"
             >
-              <IconTile icon={FileText} />
-              <div className="min-w-0 flex-1 basis-48">
+              <CvPicture
+                id={draft.id}
+                cv={mergeCv(draft, workspace.profile)}
+                to={`/cvs/${draft.id}`}
+              />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Link
                   to={`/cvs/${draft.id}`}
-                  className="font-medium text-accent-800 hover:underline"
+                  className="font-medium break-words text-accent-800 hover:underline"
                 >
                   {draft.name}
                 </Link>
@@ -72,41 +70,40 @@ export function CvsPage() {
                     AI to decide on
                   </p>
                 )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="quiet"
-                  onClick={() => {
-                    store.update((current) => ({
-                      ...current,
-                      drafts: current.drafts.flatMap((entry) =>
-                        entry.id === draft.id
-                          ? [entry, duplicateDraft(entry)]
-                          : [entry],
-                      ),
-                    }));
-                  }}
-                >
-                  <Copy />
-                  Duplicate
-                </Button>
-                <ConfirmButton
-                  variant="danger"
-                  question={`Delete "${draft.name}"?`}
-                  note="This can't be undone. Your info stays as it is."
-                  confirmLabel="Yes, delete it"
-                  onConfirm={() => {
-                    store.update((current) => ({
-                      ...current,
-                      drafts: current.drafts.filter(
-                        ({ id }) => id !== draft.id,
-                      ),
-                    }));
-                  }}
-                >
-                  <Trash2 />
-                  Delete
-                </ConfirmButton>
+                <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                  <Button
+                    onClick={() => {
+                      store.update((current) => ({
+                        ...current,
+                        drafts: current.drafts.flatMap((entry) =>
+                          entry.id === draft.id
+                            ? [entry, duplicateDraft(entry)]
+                            : [entry],
+                        ),
+                      }));
+                    }}
+                  >
+                    <Copy />
+                    Duplicate
+                  </Button>
+                  <ConfirmButton
+                    variant="danger"
+                    question={`Delete "${draft.name}"?`}
+                    note="This can't be undone. Your info stays as it is."
+                    confirmLabel="Yes, delete it"
+                    onConfirm={() => {
+                      store.update((current) => ({
+                        ...current,
+                        drafts: current.drafts.filter(
+                          ({ id }) => id !== draft.id,
+                        ),
+                      }));
+                    }}
+                  >
+                    <Trash2 />
+                    Delete
+                  </ConfirmButton>
+                </div>
               </div>
             </li>
           ))}

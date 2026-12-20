@@ -90,6 +90,19 @@ test.describe("with a sample", () => {
     await expectSoundPage(page);
   });
 
+  test("the CVs in small, the person's own and the examples", async ({
+    page,
+  }) => {
+    await page.goto("/cvs");
+    const cards = page.getByRole("main").getByRole("listitem");
+    await expect(cards).toHaveCount(5);
+    for (const card of await cards.all()) {
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator("img")).toBeVisible();
+    }
+    await expectSoundPage(page);
+  });
+
   test("a question before a CV is deleted", async ({ page }) => {
     await page.goto("/cvs");
     await page.getByRole("button", { name: "Delete", exact: true }).click();

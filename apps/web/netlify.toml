@@ -24,8 +24,8 @@
 # The other origins in connect-src are the AI providers, called with the user's key, and
 # our own server, which reads the links people add.
 # The PDF renderer adds its WebAssembly ('wasm-unsafe-eval', and data: as the module
-# ships as a data: URL) and a blob: frame for the preview; the profile photo is a data:
-# image. See docs/DEPLOYMENT.md.
+# ships as a data: URL) and a blob: frame for the preview; the profile photo and the
+# small pictures of CVs are data: images. See docs/DEPLOYMENT.md.
 [[headers]]
   for = "/*"
   [headers.values]

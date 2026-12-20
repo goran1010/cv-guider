@@ -92,7 +92,7 @@ Beyond `'self'`, the policy allows six things. The first three are for the PDF r
 - `script-src 'wasm-unsafe-eval'`: the layout engine (Yoga) is WebAssembly. This allows compiling WebAssembly and nothing else: `eval` and `new Function` stay blocked.
 - `connect-src data:`: the WebAssembly module is inlined in the script as a `data:` URL, which its loader fetches. Without this the loader decodes the module itself and works, but the console shows a blocked request. A `data:` URL reaches no server, so it can't carry anything out of the page.
 - `frame-src blob:`: the preview shows the PDF, made in the page as a `blob:` URL, in a frame.
-- `img-src data:`: the profile photo is stored as a `data:` URL and shown as one. An image can't run script.
+- `img-src data:`: the profile photo is stored as a `data:` URL and shown as one, and so are the small pictures of CVs, which the page draws itself. An image can't run script.
 - `connect-src https://api.groq.com https://generativelanguage.googleapis.com`: the AI providers, which the browser calls straight with the user's own key. A new provider in `packages/core/src/ai/providers.ts` needs its origin here.
 - `connect-src https://api.cv-guider.goranjovic.dev`: our own server, which gets the links people add and nothing else. A site of your own with a server of its own needs that server's origin here, and in `VITE_API_URL`.
 

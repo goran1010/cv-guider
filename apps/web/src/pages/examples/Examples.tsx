@@ -1,7 +1,7 @@
 import { Eye } from "lucide-react";
 import { ButtonLink } from "../../ui/Button.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
-import { CvDrawing } from "./CvDrawing.tsx";
+import { ExamplePicture } from "./ExamplePicture.tsx";
 import { EXAMPLES } from "./examples.ts";
 import { hasData } from "./has-data.ts";
 import { LoadExample } from "./LoadExample.tsx";
@@ -21,13 +21,13 @@ export function Examples() {
       </p>
       <ul className="mt-4 grid gap-4 md:grid-cols-2">
         {EXAMPLES.map((example) => {
-          const { persona, label, about, sections } = example;
+          const { persona, label, about } = example;
           return (
             <li
               key={persona}
-              className="flex gap-4 rounded-lg border border-stone-200 bg-stone-100/60 p-4"
+              className="flex gap-3 rounded-lg border border-stone-200 bg-stone-100/60 p-3 sm:gap-4 sm:p-4"
             >
-              <CvDrawing sections={sections} />
+              <ExamplePicture persona={persona} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <h3 className="font-medium">{label}</h3>
                 <p className="text-sm text-stone-600">{about}</p>

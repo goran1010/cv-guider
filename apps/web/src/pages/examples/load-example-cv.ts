@@ -1,5 +1,6 @@
-import { mergeCv, type CvDocument } from "@cv-guider/core";
+import type { CvDocument } from "@cv-guider/core";
 import type { LoaderFunctionArgs } from "react-router";
+import { exampleCv } from "./example-cv.ts";
 import { EXAMPLES, type Example } from "./examples.ts";
 
 export interface ExampleCv {
@@ -13,10 +14,5 @@ export async function loadExampleCv({
 }: LoaderFunctionArgs): Promise<ExampleCv | null> {
   const example = EXAMPLES.find(({ persona }) => persona === params["persona"]);
   if (example === undefined) return null;
-  const { fixtureDraft, fixtureProfile } =
-    await import("@cv-guider/core/testing/fixtures.ts");
-  return {
-    example,
-    cv: mergeCv(fixtureDraft(example.persona), fixtureProfile(example.persona)),
-  };
+  return { example, cv: await exampleCv(example.persona) };
 }
