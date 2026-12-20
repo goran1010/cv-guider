@@ -28,7 +28,7 @@ Every push to `main` runs the checks. If the server, `packages/core` or the pack
 In this order, so that nothing points at something that isn't there yet:
 
 1. **DNS:** an `A` record for `api.cv-guider.goranjovic.dev` with the VPS's IP. Go on when `dig +short api.cv-guider.goranjovic.dev` shows it: Caddy asks for the certificate as soon as it knows the name. At Cloudflare set the record to "DNS only": behind its proxy, the limits would count Cloudflare's addresses and not the visitors'.
-2. **Image:** push to `main` and wait for "CI and Deploy". It skips the deploy while `VPS_HOST` isn't set. A new package on GitHub is private: on the package's settings page, change its visibility to public, so the VPS can pull it without logging in.
+2. **Image:** push to `main` and wait for "CI and Deploy". It skips the deploy while `VPS_HOST` isn't set. The very first push of an image can end in "denied", as it creates the package; re-run the failed job then. A new package on GitHub is private: on the package's settings page, change its visibility to public, so the VPS can pull it without logging in.
 3. **VPS:** start the server. It needs the `web` network, which vps-proxy's README creates.
 
    ```bash
