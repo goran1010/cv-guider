@@ -14,6 +14,11 @@
     exit 1
   """
 
+# Our server, which reads the links people add. It answers the site's own address only, so
+# a deploy preview goes without it and asks for the article's text.
+[context.production.environment]
+  VITE_API_URL = "https://api.cv-guider.goranjovic.dev"
+
 # Everything is served from this origin and no third-party script loads, so the policy
 # stays strict: no unsafe-inline anywhere. `npm run preview` sends these same headers.
 # The other origins in connect-src are the AI providers, called with the user's key, and

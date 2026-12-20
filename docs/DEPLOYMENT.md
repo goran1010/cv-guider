@@ -5,15 +5,15 @@
 
 ## Netlify site
 
-| Setting           | Value                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository        | `goran1010/cv-guider`, branch `main`                                                                                                                              |
-| Base directory    | Unset (the repo root): npm installs the workspaces there, and the web app builds against `packages/core`'s source                                                 |
-| Package directory | `apps/web` (only settable in the UI). Netlify reads `apps/web/netlify.toml` from it                                                                               |
-| Build and publish | From `netlify.toml`: `npm run build -w @cv-guider/web`, publishing `apps/web/dist`                                                                                |
-| Node version      | The root `.nvmrc`                                                                                                                                                 |
-| `VITE_API_URL`    | Not set until the server runs. Then `https://api.cv-guider.goranjovic.dev`; without it the app asks people to paste an article's text instead of reading its link |
-| Site name         | `cv-guider`, so `cv-guider.netlify.app` matches its redirect in `netlify.toml`; change the redirect if it differs                                                 |
+| Setting           | Value                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository        | `goran1010/cv-guider`, branch `main`                                                                                                                                                              |
+| Base directory    | Unset (the repo root): npm installs the workspaces there, and the web app builds against `packages/core`'s source                                                                                 |
+| Package directory | `apps/web` (only settable in the UI). Netlify reads `apps/web/netlify.toml` from it                                                                                                               |
+| Build and publish | From `netlify.toml`: `npm run build -w @cv-guider/web`, publishing `apps/web/dist`                                                                                                                |
+| Node version      | The root `.nvmrc`                                                                                                                                                                                 |
+| `VITE_API_URL`    | From `netlify.toml`, for the live site only: the server refuses every other origin. Without it, as on deploy previews, the app asks people to paste an article's text instead of reading its link |
+| Site name         | `cv-guider`, so `cv-guider.netlify.app` matches its redirect in `netlify.toml`; change the redirect if it differs                                                                                 |
 
 Netlify builds on its own, apart from CI: a commit that fails lint or tests still deploys if the build passes. The `ignore` command in `netlify.toml` skips the build when nothing the site is made of has changed, such as after a commit to the docs or the server. Deploy previews build the same way at their own `netlify.app` addresses, which aren't redirected.
 
@@ -48,7 +48,7 @@ In this order, so that nothing points at something that isn't there yet:
 
    In the repository's settings, under Secrets and variables > Actions, add the secret `VPS_SSH_KEY` with the private key and the variable `VPS_HOST` with the VPS's IP. Run "CI and Deploy" by hand once to see the deploy pass.
 
-6. **Web app:** set `VITE_API_URL` for the build, see [Netlify site](#netlify-site).
+6. **Web app:** `VITE_API_URL` in `apps/web/netlify.toml` points the site at the server. Push it last, or the site offers to read links before anything can.
 
 ### Logs
 
