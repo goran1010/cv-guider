@@ -25,18 +25,13 @@ import { LinkForm } from "./LinkForm.tsx";
 import { SourceForm, type SourceAction } from "./SourceForm.tsx";
 import { isReadable, type SourceReader } from "./use-source-reader.ts";
 
-type SourceKind = "link" | "file" | "note";
+type SourceKind = "article" | "file" | "note";
 
 type Step =
   // after: the form that was open, to put the keyboard back on its button
   | { name: "choose"; problem?: string; after?: SourceKind }
   | { name: "enter-link" }
-  // text: what the server found on the page, or nothing when the person pastes it
-  | {
-      name: "check-article";
-      article: ArticleDetails & { url: string };
-      text?: SourceText;
-    }
+  | { name: "paste-article"; url: string }
   | { name: "read-file"; fileName: string }
   | { name: "check-file"; fileName: string; text: SourceText }
   | { name: "write-note" };
@@ -46,7 +41,7 @@ interface PickSourceProps {
   fileName: string | undefined;
   problem: string | undefined;
   focusOn: SourceKind | undefined;
-  onLink: () => void;
+  onArticle: () => void;
   onNote: () => void;
   onFiles: (files: FileList) => void;
 }
@@ -55,7 +50,7 @@ function PickSource({
   fileName,
   problem,
   focusOn,
-  onLink,
+  onArticle,
   onNote,
   onFiles,
 }: PickSourceProps) {
@@ -82,12 +77,12 @@ function PickSource({
         }}
       >
         <Button
-          autoFocus={focusOn === "link"}
+          autoFocus={focusOn === "article"}
           disabled={isReading}
-          onClick={onLink}
+          onClick={onArticle}
         >
           <Link />
-          Add a link
+          Add an article
         </Button>
         <Button
           autoFocus={focusOn === "file"}
@@ -200,52 +195,38 @@ export function AddSource({ reader, onAdded, onShow }: AddSourceProps) {
     return (
       <div className="rounded-lg border border-stone-200 bg-white p-4">
         <LinkForm
-          onArticle={({ title = "", text, ...article }) => {
-            setStep({
-              name: "check-article",
-              article,
-              text: { title, content: text },
-            });
-          }}
-          onPaste={(url) => {
-            setStep({ name: "check-article", article: { url } });
+          onLink={(url) => {
+            setStep({ name: "paste-article", url });
           }}
           onShow={(resourceId) => {
             setStep({ name: "choose" });
             onShow(resourceId);
           }}
           onCancel={() => {
-            setStep({ name: "choose", after: "link" });
+            setStep({ name: "choose", after: "article" });
           }}
         />
       </div>
     );
   }
-  if (step.name === "check-article") {
-    const { article, text } = step;
+  if (step.name === "paste-article") {
+    const { url } = step;
     return (
       <div className="rounded-lg border border-stone-200 bg-white p-4">
         <SourceForm
           label="Add an article"
-          textHint={
-            text === undefined
-              ? "Open the page, select the article and paste it here."
-              : "This is what the app found on the page. Look it over: a menu or an ad can get in, and a part can be missing."
-          }
+          textHint="Open the page, select the article and paste it here."
           hint={
             provider === null
               ? "The AI needs a free key of your own to read it."
               : `When the AI reads it, the title, author, date and text go to ${provider}.`
           }
-          initial={text}
-          article={article}
+          article={{ url }}
           actions={[
-            addAndRead((checked, details) =>
-              newLink(checked, { ...details, url: article.url }),
-            ),
+            addAndRead((text, details) => newLink(text, { ...details, url })),
           ]}
           onCancel={() => {
-            setStep({ name: "choose", after: "link" });
+            setStep({ name: "choose", after: "article" });
           }}
         />
       </div>
@@ -306,7 +287,7 @@ export function AddSource({ reader, onAdded, onShow }: AddSourceProps) {
       fileName={step.name === "read-file" ? step.fileName : undefined}
       problem={step.name === "choose" ? step.problem : undefined}
       focusOn={step.name === "choose" ? step.after : undefined}
-      onLink={() => {
+      onArticle={() => {
         setStep({ name: "enter-link" });
       }}
       onNote={() => {

@@ -1,7 +1,7 @@
 import { emptyWorkspace } from "@cv-guider/core";
 import { fixtureWorkspace } from "@cv-guider/core/testing/fixtures.ts";
 import { screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { storeWith } from "../test/render-with-store.tsx";
 import { renderApp } from "../test/render.tsx";
 
@@ -10,10 +10,6 @@ const links = () =>
     .getAllByRole("link")
     .slice(0, 2)
     .map((link) => [link.textContent, link.getAttribute("href")]);
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 describe("HomePage", () => {
   it("shows a new visitor the steps and where to start", () => {
@@ -57,17 +53,5 @@ describe("HomePage", () => {
       ],
       ["New CV", "/cvs/new"],
     ]);
-  });
-
-  it.each([
-    ["https://api.example.com", 1],
-    ["", 0],
-  ])("says where links go when there's a server: %j", (url, times) => {
-    vi.stubEnv("VITE_API_URL", url);
-    renderApp({ store: storeWith(emptyWorkspace()) });
-
-    expect(
-      screen.queryAllByText(/the app's server gets the link.*keeps nothing/),
-    ).toHaveLength(times);
   });
 });
