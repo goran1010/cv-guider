@@ -18,5 +18,5 @@ Rules:
 - The handout, the note and everything in `sources/` and `files/` are invented. Advice from real sources belongs in the default pack (`packages/core/src/default-pack/`), and a draft's approach refers to its guidelines by ID
 - IDs are written by hand and stay stable, so tests and drafts can refer to them
 - Every file is parsed with the core schemas in `packages/core/src/testing/fixtures.ts`; a fixture that doesn't fit the data model fails the tests. `fixtureWorkspace(persona)` puts a profile, the guidance and the draft together
-- The drafts are the samples people load in the app, so they follow the default advice: one page, what each project is, results with numbers, and a summary that tells where the person comes from and what they'd bring
+- The drafts are the examples people look at and load in the app, so they follow the default advice: one page, what each project is, results with numbers, and a summary that tells where the person comes from and what they'd bring
 - A draft's bullets use only numbers that appear in their own profile item, so the fact check passes them

@@ -1,10 +1,10 @@
 # cv-guider
 
-CVGuider is an open-source, AI-assisted CV builder for people after their first developer job: self-taught, out of a course or bootcamp, or changing careers. It follows the advice you choose. You control the facts (your career profile) and the guidance the AI follows, and you can see what it took from each source.
+CVGuider is an open-source, AI-assisted CV builder for people after their first developer job: self-taught, out of a course or bootcamp, or changing careers. It follows the advice you choose. You control the facts (your info) and the advice the AI follows, and you can see what it took from each source.
 
 Try it at <https://cv-guider.goranjovic.dev>. Everything you enter is saved in your browser only. When you use the AI, the provider you chose gets your career facts, without your name, contact details and photo. When you add an article by its link, the app's server gets the link, reads the page and keeps nothing.
 
-Early development: you can write a CV by hand from your profile, preview it as a PDF and download it as PDF, Markdown, plain text or JSON. A CV you haven't changed follows your profile; on one you have, you decide what to take over. With a free Groq or Gemini key of your own, the AI plans a CV with you and says why, writes it, and changes a part of it the way you ask. It follows a default set of CV advice that you can edit, turn off or replace with your own, and you can add articles, notes and files (PDF, Word, text or Markdown) and see what the AI took from them. The app and its CVs are in English for now.
+Early development: you can write a CV by hand from your info, preview it as a PDF and download it as PDF, Markdown, plain text or JSON. A CV you haven't changed follows your info; on one you have, you decide what to take over. With a free Groq or Gemini key of your own, the AI plans a CV with you and says why, writes it, and changes a part of it the way you ask. What you type is on the CV at once; what the AI writes waits beside it until you use it. It follows a default set of CV advice that you can edit, turn off or replace with your own, and you can add articles, notes and files (PDF, Word, text or Markdown) and see what the AI took from them. To see how it works before you enter anything, look at an example CV, or load one and click around. The app and its CVs are in English for now.
 
 - [Contributing](docs/CONTRIBUTING.md)
 - [Deployment](docs/DEPLOYMENT.md)

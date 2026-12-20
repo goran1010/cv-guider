@@ -20,6 +20,8 @@ npm workspaces with one lockfile at the root:
 - `packages/core` - shared TypeScript for the data model, AI tasks and exports, used by both as source with no build step
 - `e2e` - checks of the built site in a browser (Playwright)
 
+The code has its own names for what people see. "Your info" is the `profile`, a CV is a `draft`, and "Advice" is the `guidance`: `resources` (the sources) and the `guidelines` taken from them.
+
 ## Scripts
 
 Run them from the repo root:
