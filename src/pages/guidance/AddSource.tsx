@@ -12,9 +12,9 @@ import {
   type SourceText,
   type Workspace,
 } from "../../core/index.ts";
+import { FileDrop, FileDropHint } from "../../source-files/FileDrop.tsx";
 import {
   readSourceFile,
-  SOURCE_FILE_TYPES,
   SourceFileError,
   titleFromFileName,
 } from "../../source-files/read-source-file.ts";
@@ -43,7 +43,8 @@ interface PickSourceProps {
   focusOn: SourceKind | undefined;
   onArticle: () => void;
   onNote: () => void;
-  onFiles: (files: FileList) => void;
+  onFile: (file: File) => void;
+  onSeveralFiles: () => void;
 }
 
 function PickSource({
@@ -52,29 +53,19 @@ function PickSource({
   focusOn,
   onArticle,
   onNote,
-  onFiles,
+  onFile,
+  onSeveralFiles,
 }: PickSourceProps) {
   const input = useRef<HTMLInputElement>(null);
-  const [isOver, setIsOver] = useState(false);
   const isReading = fileName !== undefined;
-
   return (
     <div className="space-y-3">
-      <div
-        className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-dashed p-4 ${isOver ? "border-accent-700 bg-accent-50" : "border-stone-300"}`}
-        onDragOver={(event) => {
-          if (!event.dataTransfer.types.includes("Files")) return;
-          event.preventDefault();
-          setIsOver(true);
-        }}
-        onDragLeave={() => {
-          setIsOver(false);
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsOver(false);
-          if (!isReading) onFiles(event.dataTransfer.files);
-        }}
+      <FileDrop
+        input={input}
+        label="Source file"
+        isBusy={isReading}
+        onFile={onFile}
+        onSeveralFiles={onSeveralFiles}
       >
         <Button
           autoFocus={focusOn === "article"}
@@ -102,32 +93,8 @@ function PickSource({
           <StickyNote />
           Add a note
         </Button>
-        <input
-          ref={input}
-          type="file"
-          accept={SOURCE_FILE_TYPES}
-          aria-label="Source file"
-          hidden
-          onChange={(event) => {
-            const field = event.currentTarget;
-            if (field.files) onFiles(field.files);
-            field.value = "";
-          }}
-        />
-        <p role="status" className="text-sm break-words text-stone-600">
-          {isReading ? (
-            `Getting the text out of ${fileName}...`
-          ) : (
-            <>
-              A file can be PDF, Word, text or Markdown.
-              <span className="pointer-coarse:hidden">
-                {" "}
-                You can also drop it here.
-              </span>
-            </>
-          )}
-        </p>
-      </div>
+        <FileDropHint fileName={fileName} />
+      </FileDrop>
       {problem !== undefined && <Notice tone="warning">{problem}</Notice>}
     </div>
   );
@@ -170,13 +137,7 @@ export function AddSource({ reader, onAdded, onShow }: AddSourceProps) {
     },
   });
 
-  async function openFile(files: FileList) {
-    const [file] = files;
-    if (file === undefined) return;
-    if (files.length > 1) {
-      setStep({ name: "choose", problem: "Add one file at a time." });
-      return;
-    }
+  async function openFile(file: File) {
     const { name: fileName } = file;
     setStep({ name: "read-file", fileName });
     try {
@@ -293,7 +254,10 @@ export function AddSource({ reader, onAdded, onShow }: AddSourceProps) {
       onNote={() => {
         setStep({ name: "write-note" });
       }}
-      onFiles={(files) => void openFile(files)}
+      onFile={(file) => void openFile(file)}
+      onSeveralFiles={() => {
+        setStep({ name: "choose", problem: "Add one file at a time." });
+      }}
     />
   );
 }

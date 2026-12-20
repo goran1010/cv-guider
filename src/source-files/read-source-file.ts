@@ -6,19 +6,19 @@ const MAX_MEGABYTES = 20;
 const MAX_PAGES = 100;
 const MAX_SECONDS = 30;
 
-const PASTE = "or paste its text as a note";
+const PASTE = "or paste its text instead";
 const PROBLEMS = {
-  tooBig: `That file is too big: the app reads files up to ${String(MAX_MEGABYTES)} MB. Save the part about CVs as a file of its own, ${PASTE}.`,
+  tooBig: `That file is too big: the app reads files up to ${String(MAX_MEGABYTES)} MB. Save the part you need as a file of its own, ${PASTE}.`,
   password: `That file is protected with a password. Save a copy without one, ${PASTE}.`,
   olderWord: `That's an older Word file. Save it as .docx or PDF, ${PASTE}.`,
-  scan: "There's no text in that PDF, only pictures of it, such as a scan. The app can't read those: type or paste the text as a note.",
+  scan: "There's no text in that PDF, only pictures of it, such as a scan. The app can't read those: type or paste the text instead.",
   empty: "There's no text in that file.",
   otherType:
-    "The app reads PDF, Word (.docx), text and Markdown files. Paste the text of anything else as a note.",
+    "The app reads PDF, Word (.docx), text and Markdown files. For anything else, paste its text instead.",
   damaged: `That file can't be opened. It may be damaged, or not what its name says. Save it again, ${PASTE}.`,
   notLoaded:
     "The part of the app that reads these files didn't load. Check your connection, reload the page and try again.",
-  tooSlow: `That file takes too long to read. Save the part about CVs as a file of its own, ${PASTE}.`,
+  tooSlow: `That file takes too long to read. Save the part you need as a file of its own, ${PASTE}.`,
 };
 
 // message is written to be shown to the person as it is
@@ -95,7 +95,7 @@ async function readPdf(bytes: Bytes): Promise<string> {
     });
     if (pages > MAX_PAGES) {
       throw new SourceFileError(
-        `That file has ${String(pages)} pages, and the app reads up to ${String(MAX_PAGES)}. Save the part about CVs as a file of its own, ${PASTE}.`,
+        `That file has ${String(pages)} pages, and the app reads up to ${String(MAX_PAGES)}. Save the part you need as a file of its own, ${PASTE}.`,
       );
     }
     if (tidyText(text) === "") throw new SourceFileError(PROBLEMS.scan);

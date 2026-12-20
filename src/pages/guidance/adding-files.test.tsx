@@ -97,7 +97,7 @@ describe("adding a file", () => {
     drop([await fixtureFile("scan.pdf")]);
     expect(
       await screen.findByText(/^There's no text in that PDF/),
-    ).toHaveTextContent("type or paste the text as a note");
+    ).toHaveTextContent("type or paste the text instead");
 
     await press("Add a note");
     expect(screen.getByRole("form", { name: "Add a note" })).toBeVisible();
