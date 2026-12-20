@@ -49,12 +49,13 @@ describe("ProfilePage", () => {
       store: storeWith(workspace),
     });
 
-    const summary = (role: string) =>
-      screen.getByText(new RegExp(role), { selector: "summary span" })
-        .parentElement;
-    expect(summary(second.role)).toHaveFocus();
-    expect(summary(second.role)?.parentElement).toHaveAttribute("open");
-    expect(summary(first.role)?.parentElement).not.toHaveAttribute("open");
+    const within = (tag: "summary" | "details", role: string) =>
+      screen
+        .getByText(new RegExp(role), { selector: "summary span" })
+        .closest(tag);
+    expect(within("summary", second.role)).toHaveFocus();
+    expect(within("details", second.role)).toHaveAttribute("open");
+    expect(within("details", first.role)).not.toHaveAttribute("open");
   });
 
   it("leads on to the next section, and to a CV once there's something for one", async () => {

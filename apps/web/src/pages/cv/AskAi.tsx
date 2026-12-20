@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { ButtonLink } from "../../ui/Button.tsx";
 import { ASKS, partInAiTab } from "./use-cv-tab.ts";
 
@@ -15,6 +16,7 @@ export function AskAi({ part, title }: AskAiProps) {
       state={ASKS}
       aria-label={`Ask AI to change ${title}`}
     >
+      <Sparkles />
       Ask AI
     </ButtonLink>
   );

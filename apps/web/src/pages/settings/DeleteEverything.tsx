@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { useAiSettingsStore } from "../../ai/hooks.ts";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import { Section } from "../../ui/Section.tsx";
@@ -7,7 +8,7 @@ export function DeleteEverything({ onDeleted }: { onDeleted: () => void }) {
   const store = useWorkspaceStore();
   const aiSettingsStore = useAiSettingsStore();
   return (
-    <Section title="Delete everything">
+    <Section title="Delete everything" icon={Trash2} tone="red">
       <p>
         Removes your info, CVs, advice and AI key from this browser, and starts
         again with the default guidelines. Download a backup first if you may

@@ -1,4 +1,5 @@
 import type { Recommendation } from "@cv-guider/core";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { withOptional, type Update } from "../../fields/update.ts";
@@ -173,7 +174,7 @@ export function RecommendationItem({
                 }));
               }}
             >
-              {chosen && <span aria-hidden="true">✓</span>}
+              {chosen && <Check />}
               {label}
             </Button>
           );

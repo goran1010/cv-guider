@@ -3,6 +3,7 @@ import {
   readWorkspace,
   type Workspace,
 } from "@cv-guider/core";
+import { Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { downloadFile, localDate } from "../../files.ts";
@@ -66,7 +67,7 @@ export function Backup() {
   const [restore, setRestore] = useState<Restore>({ step: "idle" });
   return (
     <>
-      <Section id="backup" title="Back up">
+      <Section id="backup" title="Back up" icon={Download}>
         <p>
           A backup is one file with your info, CVs and advice, but not your AI
           key. Keep it somewhere safe, or restore it in another browser.
@@ -86,7 +87,7 @@ export function Backup() {
         </Button>
       </Section>
 
-      <Section title="Restore a backup">
+      <Section title="Restore a backup" icon={Upload}>
         <p>Replaces everything here with the backup's contents.</p>
         <label className="block text-sm">
           <span className="sr-only">Backup file</span>

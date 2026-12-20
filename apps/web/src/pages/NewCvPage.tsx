@@ -5,9 +5,10 @@ import {
   profileItemNames,
 } from "@cv-guider/core";
 import { useId, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useAiSettings } from "../ai/hooks.ts";
 import { FieldFrame, inputClass } from "../fields/FieldFrame.tsx";
+import { BackLink } from "../ui/BackLink.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
 import { Button } from "../ui/Button.tsx";
@@ -153,11 +154,7 @@ export function NewCvPage() {
   const isPossible = profileItemNames(profile).size > 0;
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link to="/cvs" className="text-accent-800 hover:underline">
-          ← All CVs
-        </Link>
-      </p>
+      <BackLink to="/cvs">All CVs</BackLink>
       <PageHeading title="New CV">
         {isPossible &&
           "What is it for? You can leave this empty and fill it in later."}

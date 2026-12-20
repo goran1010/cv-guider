@@ -6,6 +6,7 @@ import {
   type Profile,
 } from "@cv-guider/core";
 import { useId } from "react";
+import { MoveButtons } from "../../fields/MoveButtons.tsx";
 import { TextField } from "../../fields/TextField.tsx";
 import {
   emptyAsAbsent,
@@ -13,9 +14,10 @@ import {
   withOptional,
   type Update,
 } from "../../fields/update.ts";
-import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
+import { IconTile } from "../../ui/IconTile.tsx";
 import type { IssuePath } from "../../workspace/hooks.ts";
+import { SECTION_ICONS } from "../profile/section-icons.ts";
 import { AskAi } from "./AskAi.tsx";
 import { sectionId, sectionTitle } from "./cv-parts.ts";
 import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
@@ -80,12 +82,6 @@ export function SectionCard({
       ),
     }));
   };
-  const moveTo = (to: number) => {
-    updateDraft((current) => ({
-      ...current,
-      sections: moveItem(current.sections, index, to),
-    }));
-  };
   const shared = { others, profile, language, path };
 
   return (
@@ -94,41 +90,35 @@ export function SectionCard({
       className="rounded-lg border border-stone-200 bg-stone-50/50"
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-3">
-        <div>
-          <h3 id={headingId} className="font-semibold">
-            {title}
-          </h3>
-          <p className="text-xs text-stone-500">
-            From{" "}
-            <ProfileLink section={section.kind}>
-              {PROFILE_SECTION_NAMES[section.kind]} in your info
-            </ProfileLink>
-          </p>
+        <div className="flex items-center gap-3">
+          <IconTile icon={SECTION_ICONS[section.kind]} />
+          <div>
+            <h3 id={headingId} className="font-semibold">
+              {title}
+            </h3>
+            <p className="text-xs text-stone-500">
+              From{" "}
+              <ProfileLink section={section.kind}>
+                {PROFILE_SECTION_NAMES[section.kind]} in your info
+              </ProfileLink>
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-1">
           {isRevisable(section, profile) && (
             <AskAi part={sectionId(draft.sections, index)} title={title} />
           )}
-          <Button
-            variant="quiet"
-            aria-label={`Move section ${title} up`}
-            disabled={index === 0}
-            onClick={() => {
-              moveTo(index - 1);
+          <MoveButtons
+            name={`section ${title}`}
+            index={index}
+            count={draft.sections.length}
+            onMove={(to) => {
+              updateDraft((current) => ({
+                ...current,
+                sections: moveItem(current.sections, index, to),
+              }));
             }}
-          >
-            ↑
-          </Button>
-          <Button
-            variant="quiet"
-            aria-label={`Move section ${title} down`}
-            disabled={index === draft.sections.length - 1}
-            onClick={() => {
-              moveTo(index + 1);
-            }}
-          >
-            ↓
-          </Button>
+          />
           <ConfirmButton
             variant="quiet"
             question={`Remove the section "${title}"?`}

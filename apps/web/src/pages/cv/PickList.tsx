@@ -1,5 +1,7 @@
+import { ChevronRight } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { moveItem, type Update } from "../../fields/update.ts";
+import { MoveButtons } from "../../fields/MoveButtons.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 
@@ -84,26 +86,14 @@ export function PickList<Entry extends { profileItemId: string }>({
             };
             const actions = (
               <div className="flex flex-wrap items-center gap-1">
-                <Button
-                  variant="quiet"
-                  aria-label={`Move ${label} up`}
-                  disabled={index === 0}
-                  onClick={() => {
-                    update((current) => moveItem(current, index, index - 1));
+                <MoveButtons
+                  name={label}
+                  index={index}
+                  count={entries.length}
+                  onMove={(to) => {
+                    update((current) => moveItem(current, index, to));
                   }}
-                >
-                  ↑
-                </Button>
-                <Button
-                  variant="quiet"
-                  aria-label={`Move ${label} down`}
-                  disabled={index === entries.length - 1}
-                  onClick={() => {
-                    update((current) => moveItem(current, index, index + 1));
-                  }}
-                >
-                  ↓
-                </Button>
+                />
                 <LeaveOutButton
                   label={label}
                   edited={edited(entry)}
@@ -155,12 +145,9 @@ export function PickList<Entry extends { profileItemId: string }>({
                         toggle(id);
                       }}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`inline-block text-stone-400 transition-transform ${isOpen ? "rotate-90" : ""}`}
-                      >
-                        ▸
-                      </span>
+                      <ChevronRight
+                        className={`size-4 shrink-0 self-center text-stone-500 transition-transform ${isOpen ? "rotate-90" : ""}`}
+                      />
                       <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
                         {heading}
                       </span>

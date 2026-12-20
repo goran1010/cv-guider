@@ -1,7 +1,9 @@
+import { Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { Button } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
+import { SummaryChevron } from "../ui/SummaryChevron.tsx";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
 import { moveItem, type Update } from "./update.ts";
 
@@ -60,7 +62,11 @@ export function ItemList<Item extends { id: string }>({
 
   return (
     <div className="flex flex-col gap-3">
-      {items.length === 0 && <p className="text-stone-600">{emptyText}</p>}
+      {items.length === 0 && (
+        <p className="rounded-lg border border-dashed border-stone-300 px-4 py-6 text-center text-stone-600">
+          {emptyText}
+        </p>
+      )}
       <ol className="flex flex-col gap-3">
         {items.map((item, index) => {
           const itemPath = [...path, index];
@@ -84,25 +90,22 @@ export function ItemList<Item extends { id: string }>({
               >
                 <summary
                   ref={item.id === linkedId ? focusOn : undefined}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3"
+                  className="flex gap-3 rounded-lg px-4 py-3 hover:bg-stone-50"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="inline-block text-stone-400 transition-transform group-open:rotate-90"
-                  >
-                    ▸
+                  <SummaryChevron />
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <span className="font-medium">{title(item)}</span>
+                    {issueCount > 0 && (
+                      <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">
+                        {issueCount} to fix
+                      </span>
+                    )}
+                    {subtitle?.(item) !== undefined && (
+                      <span className="ml-auto text-right text-sm text-stone-500">
+                        {subtitle(item)}
+                      </span>
+                    )}
                   </span>
-                  <span className="font-medium">{title(item)}</span>
-                  {subtitle?.(item) !== undefined && (
-                    <span className="text-sm text-stone-500">
-                      {subtitle(item)}
-                    </span>
-                  )}
-                  {issueCount > 0 && (
-                    <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900">
-                      {issueCount} to fix
-                    </span>
-                  )}
                 </summary>
                 <div className="flex flex-col gap-4 border-t border-stone-200 px-4 py-4">
                   {children(item, updateItem, itemPath)}
@@ -158,6 +161,7 @@ export function ItemList<Item extends { id: string }>({
             setItemOpen(item.id, true);
           }}
         >
+          <Plus />
           {addLabel}
         </Button>
       </div>

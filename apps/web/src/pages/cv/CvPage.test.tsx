@@ -350,12 +350,15 @@ describe("CvPage", () => {
     });
 
     await userEvent.click(screen.getByRole("link", { name: /^Skills/ }));
-    await userEvent.click(
-      screen.getByRole("link", { name: "← Back to Frontend roles" }),
-    );
+    const [atTheTop, atTheEnd] = screen.getAllByRole("link", {
+      name: "Back to Frontend roles",
+    });
+    if (!atTheTop || !atTheEnd) throw new Error("expected two ways back");
+    expect(atTheEnd).toHaveAttribute("href", atTheTop.getAttribute("href"));
+    await userEvent.click(atTheTop);
     expect(router.state.location.pathname).toBe(`/cvs/${draft().id}`);
     expect(
-      screen.queryByRole("link", { name: /^← Back to/ }),
+      screen.queryByRole("link", { name: /^Back to/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -365,7 +368,7 @@ describe("CvPage", () => {
     await userEvent.click(screen.getByRole("link", { name: "Set up AI" }));
     expect(router.state.location.pathname).toBe("/settings");
     await userEvent.click(
-      screen.getByRole("link", { name: "← Back to Frontend roles" }),
+      screen.getByRole("link", { name: "Back to Frontend roles" }),
     );
 
     expect(router.state.location).toMatchObject({

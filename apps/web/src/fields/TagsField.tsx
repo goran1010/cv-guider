@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useId, useState } from "react";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
 import { inputClass } from "./FieldFrame.tsx";
@@ -60,7 +61,7 @@ export function TagsField({
               {item}
               <button
                 type="button"
-                className="rounded-full px-1.5 text-stone-500 hover:bg-stone-200 hover:text-stone-900"
+                className="rounded-full p-1 text-stone-500 hover:bg-stone-200 hover:text-stone-900"
                 aria-label={`Remove ${item}`}
                 onClick={() => {
                   update((current) =>
@@ -68,7 +69,7 @@ export function TagsField({
                   );
                 }}
               >
-                ×
+                <X className="size-3.5" />
               </button>
             </li>
           ))}

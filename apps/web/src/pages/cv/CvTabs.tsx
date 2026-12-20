@@ -1,21 +1,30 @@
+import { Eye, Pencil, Sparkles, type LucideIcon } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";
 import { panelId, tabId, type CvTab } from "./use-cv-tab.ts";
 
-const TABS: { id: CvTab; label: string; selected: string }[] = [
+const TABS: {
+  id: CvTab;
+  label: string;
+  icon: LucideIcon;
+  selected: string;
+}[] = [
   {
     id: "edit",
     label: "Edit",
+    icon: Pencil,
     selected: "border-stone-300 border-b-stone-50 bg-stone-50 text-stone-900",
   },
   {
     id: "ai",
     label: "AI assistant",
+    icon: Sparkles,
     selected:
       "border-indigo-200 border-b-indigo-50 bg-indigo-50 text-indigo-800",
   },
   {
     id: "preview",
     label: "Preview",
+    icon: Eye,
     selected: "border-stone-300 border-b-stone-50 bg-stone-50 text-stone-900",
   },
 ];
@@ -56,7 +65,7 @@ export function CvTabs({ tab, hasPreview, isWaiting, onSelect }: CvTabsProps) {
       className="sticky top-0 z-10 flex gap-1 border-b border-stone-300 bg-stone-50 pt-2"
       onKeyDown={onKeyDown}
     >
-      {tabs.map(({ id, label, selected }) => (
+      {tabs.map(({ id, label, icon: Icon, selected }) => (
         <button
           key={id}
           type="button"
@@ -65,7 +74,7 @@ export function CvTabs({ tab, hasPreview, isWaiting, onSelect }: CvTabsProps) {
           aria-selected={id === tab}
           aria-controls={panelId(id)}
           tabIndex={id === tab ? 0 : -1}
-          className={`-mb-px -scroll-mt-16 rounded-t-lg border px-4 py-2 font-medium ${
+          className={`-mb-px flex -scroll-mt-16 items-center gap-1.5 rounded-t-lg border px-3 py-2 font-medium sm:px-4 ${
             id === tab
               ? selected
               : "border-transparent text-stone-600 hover:text-stone-900"
@@ -74,12 +83,13 @@ export function CvTabs({ tab, hasPreview, isWaiting, onSelect }: CvTabsProps) {
             onSelect(id);
           }}
         >
+          <Icon className="size-4 shrink-0 max-sm:hidden" />
           {label}
           {id === "ai" && isWaiting && (
             <>
               <span
                 aria-hidden="true"
-                className="ml-1.5 inline-block size-2 rounded-full bg-indigo-700 align-middle"
+                className="size-2 rounded-full bg-indigo-700"
               />
               <span className="sr-only">, a suggestion is waiting</span>
             </>

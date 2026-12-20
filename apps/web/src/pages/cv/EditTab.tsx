@@ -5,6 +5,7 @@ import {
   type CvDraft,
   type Profile,
 } from "@cv-guider/core";
+import { Plus } from "lucide-react";
 import { useId } from "react";
 import { TextField } from "../../fields/TextField.tsx";
 import type { Update } from "../../fields/update.ts";
@@ -56,6 +57,7 @@ function AddSection({
               }));
             }}
           >
+            <Plus />
             {labels.sections[kind]}
           </Button>
         ))}

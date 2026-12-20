@@ -7,7 +7,9 @@ import {
   withOptional,
   type Update,
 } from "../../fields/update.ts";
+import { IconTile } from "../../ui/IconTile.tsx";
 import type { IssuePath } from "../../workspace/hooks.ts";
+import { SECTION_ICONS } from "../profile/section-icons.ts";
 import { AskAi } from "./AskAi.tsx";
 import { INTRO_PART } from "./cv-parts.ts";
 
@@ -33,9 +35,12 @@ export function HeadlineAndSummary({
       className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 id={headingId} className="font-semibold">
-          {INTRO_PART.title}
-        </h3>
+        <div className="flex items-center gap-3">
+          <IconTile icon={SECTION_ICONS.basics} />
+          <h3 id={headingId} className="font-semibold">
+            {INTRO_PART.title}
+          </h3>
+        </div>
         <AskAi part={INTRO_PART.id} title={INTRO_PART.title} />
       </div>
       <TextField

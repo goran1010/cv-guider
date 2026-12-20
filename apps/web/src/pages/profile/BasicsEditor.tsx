@@ -1,5 +1,6 @@
 import type { ProfileBasics } from "@cv-guider/core";
-import { Button } from "../../ui/Button.tsx";
+import { Plus, X } from "lucide-react";
+import { MoveButtons } from "../../fields/MoveButtons.tsx";
 import { TextField } from "../../fields/TextField.tsx";
 import {
   emptyAsAbsent,
@@ -7,6 +8,7 @@ import {
   withOptional,
   type Update,
 } from "../../fields/update.ts";
+import { Button } from "../../ui/Button.tsx";
 import { useUpdateProfile, useWorkspace } from "../../workspace/hooks.ts";
 import { FormGrid } from "./FormGrid.tsx";
 import { PhotoField } from "./PhotoField.tsx";
@@ -69,26 +71,14 @@ function Links({
               />
             </div>
             <div className="flex pb-0.5">
-              <Button
-                variant="quiet"
-                aria-label={`Move ${name} up`}
-                disabled={index === 0}
-                onClick={() => {
-                  update((current) => moveItem(current, index, index - 1));
+              <MoveButtons
+                name={name}
+                index={index}
+                count={links.length}
+                onMove={(to) => {
+                  update((current) => moveItem(current, index, to));
                 }}
-              >
-                ↑
-              </Button>
-              <Button
-                variant="quiet"
-                aria-label={`Move ${name} down`}
-                disabled={index === links.length - 1}
-                onClick={() => {
-                  update((current) => moveItem(current, index, index + 1));
-                }}
-              >
-                ↓
-              </Button>
+              />
               <Button
                 variant="quiet"
                 aria-label={`Remove ${name}`}
@@ -96,7 +86,7 @@ function Links({
                   update((current) => current.filter((_, at) => at !== index));
                 }}
               >
-                ×
+                <X />
               </Button>
             </div>
           </fieldset>
@@ -108,6 +98,7 @@ function Links({
             update((current) => [...current, { label: "", url: "" }]);
           }}
         >
+          <Plus />
           Add a link
         </Button>
       </div>

@@ -1,3 +1,4 @@
+import { FileText, Lightbulb, Settings, UserRound } from "lucide-react";
 import {
   Link,
   NavLink,
@@ -13,10 +14,10 @@ import { Footer } from "./Footer.tsx";
 import { UnreadableData } from "./UnreadableData.tsx";
 
 const NAV_ITEMS = [
-  { to: "/profile", label: "Your info" },
-  { to: "/cvs", label: "CVs" },
-  { to: "/guidance", label: "Advice" },
-  { to: "/settings", label: "Settings", isApart: true },
+  { to: "/profile", label: "Your info", icon: UserRound },
+  { to: "/cvs", label: "CVs", icon: FileText },
+  { to: "/guidance", label: "Advice", icon: Lightbulb },
+  { to: "/settings", label: "Settings", icon: Settings, isApart: true },
 ];
 
 // every page opened by its address has the key "default"
@@ -25,7 +26,8 @@ function scrollKey({ key, pathname }: Location): string {
 }
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
-  const base = "block rounded-md px-1.5 py-1 font-medium sm:px-3 sm:py-1.5";
+  const base =
+    "flex items-center gap-2 rounded-md px-1.5 py-1 font-medium sm:px-3 sm:py-1.5";
   return isActive
     ? `${base} bg-accent-50 text-accent-800`
     : `${base} text-stone-600 hover:bg-stone-100 hover:text-stone-900`;
@@ -77,9 +79,10 @@ export function AppLayout() {
           </Link>
           <nav aria-label="Main" className="grow">
             <ul className="-mx-1.5 flex flex-wrap gap-x-0.5 sm:mx-0 sm:gap-1">
-              {NAV_ITEMS.map(({ to, label, isApart = false }) => (
+              {NAV_ITEMS.map(({ to, label, icon: Icon, isApart = false }) => (
                 <li key={to} className={isApart ? "ml-auto" : ""}>
                   <NavLink to={to} className={navLinkClass}>
+                    <Icon className="size-4.5 shrink-0 max-sm:hidden" />
                     {label}
                   </NavLink>
                 </li>

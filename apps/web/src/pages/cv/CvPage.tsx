@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { FieldNotesContext } from "../../fields/notes.ts";
 import { ButtonLink } from "../../ui/Button.tsx";
+import { BackLink } from "../../ui/BackLink.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
@@ -121,11 +122,7 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
       <div className="lg:flex lg:items-start lg:gap-8">
         {/* on a phone its parts are in the outer box, which keeps the tabs in view all the way down */}
         <div className="max-lg:contents lg:min-w-0 lg:flex-1">
-          <p className="mb-2 text-sm">
-            <Link to="/cvs" className="text-accent-800 hover:underline">
-              ← All CVs
-            </Link>
-          </p>
+          <BackLink to="/cvs">All CVs</BackLink>
           <PageHeading title={draft.name.trim() || "Untitled CV"} />
           <CvTabs
             tab={tab}

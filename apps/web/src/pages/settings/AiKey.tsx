@@ -1,3 +1,4 @@
+import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import { useAiSettings, useAiSettingsStore } from "../../ai/hooks.ts";
 import { useKeyTest } from "../../ai/use-key-test.ts";
@@ -22,7 +23,7 @@ export function AiKey() {
     : nextStep(workspace);
 
   return (
-    <Section id="ai" title="AI key">
+    <Section id="ai" title="AI key" icon={KeyRound}>
       <p>
         CVGuider's AI runs on your own free key. Your browser sends requests
         straight to the provider you choose. The key stays in this browser: it

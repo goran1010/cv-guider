@@ -1,5 +1,7 @@
+import { X } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "../ui/Button.tsx";
+import { MoveButtons } from "./MoveButtons.tsx";
 import { useIssues, type IssuePath } from "../workspace/hooks.ts";
 import { inputClass } from "./FieldFrame.tsx";
 import { NoteList } from "./NoteList.tsx";
@@ -70,26 +72,14 @@ export function StringListField({
                     );
                   }}
                 />
-                <Button
-                  variant="quiet"
-                  aria-label={`Move ${name} up`}
-                  disabled={index === 0}
-                  onClick={() => {
-                    update((current) => moveItem(current, index, index - 1));
+                <MoveButtons
+                  name={name}
+                  index={index}
+                  count={items.length}
+                  onMove={(to) => {
+                    update((current) => moveItem(current, index, to));
                   }}
-                >
-                  ↑
-                </Button>
-                <Button
-                  variant="quiet"
-                  aria-label={`Move ${name} down`}
-                  disabled={index === items.length - 1}
-                  onClick={() => {
-                    update((current) => moveItem(current, index, index + 1));
-                  }}
-                >
-                  ↓
-                </Button>
+                />
                 <Button
                   variant="quiet"
                   aria-label={`Remove ${name}`}
@@ -99,7 +89,7 @@ export function StringListField({
                     );
                   }}
                 >
-                  ×
+                  <X />
                 </Button>
               </div>
               {invalid && (

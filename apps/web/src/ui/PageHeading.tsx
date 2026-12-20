@@ -11,7 +11,9 @@ export function PageHeading({ title, children }: PageHeadingProps) {
       <title>{`${title} - CVGuider`}</title>
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {Boolean(children) && (
-        <div className="mt-2 max-w-prose text-stone-600">{children}</div>
+        <div className="mt-2 max-w-prose text-pretty text-stone-600">
+          {children}
+        </div>
       )}
     </div>
   );

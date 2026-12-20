@@ -1,19 +1,22 @@
 import { isEmptyProfile, profileItemNames } from "@cv-guider/core";
+import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation, useParams } from "react-router";
 import { useCvItCameFrom } from "../../from-cv.ts";
 import { nextStep } from "../../next-step.ts";
 import { ButtonLink } from "../../ui/Button.tsx";
+import { IconTile } from "../../ui/IconTile.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
+import { SECTION_ICONS } from "./section-icons.ts";
 import { PROFILE_SECTIONS } from "./sections.tsx";
 
 function navClass({ isActive }: { isActive: boolean }): string {
   const base =
-    "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm whitespace-nowrap";
+    "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm whitespace-nowrap";
   return isActive
-    ? `${base} bg-accent-50 font-medium text-accent-800`
+    ? `${base} bg-accent-50 font-medium text-accent-800 ring-1 ring-accent-100 ring-inset`
     : `${base} text-stone-700 hover:bg-stone-100`;
 }
 
@@ -42,6 +45,7 @@ function WayOn({ sectionId }: { sectionId: string | undefined }) {
       {next !== undefined && (
         <ButtonLink to={`/profile/${next.id}`} state={state}>
           Next: {next.label}
+          <ArrowRight />
         </ButtonLink>
       )}
       {toCv !== undefined && <ButtonLink to={toCv.to}>{toCv.label}</ButtonLink>}
@@ -84,6 +88,7 @@ export function ProfilePage() {
             className="relative flex gap-1 overflow-x-auto pb-2 md:flex-col md:pb-0"
           >
             {PROFILE_SECTIONS.map(({ id, label, count, isFilled }) => {
+              const Icon = SECTION_ICONS[id];
               const issueCount = issues.countUnder(["profile", id]);
               const itemCount = count?.(profile) ?? 0;
               return (
@@ -93,8 +98,9 @@ export function ProfilePage() {
                     state={state}
                     className={navClass}
                   >
-                    <span>{label}</span>
-                    <span className="flex items-center gap-1">
+                    <Icon className="size-4 shrink-0" />
+                    {label}
+                    <span className="ml-auto flex items-center gap-1">
                       {started && issueCount > 0 && (
                         <span
                           className={`${badgeClass} bg-amber-100 font-medium text-amber-900`}
@@ -105,13 +111,15 @@ export function ProfilePage() {
                         </span>
                       )}
                       {issueCount === 0 && isFilled?.(profile) === true && (
-                        <span className={`${badgeClass} text-stone-500`}>
-                          <span aria-hidden="true">✓</span>
+                        <span className={`${badgeClass} text-accent-800`}>
+                          <Check className="mx-auto size-4" />
                           <span className="sr-only">filled in</span>
                         </span>
                       )}
                       {itemCount > 0 && (
-                        <span className={`${badgeClass} text-stone-500`}>
+                        <span
+                          className={`${badgeClass} bg-stone-200/70 text-stone-700`}
+                        >
                           {itemCount}
                         </span>
                       )}
@@ -123,13 +131,24 @@ export function ProfilePage() {
           </ul>
         </nav>
         <section className="min-w-0 flex-1" aria-labelledby="profile-section">
-          <h2 id="profile-section" className="text-lg font-semibold">
-            {section.label}
-          </h2>
-          <p className="mt-1 mb-5 max-w-prose text-sm text-stone-600">
-            {section.intro}
-          </p>
-          {section.editor}
+          <div className="mb-5 flex gap-3">
+            <IconTile icon={SECTION_ICONS[section.id]} />
+            <div>
+              <h2 id="profile-section" className="text-lg font-semibold">
+                {section.label}
+              </h2>
+              <p className="mt-0.5 max-w-prose text-sm text-stone-600">
+                {section.intro}
+              </p>
+            </div>
+          </div>
+          {section.count === undefined ? (
+            <div className="rounded-lg border border-stone-200 bg-white p-5">
+              {section.editor}
+            </div>
+          ) : (
+            section.editor
+          )}
           <WayOn sectionId={sectionId} />
         </section>
       </div>
