@@ -30,10 +30,13 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
 
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+
   server_changes:
     runs-on: ubuntu-latest
     name: Check if the server changed
-    needs: [lint_type_check, spell_format, test, build]
+    needs: [lint_type_check, spell_format, test, build, e2e]
     permissions:
       actions: read
       contents: read

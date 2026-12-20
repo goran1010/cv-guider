@@ -41,9 +41,9 @@ Run them from the repo root:
 | `npm run evaluate`         | Run the AI steps on the fixture personas with real models, for review |
 | `npm run evaluate-sources` | Run the analysis of sources with real models, for review              |
 
-CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`. On `main` it then builds the server's image and deploys it, if the server changed ([Deployment](DEPLOYMENT.md)).
+CI runs lint, typecheck, format check, spell check, tests, build and the browser checks on every pull request and every push to `main`. On `main` it then builds the server's image and deploys it, if the server changed ([Deployment](DEPLOYMENT.md)).
 
-`npm run e2e` uses the Chrome that's installed and never calls an AI provider. It isn't part of CI yet, so run it after a change to the app. Options go after `--`, such as `npm run e2e -- --project phone --grep guidance`.
+`npm run e2e` uses the Chrome that's installed and never calls an AI provider. When one of them fails in CI, the run's page has a picture of it to download. Options go after `--`, such as `npm run e2e -- --project phone --grep guidance`.
 
 `npm run ping -- --list` lists the models each key can use; `npm run ping -- gemini:<model> groq:<model>` tries each model in both structured-output modes, a few seconds apart.
 

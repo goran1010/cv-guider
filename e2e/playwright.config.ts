@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const PORT = 4173;
+const IS_CI = process.env["CI"] !== undefined;
 
 // the live site's server, which the site's CSP allows; the tests play its part
 const API_URL = "https://api.cv-guider.goranjovic.dev";
@@ -9,7 +10,9 @@ export default defineConfig({
   testDir: "./tests",
   outputDir: "./test-results",
   fullyParallel: true,
-  forbidOnly: Boolean(process.env["CI"]),
+  forbidOnly: IS_CI,
+  // a shared machine can stall; one that passes the second time is reported as flaky
+  retries: IS_CI ? 1 : 0,
   reporter: "list",
   timeout: 20_000,
   expect: { timeout: 5_000 },
