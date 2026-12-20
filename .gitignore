@@ -2,6 +2,7 @@
 node_modules/
 dist/
 coverage/
+e2e/test-results/
 *.tsbuildinfo
 npm-debug.log*
 

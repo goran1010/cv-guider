@@ -17,6 +17,7 @@ npm workspaces with one lockfile at the root:
 
 - `apps/web` - the React app (Vite)
 - `packages/core` - shared TypeScript for the data model, AI tasks and exports, used by the web app as source with no build step
+- `e2e` - checks of the built site in a browser (Playwright)
 
 ## Scripts
 
@@ -32,11 +33,14 @@ Run them from the repo root:
 | `npm run format`           | Format with Prettier (`format:check` only checks)                     |
 | `npm run spell`            | Spell check with cspell; add real words to `words` in `.cspell.json`  |
 | `npm test`                 | Run the tests once (`test:watch` keeps watching)                      |
+| `npm run e2e`              | Build the site and check it in Chrome, on a desktop and a phone size  |
 | `npm run ping`             | Check which models and output modes work with the keys in `.env`      |
 | `npm run evaluate`         | Run the AI steps on the fixture personas with real models, for review |
 | `npm run evaluate-sources` | Run the analysis of sources with real models, for review              |
 
 CI runs lint, typecheck, format check, spell check, tests and build on every pull request and every push to `main`.
+
+`npm run e2e` uses the Chrome that's installed and never calls an AI provider. It isn't part of CI yet, so run it after a change to the app. Options go after `--`, such as `npm run e2e -- --project phone --grep guidance`.
 
 `npm run ping -- --list` lists the models each key can use; `npm run ping -- gemini:<model> groq:<model>` tries each model in both structured-output modes, a few seconds apart.
 

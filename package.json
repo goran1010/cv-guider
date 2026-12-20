@@ -18,7 +18,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "scripts": {
     "dev": "npm run dev -w @cv-guider/web",
@@ -27,6 +28,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "npm test -w @cv-guider/e2e --",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
