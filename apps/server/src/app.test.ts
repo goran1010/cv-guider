@@ -107,3 +107,114 @@ describe("the server", () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret");
   });
 });
+
+describe("who may ask, and how much", () => {
+  const LINK = { url: "https://blog.example" };
+  const codeOf = async (response: Response) =>
+    ((await response.json()) as { error?: { code: string } }).error?.code;
+
+  it("lets the app's pages read the answers, refusals included", async () => {
+    const { url } = await startApp({
+      env: { WEB_ORIGIN: "https://cv.example" },
+    });
+    const origin = { origin: "https://cv.example" };
+    for (const body of [LINK, {}]) {
+      const response = await ask(url, body, origin);
+      expect(response.headers.get("access-control-allow-origin")).toBe(
+        "https://cv.example",
+      );
+    }
+  });
+
+  it("answers the browser's question before the request", async () => {
+    const { url, readArticle } = await startApp();
+    const response = await fetch(`${url}/api/extract-url`, {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://localhost:5173",
+        "access-control-request-method": "POST",
+      },
+    });
+    expect(response.status).toBe(204);
+    expect(response.headers.get("access-control-allow-headers")).toBe(
+      "content-type",
+    );
+    expect(response.headers.get("access-control-allow-credentials")).toBeNull();
+    expect(readArticle).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "https://other.example",
+    "http://localhost:5173.other.example",
+    "null",
+  ])("refuses the pages of another site: %s", async (origin) => {
+    const { url, readArticle } = await startApp();
+    const response = await ask(url, LINK, { origin });
+    expect(response.status).toBe(403);
+    expect(await codeOf(response)).toBe("wrong-origin");
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
+    expect(readArticle).not.toHaveBeenCalled();
+  });
+
+  const from = (forwarded: string) => ({ "x-forwarded-for": forwarded });
+
+  it("reads 20 pages for a visitor, then says how long to wait", async () => {
+    const { url, readArticle } = await startApp();
+    for (let count = 0; count < 20; count++) {
+      expect((await ask(url, LINK)).status).toBe(200);
+    }
+    // without a proxy of ours, the header is only the visitor's word
+    const response = await ask(url, LINK, from("198.51.100.7"));
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({
+      error: {
+        code: "too-many-requests",
+        retryAfterSeconds: expect.closeTo(600, -1) as number,
+      },
+    });
+    expect(readArticle).toHaveBeenCalledTimes(20);
+  });
+
+  it("counts visitors behind one proxy apart, by the address that the proxy saw", async () => {
+    const { url } = await startApp({ env: { TRUSTED_PROXIES: "1" } });
+    for (let count = 0; count < 20; count++) {
+      const madeUp = `10.0.0.${count.toString()}`;
+      await ask(url, LINK, from(`${madeUp}, 198.51.100.7`));
+    }
+    const asAnother = await ask(url, LINK, from("10.9.9.9, 198.51.100.7"));
+    expect(await codeOf(asAnother)).toBe("too-many-requests");
+    expect((await ask(url, LINK, from("198.51.100.8"))).status).toBe(200);
+  });
+
+  it("reads five pages at once, and says when it's busy", async () => {
+    const finish: (() => void)[] = [];
+    const { url } = await startApp({
+      readArticle: () =>
+        new Promise((resolve) => {
+          finish.push(() => {
+            resolve(ARTICLE);
+          });
+        }),
+    });
+    const reading = Array.from({ length: 5 }, () => ask(url, LINK));
+    await vi.waitFor(() => {
+      expect(finish).toHaveLength(5);
+    });
+    const oneMore = await ask(url, LINK);
+    expect(oneMore.status).toBe(503);
+    expect(await codeOf(oneMore)).toBe("busy");
+
+    finish.forEach((end) => {
+      end();
+    });
+    expect((await Promise.all(reading)).map(({ status }) => status)).toEqual(
+      Array(5).fill(200),
+    );
+    const later = ask(url, LINK);
+    await vi.waitFor(() => {
+      expect(finish).toHaveLength(6);
+    });
+    finish[5]?.();
+    expect((await later).status).toBe(200);
+  });
+});

@@ -37,9 +37,14 @@ export function answerErrors(log: Log): ErrorRequestHandler {
       next(error);
       return;
     }
-    const { status, code, cause } = refusalFor(error);
+    const { status, code, retryAfterSeconds, cause } = refusalFor(error);
     if (cause !== undefined) log("failure", withoutMessage(cause));
     response.locals["code"] = code;
-    response.status(status).json({ error: { code } } satisfies ServerError);
+    response.status(status).json({
+      error: {
+        code,
+        ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
+      },
+    } satisfies ServerError);
   };
 }
