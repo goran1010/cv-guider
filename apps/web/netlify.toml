@@ -4,6 +4,15 @@
 [build]
   command = "npm run build -w @cv-guider/web"
   publish = "apps/web/dist"
+  # No build when nothing the site is made of changed since the last one. The two are the
+  # same commit when Netlify has no earlier build to go by; that one is built.
+  ignore = """
+    [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] &&
+    git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- \
+      :/apps/web :/packages/core :/fixtures \
+      :/package.json :/package-lock.json :/.npmrc :/.nvmrc :/tsconfig.base.json ||
+    exit 1
+  """
 
 # Everything is served from this origin and no third-party script loads, so the policy
 # stays strict: no unsafe-inline anywhere. `npm run preview` sends these same headers.

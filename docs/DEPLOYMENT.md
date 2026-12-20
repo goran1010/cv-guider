@@ -15,7 +15,7 @@
 | `VITE_API_URL`    | Not set until the server runs. Then `https://api.cv-guider.goranjovic.dev`; without it the app asks people to paste an article's text instead of reading its link |
 | Site name         | `cv-guider`, so `cv-guider.netlify.app` matches its redirect in `netlify.toml`; change the redirect if it differs                                                 |
 
-Netlify builds on its own, apart from CI: a commit that fails lint or tests still deploys if the build passes. Deploy previews build the same way at their own `netlify.app` addresses, which aren't redirected.
+Netlify builds on its own, apart from CI: a commit that fails lint or tests still deploys if the build passes. The `ignore` command in `netlify.toml` skips the build when nothing the site is made of has changed, such as after a commit to the docs or the server. Deploy previews build the same way at their own `netlify.app` addresses, which aren't redirected.
 
 ## Domains
 
