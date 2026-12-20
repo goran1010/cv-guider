@@ -5,7 +5,9 @@ import { publicAddress, resolveName, type Resolve } from "./public-address.ts";
 const MAX_REDIRECTS = 5;
 
 const HEADERS = {
-  "user-agent": "Mozilla/5.0 (compatible; ArticleReader/1.0)",
+  // the README there says what it reads and how a site can turn it away
+  "user-agent":
+    "Mozilla/5.0 (compatible; CVGuider/1.0; +https://github.com/goran1010/cv-guider)",
   accept: "text/html,application/xhtml+xml",
   "accept-language": "en,*;q=0.5",
 };

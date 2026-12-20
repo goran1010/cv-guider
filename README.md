@@ -19,6 +19,10 @@ CVGuider comes with a short set of guidelines for you to keep, edit or turn off.
 
 The guidelines are in our own words, each with a short quote and a link to its source. None of the authors endorse CVGuider.
 
+## If CVGuider read a page of yours
+
+When somebody adds the link of an article, the server reads that one page, once, and gives its text to that person. It doesn't follow links, come back or keep a copy, so it doesn't look at `robots.txt`, which is for crawlers. It calls itself `CVGuider` in the `User-Agent` header: refuse that name if you don't want it, and the app asks the person to paste the text instead.
+
 ## License
 
 [AGPL-3.0](LICENSE), except for one file: the guidelines taken from The Odin Project's lessons, [odin-project.json](packages/core/src/default-pack/odin-project.json), are under [CC BY-NC-SA 4.0](packages/core/src/default-pack/odin-project.LICENSE.md), like the lessons themselves. Leave that file out if you use CVGuider commercially.

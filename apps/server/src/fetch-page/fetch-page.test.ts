@@ -59,6 +59,18 @@ describe("fetchPage", () => {
     expect(dialed).toEqual([PUBLIC]);
   });
 
+  it("says who's reading, and where that's explained", async () => {
+    let name: string | undefined;
+    const { options } = await site((request, response) => {
+      name = request.headers["user-agent"];
+      html(request, response);
+    });
+
+    await fetchPage("http://site.example/", options);
+
+    expect(name).toContain("CVGuider/1.0; +https://github.com/");
+  });
+
   it.each([
     "site.example",
     "//site.example",
