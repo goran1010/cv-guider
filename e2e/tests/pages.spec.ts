@@ -103,6 +103,27 @@ test.describe("with a sample", () => {
     await expectSoundPage(page);
   });
 
+  test("the counts and check marks of the info menu in one column", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/profile");
+    const links = page
+      .getByRole("navigation", { name: "Parts of your info" })
+      .getByRole("link");
+    await expect(links.getByText("filled in")).not.toHaveCount(0);
+    const middles = await links.evaluateAll((items) =>
+      items.flatMap((item) =>
+        [...(item.lastElementChild?.children ?? [])].map((mark) => {
+          const { left, width } = mark.getBoundingClientRect();
+          return left + width / 2;
+        }),
+      ),
+    );
+    expect(middles.length).toBeGreaterThan(5);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(1);
+  });
+
   test("a question before a CV is deleted", async ({ page }) => {
     await page.goto("/cvs");
     await page.getByRole("button", { name: "Delete", exact: true }).click();

@@ -23,7 +23,7 @@ function navClass({ isActive }: { isActive: boolean }): string {
     : `${base} text-stone-700 hover:bg-stone-100`;
 }
 
-// counts and issue badges share one box, so they line up down the menu
+// as wide as the check mark's box, so they line up down the menu
 const badgeClass =
   "min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums";
 
@@ -116,7 +116,7 @@ export function ProfilePage() {
                           </span>
                         )}
                         {issueCount === 0 && isFilled?.(profile) === true && (
-                          <span className={`${badgeClass} text-accent-800`}>
+                          <span className="w-5 text-accent-800">
                             <Check className="mx-auto size-4" />
                             <span className="sr-only">filled in</span>
                           </span>
