@@ -9,7 +9,7 @@ import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore } from "../../test/render.tsx";
 import { WorkspaceStoreContext } from "../../workspace/context.ts";
 import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
-import { ApproachPanel } from "./ApproachPanel.tsx";
+import { WriteWithAi } from "./WriteWithAi.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -63,7 +63,7 @@ function Panel() {
   const [draft] = useWorkspace().drafts;
   if (!draft) throw new Error("the draft is gone");
   return (
-    <ApproachPanel
+    <WriteWithAi
       draft={draft}
       draftIndex={0}
       updateDraft={useUpdateDraft(draft.id)}
@@ -119,16 +119,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("ApproachPanel", () => {
-  it("saves a proposed approach on the CV", async () => {
+describe("a plan", () => {
+  it("is saved on the CV", async () => {
     const { approach } = renderPanel();
     expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
 
-    await press("Propose an approach");
+    await press("Plan it first");
 
     expect(
       screen.getByText("Open with how you got into code"),
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "The plan" })).toHaveFocus();
     expect(approach()?.recommendations).toMatchObject([
       { text: "Open with how you got into code", decision: "pending" },
       { text: "Put the newest job first", decision: "pending" },
@@ -145,7 +146,7 @@ describe("ApproachPanel", () => {
 
   it("shows what each recommendation rests on", async () => {
     renderPanel();
-    await press("Propose an approach");
+    await press("Plan it first");
 
     const opening = itemWith("Open with how you got into code");
     expect(
@@ -276,7 +277,7 @@ describe("ApproachPanel", () => {
       ],
     });
     renderPanel();
-    await press("Propose an approach");
+    await press("Plan it first");
 
     const conflicts = within(
       screen.getByRole("group", { name: "Where the advice disagrees" }),
@@ -306,7 +307,7 @@ describe("ApproachPanel", () => {
       ],
     });
     renderPanel();
-    await press("Propose an approach");
+    await press("Plan it first");
 
     expect(
       itemWith("How many people use the widget?").getByRole("link", {
@@ -333,17 +334,17 @@ describe("ApproachPanel", () => {
     expect(question.queryByRole("link")).not.toBeInTheDocument();
   });
 
-  it("asks before it replaces an approach", async () => {
+  it("is only replaced after asking", async () => {
     const { approach } = renderPanel();
-    await press("Propose an approach");
+    await press("Plan it first");
     replyWith({
       ...PROPOSED,
       recommendations: [recommendation("Start over", { general: true })],
     });
 
-    await press("Propose another approach");
+    await press("Plan it again");
     expect(fetchMock).toHaveBeenCalledOnce();
-    await press("Yes, propose another");
+    await press("Yes, plan it again");
 
     expect(approach()?.recommendations).toMatchObject([{ text: "Start over" }]);
   });
@@ -363,7 +364,7 @@ describe("ApproachPanel", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(/guidelines/);
     expect(
-      screen.getByRole("button", { name: "Propose an approach" }),
+      screen.getByRole("button", { name: "Plan it first" }),
     ).toBeInTheDocument();
   });
 });

@@ -11,12 +11,12 @@ import {
   type DraftSectionKind,
   type Profile,
 } from "@cv-guider/core";
-import { Link } from "react-router";
 import { useFieldNotes } from "../../fields/notes.ts";
 import { StringListField } from "../../fields/StringListField.tsx";
 import type { Update } from "../../fields/update.ts";
 import type { IssuePath } from "../../workspace/hooks.ts";
 import { PickList, type PickOption } from "./PickList.tsx";
+import { ProfileLink } from "./ProfileLink.tsx";
 import { sameTexts } from "./section-entries.ts";
 
 type SkillsSection = Extract<DraftSection, { kind: "skills" }>;
@@ -48,11 +48,27 @@ function EmptyText({ kind, any }: { kind: DraftSectionKind; any: boolean }) {
   return (
     <>
       Your profile has nothing for this section yet.{" "}
-      <Link className="underline" to={`/profile/${kind}`}>
-        Add it to your profile
-      </Link>
-      .
+      <ProfileLink kind={kind}>Add it to your profile</ProfileLink>.
     </>
+  );
+}
+
+// what an entry says about itself, such as its name and dates, is only in the profile
+function FactsLink({
+  kind,
+  itemId,
+  name,
+}: {
+  kind: DraftSectionKind;
+  itemId: string;
+  name: string;
+}) {
+  return (
+    <p className="text-xs text-stone-500">
+      <ProfileLink kind={kind} itemId={itemId}>
+        Edit {name.trim() || "it"} in your profile
+      </ProfileLink>
+    </p>
   );
 }
 
@@ -113,21 +129,27 @@ export function BulletSectionEditor({
     >
       {(entry, updateEntry) => {
         const index = section.items.indexOf(entry);
+        const item = entries.find(({ id }) => id === entry.profileItemId);
         return (
-          <StringListField
-            label="Bullets"
-            itemLabel="Bullet"
-            addLabel="Add a bullet"
-            hint="They start as your profile's highlights. Rewording them here changes only this CV."
-            path={[...path, "items", index, "bullets"]}
-            items={entry.bullets}
-            update={(recipe) => {
-              updateEntry((current) => ({
-                ...current,
-                bullets: recipe(current.bullets),
-              }));
-            }}
-          />
+          <>
+            <StringListField
+              label="Bullets"
+              itemLabel="Bullet"
+              addLabel="Add a bullet"
+              hint="They start as your profile's highlights. Rewording them here changes only this CV."
+              path={[...path, "items", index, "bullets"]}
+              items={entry.bullets}
+              update={(recipe) => {
+                updateEntry((current) => ({
+                  ...current,
+                  bullets: recipe(current.bullets),
+                }));
+              }}
+            />
+            {item && (
+              <FactsLink kind={kind} itemId={item.id} name={item.title} />
+            )}
+          </>
         );
       }}
     </PickList>
@@ -176,43 +198,49 @@ export function SkillsSectionEditor({
       emptyText={<EmptyText kind="skills" any={profile.skills.length > 0} />}
     >
       {(entry, updateEntry) => {
-        const all = groupOf(entry.profileItemId)?.items ?? [];
+        const group = groupOf(entry.profileItemId);
+        const all = group?.items ?? [];
         const picked = shown(entry.items);
         return (
-          <fieldset>
-            <legend className="text-sm font-medium text-stone-800">
-              Skills to show
-            </legend>
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-              {all.map((skill) => (
-                <li key={skill}>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-accent-700"
-                      checked={picked.has(normalizeSkill(skill))}
-                      onChange={(event) => {
-                        const checked = event.currentTarget.checked;
-                        updateEntry((current) => {
-                          const next = shown(current.items);
-                          if (checked) next.add(normalizeSkill(skill));
-                          else next.delete(normalizeSkill(skill));
-                          // the profile's order and spelling
-                          return {
-                            ...current,
-                            items: all.filter((name) =>
-                              next.has(normalizeSkill(name)),
-                            ),
-                          };
-                        });
-                      }}
-                    />
-                    {skill}
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
+          <>
+            <fieldset>
+              <legend className="text-sm font-medium text-stone-800">
+                Skills to show
+              </legend>
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                {all.map((skill) => (
+                  <li key={skill}>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-accent-700"
+                        checked={picked.has(normalizeSkill(skill))}
+                        onChange={(event) => {
+                          const checked = event.currentTarget.checked;
+                          updateEntry((current) => {
+                            const next = shown(current.items);
+                            if (checked) next.add(normalizeSkill(skill));
+                            else next.delete(normalizeSkill(skill));
+                            // the profile's order and spelling
+                            return {
+                              ...current,
+                              items: all.filter((name) =>
+                                next.has(normalizeSkill(name)),
+                              ),
+                            };
+                          });
+                        }}
+                      />
+                      {skill}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+            {group && (
+              <FactsLink kind="skills" itemId={group.id} name={group.group} />
+            )}
+          </>
         );
       }}
     </PickList>

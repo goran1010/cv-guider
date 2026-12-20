@@ -5,7 +5,8 @@ import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryAiSettingsStore } from "../test/render.tsx";
-import { AiRun, type InputProblem } from "./AiRun.tsx";
+import type { InputProblem } from "./AiActions.tsx";
+import { AiRun } from "./AiRun.tsx";
 import { AiSettingsStoreContext } from "./context.ts";
 
 const SETTINGS: AiSettings = {

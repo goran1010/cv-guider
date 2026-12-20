@@ -102,12 +102,12 @@ const press = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }));
 
 async function revise(instruction = "Make it shorter") {
-  await press(/^Revise with AI/);
+  await press(/^Change with AI/);
   await userEvent.type(
     screen.getByRole("textbox", { name: "What should change?" }),
     instruction,
   );
-  await press("Revise");
+  await press("Suggest a change");
 }
 
 beforeEach(() => {
@@ -128,7 +128,7 @@ describe("RevisePanel", () => {
     await revise();
 
     expect(section()).toEqual(before);
-    const review = screen.getByRole("group", { name: /^Revision of/ });
+    const review = screen.getByRole("group", { name: /^Suggested change to/ });
     expect(
       within(within(review).getByRole("list", { name: "Now" })).getAllByRole(
         "listitem",
@@ -181,11 +181,29 @@ describe("RevisePanel", () => {
   it("waits for an instruction, which a suggestion can give", async () => {
     renderCard();
 
-    await press(/^Revise with AI/);
-    expect(screen.getByRole("button", { name: "Revise" })).toBeDisabled();
+    await press(/^Change with AI/);
+    expect(
+      screen.getByRole("button", { name: "Suggest a change" }),
+    ).toBeDisabled();
     await press("Make it shorter");
 
-    expect(screen.getByRole("button", { name: "Revise" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Suggest a change" }),
+    ).toBeEnabled();
+  });
+
+  it("says beforehand where something new goes", async () => {
+    renderCard();
+
+    await press(/^Change with AI/);
+
+    const panel = within(
+      screen.getByRole("group", { name: "Change Experience with AI" }),
+    );
+    expect(panel.getByText(/only uses what your profile says/)).toBeVisible();
+    expect(
+      panel.getByRole("link", { name: "Work in your profile" }),
+    ).toHaveAttribute("href", "/profile/work");
   });
 
   it("says why nothing changed", async () => {
@@ -275,7 +293,7 @@ describe("RevisePanel", () => {
     (kind) => {
       renderCard(kind);
       expect(
-        screen.queryByRole("button", { name: /^Revise with AI/ }),
+        screen.queryByRole("button", { name: /^Change with AI/ }),
       ).not.toBeInTheDocument();
     },
   );

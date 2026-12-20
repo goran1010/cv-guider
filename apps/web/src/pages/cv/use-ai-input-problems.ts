@@ -1,5 +1,5 @@
 import { profileItemNames } from "@cv-guider/core";
-import type { InputProblem } from "../../ai/AiRun.tsx";
+import type { InputProblem } from "../../ai/AiActions.tsx";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { PROFILE_SECTIONS } from "../profile/sections.tsx";
 

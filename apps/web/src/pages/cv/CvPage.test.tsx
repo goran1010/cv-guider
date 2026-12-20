@@ -103,6 +103,66 @@ describe("CvPage", () => {
     expect(firstJob()).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("goes from what it's for to the AI to what's on it", () => {
+    openCv();
+
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      "What this CV is for",
+      "Write with AI",
+      "What's on the CV",
+      "Download",
+      "Preview",
+    ]);
+  });
+
+  it("asks for a key in one place", () => {
+    openCv();
+
+    expect(screen.getAllByRole("link", { name: "Set up AI" })).toHaveLength(1);
+  });
+
+  it("leads to an entry's facts in the profile, and back", async () => {
+    const { profile, router, draft } = openCv();
+    await userEvent.click(
+      screen.getByRole("button", { name: /^Frontend developer, Maple/ }),
+    );
+
+    await userEvent.click(
+      screen.getByRole("link", {
+        name: "Edit Frontend developer in your profile",
+      }),
+    );
+    expect(router.state.location).toMatchObject({
+      pathname: "/profile/work",
+      hash: `#${profile.work[0]?.id ?? ""}`,
+    });
+
+    await userEvent.click(screen.getByRole("link", { name: /^Skills/ }));
+    await userEvent.click(
+      screen.getByRole("link", { name: "← Back to Frontend roles" }),
+    );
+    expect(router.state.location.pathname).toBe(`/cvs/${draft().id}`);
+    expect(
+      screen.queryByRole("link", { name: /^← Back to/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("leads to the key setup and back", async () => {
+    const { router, draft } = openCv();
+
+    await userEvent.click(screen.getByRole("link", { name: "Set up AI" }));
+    expect(router.state.location.pathname).toBe("/ai");
+    await userEvent.click(
+      screen.getByRole("link", { name: "← Back to Frontend roles" }),
+    );
+
+    expect(router.state.location.pathname).toBe(`/cvs/${draft().id}`);
+  });
+
   describe("checking the texts", () => {
     it("marks a number the profile doesn't have, until it's fixed", async () => {
       openCv({ view: "Plain text" });
@@ -156,8 +216,12 @@ describe("CvPage", () => {
     );
     expect(preview()).toContain("Self-taught frontend developer");
 
-    await userEvent.clear(screen.getByLabelText("Name"));
-    await userEvent.type(screen.getByLabelText("Name"), "Agency roles");
+    await userEvent.click(
+      screen.getByRole("heading", { name: "What this CV is for" }),
+    );
+    const name = screen.getByLabelText("Name of this CV");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Agency roles");
     await userEvent.type(headline, "Frontend developer for agencies");
     await userEvent.type(
       screen.getByLabelText("Summary (optional)"),

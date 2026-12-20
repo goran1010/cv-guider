@@ -11,6 +11,8 @@ import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
+import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
+import { ProfileLink } from "./ProfileLink.tsx";
 import { RevisionReview, type Revision } from "./RevisionReview.tsx";
 import { hasSameEntries } from "./section-entries.ts";
 import { useAiInputProblems } from "./use-ai-input-problems.ts";
@@ -65,13 +67,13 @@ export function RevisePanel(props: RevisePanelProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
-        aria-label={`Revise with AI: ${props.title}`}
+        aria-label={`Change with AI: ${props.title}`}
         autoFocus={state === "applied"}
         onClick={() => {
           setState("open");
         }}
       >
-        Revise with AI
+        Change with AI
       </Button>
       {state === "applied" && (
         <p role="status" className="text-sm text-stone-600">
@@ -119,12 +121,12 @@ function OpenPanel({
   return (
     <div
       role="group"
-      aria-label={`Revise ${title} with AI`}
+      aria-label={`Change ${title} with AI`}
       className="flex flex-col gap-3 rounded-md border border-stone-300 bg-white p-3"
     >
       <FieldFrame
         label="What should change?"
-        hint="It works on this section only, with what your profile says. You see the result before it replaces anything."
+        hint="For this section only. You see the result before it replaces anything."
         required
       >
         {({ id, describedBy }) => (
@@ -142,6 +144,14 @@ function OpenPanel({
           />
         )}
       </FieldFrame>
+      <p className="text-xs text-stone-600">
+        It only uses what your profile says. If you have something new to tell,
+        such as a number or a tool, add it to{" "}
+        <ProfileLink kind={section.kind}>
+          {PROFILE_SECTION_NAMES[section.kind]} in your profile
+        </ProfileLink>{" "}
+        first.
+      </p>
       <div className="flex flex-wrap gap-2">
         {suggestions(section, preferences).map((suggestion) => (
           <Button
@@ -164,7 +174,7 @@ function OpenPanel({
       )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <AiRun
-          label="Revise"
+          label="Suggest a change"
           disabled={isBlank}
           problems={problems}
           work={async (client, signal) => ({

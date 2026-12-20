@@ -13,8 +13,8 @@ import { AiSettingsStoreContext } from "../../ai/context.ts";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore } from "../../test/render.tsx";
 import { WorkspaceStoreContext } from "../../workspace/context.ts";
-import { useWorkspace } from "../../workspace/hooks.ts";
-import { WritePanel } from "./WritePanel.tsx";
+import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
+import { WriteWithAi } from "./WriteWithAi.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -47,7 +47,13 @@ const reply = (written: object = WRITTEN) =>
 function Panel() {
   const [draft] = useWorkspace().drafts;
   if (!draft) throw new Error("the draft is gone");
-  return <WritePanel draft={draft} draftIndex={0} />;
+  return (
+    <WriteWithAi
+      draft={draft}
+      draftIndex={0}
+      updateDraft={useUpdateDraft(draft.id)}
+    />
+  );
 }
 
 function renderPanel(change: (workspace: Workspace) => void = () => undefined) {
@@ -86,6 +92,19 @@ const startOver = (workspace: Workspace) => {
   workspace.drafts = [newDraft(workspace.profile, { name: "Frontend roles" })];
 };
 
+const summary = () => {
+  const found = screen
+    .getByRole("heading", { name: "Write with AI" })
+    .closest("summary");
+  if (!found) throw new Error("the box has no summary");
+  return found;
+};
+const box = () => {
+  const found = summary().closest("details");
+  if (!found) throw new Error("the box is gone");
+  return found;
+};
+
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
 
@@ -98,12 +117,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("WritePanel", () => {
+describe("WriteWithAi", () => {
   it("fills a new CV without asking first", async () => {
     const { draft, drafts } = renderPanel(startOver);
     const before = draft();
 
-    await press("Write this CV");
+    await press("Write the whole CV");
 
     expect(drafts()).toHaveLength(1);
     expect(draft()).toMatchObject({
@@ -122,7 +141,7 @@ describe("WritePanel", () => {
     });
     const { name, preferences, approach } = draft();
 
-    await press("Write this CV");
+    await press("Write the whole CV");
     expect(fetchMock).not.toHaveBeenCalled();
     await press("Write over it");
 
@@ -140,7 +159,7 @@ describe("WritePanel", () => {
     const { draft, drafts } = renderPanel();
     const before = draft();
 
-    await press("Write this CV");
+    await press("Write the whole CV");
     await press("Keep a copy, then write over it");
 
     const [written, copy] = drafts();
@@ -167,7 +186,7 @@ describe("WritePanel", () => {
     );
     const { store, drafts } = renderPanel(startOver);
 
-    await press("Write this CV");
+    await press("Write the whole CV");
     act(() => {
       store.update((workspace) => ({
         ...workspace,
@@ -191,12 +210,12 @@ describe("WritePanel", () => {
 
   it("keeps a record of what the AI went by", async () => {
     const { draft } = renderPanel();
-    await press("Write this CV");
+    await press("Write the whole CV");
     await press("Write over it");
 
     expect(
       screen.getByText(
-        /^Written by the AI on .*, going by 3 recommendations and 15 guidelines$/,
+        "When it wrote this CV, it went by 3 recommendations and 15 guidelines",
       ),
     ).toBeInTheDocument();
     const list = (name: string) =>
@@ -218,7 +237,7 @@ describe("WritePanel", () => {
     fetchMock.mockImplementation(() => Promise.resolve(reply(asking)));
     const { store } = renderPanel(startOver);
 
-    await press("Write this CV");
+    await press("Write the whole CV");
     expect(
       screen.getByText(/asks applicants: "Start with the word Pineapple"/),
     ).toBeInTheDocument();
@@ -237,6 +256,80 @@ describe("WritePanel", () => {
     expect(screen.queryByText(/asks applicants/)).not.toBeInTheDocument();
   });
 
+  it("closes to one line once the CV is written, and keeps the keyboard's place", async () => {
+    renderPanel(startOver);
+    expect(box()).toHaveAttribute("open");
+
+    await press("Write the whole CV");
+
+    expect(box()).not.toHaveAttribute("open");
+    expect(summary()).toHaveFocus();
+    expect(summary()).toHaveTextContent("Written on");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "The AI has written this CV.",
+    );
+  });
+
+  it.each<[string, boolean, (workspace: Workspace) => void]>([
+    ["a new CV", true, startOver],
+    ["a CV with a plan", true, () => undefined],
+    [
+      "a CV the AI has written",
+      false,
+      ({ drafts: [draft] }) => {
+        if (!draft) return;
+        draft.writtenBy = {
+          at: "2026-12-20T08:00:00.000Z",
+          recommendations: [],
+          guidelineIds: [],
+          requests: [],
+        };
+      },
+    ],
+    [
+      "a CV written by hand",
+      false,
+      ({ drafts: [draft] }) => {
+        delete draft?.approach;
+      },
+    ],
+  ])("starts for %s with open: %s", (_, isOpen, change) => {
+    renderPanel(change);
+
+    expect(box().hasAttribute("open")).toBe(isOpen);
+  });
+
+  it("does one thing at a time", async () => {
+    fetchMock.mockImplementationOnce(() => new Promise(() => undefined));
+    renderPanel(startOver);
+
+    await press("Plan it first");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Waiting for Groq");
+    expect(screen.getAllByRole("button")).toEqual([
+      screen.getByRole("button", { name: "Cancel" }),
+    ]);
+  });
+
+  it("says when it doesn't know what the CV is for", () => {
+    const { store } = renderPanel(startOver);
+    expect(screen.getByText(/no target role or job description/)).toBeVisible();
+
+    act(() => {
+      store.update((workspace) => ({
+        ...workspace,
+        drafts: workspace.drafts.map((draft) => ({
+          ...draft,
+          preferences: { ...draft.preferences, targetRole: "Web developer" },
+        })),
+      }));
+    });
+
+    expect(
+      screen.queryByText(/no target role or job description/),
+    ).not.toBeInTheDocument();
+  });
+
   it("says what it goes by", () => {
     renderPanel(({ drafts }) => {
       const [first] = drafts[0]?.approach?.recommendations ?? [];
@@ -250,7 +343,7 @@ describe("WritePanel", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/1 recommendation in the approach is still open/),
+      screen.getByText(/1 recommendation in the plan is still open/),
     ).toBeInTheDocument();
   });
 });

@@ -4,7 +4,7 @@ CVGuider is an open-source, AI-assisted CV builder for people after their first 
 
 Try it at <https://cv-guider.goranjovic.dev>. Everything you enter is saved in your browser only. When you use the AI, the provider you chose gets your career facts, without your name, contact details and photo.
 
-Early development: you can write a CV by hand from your profile, preview it as a PDF and download it as PDF, Markdown, plain text or JSON. With a free Groq or Gemini key of your own, the AI proposes an approach with its reasons, writes the CV and revises its sections. It follows a default set of CV advice that you can edit, turn off or replace with your own, and you can add notes and files (PDF, Word, text or Markdown) and see what the AI took from them. The app and its CVs are in English for now.
+Early development: you can write a CV by hand from your profile, preview it as a PDF and download it as PDF, Markdown, plain text or JSON. With a free Groq or Gemini key of your own, the AI plans a CV with you and says why, writes it, and changes a part of it the way you ask. It follows a default set of CV advice that you can edit, turn off or replace with your own, and you can add notes and files (PDF, Word, text or Markdown) and see what the AI took from them. The app and its CVs are in English for now.
 
 - [Contributing](docs/CONTRIBUTING.md)
 - [Deployment](docs/DEPLOYMENT.md)

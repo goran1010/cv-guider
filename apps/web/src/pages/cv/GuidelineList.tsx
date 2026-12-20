@@ -1,7 +1,7 @@
 import { describeOrigin } from "@cv-guider/core";
 import { useWorkspace } from "../../workspace/hooks.ts";
 
-// guidelines an approach refers to, each with where it comes from
+// guidelines a plan refers to, each with where it comes from
 export function GuidelineList({ ids }: { ids: readonly string[] }) {
   const { guidelines, resources } = useWorkspace();
   return ids.map((id) => {

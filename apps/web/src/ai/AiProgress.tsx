@@ -1,5 +1,6 @@
 import { PROVIDERS, type AiSettings } from "@cv-guider/core";
 import { useEffect, useState } from "react";
+import { useFromThisCv } from "../from-cv.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useAiSettings, useAiSettingsStore } from "./hooks.ts";
@@ -78,6 +79,7 @@ export function AiProgress({
   onRetry,
 }: AiProgressProps) {
   const store = useAiSettingsStore();
+  const fromThisCv = useFromThisCv();
   // the key may have been changed or removed since the task started
   const settings = useAiSettings();
 
@@ -125,7 +127,7 @@ export function AiProgress({
           </Button>
         )}
         {next.settings && (
-          <ButtonLink to="/ai" variant="primary">
+          <ButtonLink to="/ai" state={fromThisCv} variant="primary">
             Check your AI settings
           </ButtonLink>
         )}

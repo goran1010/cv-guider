@@ -1,7 +1,6 @@
 import {
   USUAL_SECTION_ORDER,
   cvLabels,
-  isPhoto,
   mergeCv,
   newSection,
   type CvDraft,
@@ -10,14 +9,8 @@ import {
 } from "@cv-guider/core";
 import { useId } from "react";
 import { Link, useParams } from "react-router";
-import { TextAreaField } from "../../fields/TextAreaField.tsx";
 import { FieldNotesContext } from "../../fields/notes.ts";
-import { TextField } from "../../fields/TextField.tsx";
-import {
-  emptyAsAbsent,
-  withOptional,
-  type Update,
-} from "../../fields/update.ts";
+import type { Update } from "../../fields/update.ts";
 import { Button, ButtonLink } from "../../ui/Button.tsx";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import {
@@ -25,12 +18,12 @@ import {
   useWorkspace,
   type IssuePath,
 } from "../../workspace/hooks.ts";
-import { ApproachPanel } from "./ApproachPanel.tsx";
 import { CvPreview } from "./CvPreview.tsx";
 import { draftNotes } from "./draft-notes.ts";
+import { HeadlineAndSummary } from "./HeadlineAndSummary.tsx";
 import { PreferencesForm } from "./PreferencesForm.tsx";
 import { SectionCard } from "./SectionCard.tsx";
-import { WritePanel } from "./WritePanel.tsx";
+import { WriteWithAi } from "./WriteWithAi.tsx";
 
 // stable while sections of other kinds move around it, so open entries stay open
 function sectionKey(sections: readonly DraftSection[], index: number): string {
@@ -46,75 +39,6 @@ interface DraftPartProps {
   updateDraft: Update<CvDraft>;
   profile: Profile;
   path: IssuePath;
-}
-
-function DraftDetails({ draft, updateDraft, profile, path }: DraftPartProps) {
-  const profileHeadline = profile.basics.headline;
-  return (
-    <div className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4">
-      <TextField
-        label="Name"
-        required
-        hint="For telling your CVs apart. It isn't printed."
-        path={[...path, "name"]}
-        value={draft.name}
-        className="max-w-96"
-        onChange={(name) => {
-          updateDraft((current) => ({ ...current, name }));
-        }}
-      />
-      <TextField
-        label="Headline"
-        hint={
-          profileHeadline === undefined
-            ? "A short line under your name, such as the role you're after."
-            : "Leave empty to use the headline from your profile."
-        }
-        placeholder={profileHeadline}
-        path={[...path, "headline"]}
-        value={draft.headline}
-        onChange={(headline) => {
-          updateDraft((current) =>
-            withOptional(current, "headline", emptyAsAbsent(headline)),
-          );
-        }}
-      />
-      <TextAreaField
-        label="Summary"
-        hint="Two or three sentences in your own voice: who you are, how you got here and what you'd bring."
-        rows={4}
-        path={[...path, "summary"]}
-        value={draft.summary}
-        onChange={(summary) => {
-          updateDraft((current) =>
-            withOptional(current, "summary", emptyAsAbsent(summary)),
-          );
-        }}
-      />
-      {isPhoto(profile.basics.photo) && (
-        <div className="flex flex-col gap-1">
-          <label className="flex items-center gap-2 text-sm font-medium text-stone-800">
-            <input
-              type="checkbox"
-              className="size-4 accent-accent-700"
-              checked={draft.hidePhoto !== true}
-              onChange={(event) => {
-                const show = event.currentTarget.checked;
-                updateDraft((current) =>
-                  withOptional(current, "hidePhoto", show ? undefined : true),
-                );
-              }}
-            />
-            Show my photo
-          </label>
-          <p className="text-xs text-stone-500">
-            Leave it off where CVs usually have no photo, such as the US and the
-            UK.
-          </p>
-        </div>
-      )}
-    </div>
-  );
 }
 
 function AddSection({ draft, updateDraft, profile }: DraftPartProps) {
@@ -194,30 +118,34 @@ function CvEditor({ draft, index }: { draft: CvDraft; index: number }) {
             </Link>
           </p>
           <PageHeading title={draft.name.trim() || "Untitled CV"}>
-            Choose what goes in and reword it for the roles you're after. Names,
-            dates and other facts come from your profile. Everything saves as
-            you type.
+            Say what it's for, write it with AI or by hand, then read it through
+            and download it. Everything saves as you type.
           </PageHeading>
           <div className="flex flex-col gap-6">
-            <DraftDetails {...parts} />
             <PreferencesForm
-              preferences={draft.preferences}
+              draft={draft}
               updateDraft={updateDraft}
-              path={[...path, "preferences"]}
+              path={path}
             />
-            <ApproachPanel
+            <WriteWithAi
               draft={draft}
               draftIndex={index}
               updateDraft={updateDraft}
             />
-            <WritePanel draft={draft} draftIndex={index} />
             <section
-              aria-labelledby="cv-sections"
+              aria-labelledby="cv-content"
               className="flex flex-col gap-4"
             >
-              <h2 id="cv-sections" className="text-lg font-semibold">
-                Sections
-              </h2>
+              <div>
+                <h2 id="cv-content" className="text-lg font-semibold">
+                  What's on the CV
+                </h2>
+                <p className="mt-1 text-sm text-stone-600">
+                  Names, dates and links come from your profile. Everything else
+                  you can choose and reword for this CV.
+                </p>
+              </div>
+              <HeadlineAndSummary {...parts} />
               {draft.sections.length === 0 && (
                 <p className="text-sm text-stone-600">
                   No sections yet. Add one below.

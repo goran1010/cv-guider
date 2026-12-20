@@ -1,10 +1,12 @@
 import type { Conflict } from "@cv-guider/core";
 import { useId } from "react";
 import { Link } from "react-router";
+import { useFromThisCv } from "../../from-cv.ts";
 import { GuidelineList } from "./GuidelineList.tsx";
 
 export function Conflicts({ conflicts }: { conflicts: readonly Conflict[] }) {
   const headingId = useId();
+  const fromThisCv = useFromThisCv();
   if (conflicts.length === 0) return null;
   return (
     <div
@@ -31,10 +33,10 @@ export function Conflicts({ conflicts }: { conflicts: readonly Conflict[] }) {
       </ul>
       <p>
         Rather settle it yourself?{" "}
-        <Link className="underline" to="/guidance">
+        <Link className="underline" to="/guidance" state={fromThisCv}>
           Turn one off
         </Link>{" "}
-        and propose another approach.
+        and plan it again.
       </p>
     </div>
   );

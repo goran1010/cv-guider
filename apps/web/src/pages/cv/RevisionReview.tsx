@@ -8,6 +8,8 @@ import { useId } from "react";
 import { NoteList } from "../../fields/NoteList.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { Notice } from "../../ui/Notice.tsx";
+import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
+import { ProfileLink } from "./ProfileLink.tsx";
 import {
   hasSameEntries,
   idsOf,
@@ -123,11 +125,20 @@ export function RevisionReview({
   return (
     <div
       role="group"
-      aria-label={`Revision of ${title}`}
+      aria-label={`Suggested change to ${title}`}
       className="flex flex-col gap-3"
     >
       {notFollowed !== undefined && (
-        <Notice tone="warning">{notFollowed}</Notice>
+        <Notice tone="warning">
+          <p>{notFollowed}</p>
+          <p className="mt-1">
+            If a fact is missing, add it to{" "}
+            <ProfileLink kind={section.kind}>
+              {PROFILE_SECTION_NAMES[section.kind]} in your profile
+            </ProfileLink>
+            .
+          </p>
+        </Notice>
       )}
       <Notice>
         {stillFits
@@ -161,7 +172,7 @@ export function RevisionReview({
                   isList={isList}
                 />
                 <Version
-                  label="Revised"
+                  label="Suggested"
                   lines={lines}
                   other={linesNow}
                   isList={isList}

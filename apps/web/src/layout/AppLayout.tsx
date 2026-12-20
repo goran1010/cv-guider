@@ -5,6 +5,7 @@ import {
   ScrollRestoration,
   useMatch,
 } from "react-router";
+import { ReturnToCv } from "../pages/ReturnToCv.tsx";
 import { Notice } from "../ui/Notice.tsx";
 import { useWorkspaceState, useWorkspaceStore } from "../workspace/hooks.ts";
 import { UnreadableData } from "./UnreadableData.tsx";
@@ -47,6 +48,7 @@ function Content() {
           </Notice>
         </div>
       )}
+      <ReturnToCv />
       <Outlet />
     </>
   );

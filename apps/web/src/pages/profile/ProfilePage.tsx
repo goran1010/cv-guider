@@ -1,5 +1,5 @@
 import { isEmptyProfile } from "@cv-guider/core";
-import { NavLink, useParams } from "react-router";
+import { NavLink, useLocation, useParams } from "react-router";
 import { PageHeading } from "../../ui/PageHeading.tsx";
 import { useIssues, useWorkspace } from "../../workspace/hooks.ts";
 import { NotFoundPage } from "../NotFoundPage.tsx";
@@ -19,6 +19,8 @@ const badgeClass =
 
 export function ProfilePage() {
   const { section: sectionId } = useParams();
+  // keeps the way back to a CV while moving between sections
+  const state: unknown = useLocation().state;
   const { profile } = useWorkspace();
   const issues = useIssues();
   const started = !isEmptyProfile(profile);
@@ -40,7 +42,11 @@ export function ProfilePage() {
               const itemCount = count?.(profile) ?? 0;
               return (
                 <li key={id}>
-                  <NavLink to={`/profile/${id}`} className={navClass}>
+                  <NavLink
+                    to={`/profile/${id}`}
+                    state={state}
+                    className={navClass}
+                  >
                     <span>{label}</span>
                     <span className="flex items-center gap-1">
                       {started && issueCount > 0 && (

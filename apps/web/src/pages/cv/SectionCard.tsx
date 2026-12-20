@@ -3,7 +3,6 @@ import {
   type BulletDraftSection,
   type CvDraft,
   type DraftSection,
-  type DraftSectionKind,
   type Profile,
 } from "@cv-guider/core";
 import { useId } from "react";
@@ -17,6 +16,8 @@ import {
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import type { IssuePath } from "../../workspace/hooks.ts";
+import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
+import { ProfileLink } from "./ProfileLink.tsx";
 import { RevisePanel } from "./RevisePanel.tsx";
 import { isRevisable } from "./section-entries.ts";
 import {
@@ -24,18 +25,6 @@ import {
   LanguagesSectionEditor,
   SkillsSectionEditor,
 } from "./section-editors.tsx";
-
-// the profile section each kind draws from, as the profile editor names it
-const PROFILE_SECTION_NAMES: Record<DraftSectionKind, string> = {
-  work: "Work",
-  projects: "Projects",
-  education: "Education",
-  certificates: "Certificates",
-  awards: "Awards",
-  volunteer: "Volunteering",
-  skills: "Skills",
-  languages: "Languages",
-};
 
 function narrowed<Section extends DraftSection>(
   update: Update<DraftSection>,
@@ -111,7 +100,10 @@ export function SectionCard({
             {title}
           </h3>
           <p className="text-xs text-stone-500">
-            From {PROFILE_SECTION_NAMES[section.kind]} in your profile
+            From{" "}
+            <ProfileLink kind={section.kind}>
+              {PROFILE_SECTION_NAMES[section.kind]} in your profile
+            </ProfileLink>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1">
