@@ -7,7 +7,7 @@ interface SuggestedChangeProps {
   title: string;
   notFollowed: string | undefined;
   factsLink: ReactNode;
-  // why it can't be applied any more
+  // why it can't be used any more
   outdated?: string | undefined;
   // whether the part has been edited since the AI was asked
   isEdited: boolean;
@@ -39,22 +39,23 @@ export function SuggestedChange({
         </Notice>
       )}
       <Notice>
-        {outdated ?? "Nothing changes on your CV until you apply this."}
+        {outdated ?? "Your CV stays as it is until you use this."}
       </Notice>
       {outdated === undefined && isEdited && (
         <Notice tone="warning">
-          You've edited this since you asked. Applying this replaces those
-          edits.
+          You've edited this since you asked. Using this replaces those edits.
         </Notice>
       )}
       {children}
       <div className="flex flex-wrap gap-2">
         {outdated === undefined && (
-          <Button variant="primary" onClick={onApply}>
-            Apply
+          <Button variant="ai" onClick={onApply}>
+            Use this text
           </Button>
         )}
-        <Button onClick={onDiscard}>Discard</Button>
+        <Button onClick={onDiscard}>
+          {outdated === undefined ? "Keep mine" : "Ask again"}
+        </Button>
       </div>
     </div>
   );

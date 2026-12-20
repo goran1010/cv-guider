@@ -164,7 +164,7 @@ export function WriteWithAi({
 
   const plan = aiAction({
     label: approach ? "Plan it again" : "Plan it first",
-    variant: approach ? "secondary" : "primary",
+    variant: approach ? "secondary" : "ai",
     confirm: approach && {
       question: "Replace this plan?",
       note: "What you decided about its recommendations goes with it.",
@@ -179,7 +179,7 @@ export function WriteWithAi({
   });
   const write = aiAction({
     label: "Write the whole CV",
-    variant: approach ? "primary" : "secondary",
+    variant: approach ? "ai" : "secondary",
     confirm: isUntouched(draft)
       ? undefined
       : {

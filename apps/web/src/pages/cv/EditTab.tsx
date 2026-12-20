@@ -3,7 +3,6 @@ import {
   cvLabels,
   newSection,
   type CvDraft,
-  type DraftSection,
   type Profile,
 } from "@cv-guider/core";
 import { useId } from "react";
@@ -11,22 +10,13 @@ import { TextField } from "../../fields/TextField.tsx";
 import type { Update } from "../../fields/update.ts";
 import { Button } from "../../ui/Button.tsx";
 import type { IssuePath } from "../../workspace/hooks.ts";
+import { sectionId } from "./cv-parts.ts";
 import { HeadlineAndSummary } from "./HeadlineAndSummary.tsx";
 import { ProfileChanges } from "./ProfileChanges.tsx";
 import { SectionCard } from "./SectionCard.tsx";
 
-// stable while sections of other kinds move around it, so open entries stay open
-function sectionKey(sections: readonly DraftSection[], index: number): string {
-  const kind = sections[index]?.kind ?? "";
-  const nth = sections
-    .slice(0, index)
-    .filter((section) => section.kind === kind).length;
-  return `${kind}-${String(nth)}`;
-}
-
 interface EditTabProps {
   draft: CvDraft;
-  draftIndex: number;
   updateDraft: Update<CvDraft>;
   profile: Profile;
   path: IssuePath;
@@ -75,14 +65,8 @@ function AddSection({
 }
 
 // everything on a CV that's done by hand
-export function EditTab({
-  draft,
-  draftIndex,
-  updateDraft,
-  profile,
-  path,
-}: EditTabProps) {
-  const parts = { draft, draftIndex, updateDraft, profile };
+export function EditTab({ draft, updateDraft, profile, path }: EditTabProps) {
+  const parts = { draft, updateDraft, profile };
   return (
     <>
       <div>
@@ -117,7 +101,7 @@ export function EditTab({
       )}
       <ol className="flex flex-col gap-4">
         {draft.sections.map((_, index) => (
-          <li key={sectionKey(draft.sections, index)}>
+          <li key={sectionId(draft.sections, index)}>
             <SectionCard
               {...parts}
               index={index}

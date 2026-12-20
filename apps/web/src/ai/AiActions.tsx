@@ -51,7 +51,7 @@ function ActionButton({
   if (confirm === undefined) {
     return (
       <Button
-        variant={variant ?? "primary"}
+        variant={variant ?? "ai"}
         disabled={disabled}
         onClick={() => {
           onStart(false);

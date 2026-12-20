@@ -19,6 +19,9 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
     page.getByRole("main").getByRole("link", { name }).last().click();
   const press = (name: string | RegExp) =>
     page.getByRole("button", { name }).click();
+  const openTab = (name: string) => page.getByRole("tab", { name }).click();
+  const askToChange = (part: string) =>
+    page.getByRole("link", { name: `Ask AI to change ${part}` }).click();
   const sent: string[] = [];
   await playProvider(page, {
     "Propose an approach": (message) => {
@@ -98,28 +101,33 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   await press("Accept all");
   await press("Write the whole CV");
   await expect(page.getByText("The AI has written this CV.")).toBeVisible();
-  await page.getByRole("tab", { name: "Edit" }).click();
+  await openTab("Edit");
   await expect(page.getByRole("textbox", { name: /^Headline/ })).toHaveValue(
     "Junior web developer",
   );
 
-  await press("Change with AI: Headline and summary");
+  await askToChange("Headline and summary");
   await press("Make it shorter");
   await press("Suggest a change");
   await expect(page.getByText(/to map safe streets/)).toBeVisible();
   await expectSoundPage(page);
-  await press("Apply");
+  await press("Use this text");
+  await openTab("Edit");
   await expect(page.getByLabel(/^Summary/)).toHaveValue(/to map safe streets/);
 
-  await press("Change with AI: Projects");
+  await askToChange("Projects");
   await press("Make it shorter");
   await press("Suggest a change");
   await expect(
     page.getByText("Mapped safe streets for cyclists"),
   ).toBeVisible();
   await expectSoundPage(page);
-  await press("Apply");
-  await expect(page.getByText(/^Applied/)).toHaveCount(2);
+  await press("Use this text");
+  await openTab("Edit");
+  await press(/^Bike Map/);
+  await expect(page.getByRole("textbox", { name: "Bullet 1" })).toHaveValue(
+    "Mapped safe streets for cyclists",
+  );
 
   await openPreview(page);
   const download = page.waitForEvent("download");

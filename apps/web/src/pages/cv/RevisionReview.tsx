@@ -74,7 +74,7 @@ export function RevisionReview({
       outdated={
         stillFits
           ? undefined
-          : "This section has other entries than when you asked, so this no longer fits. Discard it and ask again."
+          : "This section has other entries than when you asked, so this no longer fits."
       }
       isEdited={!hasSameEntries(before, current)}
       onApply={onApply}

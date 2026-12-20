@@ -16,9 +16,10 @@ import {
 import { Button } from "../../ui/Button.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
 import type { IssuePath } from "../../workspace/hooks.ts";
+import { AskAi } from "./AskAi.tsx";
+import { sectionId, sectionTitle } from "./cv-parts.ts";
 import { PROFILE_SECTION_NAMES } from "./profile-section-names.ts";
 import { ProfileLink } from "./ProfileLink.tsx";
-import { RevisePanel } from "./RevisePanel.tsx";
 import { isRevisable } from "./section-entries.ts";
 import {
   BulletSectionEditor,
@@ -50,7 +51,6 @@ const isBullets = (section: DraftSection): section is BulletDraftSection =>
 
 interface SectionCardProps {
   draft: CvDraft;
-  draftIndex: number;
   index: number;
   updateDraft: Update<CvDraft>;
   profile: Profile;
@@ -59,7 +59,6 @@ interface SectionCardProps {
 
 export function SectionCard({
   draft,
-  draftIndex,
   index,
   updateDraft,
   profile,
@@ -71,7 +70,7 @@ export function SectionCard({
 
   const { language } = draft.preferences;
   const defaultTitle = cvLabels(language).sections[section.kind];
-  const title = section.title ?? defaultTitle;
+  const title = sectionTitle(section, draft);
   const others = draft.sections.filter((_, at) => at !== index);
   const update: Update<DraftSection> = (recipe) => {
     updateDraft((current) => ({
@@ -107,6 +106,9 @@ export function SectionCard({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1">
+          {isRevisable(section, profile) && (
+            <AskAi part={sectionId(draft.sections, index)} title={title} />
+          )}
           <Button
             variant="quiet"
             aria-label={`Move section ${title} up`}
@@ -173,20 +175,6 @@ export function SectionCard({
             section={section}
             update={narrowed(update, isBullets)}
             {...shared}
-          />
-        )}
-        {isRevisable(section, profile) && (
-          <RevisePanel
-            draft={draft}
-            draftIndex={draftIndex}
-            section={section}
-            title={title}
-            profile={profile}
-            onApply={(revised) => {
-              update((current) =>
-                withOptional(revised, "title", current.title),
-              );
-            }}
           />
         )}
       </div>

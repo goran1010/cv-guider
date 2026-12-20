@@ -9,7 +9,7 @@ import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore } from "../../test/render.tsx";
 import { WorkspaceStoreContext } from "../../workspace/context.ts";
 import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
-import { HeadlineAndSummary } from "./HeadlineAndSummary.tsx";
+import { AiTab } from "./AiTab.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -40,7 +40,7 @@ function Card() {
   const [draft] = drafts;
   if (!draft) throw new Error("the draft is gone");
   return (
-    <HeadlineAndSummary
+    <AiTab
       draft={draft}
       draftIndex={0}
       updateDraft={useUpdateDraft(draft.id)}
@@ -72,7 +72,7 @@ function renderCard(intro?: CvIntro) {
   render(
     <WorkspaceStoreContext value={store}>
       <AiSettingsStoreContext value={aiSettingsStore}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={["/?tab=ai&part=intro"]}>
           <Card />
         </MemoryRouter>
       </AiSettingsStoreContext>
@@ -100,7 +100,6 @@ const press = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }));
 
 async function ask(instruction: string) {
-  await press("Change with AI: Headline and summary");
   await press(instruction);
   await press("Suggest a change");
 }
@@ -136,39 +135,36 @@ describe("ReviseIntro", () => {
       "The number 99 doesn't appear anywhere in your info",
     );
 
-    await press("Apply");
+    await press("Use this text");
 
     expect(draft()).toMatchObject({
       headline: SHORTER.headline,
       summary: SHORTER.summary,
       sections: before.sections,
     });
-    expect(screen.getByRole("status")).toHaveTextContent("Applied");
+    expect(screen.getByRole("status")).toHaveTextContent("It's on your CV");
   });
 
   it("writes them where there are none, with the instruction filled in", async () => {
     const { draft } = renderCard({});
 
-    await press("Write these with AI: Headline and summary");
     expect(
       screen.getByRole("textbox", { name: "What should the AI write?" }),
     ).toHaveValue("Write a headline and a summary");
     await press("Suggest a change");
-    await press("Apply");
+    await press("Use this text");
 
     expect(draft()).toMatchObject({
       headline: SHORTER.headline,
       summary: SHORTER.summary,
     });
     expect(
-      screen.getByRole("button", { name: /^Change with AI/ }),
+      screen.getByRole("textbox", { name: "What should change?" }),
     ).toHaveFocus();
   });
 
-  it("suggests writing the one that's missing", async () => {
+  it("suggests writing the one that's missing", () => {
     renderCard({ headline: "Graduate" });
-
-    await press(/^Change with AI/);
 
     expect(
       screen.getByRole("button", { name: "Write a summary" }),
@@ -186,8 +182,8 @@ describe("ReviseIntro", () => {
     expect(within(review()).getAllByText("Suggested")).toHaveLength(1);
     edit({ headline: "Typed while the AI was busy" });
 
-    expect(screen.queryByText(/Applying this replaces/)).toBe(null);
-    await press("Apply");
+    expect(screen.queryByText(/Using this replaces/)).toBe(null);
+    await press("Use this text");
     expect(draft()).toMatchObject({
       headline: "Typed while the AI was busy",
       summary: SHORTER.summary,
@@ -200,7 +196,7 @@ describe("ReviseIntro", () => {
     await ask("Make it shorter");
     edit({ summary: "Typed while the AI was busy" });
 
-    expect(screen.getByText(/Applying this replaces/)).toBeVisible();
+    expect(screen.getByText(/Using this replaces/)).toBeVisible();
   });
 
   it("takes a text out when that's what was asked", async () => {
@@ -209,7 +205,7 @@ describe("ReviseIntro", () => {
 
     await ask("Make it shorter");
     expect(review()).toHaveTextContent("SuggestedNothing");
-    await press("Apply");
+    await press("Use this text");
 
     expect(draft()).not.toHaveProperty("summary");
     expect(draft()).toHaveProperty("headline");
@@ -231,7 +227,7 @@ describe("ReviseIntro", () => {
       screen.getByRole("link", { name: "Notes in your info" }),
     ).toHaveAttribute("href", "/profile/notes");
     expect(
-      screen.queryByRole("button", { name: "Apply" }),
+      screen.queryByRole("button", { name: "Use this text" }),
     ).not.toBeInTheDocument();
   });
 });

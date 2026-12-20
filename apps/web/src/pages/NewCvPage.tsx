@@ -122,7 +122,7 @@ function NewCv() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Start
             label="Write it with AI"
-            variant="primary"
+            variant="ai"
             onStart={() => {
               create(false);
             }}

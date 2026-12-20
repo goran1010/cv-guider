@@ -8,13 +8,11 @@ import {
   type Update,
 } from "../../fields/update.ts";
 import type { IssuePath } from "../../workspace/hooks.ts";
-import { ReviseIntro } from "./ReviseIntro.tsx";
-
-const TITLE = "Headline and summary";
+import { AskAi } from "./AskAi.tsx";
+import { INTRO_PART } from "./cv-parts.ts";
 
 interface HeadlineAndSummaryProps {
   draft: CvDraft;
-  draftIndex: number;
   updateDraft: Update<CvDraft>;
   profile: Profile;
   // of the draft
@@ -23,7 +21,6 @@ interface HeadlineAndSummaryProps {
 
 export function HeadlineAndSummary({
   draft,
-  draftIndex,
   updateDraft,
   profile,
   path,
@@ -35,9 +32,12 @@ export function HeadlineAndSummary({
       aria-labelledby={headingId}
       className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4"
     >
-      <h3 id={headingId} className="font-semibold">
-        {TITLE}
-      </h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 id={headingId} className="font-semibold">
+          {INTRO_PART.title}
+        </h3>
+        <AskAi part={INTRO_PART.id} title={INTRO_PART.title} />
+      </div>
       <TextField
         label="Headline"
         hint={
@@ -65,13 +65,6 @@ export function HeadlineAndSummary({
             withOptional(current, "summary", emptyAsAbsent(summary)),
           );
         }}
-      />
-      <ReviseIntro
-        draft={draft}
-        draftIndex={draftIndex}
-        updateDraft={updateDraft}
-        profile={profile}
-        title={TITLE}
       />
       {isPhoto(basics.photo) && (
         <div className="flex flex-col gap-1">

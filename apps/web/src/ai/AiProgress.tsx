@@ -107,7 +107,7 @@ export function AiProgress({
       <div className="flex flex-wrap gap-2">
         {next.tryAgain && settings && (
           <Button
-            variant="primary"
+            variant="ai"
             disabled={disabled}
             onClick={() => {
               onRetry(settings);

@@ -53,7 +53,7 @@ describe("useAiInputProblems", () => {
     expect(problems).toEqual([
       { text: "Projects in your info: 1 to fix", to: "/profile/projects" },
       { text: "Work in your info: 2 to fix", to: "/profile/work" },
-      { text: "What this CV is for: 1 to fix" },
+      { text: "What this CV is for, under Write the whole CV: 1 to fix" },
     ]);
   });
 

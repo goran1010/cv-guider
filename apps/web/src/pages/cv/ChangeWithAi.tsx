@@ -1,5 +1,6 @@
 import type { LlmClient } from "@cv-guider/core";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router";
 import { AiRun } from "../../ai/AiRun.tsx";
 import { FieldFrame, inputClass } from "../../fields/FieldFrame.tsx";
 import { Button } from "../../ui/Button.tsx";
@@ -44,45 +45,7 @@ interface ChangeWithAiProps<Part, Result> {
 export function ChangeWithAi<
   Part,
   Result extends { notFollowed?: string | undefined },
->(props: ChangeWithAiProps<Part, Result>) {
-  const { title, isEmpty = false, onApply } = props;
-  const label = isEmpty ? "Write these with AI" : "Change with AI";
-  const [state, setState] = useState<"closed" | "open" | "applied">("closed");
-  if (state === "open") {
-    return (
-      <OpenPanel
-        {...props}
-        onApply={(suggested) => {
-          onApply(suggested);
-          setState("applied");
-        }}
-        onClose={() => {
-          setState("closed");
-        }}
-      />
-    );
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        aria-label={`${label}: ${title}`}
-        autoFocus={state === "applied"}
-        onClick={() => {
-          setState("open");
-        }}
-      >
-        {label}
-      </Button>
-      {state === "applied" && (
-        <p role="status" className="text-sm text-stone-600">
-          Applied. You can still change every word.
-        </p>
-      )}
-    </div>
-  );
-}
-
-function OpenPanel<Part, Result extends { notFollowed?: string | undefined }>({
+>({
   title,
   draftIndex,
   current,
@@ -94,23 +57,34 @@ function OpenPanel<Part, Result extends { notFollowed?: string | undefined }>({
   isChanged,
   onApply,
   review,
-  onClose,
-}: ChangeWithAiProps<Part, Result> & { onClose: () => void }) {
+}: ChangeWithAiProps<Part, Result>) {
   const problems = useAiInputProblems(draftIndex);
+  const field = useRef<HTMLTextAreaElement>(null);
   const [instruction, setInstruction] = useState(
     isEmpty ? (suggestions[0] ?? "") : "",
   );
   const [suggested, setSuggested] = useState<Suggested<Part, Result> | null>(
     null,
   );
+  const [isApplied, setIsApplied] = useState(false);
+  // the buttons that were pressed go with the suggestion, and the keyboard's place with them
+  const [decisions, setDecisions] = useState(0);
+  useEffect(() => {
+    if (decisions > 0) field.current?.focus();
+  }, [decisions]);
 
   if (suggested !== null && isChanged(suggested)) {
     return review(suggested, {
       onApply: () => {
         onApply(suggested);
+        setInstruction("");
+        setIsApplied(true);
+        setSuggested(null);
+        setDecisions(decisions + 1);
       },
       onDiscard: () => {
         setSuggested(null);
+        setDecisions(decisions + 1);
       },
     });
   }
@@ -118,24 +92,24 @@ function OpenPanel<Part, Result extends { notFollowed?: string | undefined }>({
     <div
       role="group"
       aria-label={`Change ${title} with AI`}
-      className="flex flex-col gap-3 rounded-md border border-stone-300 bg-white p-3"
+      className="flex flex-col gap-3"
     >
       <FieldFrame
         label={isEmpty ? "What should the AI write?" : "What should change?"}
-        hint="In this part of the CV only. You see the result before it replaces anything."
         required
       >
         {({ id, describedBy }) => (
           <textarea
             id={id}
+            ref={field}
             rows={2}
-            autoFocus
             maxLength={LONGEST_INSTRUCTION}
             className={`${inputClass} field-sizing-content max-h-60 min-h-14`}
             value={instruction}
             aria-describedby={describedBy}
             onChange={(event) => {
               setInstruction(event.currentTarget.value);
+              setIsApplied(false);
             }}
           />
         )}
@@ -164,21 +138,28 @@ function OpenPanel<Part, Result extends { notFollowed?: string | undefined }>({
             "The AI left everything as it is. Try saying what should change in other words."}
         </Notice>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <AiRun
-          label="Suggest a change"
-          disabled={instruction.trim() === ""}
-          problems={problems}
-          work={async (client, signal) => ({
-            before: current,
-            result: await ask(client, instruction.trim(), signal),
-          })}
-          onDone={setSuggested}
-        />
-        <Button variant="quiet" onClick={onClose}>
-          Close
-        </Button>
-      </div>
+      {isApplied && (
+        <Notice>
+          It's on your CV. You can still change every word under{" "}
+          <Link className="underline" to="?">
+            Edit
+          </Link>
+          , or ask for something else.
+        </Notice>
+      )}
+      <AiRun
+        label="Suggest a change"
+        disabled={instruction.trim() === ""}
+        problems={problems}
+        work={async (client, signal) => ({
+          before: current,
+          result: await ask(client, instruction.trim(), signal),
+        })}
+        onDone={(next) => {
+          setIsApplied(false);
+          setSuggested(next);
+        }}
+      />
     </div>
   );
 }

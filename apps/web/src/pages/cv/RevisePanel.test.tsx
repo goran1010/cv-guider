@@ -9,7 +9,8 @@ import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore } from "../../test/render.tsx";
 import { WorkspaceStoreContext } from "../../workspace/context.ts";
 import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
-import { SectionCard } from "./SectionCard.tsx";
+import { AiTab } from "./AiTab.tsx";
+import { EditTab } from "./EditTab.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -44,25 +45,24 @@ const replyWith = (content: object) => {
   );
 };
 
-function Card({ kind }: { kind: DraftSection["kind"] }) {
+function Tabs() {
   const { drafts, profile } = useWorkspace();
   const [draft] = drafts;
   if (!draft) throw new Error("the draft is gone");
   const updateDraft = useUpdateDraft(draft.id);
-  const index = draft.sections.findIndex((section) => section.kind === kind);
+  const parts = { draft, updateDraft, profile, path: ["drafts", 0] };
   return (
-    <SectionCard
-      draft={draft}
-      draftIndex={0}
-      index={index}
-      updateDraft={updateDraft}
-      profile={profile}
-      path={["drafts", 0, "sections", index]}
-    />
+    <>
+      <EditTab {...parts} />
+      <AiTab {...parts} draftIndex={0} />
+    </>
   );
 }
 
-function renderCard(kind: DraftSection["kind"] = "work") {
+async function openPart(
+  kind: DraftSection["kind"] = "work",
+  title = "Experience",
+) {
   const store = storeWith(fixtureWorkspace("self-taught-developer"));
   const aiSettingsStore = memoryAiSettingsStore();
   aiSettingsStore.save({
@@ -75,10 +75,13 @@ function renderCard(kind: DraftSection["kind"] = "work") {
     <WorkspaceStoreContext value={store}>
       <AiSettingsStoreContext value={aiSettingsStore}>
         <MemoryRouter>
-          <Card kind={kind} />
+          <Tabs />
         </MemoryRouter>
       </AiSettingsStoreContext>
     </WorkspaceStoreContext>,
+  );
+  await userEvent.click(
+    screen.getByRole("link", { name: `Ask AI to change ${title}` }),
   );
   const sections = () => workspaceOf(store).drafts[0]?.sections ?? [];
   return {
@@ -106,7 +109,6 @@ const press = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }));
 
 async function revise(instruction = "Make it shorter") {
-  await press(/^Change with AI/);
   await userEvent.type(
     screen.getByRole("textbox", { name: "What should change?" }),
     instruction,
@@ -126,7 +128,7 @@ afterEach(() => {
 
 describe("RevisePanel", () => {
   it("shows the revision beside the section, and applies it only when asked", async () => {
-    const { section } = renderCard();
+    const { section } = await openPart();
     const before = section();
 
     await revise();
@@ -146,7 +148,7 @@ describe("RevisePanel", () => {
       "Builds websites and web apps for small businesses",
     );
 
-    await press("Apply");
+    await press("Use this text");
 
     expect(sectionEntries(section())).toMatchObject(
       SHORTER.section.items.map(({ profileItemId, bullets }) => ({
@@ -154,15 +156,15 @@ describe("RevisePanel", () => {
         lines: bullets,
       })),
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Applied");
+    expect(screen.getByRole("status")).toHaveTextContent("It's on your CV");
   });
 
   it("goes back to the instruction when the revision is discarded", async () => {
-    const { section } = renderCard();
+    const { section } = await openPart();
     const before = section();
 
     await revise();
-    await press("Discard");
+    await press("Keep mine");
 
     expect(section()).toEqual(before);
     expect(
@@ -171,7 +173,7 @@ describe("RevisePanel", () => {
   });
 
   it("sends the instruction, and only this section", async () => {
-    renderCard();
+    await openPart();
 
     await revise("Say less about the widget ");
 
@@ -181,10 +183,20 @@ describe("RevisePanel", () => {
     expect(body).not.toContain("proj_je000001");
   });
 
-  it("waits for an instruction, which a suggestion can give", async () => {
-    renderCard();
+  it("goes straight to what should change", async () => {
+    await openPart();
 
-    await press(/^Change with AI/);
+    expect(screen.getByRole("combobox", { name: "Which part?" })).toHaveValue(
+      "work-0",
+    );
+    expect(
+      screen.getByRole("textbox", { name: "What should change?" }),
+    ).toHaveFocus();
+  });
+
+  it("waits for an instruction, which a suggestion can give", async () => {
+    await openPart();
+
     expect(
       screen.getByRole("button", { name: "Suggest a change" }),
     ).toBeDisabled();
@@ -196,9 +208,7 @@ describe("RevisePanel", () => {
   });
 
   it("says beforehand where something new goes", async () => {
-    renderCard();
-
-    await press(/^Change with AI/);
+    await openPart();
 
     const panel = within(
       screen.getByRole("group", { name: "Change Experience with AI" }),
@@ -210,7 +220,7 @@ describe("RevisePanel", () => {
   });
 
   it("says why nothing changed", async () => {
-    const { section } = renderCard();
+    const { section } = await openPart();
     const current = section();
     if (current.kind !== "work") throw new Error("Not in the fixture");
     replyWith({
@@ -233,12 +243,12 @@ describe("RevisePanel", () => {
       screen.getByText("Your info doesn't say you led a team."),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Apply" }),
+      screen.queryByRole("button", { name: "Use this text" }),
     ).not.toBeInTheDocument();
   });
 
   it("warns that applying replaces later edits, and keeps the title", async () => {
-    const { section, changeSection } = renderCard();
+    const { section, changeSection } = await openPart();
 
     await revise();
     changeSection((current) => {
@@ -247,8 +257,8 @@ describe("RevisePanel", () => {
       current.items[0].bullets = ["Typed while the AI was busy"];
     });
 
-    expect(screen.getByText(/Applying this replaces/)).toBeVisible();
-    await press("Apply");
+    expect(screen.getByText(/Using this replaces/)).toBeVisible();
+    await press("Use this text");
     expect(section()).toMatchObject({
       title: "Where I've worked",
       items: [{ bullets: SHORTER.section.items[0]?.bullets }],
@@ -256,7 +266,7 @@ describe("RevisePanel", () => {
   });
 
   it("can't be applied to a section with other entries", async () => {
-    const { changeSection } = renderCard();
+    const { changeSection } = await openPart();
 
     await revise();
     changeSection((current) => {
@@ -265,12 +275,12 @@ describe("RevisePanel", () => {
 
     expect(screen.getByText(/no longer fits/)).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Apply" }),
+      screen.queryByRole("button", { name: "Use this text" }),
     ).not.toBeInTheDocument();
   });
 
   it("revises which skills are shown", async () => {
-    const { section } = renderCard("skills");
+    const { section } = await openPart("skills", "Skills");
     replyWith({
       ...SHORTER,
       itemsToChange: ["skill_je000001"],
@@ -287,20 +297,49 @@ describe("RevisePanel", () => {
     });
 
     await revise();
-    await press("Apply");
+    await press("Use this text");
 
     expect(sectionEntries(section())).toMatchObject([
       { id: "skill_je000001", lines: ["TypeScript"] },
     ]);
   });
 
-  it.each(["languages", "certificates"] as const)(
-    "isn't offered for %s, where there's no wording to change",
-    (kind) => {
-      renderCard(kind);
-      expect(
-        screen.queryByRole("button", { name: /^Change with AI/ }),
-      ).not.toBeInTheDocument();
-    },
-  );
+  it("isn't offered where there's no wording to change", async () => {
+    await openPart();
+
+    expect(
+      within(screen.getByRole("combobox", { name: "Which part?" }))
+        .getAllByRole("option")
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      "Headline and summary",
+      "Open source and projects",
+      "Experience",
+      "Volunteering",
+      "Skills",
+    ]);
+    expect(
+      screen.queryByRole("link", { name: "Ask AI to change Languages" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a suggestion while another part is open", async () => {
+    await openPart();
+    const choose = (part: string) =>
+      userEvent.selectOptions(
+        screen.getByRole("combobox", { name: "Which part?" }),
+        part,
+      );
+    await revise();
+
+    await choose("Skills");
+    expect(
+      screen.queryByRole("group", { name: /^Suggested change to/ }),
+    ).not.toBeInTheDocument();
+    await choose("Experience");
+
+    expect(
+      screen.getByRole("group", { name: "Suggested change to Experience" }),
+    ).toBeInTheDocument();
+  });
 });

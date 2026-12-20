@@ -36,6 +36,10 @@ export function useAiInputProblems(draftIndex: number): InputProblem[] {
     ),
     ...(preferences === 0
       ? []
-      : [{ text: `What this CV is for: ${toFix(preferences)}` }]),
+      : [
+          {
+            text: `What this CV is for, under Write the whole CV: ${toFix(preferences)}`,
+          },
+        ]),
   ];
 }

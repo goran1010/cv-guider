@@ -41,7 +41,7 @@ export function ReadSource({ resource, reader }: ReadSourceProps) {
   return (
     <div className="space-y-1">
       <Button
-        variant="primary"
+        variant="ai"
         disabled={reader.isBusy}
         onClick={() => {
           reader.read(resource, settings);

@@ -6,6 +6,12 @@ export type CvTab = "edit" | "ai" | "preview";
 
 // the address within a CV's page, for links on it
 export const AI_TAB = "?tab=ai";
+export const partInAiTab = (part: string) => `${AI_TAB}&part=${part}`;
+
+// the state of a link that asks for a change to a part, which is then the next thing to type
+export const ASKS = { asks: true };
+export const isAsking = (state: unknown) =>
+  typeof state === "object" && state !== null && "asks" in state;
 
 export const tabId = (tab: CvTab) => `cv-tab-${tab}`;
 export const panelId = (tab: CvTab) => `cv-panel-${tab}`;
@@ -41,10 +47,14 @@ export function useCvTab(): CvTabState {
       if (next === tab) return;
       places.current[tab] = window.scrollY;
       goTo.current = places.current[next] ?? 0;
-      setParams(next === "edit" ? {} : { tab: next }, {
-        replace: true,
-        preventScrollReset: true,
-      });
+      setParams(
+        (current) => {
+          if (next === "edit") current.delete("tab");
+          else current.set("tab", next);
+          return current;
+        },
+        { replace: true, preventScrollReset: true },
+      );
     },
   };
 }
