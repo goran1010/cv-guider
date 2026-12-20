@@ -11,25 +11,9 @@ describe("CvsPage", () => {
     renderApp({ path: "/cvs", store: storeWith(emptyWorkspace()) });
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Your profile is empty",
+      "There's nothing in your profile to put on a CV yet.",
     );
     expect(screen.getByText("No CVs yet.")).toBeInTheDocument();
-  });
-
-  it("creates a CV with everything in it and opens it", async () => {
-    const workspace = fixtureWorkspace("graduate");
-    workspace.drafts = [];
-    const { store, router } = renderApp({
-      path: "/cvs",
-      store: storeWith(workspace),
-    });
-
-    await userEvent.click(screen.getByRole("button", { name: "New CV" }));
-
-    const [draft] = workspaceOf(store).drafts;
-    expect(draft?.name).toBe("Untitled CV");
-    expect(draft?.sections).toHaveLength(7);
-    expect(router.state.location.pathname).toBe(`/cvs/${draft?.id ?? ""}`);
   });
 
   it("duplicates a CV next to the original", async () => {

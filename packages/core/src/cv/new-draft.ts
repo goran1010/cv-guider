@@ -122,16 +122,36 @@ export function defaultSections(profile: Profile): DraftSection[] {
   );
 }
 
+// what to call a CV until the person gives it a name: after its role, with a number when
+// there's one by that name
+export function nameForNewCv(
+  targetRole: string,
+  taken: readonly string[] = [],
+): string {
+  const name = targetRole.trim() || "Untitled CV";
+  let free = name;
+  for (let number = 2; taken.includes(free); number++) {
+    free = `${name} ${String(number)}`;
+  }
+  return free;
+}
+
+interface NewDraftOptions {
+  name: string;
+  preferences?: Pick<CvPreferences, "targetRole" | "jobDescription">;
+  now?: Date;
+}
+
 // a starting point with everything in it, for the user to cut down
 export function newDraft(
   profile: Profile,
-  { name, now = new Date() }: { name: string; now?: Date },
+  { name, preferences = {}, now = new Date() }: NewDraftOptions,
 ): CvDraft {
   const timestamp = now.toISOString();
   return {
     id: newId("draft"),
     name,
-    preferences: DEFAULT_PREFERENCES,
+    preferences: { ...DEFAULT_PREFERENCES, ...preferences },
     createdAt: timestamp,
     updatedAt: timestamp,
     sections: defaultSections(profile),

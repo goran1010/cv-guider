@@ -9,7 +9,7 @@ import {
   type CvDraft,
 } from "@cv-guider/core";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { aiAction } from "../../ai/ai-action.ts";
 import { AiActions } from "../../ai/AiActions.tsx";
 import type { Update } from "../../fields/update.ts";
@@ -18,6 +18,7 @@ import { useFromThisCv } from "../../from-cv.ts";
 import { Fold } from "../../ui/Fold.tsx";
 import { Notice } from "../../ui/Notice.tsx";
 import { useWorkspace, useWorkspaceStore } from "../../workspace/hooks.ts";
+import { isByHand } from "./by-hand.ts";
 import { counted, theCounted } from "./counted.ts";
 import { GuidelineList } from "./GuidelineList.tsx";
 import { Plan } from "./Plan.tsx";
@@ -136,9 +137,11 @@ export function WriteWithAi({
   const problems = useAiInputProblems(draftIndex);
   const summaryRef = useRef<HTMLElement>(null);
   const { preferences, approach, writtenBy } = draft;
+  const locationState: unknown = useLocation().state;
   const [open, setOpen] = useState(
     () =>
       writtenBy === undefined &&
+      !isByHand(locationState) &&
       (approach !== undefined || isUntouched(draft, profile)),
   );
   const [latest, setLatest] = useState<

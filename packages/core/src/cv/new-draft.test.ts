@@ -11,6 +11,7 @@ import { mergeCv } from "./merge.ts";
 import {
   duplicateDraft,
   isUntouched,
+  nameForNewCv,
   newDraft,
   newSection,
   sectionItemIds,
@@ -197,6 +198,18 @@ describe("duplicateDraft", () => {
     });
     expect(copy.id).not.toBe(draft.id);
     expect(copy.sections).not.toBe(draft.sections);
+  });
+});
+
+describe("nameForNewCv", () => {
+  it.each([
+    ["Junior developer", [], "Junior developer"],
+    [" ", [], "Untitled CV"],
+    ["QA", ["QA"], "QA 2"],
+    ["QA", ["QA 2", "QA"], "QA 3"],
+    ["", ["Untitled CV"], "Untitled CV 2"],
+  ])("calls a CV for %j beside %j %j", (role, taken, name) => {
+    expect(nameForNewCv(role, taken)).toBe(name);
   });
 });
 

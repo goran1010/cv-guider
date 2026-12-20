@@ -1,11 +1,15 @@
-import { duplicateDraft, newDraft, type CvDraft } from "@cv-guider/core";
-import { Link, useNavigate } from "react-router";
+import {
+  duplicateDraft,
+  profileItemNames,
+  type CvDraft,
+} from "@cv-guider/core";
+import { Link } from "react-router";
 import { formatTimestamp } from "../format.ts";
-import { Button } from "../ui/Button.tsx";
+import { Button, ButtonLink } from "../ui/Button.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
-import { Notice } from "../ui/Notice.tsx";
 import { PageHeading } from "../ui/PageHeading.tsx";
 import { useWorkspace, useWorkspaceStore } from "../workspace/hooks.ts";
+import { NothingForACv } from "./NothingForACv.tsx";
 
 function byLastEdit(a: CvDraft, b: CvDraft): number {
   return b.updatedAt.localeCompare(a.updatedAt);
@@ -14,47 +18,20 @@ function byLastEdit(a: CvDraft, b: CvDraft): number {
 export function CvsPage() {
   const workspace = useWorkspace();
   const store = useWorkspaceStore();
-  const navigate = useNavigate();
-  const { profile } = workspace;
-  const profileStarted =
-    profile.basics.name.trim() !== "" ||
-    [profile.work, profile.projects, profile.education].some(
-      (items) => items.length > 0,
-    );
-
-  function create() {
-    const draft = newDraft(profile, { name: "Untitled CV" });
-    store.update((current) => ({
-      ...current,
-      drafts: [...current.drafts, draft],
-    }));
-    void navigate(`/cvs/${draft.id}`);
-  }
 
   return (
     <>
       <PageHeading title="CVs">
-        One CV for each kind of role, made from your profile. A new CV starts
-        with everything in it; take out what doesn't fit and reword the rest.
+        One CV for each kind of role, or for each job, made from your profile.
       </PageHeading>
-      {!profileStarted && (
+      {profileItemNames(workspace.profile).size === 0 && (
         <div className="mb-6">
-          <Notice>
-            Your profile is empty, so a new CV would be too.{" "}
-            <Link className="underline" to="/profile">
-              Fill in your profile
-            </Link>{" "}
-            first, or load a sample from{" "}
-            <Link className="underline" to="/data">
-              Your data
-            </Link>
-            .
-          </Notice>
+          <NothingForACv />
         </div>
       )}
-      <Button variant="primary" onClick={create}>
+      <ButtonLink to="/cvs/new" variant="primary">
         New CV
-      </Button>
+      </ButtonLink>
       {workspace.drafts.length === 0 ? (
         <p className="mt-6 text-stone-600">No CVs yet.</p>
       ) : (

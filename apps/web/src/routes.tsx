@@ -7,6 +7,7 @@ import { DataPage } from "./pages/DataPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
 import { GuidancePage } from "./pages/guidance/GuidancePage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
+import { NewCvPage } from "./pages/NewCvPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { ProfilePage } from "./pages/profile/ProfilePage.tsx";
 
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
       { path: "profile", element: <Navigate to="/profile/basics" replace /> },
       { path: "profile/:section", element: <ProfilePage /> },
       { path: "cvs", element: <CvsPage /> },
+      { path: "cvs/new", element: <NewCvPage /> },
       { path: "cvs/:draftId", element: <CvPage /> },
       { path: "guidance", element: <GuidancePage /> },
       { path: "ai", element: <AiPage /> },
