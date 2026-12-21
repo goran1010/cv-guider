@@ -1,4 +1,4 @@
-import { normalizeSkill } from "../fact-check.ts";
+import { normalizeSkill } from "../factCheck.ts";
 import type {
   BulletSectionKind,
   CvDraft,

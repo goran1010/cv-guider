@@ -1,8 +1,8 @@
-import { profileForAi } from "../../profile-for-ai.ts";
+import { profileForAi } from "../../profileForAi.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
 import type { CvPreferences } from "../../schemas/preferences.ts";
 import type { Profile } from "../../schemas/profile.ts";
-import { GUIDELINE_GROUPS } from "../guideline-strength.ts";
+import { GUIDELINE_GROUPS } from "../guidelineStrength.ts";
 
 // "<" is escaped so that text in the data can't close a block early
 export function dataBlock(tag: string, value: unknown): string {

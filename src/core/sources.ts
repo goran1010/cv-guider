@@ -1,4 +1,4 @@
-import type { AnalyzeResourceResult } from "./ai/tasks/analyze-resource.ts";
+import type { AnalyzeResourceResult } from "./ai/tasks/analyzeResource.ts";
 import { recommendationsLost, withoutGuidelines } from "./guidance.ts";
 import { newId } from "./id.ts";
 import type { Guideline } from "./schemas/guideline.ts";

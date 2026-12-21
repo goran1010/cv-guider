@@ -1,8 +1,8 @@
 import type { CvContent, CvDraft } from "../schemas/draft.ts";
 import type { Profile } from "../schemas/profile.ts";
 import type { Workspace } from "../schemas/workspace.ts";
-import { followingProfile, withMarks } from "./follow-profile.ts";
-import { duplicateDraft, isUntouched, nameForNewCv } from "./new-draft.ts";
+import { followingProfile, withMarks } from "./followProfile.ts";
+import { duplicateDraft, isUntouched, nameForNewCv } from "./newDraft.ts";
 
 function contentOf({
   writtenBy,

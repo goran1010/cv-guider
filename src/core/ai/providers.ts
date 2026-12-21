@@ -1,4 +1,4 @@
-import type { AiProvider } from "../schemas/ai-settings.ts";
+import type { AiProvider } from "../schemas/aiSettings.ts";
 
 export type OutputMode = "json_schema" | "json_object";
 

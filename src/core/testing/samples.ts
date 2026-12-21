@@ -4,8 +4,8 @@ import type {
   ImportCvWire,
   ProposeApproachWire,
 } from "../ai/wire.ts";
-import { takeOutPersonalDetails } from "../cv-import/personal-details.ts";
-import { numberPieces } from "../cv-import/pieces.ts";
+import { takeOutPersonalDetails } from "../cvImport/personalDetails.ts";
+import { numberPieces } from "../cvImport/pieces.ts";
 import type { CvApproach } from "../schemas/approach.ts";
 import type { CvDraft } from "../schemas/draft.ts";
 import type { Guideline } from "../schemas/guideline.ts";

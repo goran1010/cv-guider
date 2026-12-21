@@ -1,7 +1,7 @@
 import * as z from "zod";
-import type { AiProvider } from "../schemas/ai-settings.ts";
+import type { AiProvider } from "../schemas/aiSettings.ts";
 import { LlmError, type LlmErrorDetails, type LlmErrorKind } from "./errors.ts";
-import { toStructuredOutputSchema, type JsonSchema } from "./json-schema.ts";
+import { toStructuredOutputSchema, type JsonSchema } from "./jsonSchema.ts";
 import { modelSettings, PROVIDERS, type ModelSettings } from "./providers.ts";
 
 export interface JsonRequest<T> {

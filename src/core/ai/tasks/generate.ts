@@ -1,4 +1,4 @@
-import { factCheck, type FactWarning } from "../../fact-check.ts";
+import { factCheck, type FactWarning } from "../../factCheck.ts";
 import type { CvDraft } from "../../schemas/draft.ts";
 import type { Guideline } from "../../schemas/guideline.ts";
 import type { Profile } from "../../schemas/profile.ts";
@@ -7,7 +7,7 @@ import {
   generateSchemaFor,
   withSkillsInTheirGroups,
   withoutRepeats,
-} from "../known-ids.ts";
+} from "../knownIds.ts";
 import { fromGenerateWire, type DraftBase } from "../map.ts";
 import { GENERATE_SYSTEM_PROMPT } from "../prompts/generate.ts";
 import {

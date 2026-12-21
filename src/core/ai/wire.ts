@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { idSchema, idsIn, profileItemIdSchema } from "../id.ts";
-import { GUIDELINE_GROUPS } from "./guideline-strength.ts";
+import { GUIDELINE_GROUPS } from "./guidelineStrength.ts";
 import { requireBasis } from "../schemas/approach.ts";
 import { textSchema } from "../schemas/common.ts";
 import {

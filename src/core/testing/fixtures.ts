@@ -9,8 +9,8 @@ import careerChanger from "../../../fixtures/profiles/career-changer.json" with 
 import firstDeveloperJob from "../../../fixtures/profiles/first-developer-job.json" with { type: "json" };
 import graduate from "../../../fixtures/profiles/graduate.json" with { type: "json" };
 import selfTaughtDeveloper from "../../../fixtures/profiles/self-taught-developer.json" with { type: "json" };
-import { withCvsInStep } from "../cv/follow-profile.ts";
-import { defaultPack } from "../default-pack/default-pack.ts";
+import { withCvsInStep } from "../cv/followProfile.ts";
+import { defaultPack } from "../defaultPack/defaultPack.ts";
 import { uniqueIdList } from "../id.ts";
 import { cvDraftSchema, type CvDraft } from "../schemas/draft.ts";
 import { guidelineSchema } from "../schemas/guideline.ts";

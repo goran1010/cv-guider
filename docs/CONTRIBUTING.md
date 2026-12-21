@@ -14,7 +14,10 @@ It needs no `.env` file: AI provider keys are entered in the app and stay in the
 ## Project layout
 
 - `src` - the React app (Vite)
+  - `components` - a folder for each page (`CvPage`, `ProfilePage`, ...) or group of parts (`layout`, `fields`, ...), with its own `utils`; general UI in `sharedComponents`
+  - `contextData`, `customHooks`, `utils` - contexts, hooks and plain code that several parts use
 - `src/core` - the data model, the AI tasks and the exports. Nothing in it needs a browser or React, so the scripts can run it in Node; a TypeScript project of its own and a lint rule keep it that way
+- `__tests__` - the tests: `unit` in the same tree as `src` and `scripts`, with their `setup` and helpers in `utils`
 - `scripts` - run by hand in Node: checks of the AI providers, evaluations of the prompts, the default guidelines
 - `e2e` - checks of the built site in a browser (Playwright)
 
@@ -68,10 +71,10 @@ These keep users' data and keys safe. A pull request that breaks one can't be me
 
 ## The default guidelines
 
-The advice a new user starts with is in `src/core/default-pack/`. To change it:
+The advice a new user starts with is in `src/core/defaultPack/`. To change it:
 
 - Read the source itself, write the guideline in your own words and quote it word for word, in 25 words at most. Never add an article's full text to the repository.
-- Put advice from The Odin Project's lessons in `odin-project.json`, which is under [CC BY-NC-SA 4.0](../src/core/default-pack/odin-project.LICENSE.md) like the lessons, and everything else in `linked-articles.json`. What you contribute to a file is under that file's license.
+- Put advice from The Odin Project's lessons in `odin-project.json`, which is under [CC BY-NC-SA 4.0](../src/core/defaultPack/odin-project.LICENSE.md) like the lessons, and everything else in `linked-articles.json`. What you contribute to a file is under that file's license.
 - Give advice that holds only in some cases, such as one country, a `caveat`, which is shown with it. Leave out advice that's out of date.
 - Raise `DEFAULT_PACK_VERSION`, and keep the ID of every guideline that still says the same thing.
 
@@ -79,7 +82,8 @@ The advice a new user starts with is in `src/core/default-pack/`. To change it:
 
 - TypeScript is strict; ESLint and Prettier settle the rest.
 - Relative imports include the `.ts` or `.tsx` extension, so Node can run TypeScript scripts directly.
-- Tests sit next to the code they test, as `*.test.ts`.
+- A test sits in `__tests__/unit/` at the same path as the code it tests, as `*.test.ts`.
+- File names: components in PascalCase, other code in camelCase.
 - Comments explain why, not what.
 
 ## Commits and pull requests

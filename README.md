@@ -21,4 +21,4 @@ The guidelines are in our own words, each with a short quote and a link to its s
 
 ## License
 
-[AGPL-3.0](LICENSE), except for one file: the guidelines taken from The Odin Project's lessons, [odin-project.json](src/core/default-pack/odin-project.json), are under [CC BY-NC-SA 4.0](src/core/default-pack/odin-project.LICENSE.md), like the lessons themselves. Leave that file out if you use CVGuider commercially.
+[AGPL-3.0](LICENSE), except for one file: the guidelines taken from The Odin Project's lessons, [odin-project.json](src/core/defaultPack/odin-project.json), are under [CC BY-NC-SA 4.0](src/core/defaultPack/odin-project.LICENSE.md), like the lessons themselves. Leave that file out if you use CVGuider commercially.

@@ -31,14 +31,15 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "__tests__/**/*.{ts,tsx}"],
+    ignores: ["__tests__/unit/scripts/**"],
     rules: {
       "no-console": ["warn", { allow: ["error", "warn"] }],
     },
   },
   {
     // core also runs in Node, for scripts/; its DOM lib is only for globals Node shares
-    files: ["src/core/**/*.ts"],
+    files: ["src/core/**/*.ts", "__tests__/unit/core/**/*.ts"],
     rules: {
       "no-restricted-globals": [
         "error",
@@ -61,8 +62,12 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/core/**"],
+    files: ["src/**/*.{ts,tsx}", "__tests__/**/*.{ts,tsx}"],
+    ignores: [
+      "src/core/**",
+      "__tests__/unit/core/**",
+      "__tests__/unit/scripts/**",
+    ],
     extends: [
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,

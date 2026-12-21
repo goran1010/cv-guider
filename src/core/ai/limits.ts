@@ -1,9 +1,9 @@
-import type { AiProvider } from "../schemas/ai-settings.ts";
+import type { AiProvider } from "../schemas/aiSettings.ts";
 import type { Guideline } from "../schemas/guideline.ts";
 import type { CvPreferences } from "../schemas/preferences.ts";
 import type { Profile } from "../schemas/profile.ts";
 import { GENERATE_SYSTEM_PROMPT } from "./prompts/generate.ts";
-import { PROPOSE_APPROACH_SYSTEM_PROMPT } from "./prompts/propose-approach.ts";
+import { PROPOSE_APPROACH_SYSTEM_PROMPT } from "./prompts/proposeApproach.ts";
 import { PROVIDERS } from "./providers.ts";
 import { guidelinesBlock, profileBlock } from "./tasks/blocks.ts";
 

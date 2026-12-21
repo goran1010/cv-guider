@@ -1,5 +1,5 @@
 import type * as z from "zod";
-import { profileItemNames } from "./profile-items.ts";
+import { profileItemNames } from "./profileItems.ts";
 import type { CvContent, CvDraft, DraftSection } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 import {

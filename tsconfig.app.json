@@ -6,6 +6,6 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src"],
-  "exclude": ["src/core"]
+  "include": ["src", "__tests__"],
+  "exclude": ["src/core", "__tests__/unit/core", "__tests__/unit/scripts"]
 }
