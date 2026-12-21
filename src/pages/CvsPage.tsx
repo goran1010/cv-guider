@@ -40,11 +40,11 @@ export function CvsPage() {
           No CVs yet.
         </p>
       ) : (
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {workspace.drafts.toSorted(byLastEdit).map((draft) => (
             <li
               key={draft.id}
-              className="flex gap-3 rounded-lg border border-stone-200 bg-white p-3 sm:gap-4 sm:p-4"
+              className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-3 sm:p-4"
             >
               <CvPicture
                 id={draft.id}

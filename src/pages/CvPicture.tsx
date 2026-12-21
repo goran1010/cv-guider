@@ -14,8 +14,8 @@ interface CvPictureProps {
   to: string;
 }
 
-// The first page of a CV in small. It's a way to the CV for the mouse only: the name
-// beside it is a link as well, and says which one it is.
+// The first page of a CV, as a picture. It's a way to the CV for the mouse only: the
+// name under it is a link as well, and says which one it is.
 export function CvPicture({ id, cv, to }: CvPictureProps) {
   const [ref, isNear] = useIsNear<HTMLAnchorElement>();
   const [url, setUrl] = useState(() => lastPicture(id));
@@ -42,7 +42,7 @@ export function CvPicture({ id, cv, to }: CvPictureProps) {
       to={to}
       tabIndex={-1}
       aria-hidden="true"
-      className="block aspect-[1/1.414] w-18 shrink-0 self-start overflow-hidden rounded-sm border border-stone-300 bg-white shadow-sm hover:border-accent-600 sm:w-32"
+      className="block aspect-[1/1.414] w-full overflow-hidden rounded-sm border border-stone-300 bg-white shadow-sm hover:border-accent-600"
     >
       {url === undefined ? (
         <CvDrawing />

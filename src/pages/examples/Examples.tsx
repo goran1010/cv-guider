@@ -19,13 +19,13 @@ export function Examples() {
           ? "Trying one out replaces your info, CVs and advice with that person's, and asks you first."
           : "Try one out to click around with that person's info filled in."}
       </p>
-      <ul className="mt-4 grid gap-4 md:grid-cols-2">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
         {EXAMPLES.map((example) => {
           const { persona, label, about } = example;
           return (
             <li
               key={persona}
-              className="flex gap-3 rounded-lg border border-stone-200 bg-stone-100/60 p-3 sm:gap-4 sm:p-4"
+              className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-stone-100/60 p-3 sm:p-4"
             >
               <ExamplePicture persona={persona} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
