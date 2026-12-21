@@ -4,32 +4,32 @@ import { LlmError, type LlmErrorDetails, type LlmErrorKind } from "./errors.ts";
 import { toStructuredOutputSchema, type JsonSchema } from "./jsonSchema.ts";
 import { modelSettings, PROVIDERS, type ModelSettings } from "./providers.ts";
 
-export interface JsonRequest<T> {
+interface JsonRequest<T> {
   // also names the schema in json_schema mode
   task: string;
   system: string;
   user: string;
   schema: z.ZodType<T>;
-  temperature?: number;
+  temperature?: number | undefined;
   signal?: AbortSignal | undefined;
 }
 
-export interface TokenUsage {
+interface TokenUsage {
   inputTokens: number;
   outputTokens: number;
 }
 
-export interface JsonCompletion<T> {
+interface JsonCompletion<T> {
   data: T;
   usage: TokenUsage;
   attempts: number;
 }
 
-export interface LlmClient {
+interface LlmClient {
   completeJson<T>(request: JsonRequest<T>): Promise<JsonCompletion<T>>;
 }
 
-export interface LlmClientOptions {
+interface LlmClientOptions {
   provider: AiProvider;
   apiKey: string;
   model: string;
@@ -80,11 +80,14 @@ const providerErrorSchema = z.object({
 
 const CODE_FENCE = /^\s*```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*$/;
 
-function providerError(text: string): {
+interface ProviderError {
   message: string;
   code?: unknown;
-  refusedReply?: string;
-} {
+  // what the model wrote, when the provider refused it for not matching the schema
+  refusedReply?: string | undefined;
+}
+
+function providerError(text: string): ProviderError {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -95,43 +98,46 @@ function providerError(text: string): {
   const parsed = providerErrorSchema.safeParse(
     Array.isArray(json) ? json[0] : json,
   );
-  return parsed.success
-    ? {
-        message: parsed.data.error.message ?? "No details given",
-        code: parsed.data.error.code,
-        ...(parsed.data.error.failed_generation
-          ? { refusedReply: parsed.data.error.failed_generation }
-          : {}),
-      }
-    : { message: text.slice(0, 300) };
+  if (!parsed.success) return { message: text.slice(0, 300) };
+  const { message, code, failed_generation } = parsed.data.error;
+  return {
+    message: message ?? "No details given",
+    code,
+    refusedReply: failed_generation ?? undefined,
+  };
 }
 
 // Gemini gives the wait only in its message, as in "Please retry in 17h26m1.35s."
-const RETRY_IN = /retry in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?/i;
+const RETRY_IN =
+  /retry in (?:(?<hours>\d+)h)?(?:(?<minutes>\d+)m)?(?:(?<seconds>\d+(?:\.\d+)?)s)?/i;
 
 function retryAfterSeconds(
   response: Response,
   message: string,
 ): number | undefined {
-  const [, hours = 0, minutes = 0, rest = 0] = RETRY_IN.exec(message) ?? [];
+  const fromHeader = Number(response.headers.get("retry-after"));
+  const {
+    hours = "0",
+    minutes = "0",
+    seconds: rest = "0",
+  } = RETRY_IN.exec(message)?.groups ?? {};
   const seconds =
-    Number(response.headers.get("retry-after")) ||
-    Number(hours) * 3600 + Number(minutes) * 60 + Number(rest);
-  return Number.isFinite(seconds) && seconds > 0
-    ? Math.ceil(seconds)
-    : undefined;
+    fromHeader || Number(hours) * 3600 + Number(minutes) * 60 + Number(rest);
+  if (!Number.isFinite(seconds) || seconds <= 0) return undefined;
+  return Math.ceil(seconds);
 }
 
 function sleep(seconds: number, signal: AbortSignal | undefined) {
   return new Promise<void>((resolve, reject) => {
-    const stop = () => {
+    function stop() {
       clearTimeout(timer);
       reject(signal?.reason as Error);
-    };
-    const timer = setTimeout(() => {
+    }
+    function done() {
       signal?.removeEventListener("abort", stop);
       resolve();
-    }, seconds * 1000);
+    }
+    const timer = setTimeout(done, seconds * 1000);
     signal?.addEventListener("abort", stop, { once: true });
   });
 }
@@ -182,7 +188,7 @@ function parseReply<T>(
       };
 }
 
-export function createLlmClient({
+function createLlmClient({
   provider,
   apiKey,
   model,
@@ -209,11 +215,10 @@ export function createLlmClient({
     details: LlmErrorDetails = {},
   ): LlmError {
     const { detail } = details;
-    return new LlmError(
-      kind,
-      redact(message),
-      detail === undefined ? details : { ...details, detail: redact(detail) },
-    );
+    return new LlmError(kind, redact(message), {
+      ...details,
+      detail: detail === undefined ? undefined : redact(detail),
+    });
   }
 
   function failedReply(response: Response, text: string): Reply {
@@ -243,12 +248,17 @@ export function createLlmClient({
     }
     if (status === 429) {
       const seconds = retryAfterSeconds(response, message);
+      if (seconds === undefined) {
+        throw llmError(
+          "rate-limit",
+          `${name}'s rate limit or daily quota is used up. Try again later.`,
+          details,
+        );
+      }
       throw llmError(
         "rate-limit",
-        `${name}'s rate limit or daily quota is used up. ${seconds === undefined ? "Try again later." : `Try again in ${waitInWords(seconds)}.`}`,
-        seconds === undefined
-          ? details
-          : { ...details, retryAfterSeconds: seconds },
+        `${name}'s rate limit or daily quota is used up. Try again in ${waitInWords(seconds)}.`,
+        { ...details, retryAfterSeconds: seconds },
       );
     }
     if (status >= 500) {
@@ -343,14 +353,15 @@ export function createLlmClient({
     body: object,
     signal: AbortSignal | undefined,
   ): Promise<Reply> {
-    for (let left = maxWaitSeconds; ;) {
+    let left = maxWaitSeconds;
+    for (;;) {
       try {
         return await post(body, signal);
       } catch (error) {
-        const seconds =
-          error instanceof LlmError && error.kind === "rate-limit"
-            ? error.retryAfterSeconds
-            : undefined;
+        if (!(error instanceof LlmError) || error.kind !== "rate-limit") {
+          throw error;
+        }
+        const seconds = error.retryAfterSeconds;
         if (seconds === undefined || seconds > left) throw error;
         left -= seconds;
         onWait?.(seconds);
@@ -379,6 +390,7 @@ export function createLlmClient({
         },
         { role: "user", content: user },
       ];
+      // what's undefined isn't sent, as JSON leaves it out
       const request = {
         model,
         response_format:
@@ -388,13 +400,9 @@ export function createLlmClient({
                 json_schema: { name: task, strict: true, schema: jsonSchema },
               }
             : { type: "json_object" },
-        ...(temperature === undefined ? {} : { temperature }),
-        ...(reasoningEffort === undefined
-          ? {}
-          : { reasoning_effort: reasoningEffort }),
-        ...(maxOutputTokens === undefined
-          ? {}
-          : { max_completion_tokens: maxOutputTokens }),
+        temperature,
+        reasoning_effort: reasoningEffort,
+        max_completion_tokens: maxOutputTokens,
       };
 
       const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
@@ -429,3 +437,12 @@ export function createLlmClient({
     },
   };
 }
+
+export { createLlmClient };
+export type {
+  JsonCompletion,
+  JsonRequest,
+  LlmClient,
+  LlmClientOptions,
+  TokenUsage,
+};

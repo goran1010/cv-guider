@@ -1,4 +1,4 @@
-export type LlmErrorKind =
+type LlmErrorKind =
   | "auth"
   | "rate-limit"
   | "too-large"
@@ -8,16 +8,16 @@ export type LlmErrorKind =
   | "timeout"
   | "invalid-output";
 
-export interface LlmErrorDetails {
-  status?: number;
-  retryAfterSeconds?: number;
+interface LlmErrorDetails {
+  status?: number | undefined;
+  retryAfterSeconds?: number | undefined;
   // the provider's own message or the validation errors, for logs and bug reports
-  detail?: string;
+  detail?: string | undefined;
   cause?: unknown;
 }
 
 // message is written to be shown to the user as it is
-export class LlmError extends Error {
+class LlmError extends Error {
   override readonly name = "LlmError";
   readonly kind: LlmErrorKind;
   readonly status: number | undefined;
@@ -36,3 +36,6 @@ export class LlmError extends Error {
     this.detail = detail;
   }
 }
+
+export { LlmError };
+export type { LlmErrorDetails, LlmErrorKind };

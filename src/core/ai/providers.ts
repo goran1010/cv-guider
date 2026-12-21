@@ -1,11 +1,11 @@
 import type { AiProvider } from "../schemas/aiSettings.ts";
 
-export type OutputMode = "json_schema" | "json_object";
+type OutputMode = "json_schema" | "json_object";
 
-export const REASONING_EFFORTS = ["low", "medium", "high"] as const;
-export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
+const REASONING_EFFORTS = ["low", "medium", "high"] as const;
+type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
 
-export interface ModelSettings {
+interface ModelSettings {
   mode: OutputMode;
   // the model's own default when left out
   reasoningEffort?: ReasoningEffort;
@@ -13,7 +13,7 @@ export interface ModelSettings {
   maxOutputTokens?: number;
 }
 
-export interface ProviderPreset {
+interface ProviderPreset {
   name: string;
   baseUrl: string;
   defaultModel: string;
@@ -34,7 +34,7 @@ const GPT_OSS: ModelSettings = {
   maxOutputTokens: 4096,
 };
 
-export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
+const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
   groq: {
     name: "Groq",
     baseUrl: "https://api.groq.com/openai/v1/",
@@ -65,10 +65,10 @@ export const PROVIDERS: Readonly<Record<AiProvider, ProviderPreset>> = {
   },
 };
 
-export function modelSettings(
-  provider: AiProvider,
-  model: string,
-): ModelSettings {
+function modelSettings(provider: AiProvider, model: string): ModelSettings {
   const { models, otherModels } = PROVIDERS[provider];
   return models[model] ?? otherModels;
 }
+
+export { modelSettings, PROVIDERS, REASONING_EFFORTS };
+export type { ModelSettings, OutputMode, ProviderPreset, ReasoningEffort };

@@ -47,7 +47,10 @@ interface SentRequest {
 
 function stubFetch(...replies: (Response | Error)[]) {
   const sent: SentRequest[] = [];
-  const fetch: typeof globalThis.fetch = (input, init = {}) => {
+  function fetch(
+    input: string | URL | Request,
+    init: RequestInit = {},
+  ): Promise<Response> {
     sent.push({
       url: input instanceof Request ? input.url : String(input),
       headers: init.headers as Record<string, string>,
@@ -57,10 +60,9 @@ function stubFetch(...replies: (Response | Error)[]) {
     if (reply === undefined) {
       return Promise.reject(new Error("No reply stubbed for this request"));
     }
-    return reply instanceof Error
-      ? Promise.reject(reply)
-      : Promise.resolve(reply);
-  };
+    if (reply instanceof Error) return Promise.reject(reply);
+    return Promise.resolve(reply);
+  }
   return { fetch, sent };
 }
 
@@ -269,11 +271,12 @@ describe("completeJson retry", () => {
 
   describe("when Groq refuses its own reply", () => {
     const message = "Generated JSON does not match the expected schema.";
-    const refusal = (more: Record<string, string>) =>
-      jsonResponse(
+    function refusal(more: Record<string, string>): Response {
+      return jsonResponse(
         { error: { message, code: "json_validate_failed", ...more } },
         { status: 400 },
       );
+    }
     const groq = { provider: "groq", model: "openai/gpt-oss-20b" } as const;
 
     test("sends the refused reply back with the reason", async () => {
@@ -327,15 +330,32 @@ describe("completeJson errors", () => {
     ).rejects.toMatchObject(error);
   });
 
-  test.each<[string, Response | Error, Record<string, unknown>]>([
-    [
-      "a 401",
-      jsonResponse({ error: { message: "Invalid API Key" } }, { status: 401 }),
-      { kind: "auth", status: 401 },
-    ],
-    [
-      "Gemini's 400 for a bad key",
-      jsonResponse(
+  describe("what turns into an LlmError", () => {
+    async function errorFrom(reply: Response | Error): Promise<LlmError> {
+      const { fetch } = stubFetch(reply);
+      try {
+        await client(fetch).completeJson(request);
+      } catch (error) {
+        if (error instanceof LlmError) return error;
+        throw error;
+      }
+      throw new Error("The request didn't fail");
+    }
+
+    test("a 401", async () => {
+      const reply = jsonResponse(
+        { error: { message: "Invalid API Key" } },
+        { status: 401 },
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
+        kind: "auth",
+        status: 401,
+      });
+    });
+
+    test("Gemini's 400 for a bad key", async () => {
+      const reply = jsonResponse(
         [
           {
             error: {
@@ -346,25 +366,30 @@ describe("completeJson errors", () => {
           },
         ],
         { status: 400 },
-      ),
-      { kind: "auth", status: 400 },
-    ],
-    [
-      "a 429 with Retry-After",
-      jsonResponse(
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
+        kind: "auth",
+        status: 400,
+      });
+    });
+
+    test("a 429 with Retry-After", async () => {
+      const reply = jsonResponse(
         { error: { message: "Rate limit reached" } },
         { status: 429, headers: { "Retry-After": "30" } },
-      ),
-      {
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
         kind: "rate-limit",
         retryAfterSeconds: 30,
         message:
           "Gemini's rate limit or daily quota is used up. Try again in 30 seconds.",
-      },
-    ],
-    [
-      "Gemini's 429, with the wait in its message",
-      jsonResponse(
+      });
+    });
+
+    test("Gemini's 429, with the wait in its message", async () => {
+      const reply = jsonResponse(
         [
           {
             error: {
@@ -375,47 +400,57 @@ describe("completeJson errors", () => {
           },
         ],
         { status: 429 },
-      ),
-      {
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
         kind: "rate-limit",
         retryAfterSeconds: 62_762,
         message:
           "Gemini's rate limit or daily quota is used up. Try again in about 17 hours.",
-      },
-    ],
-    [
-      "a 429 with a wait of minutes",
-      jsonResponse(
+      });
+    });
+
+    test("a 429 with a wait of minutes", async () => {
+      const reply = jsonResponse(
         { error: { message: "Rate limit reached" } },
         { status: 429, headers: { "Retry-After": "610" } },
-      ),
-      {
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
         kind: "rate-limit",
         message:
           "Gemini's rate limit or daily quota is used up. Try again in 11 minutes.",
-      },
-    ],
-    [
-      "a 429 that doesn't say how long",
-      jsonResponse({ error: { message: "Slow down" } }, { status: 429 }),
-      {
+      });
+    });
+
+    test("a 429 that doesn't say how long", async () => {
+      const reply = jsonResponse(
+        { error: { message: "Slow down" } },
+        { status: 429 },
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
         kind: "rate-limit",
         retryAfterSeconds: undefined,
         message:
           "Gemini's rate limit or daily quota is used up. Try again later.",
-      },
-    ],
-    [
-      "a 413",
-      jsonResponse(
+      });
+    });
+
+    test("a 413", async () => {
+      const reply = jsonResponse(
         { error: { message: "Request too large for model" } },
         { status: 413 },
-      ),
-      { kind: "too-large", status: 413 },
-    ],
-    [
-      "a request that's over the model's limit for a minute",
-      jsonResponse(
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
+        kind: "too-large",
+        status: 413,
+      });
+    });
+
+    test("a request that's over the model's limit for a minute", async () => {
+      const reply = jsonResponse(
         {
           error: {
             message:
@@ -423,45 +458,56 @@ describe("completeJson errors", () => {
           },
         },
         { status: 429 },
-      ),
-      { kind: "too-large", status: 429 },
-    ],
-    [
-      "a 404 for an unknown model",
-      jsonResponse(
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
+        kind: "too-large",
+        status: 429,
+      });
+    });
+
+    test("a 404 for an unknown model", async () => {
+      const reply = jsonResponse(
         { error: { message: "models/gemini-nope is not found" } },
         { status: 404 },
-      ),
-      {
+      );
+
+      expect(await errorFrom(reply)).toMatchObject({
         kind: "bad-request",
         message: "Gemini rejected the request: models/gemini-nope is not found",
-      },
-    ],
-    [
-      "a 503",
-      new Response("Service Unavailable", { status: 503 }),
-      { kind: "provider", status: 503, detail: "Service Unavailable" },
-    ],
-    [
-      "a response that isn't a chat completion",
-      jsonResponse({ hello: "world" }),
-      { kind: "provider" },
-    ],
-    ["a failed connection", new TypeError("fetch failed"), { kind: "network" }],
-  ])("turns %s into an LlmError", async (_case, reply, expected) => {
-    const { fetch } = stubFetch(reply);
-    const promise = client(fetch).completeJson(request);
+      });
+    });
 
-    await expect(promise).rejects.toBeInstanceOf(LlmError);
-    await expect(promise).rejects.toMatchObject(expected);
+    test("a 503", async () => {
+      const reply = new Response("Service Unavailable", { status: 503 });
+
+      expect(await errorFrom(reply)).toMatchObject({
+        kind: "provider",
+        status: 503,
+        detail: "Service Unavailable",
+      });
+    });
+
+    test("a response that isn't a chat completion", async () => {
+      const reply = jsonResponse({ hello: "world" });
+
+      expect(await errorFrom(reply)).toMatchObject({ kind: "provider" });
+    });
+
+    test("a failed connection", async () => {
+      const reply = new TypeError("fetch failed");
+
+      expect(await errorFrom(reply)).toMatchObject({ kind: "network" });
+    });
   });
 
   describe("when a rate limit passes soon", () => {
-    const limited = (seconds: number) =>
-      jsonResponse(
+    function limited(seconds: number): Response {
+      return jsonResponse(
         { error: { message: "Rate limit reached" } },
         { status: 429, headers: { "Retry-After": String(seconds) } },
       );
+    }
 
     beforeEach(() => {
       vi.useFakeTimers();

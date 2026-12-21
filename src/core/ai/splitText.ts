@@ -9,13 +9,16 @@ function breakNear(text: string, target: number, limit: number): number {
       after !== -1 && after < limit
         ? after
         : text.lastIndexOf(separator, target);
-    if (end > target / 2) return end + (separator === ". " ? 1 : 0);
+    if (end <= target / 2) continue;
+    // a sentence keeps its full stop
+    if (separator === ". ") return end + 1;
+    return end;
   }
   return target;
 }
 
 // Parts of about the same length, none longer than limit characters.
-export function splitText(text: string, limit: number): string[] {
+function splitText(text: string, limit: number): string[] {
   const parts: string[] = [];
   let rest = text.trim();
   while (rest.length > limit) {
@@ -26,3 +29,5 @@ export function splitText(text: string, limit: number): string[] {
   }
   return [...parts, rest];
 }
+
+export { splitText };

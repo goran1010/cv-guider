@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { splitText } from "../../../../src/core/ai/splitText.ts";
 
-const words = (count: number) => Array.from({ length: count }, () => "word");
+function words(count: number): string[] {
+  return Array.from({ length: count }, () => "word");
+}
 
 describe("splitText", () => {
   test("leaves a text that fits as it is", () => {
