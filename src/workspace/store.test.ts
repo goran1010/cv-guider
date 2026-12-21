@@ -6,8 +6,8 @@ import {
   type Workspace,
 } from "../core/index.ts";
 import { fixtureDraft, fixtureWorkspace } from "../core/testing/fixtures.ts";
-import { memoryStorage } from "./memory-storage.ts";
-import { STORAGE_KEY, createWorkspaceStore } from "./store.ts";
+import { memoryStorage } from "../utils/memoryStorage.ts";
+import { STORAGE_KEY, createWorkspaceStore } from "../utils/workspaceStore.ts";
 
 const NOW = new Date("2026-12-15T12:00:00.000Z");
 const now = () => NOW;

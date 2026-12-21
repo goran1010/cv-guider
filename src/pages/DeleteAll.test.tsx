@@ -9,12 +9,12 @@ import {
   type Workspace,
 } from "../core/index.ts";
 import { fixtureWorkspace } from "../core/testing/fixtures.ts";
-import { downloadFile } from "../files.ts";
+import { downloadFile } from "../utils/files.ts";
 import { storeWith, workspaceOf } from "../test/render-with-store.tsx";
 import { renderApp } from "../test/render.tsx";
 
-vi.mock("../files.ts", async (original) => ({
-  ...(await original<typeof import("../files.ts")>()),
+vi.mock("../utils/files.ts", async (original) => ({
+  ...(await original<typeof import("../utils/files.ts")>()),
   downloadFile: vi.fn(),
 }));
 

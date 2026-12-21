@@ -1,18 +1,18 @@
 import { render } from "@testing-library/react";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { AiSettingsStoreContext } from "../ai/context.ts";
+import { AiSettingsStoreContext } from "../contextData/AiSettingsStoreContext.ts";
 import {
   createAiSettingsStore,
   type AiSettingsStore,
-} from "../ai/settings-store.ts";
+} from "../utils/aiSettingsStore.ts";
 import { routes } from "../routes.tsx";
-import { WorkspaceStoreContext } from "../workspace/context.ts";
-import { memoryStorage } from "../workspace/memory-storage.ts";
+import { WorkspaceStoreContext } from "../contextData/WorkspaceStoreContext.ts";
+import { memoryStorage } from "../utils/memoryStorage.ts";
 import {
   createWorkspaceStore,
   type WorkspaceStore,
-} from "../workspace/store.ts";
+} from "../utils/workspaceStore.ts";
 
 interface RenderAppOptions {
   path?: string;

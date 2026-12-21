@@ -11,7 +11,7 @@ import { fixtureWorkspace } from "../core/testing/fixtures.ts";
 import { storeWith, workspaceOf } from "../test/render-with-store.tsx";
 import { memoryAiSettingsStore, renderApp } from "../test/render.tsx";
 
-vi.mock("../pdf/render.tsx", () => ({
+vi.mock("../components/CvPdf/utils/render.tsx", () => ({
   renderCvPdf: vi.fn(() => Promise.resolve(new Blob())),
 }));
 

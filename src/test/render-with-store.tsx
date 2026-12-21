@@ -2,13 +2,13 @@ import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { emptyWorkspace, type Workspace } from "../core/index.ts";
-import { WorkspaceStoreContext } from "../workspace/context.ts";
-import { memoryStorage } from "../workspace/memory-storage.ts";
+import { WorkspaceStoreContext } from "../contextData/WorkspaceStoreContext.ts";
+import { memoryStorage } from "../utils/memoryStorage.ts";
 import {
   STORAGE_KEY,
   createWorkspaceStore,
   type WorkspaceStore,
-} from "../workspace/store.ts";
+} from "../utils/workspaceStore.ts";
 
 export function storeWith(
   workspace: Workspace = emptyWorkspace(),

@@ -18,12 +18,12 @@ import {
 } from "../../core/index.ts";
 import { fixtureWorkspace } from "../../core/testing/fixtures.ts";
 import { SAMPLE_PHOTO } from "../../core/testing/samples.ts";
-import { renderCvPdf } from "../../pdf/render.tsx";
+import { renderCvPdf } from "../../components/CvPdf/utils/render.tsx";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
 
 // a stand-in PDF that holds the CV it was made from
-vi.mock("../../pdf/render.tsx", async () => {
+vi.mock("../../components/CvPdf/utils/render.tsx", async () => {
   const { cvToJson } = await import("../../core/index.ts");
   return {
     renderCvPdf: vi.fn((cv: Parameters<typeof cvToJson>[0]) =>

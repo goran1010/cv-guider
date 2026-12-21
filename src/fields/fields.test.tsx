@@ -11,17 +11,17 @@ import {
   storeWith,
   workspaceOf,
 } from "../test/render-with-store.tsx";
-import { useUpdateProfile, useWorkspace } from "../workspace/hooks.ts";
-import { ItemList } from "./ItemList.tsx";
-import { StringListField } from "./StringListField.tsx";
-import { TagsField } from "./TagsField.tsx";
-import { TextField } from "./TextField.tsx";
+import { useUpdateProfile, useWorkspace } from "../customHooks/useWorkspace.ts";
+import { ItemList } from "../components/fields/ItemList.tsx";
+import { StringListField } from "../components/fields/StringListField.tsx";
+import { TagsField } from "../components/fields/TagsField.tsx";
+import { TextField } from "../components/fields/TextField.tsx";
 import {
   emptyAsAbsent,
   moveItem,
   withOptional,
   type Update,
-} from "./update.ts";
+} from "../utils/update.ts";
 
 function useBasics(): [ProfileBasics, Update<ProfileBasics>] {
   const { profile } = useWorkspace();

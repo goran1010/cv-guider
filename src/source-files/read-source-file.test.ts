@@ -6,11 +6,11 @@ import {
   SourceFileError,
   tidyText,
   titleFromFileName,
-} from "./read-source-file.ts";
-import { unzipFile, ZipTooLargeError } from "./zip.ts";
+} from "../utils/sourceFiles/readSourceFile.ts";
+import { unzipFile, ZipTooLargeError } from "../utils/sourceFiles/zip.ts";
 
 // Vite's address for the worker means nothing to Node, where pdfjs finds its own
-vi.mock("./pdf-worker.ts", () => ({}));
+vi.mock("../utils/sourceFiles/pdfWorker.ts", () => ({}));
 
 const read = async (name: string, as?: string) =>
   readSourceFile(await fixtureFile(name, as));

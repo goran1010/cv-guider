@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { emptyWorkspace, type Workspace } from "../../core/index.ts";
 import { fixtureWorkspace } from "../../core/testing/fixtures.ts";
 import { renderApp } from "../../test/render.tsx";
-import { memoryStorage } from "../../workspace/memory-storage.ts";
+import { memoryStorage } from "../../utils/memoryStorage.ts";
 import {
   STORAGE_KEY,
   createWorkspaceStore,
   type WorkspaceStore,
-} from "../../workspace/store.ts";
+} from "../../utils/workspaceStore.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();

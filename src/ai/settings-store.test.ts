@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AiSettings } from "../core/index.ts";
-import { memoryStorage } from "../workspace/memory-storage.ts";
-import { AI_SETTINGS_KEY, createAiSettingsStore } from "./settings-store.ts";
+import { memoryStorage } from "../utils/memoryStorage.ts";
+import {
+  AI_SETTINGS_KEY,
+  createAiSettingsStore,
+} from "../utils/aiSettingsStore.ts";
 
 const settings: AiSettings = {
   provider: "groq",

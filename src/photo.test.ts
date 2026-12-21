@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { PhotoError, photoFromFile, squareCrop } from "./photo.ts";
+import {
+  PhotoError,
+  photoFromFile,
+  squareCrop,
+} from "./components/ProfilePage/utils/photo.ts";
 
 describe("squareCrop", () => {
   it.each([

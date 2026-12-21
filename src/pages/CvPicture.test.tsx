@@ -2,13 +2,13 @@ import { act, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mergeCv } from "../core/index.ts";
 import { fixtureWorkspace } from "../core/testing/fixtures.ts";
-import { pictureOf } from "../pdf/picture.ts";
-import { CvPicture } from "./CvPicture.tsx";
+import { pictureOf } from "../components/CvPdf/utils/picture.ts";
+import { CvPicture } from "../components/CvsPage/CvPicture.tsx";
 
-vi.mock("../pdf/render.tsx", () => ({
+vi.mock("../components/CvPdf/utils/render.tsx", () => ({
   renderCvPdf: () => Promise.resolve(new Blob([])),
 }));
-vi.mock("../pdf/picture.ts", () => ({ pictureOf: vi.fn() }));
+vi.mock("../components/CvPdf/utils/picture.ts", () => ({ pictureOf: vi.fn() }));
 
 // shows every element to its observer when told to
 let scrollTo: () => void;

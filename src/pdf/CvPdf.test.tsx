@@ -9,13 +9,13 @@ import {
   fixtureProfile,
 } from "../core/testing/fixtures.ts";
 import { SAMPLE_PHOTO } from "../core/testing/samples.ts";
-import { CvPdf } from "./CvPdf.tsx";
-import { registerFonts } from "./fonts.ts";
-import { pdfPageCount } from "./page-count.ts";
+import { CvPdf } from "../components/CvPdf/CvPdf.tsx";
+import { registerFonts } from "../components/CvPdf/utils/fonts.ts";
+import { pdfPageCount } from "../components/CvPdf/utils/pageCount.ts";
 
 function fontPath(file: string): string {
   return decodeURIComponent(
-    new URL(`./fonts/${file}`, import.meta.url).pathname,
+    new URL(`../components/CvPdf/fonts/${file}`, import.meta.url).pathname,
   );
 }
 

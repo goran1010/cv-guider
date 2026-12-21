@@ -2,10 +2,10 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { emptyProfile, type Workspace } from "../../core/index.ts";
 import { fixtureWorkspace } from "../../core/testing/fixtures.ts";
-import { WorkspaceStoreContext } from "../../workspace/context.ts";
-import { memoryStorage } from "../../workspace/memory-storage.ts";
-import { createWorkspaceStore } from "../../workspace/store.ts";
-import { useAiInputProblems } from "./use-ai-input-problems.ts";
+import { WorkspaceStoreContext } from "../../contextData/WorkspaceStoreContext.ts";
+import { memoryStorage } from "../../utils/memoryStorage.ts";
+import { createWorkspaceStore } from "../../utils/workspaceStore.ts";
+import { useAiInputProblems } from "../../components/CvPage/useAiInputProblems.ts";
 
 function problemsWith(change: (workspace: Workspace) => void) {
   const store = createWorkspaceStore(memoryStorage());

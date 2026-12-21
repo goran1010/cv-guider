@@ -2,14 +2,17 @@ import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AiSettingsStoreContext } from "../../ai/context.ts";
+import { AiSettingsStoreContext } from "../../contextData/AiSettingsStoreContext.ts";
 import { PROVIDERS, type Guideline, type Workspace } from "../../core/index.ts";
 import { fixtureWorkspace } from "../../core/testing/fixtures.ts";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore } from "../../test/render.tsx";
-import { WorkspaceStoreContext } from "../../workspace/context.ts";
-import { useUpdateDraft, useWorkspace } from "../../workspace/hooks.ts";
-import { WriteWithAi } from "./WriteWithAi.tsx";
+import { WorkspaceStoreContext } from "../../contextData/WorkspaceStoreContext.ts";
+import {
+  useUpdateDraft,
+  useWorkspace,
+} from "../../customHooks/useWorkspace.ts";
+import { WriteWithAi } from "../../components/CvPage/WriteWithAi.tsx";
 
 const fetchMock = vi.fn<typeof fetch>();
 

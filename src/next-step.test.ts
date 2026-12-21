@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyWorkspace, newDraft, type Workspace } from "./core/index.ts";
 import { fixtureWorkspace } from "./core/testing/fixtures.ts";
-import { nextStep } from "./next-step.ts";
+import { nextStep } from "./utils/nextStep.ts";
 
 const workspaceWith = (change: (workspace: Workspace) => void): Workspace => {
   const workspace = emptyWorkspace();

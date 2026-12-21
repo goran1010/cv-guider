@@ -4,17 +4,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyWorkspace, readWorkspace } from "../../core/index.ts";
 import { fixtureWorkspace } from "../../core/testing/fixtures.ts";
 import { SAMPLE_PHOTO } from "../../core/testing/samples.ts";
-import { PhotoError, photoFromFile } from "../../photo.ts";
+import {
+  PhotoError,
+  photoFromFile,
+} from "../../components/ProfilePage/utils/photo.ts";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
-import { memoryStorage } from "../../workspace/memory-storage.ts";
-import { createWorkspaceStore } from "../../workspace/store.ts";
+import { memoryStorage } from "../../utils/memoryStorage.ts";
+import { createWorkspaceStore } from "../../utils/workspaceStore.ts";
 
 // jsdom has no canvas to resize on; the resize runs in a real browser
-vi.mock(import("../../photo.ts"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  photoFromFile: vi.fn(),
-}));
+vi.mock(
+  import("../../components/ProfilePage/utils/photo.ts"),
+  async (importOriginal) => ({
+    ...(await importOriginal()),
+    photoFromFile: vi.fn(),
+  }),
+);
 
 beforeEach(() => {
   vi.mocked(photoFromFile).mockReset();

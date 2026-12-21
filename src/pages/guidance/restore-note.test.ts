@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { restoreNote } from "./restore-note.ts";
+import { restoreNote } from "../../components/GuidancePage/utils/restoreNote.ts";
 
 const none = {
   sources: 0,

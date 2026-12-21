@@ -12,10 +12,10 @@ import { fixtureFile } from "../../test/fixture-files.ts";
 import { aiReply, press } from "../../test/guidance.tsx";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { memoryAiSettingsStore, renderApp } from "../../test/render.tsx";
-import { EXAMPLE_TIME } from "../examples/own-data.ts";
+import { EXAMPLE_TIME } from "../../components/examples/utils/ownData.ts";
 
 // Vite's address for the worker means nothing to Node, where pdfjs finds its own
-vi.mock("../../source-files/pdf-worker.ts", () => ({}));
+vi.mock("../../utils/sourceFiles/pdfWorker.ts", () => ({}));
 
 const fetchMock = vi.fn<typeof fetch>();
 const ADD = "Add what's ticked to your info";

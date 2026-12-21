@@ -7,16 +7,16 @@ import {
   fixtureProfile,
   fixtureWorkspace,
 } from "../../core/testing/fixtures.ts";
-import { downloadFile } from "../../files.ts";
+import { downloadFile } from "../../utils/files.ts";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
-import { EXAMPLES } from "./examples.ts";
+import { EXAMPLES } from "../../components/examples/utils/examples.ts";
 
-vi.mock("../../pdf/render.tsx", () => ({
+vi.mock("../../components/CvPdf/utils/render.tsx", () => ({
   renderCvPdf: () => Promise.resolve(new Blob([])),
 }));
-vi.mock("../../files.ts", async (original) => ({
-  ...(await original<typeof import("../../files.ts")>()),
+vi.mock("../../utils/files.ts", async (original) => ({
+  ...(await original<typeof import("../../utils/files.ts")>()),
   downloadFile: vi.fn(),
 }));
 

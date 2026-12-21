@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { expect, it, vi } from "vitest";
-import { ConfirmButton } from "./ConfirmButton.tsx";
+import { ConfirmButton } from "../components/sharedComponents/ConfirmButton.tsx";
 
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));

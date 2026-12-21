@@ -2,8 +2,8 @@ import { act, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../test/render.tsx";
-import { memoryStorage } from "../workspace/memory-storage.ts";
-import { STORAGE_KEY, createWorkspaceStore } from "../workspace/store.ts";
+import { memoryStorage } from "../utils/memoryStorage.ts";
+import { STORAGE_KEY, createWorkspaceStore } from "../utils/workspaceStore.ts";
 
 function unreadableStore() {
   const storage = memoryStorage();

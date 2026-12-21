@@ -8,7 +8,7 @@ import { aiReply, press, READ, renderGuidance } from "../../test/guidance.tsx";
 import { workspaceOf } from "../../test/render-with-store.tsx";
 
 // Vite's address for the worker means nothing to Node, where pdfjs finds its own
-vi.mock("../../source-files/pdf-worker.ts", () => ({}));
+vi.mock("../../utils/sourceFiles/pdfWorker.ts", () => ({}));
 
 const fetchMock = vi.fn<typeof fetch>();
 const EMAIL = "careers@westbrook.example.com";

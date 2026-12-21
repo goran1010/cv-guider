@@ -1,16 +1,19 @@
 // must stay first: see zod-config.ts
-import "./zod-config.ts";
+import "./utils/zodConfig.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { AiSettingsStoreContext } from "./ai/context.ts";
-import { AI_SETTINGS_KEY, createAiSettingsStore } from "./ai/settings-store.ts";
-import "./index.css";
+import { AiSettingsStoreContext } from "./contextData/AiSettingsStoreContext.ts";
+import {
+  AI_SETTINGS_KEY,
+  createAiSettingsStore,
+} from "./utils/aiSettingsStore.ts";
+import "./styles/index.css";
 import { routes } from "./routes.tsx";
-import { openBrowserStorage } from "./workspace/browser-storage.ts";
-import { WorkspaceStoreContext } from "./workspace/context.ts";
-import { STORAGE_KEY, createWorkspaceStore } from "./workspace/store.ts";
+import { openBrowserStorage } from "./utils/browserStorage.ts";
+import { WorkspaceStoreContext } from "./contextData/WorkspaceStoreContext.ts";
+import { STORAGE_KEY, createWorkspaceStore } from "./utils/workspaceStore.ts";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

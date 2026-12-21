@@ -1,17 +1,17 @@
 import { Navigate, type RouteObject } from "react-router";
-import { AppLayout } from "./layout/AppLayout.tsx";
-import { CvPage } from "./pages/cv/CvPage.tsx";
-import { CvsPage } from "./pages/CvsPage.tsx";
-import { ErrorPage } from "./pages/ErrorPage.tsx";
-import { ExampleCvPage } from "./pages/examples/ExampleCvPage.tsx";
-import { loadExampleCv } from "./pages/examples/load-example-cv.ts";
-import { GuidancePage } from "./pages/guidance/GuidancePage.tsx";
-import { HomePage } from "./pages/HomePage.tsx";
-import { ImportPage } from "./pages/import/ImportPage.tsx";
-import { NewCvPage } from "./pages/NewCvPage.tsx";
-import { NotFoundPage } from "./pages/NotFoundPage.tsx";
-import { ProfilePage } from "./pages/profile/ProfilePage.tsx";
-import { SettingsPage } from "./pages/settings/SettingsPage.tsx";
+import { AppLayout } from "./components/layout/AppLayout.tsx";
+import { CvPage } from "./components/CvPage/CvPage.tsx";
+import { CvsPage } from "./components/CvsPage/CvsPage.tsx";
+import { ErrorPage } from "./components/layout/ErrorPage.tsx";
+import { ExampleCvPage } from "./components/examples/ExampleCvPage.tsx";
+import { loadExampleCv } from "./components/examples/utils/loadExampleCv.ts";
+import { GuidancePage } from "./components/GuidancePage/GuidancePage.tsx";
+import { HomePage } from "./components/HomePage/HomePage.tsx";
+import { ImportPage } from "./components/ImportPage/ImportPage.tsx";
+import { NewCvPage } from "./components/NewCvPage/NewCvPage.tsx";
+import { NotFoundPage } from "./components/layout/NotFoundPage.tsx";
+import { ProfilePage } from "./components/ProfilePage/ProfilePage.tsx";
+import { SettingsPage } from "./components/SettingsPage/SettingsPage.tsx";
 
 export const routes: RouteObject[] = [
   {

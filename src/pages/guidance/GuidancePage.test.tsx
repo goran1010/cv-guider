@@ -11,8 +11,8 @@ import { fixtureWorkspace } from "../../core/testing/fixtures.ts";
 import { renderGuidance as renderWithKey } from "../../test/guidance.tsx";
 import { storeWith, workspaceOf } from "../../test/render-with-store.tsx";
 import { renderApp } from "../../test/render.tsx";
-import { memoryStorage } from "../../workspace/memory-storage.ts";
-import { createWorkspaceStore } from "../../workspace/store.ts";
+import { memoryStorage } from "../../utils/memoryStorage.ts";
+import { createWorkspaceStore } from "../../utils/workspaceStore.ts";
 
 const RESTORE = "Restore the default guidelines";
 

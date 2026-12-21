@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AI_SETTINGS_KEY,
   createAiSettingsStore,
-} from "../../ai/settings-store.ts";
+} from "../../utils/aiSettingsStore.ts";
 import { PROVIDERS, type AiSettings } from "../../core/index.ts";
 import { memoryAiSettingsStore, renderApp } from "../../test/render.tsx";
-import { memoryStorage } from "../../workspace/memory-storage.ts";
+import { memoryStorage } from "../../utils/memoryStorage.ts";
 
 const SAVED: AiSettings = {
   provider: "groq",

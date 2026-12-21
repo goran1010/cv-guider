@@ -5,9 +5,9 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROVIDERS, checkKey, type AiSettings } from "../core/index.ts";
 import { memoryAiSettingsStore } from "../test/render.tsx";
-import type { InputProblem } from "./AiActions.tsx";
-import { AiRun } from "./AiRun.tsx";
-import { AiSettingsStoreContext } from "./context.ts";
+import type { InputProblem } from "../components/ai/AiActions.tsx";
+import { AiRun } from "../components/ai/AiRun.tsx";
+import { AiSettingsStoreContext } from "../contextData/AiSettingsStoreContext.ts";
 
 const SETTINGS: AiSettings = {
   provider: "groq",
