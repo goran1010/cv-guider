@@ -1,9 +1,14 @@
 import { webAddress } from "../links.ts";
 
-export interface FoundLink {
+interface FoundLink {
   // as the text has it
   written: string;
   url: string;
+}
+
+interface LinksInOptions {
+  // also a name and nothing more, such as example.dev
+  bare?: boolean | undefined;
 }
 
 // names such as Node.js or main.py, which look like addresses
@@ -23,6 +28,7 @@ const BARE = new RegExp(
   String.raw`(?<![\p{L}\d@./-])${HOST}(?![\p{L}\d@/-]|\.\p{L})`,
   "gu",
 );
+const TRAILING_PUNCTUATION = /[.,;:!?)\]'’]+$/;
 
 const BROKEN = new RegExp(
   String.raw`(?<![\p{L}\d@./-])((?:https?:\/\/|www\.|${HOST}\/)\S*-)\n(?=[\p{L}\d])`,
@@ -30,41 +36,49 @@ const BROKEN = new RegExp(
 );
 
 // a long address runs on to the next line after a hyphen
-export function withoutBrokenLinks(text: string): string {
+function withoutBrokenLinks(text: string): string {
   return text.replaceAll(BROKEN, "$1");
 }
 
 // Web addresses, also without their https://. One that is a name and nothing more, such
 // as example.dev, could be a product as well, so it counts only where asked for.
-export function linksIn(text: string, { bare = false } = {}): FoundLink[] {
-  const matches = [
-    ...text.matchAll(LINK),
-    ...(bare ? text.matchAll(BARE) : []),
-  ].map(([match]) => match.replace(/[.,;:!?)\]'’]+$/, ""));
-  return [...new Set(matches)].flatMap((written) => {
-    const url = webAddress(written);
-    const isHost =
-      url !== undefined && !NOT_A_DOMAIN.test(new URL(url).hostname);
-    return isHost ? [{ written, url }] : [];
-  });
+function linksIn(
+  text: string,
+  { bare = false }: LinksInOptions = {},
+): FoundLink[] {
+  const matches = [...text.matchAll(LINK)];
+  if (bare) matches.push(...text.matchAll(BARE));
+  const written = matches.map(([match]) =>
+    match.replace(TRAILING_PUNCTUATION, ""),
+  );
+
+  const links: FoundLink[] = [];
+  for (const address of new Set(written)) {
+    const url = webAddress(address);
+    if (url === undefined) continue;
+    if (NOT_A_DOMAIN.test(new URL(url).hostname)) continue;
+    links.push({ written: address, url });
+  }
+  return links;
 }
 
-const KNOWN_HOSTS: readonly [RegExp, string][] = [
-  [/^github\./, "GitHub"],
-  [/^gitlab\./, "GitLab"],
-  [/^codeberg\./, "Codeberg"],
-  [/^bitbucket\./, "Bitbucket"],
-  [/^(?:[a-z]{2}\.)?linkedin\./, "LinkedIn"],
-  [/^git\./, "Git"],
-  [/^stackoverflow\./, "Stack Overflow"],
+const KNOWN_HOSTS = [
+  { pattern: /^github\./, label: "GitHub" },
+  { pattern: /^gitlab\./, label: "GitLab" },
+  { pattern: /^codeberg\./, label: "Codeberg" },
+  { pattern: /^bitbucket\./, label: "Bitbucket" },
+  { pattern: /^(?:[a-z]{2}\.)?linkedin\./, label: "LinkedIn" },
+  { pattern: /^git\./, label: "Git" },
+  { pattern: /^stackoverflow\./, label: "Stack Overflow" },
 ];
 
 function hostLabel(url: string): string | undefined {
   const host = new URL(url).hostname.replace(/^www\./, "");
-  return KNOWN_HOSTS.find(([pattern]) => pattern.test(host))?.[1];
+  const known = KNOWN_HOSTS.find(({ pattern }) => pattern.test(host));
+  return known?.label;
 }
 
-export function linkLabel(url: string): string {
+function linkLabel(url: string): string {
   return hostLabel(url) ?? "Website";
 }
 
@@ -76,6 +90,9 @@ const CODE_HOSTS = new Set([
   "Git",
 ]);
 
-export function isCodeLink(url: string): boolean {
+function isCodeLink(url: string): boolean {
   return CODE_HOSTS.has(hostLabel(url) ?? "");
 }
+
+export { isCodeLink, linkLabel, linksIn, withoutBrokenLinks };
+export type { FoundLink };

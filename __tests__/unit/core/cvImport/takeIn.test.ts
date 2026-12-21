@@ -28,23 +28,25 @@ const JOB: Profile["work"][number] = {
   highlights: ["Prepared 250 orders a day."],
 };
 
-const allOf = (found: Profile): ImportChoice => ({
-  basics: new Set(["name", "headline", "email", "phone", "location"]),
-  links: new Set(found.basics.links.map(({ url }) => url)),
-  itemIds: new Set(
-    [
-      found.work,
-      found.projects,
-      found.education,
-      found.certificates,
-      found.awards,
-      found.volunteer,
-      found.languages,
-      found.skills,
-    ].flatMap((items) => items.map(({ id }) => id)),
-  ),
-  notes: [],
-});
+function allOf(found: Profile): ImportChoice {
+  return {
+    basics: new Set(["name", "headline", "email", "phone", "location"]),
+    links: new Set(found.basics.links.map(({ url }) => url)),
+    itemIds: new Set(
+      [
+        found.work,
+        found.projects,
+        found.education,
+        found.certificates,
+        found.awards,
+        found.volunteer,
+        found.languages,
+        found.skills,
+      ].flatMap((items) => items.map(({ id }) => id)),
+    ),
+    notes: [],
+  };
+}
 
 describe("takeIn", () => {
   test("fills an empty profile with everything that's chosen", () => {

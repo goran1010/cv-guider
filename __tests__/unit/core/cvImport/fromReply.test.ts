@@ -101,7 +101,7 @@ describe("fromImportCvWire", () => {
       skills: [{ group: "Tools", items: ["Git", "C"] }],
       notes: "I like small tools.",
     });
-    expect(itemAt(profile.work)).not.toHaveProperty("endDate");
+    expect(itemAt(profile.work).endDate).toBeUndefined();
     expect({ leftOver, notInText }).toEqual({ leftOver: [], notInText: [] });
   });
 

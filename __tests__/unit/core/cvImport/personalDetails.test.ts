@@ -1,7 +1,15 @@
 import { describe, expect, test } from "vitest";
 import { takeOutPersonalDetails } from "../../../../src/core/cvImport/personalDetails.ts";
 
-const cv = (...lines: string[]) => lines.join("\n");
+function cv(...lines: string[]): string {
+  return lines.join("\n");
+}
+
+function millisecondsFor(text: string): number {
+  const start = performance.now();
+  takeOutPersonalDetails(text);
+  return performance.now() - start;
+}
 
 describe("takeOutPersonalDetails", () => {
   test("puts a header into the basics and sends the rest", () => {
@@ -141,19 +149,13 @@ describe("takeOutPersonalDetails", () => {
     );
   });
 
-  test.each([
-    ["letters", "a".repeat(60_000)],
-    ["dots", "a.".repeat(30_000)],
-    ["hyphens", "a-".repeat(30_000)],
-    ["capitals", "A ".repeat(30_000)],
-    ["digits", "1 ".repeat(30_000)],
-    ["spaces", `a${" ".repeat(60_000)}b`],
-    ["short lines", "ab\n".repeat(20_000)],
-  ])("stays quick on a long run of %s", (_, text) => {
-    const start = performance.now();
-
-    takeOutPersonalDetails(text);
-
-    expect(performance.now() - start).toBeLessThan(1_500);
+  test("stays quick on a long run of the same characters", () => {
+    expect(millisecondsFor("a".repeat(60_000))).toBeLessThan(1_500);
+    expect(millisecondsFor("a.".repeat(30_000))).toBeLessThan(1_500);
+    expect(millisecondsFor("a-".repeat(30_000))).toBeLessThan(1_500);
+    expect(millisecondsFor("A ".repeat(30_000))).toBeLessThan(1_500);
+    expect(millisecondsFor("1 ".repeat(30_000))).toBeLessThan(1_500);
+    expect(millisecondsFor(`a${" ".repeat(60_000)}b`)).toBeLessThan(1_500);
+    expect(millisecondsFor("ab\n".repeat(20_000))).toBeLessThan(1_500);
   });
 });

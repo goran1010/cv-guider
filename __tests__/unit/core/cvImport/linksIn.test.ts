@@ -6,8 +6,9 @@ import {
   withoutBrokenLinks,
 } from "../../../../src/core/cvImport/linksIn.ts";
 
-const urls = (text: string, options?: { bare: boolean }) =>
-  linksIn(text, options).map(({ url }) => url);
+function urls(text: string, options?: { bare: boolean }): string[] {
+  return linksIn(text, options).map(({ url }) => url);
+}
 
 describe("linksIn", () => {
   test("finds addresses with and without https://, and none twice", () => {
@@ -28,15 +29,13 @@ describe("linksIn", () => {
     ]);
   });
 
-  test.each([
-    "Node.js/Express",
-    "main.py/utils",
-    "and/or",
-    "ASP.NET/C#",
-    "ada@example.com/x",
-    "06/2022",
-  ])("takes %s for no link", (text) => {
-    expect(urls(text, { bare: true })).toEqual([]);
+  test("takes no link from names, paths and dates with dots and slashes", () => {
+    expect(urls("Node.js/Express", { bare: true })).toEqual([]);
+    expect(urls("main.py/utils", { bare: true })).toEqual([]);
+    expect(urls("and/or", { bare: true })).toEqual([]);
+    expect(urls("ASP.NET/C#", { bare: true })).toEqual([]);
+    expect(urls("ada@example.com/x", { bare: true })).toEqual([]);
+    expect(urls("06/2022", { bare: true })).toEqual([]);
   });
 
   test("counts an address without a path only where asked for", () => {

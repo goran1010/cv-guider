@@ -11,7 +11,7 @@ export interface JsonRequest<T> {
   user: string;
   schema: z.ZodType<T>;
   temperature?: number;
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
 }
 
 export interface TokenUsage {

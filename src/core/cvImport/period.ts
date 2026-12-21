@@ -36,7 +36,7 @@ const ONLY_END = /\b(?:until|finished|graduated|completed|expected)\b/i;
 
 // Which number is the day in dates such as 01/09/2021. One date in the text that can be
 // read in one way only settles it for all of them; otherwise nobody knows.
-export function dayComesFirst(text: string): boolean | undefined {
+function dayComesFirst(text: string): boolean | undefined {
   for (const { groups = {} } of text.matchAll(DATE)) {
     if (Number(groups["first"]) > 12) return true;
     if (Number(groups["second"]) > 12) return false;
@@ -44,8 +44,9 @@ export function dayComesFirst(text: string): boolean | undefined {
   return undefined;
 }
 
-const inMonth = (year: string, month: string | number) =>
-  `${year}-${String(month).padStart(2, "0")}`;
+function inMonth(year: string, month: string | number): string {
+  return `${year}-${String(month).padStart(2, "0")}`;
+}
 
 function toDate(
   groups: Record<string, string | undefined>,
@@ -54,9 +55,9 @@ function toDate(
   const { first, second, fullYear, isoYear, isoMonth, month, monthYear } =
     groups;
   if (first !== undefined && second !== undefined && fullYear !== undefined) {
-    return dayFirst === undefined
-      ? fullYear
-      : inMonth(fullYear, dayFirst ? second : first);
+    if (dayFirst === undefined) return fullYear;
+    if (dayFirst) return inMonth(fullYear, second);
+    return inMonth(fullYear, first);
   }
   if (isoYear !== undefined && isoMonth !== undefined) {
     return inMonth(isoYear, isoMonth);
@@ -88,18 +89,18 @@ function inFull(text: string): string {
 }
 
 // the dates themselves, as the text has them
-export function datesIn(text: string): string[] {
+function datesIn(text: string): string[] {
   return Array.from(text.matchAll(DATE), ([match]) => match);
 }
 
-export interface Period {
+interface Period {
   startDate?: string;
   endDate?: string;
 }
 
 // The dates in a few words such as "Mar 2019 - Jan 2026" or "since 2021". One date alone
 // is a whole period, unless the words say which end of it they mean.
-export function periodIn(text: string, dayFirst?: boolean): Period | null {
+function periodIn(text: string, dayFirst?: boolean): Period | null {
   const dates = Array.from(inFull(text).matchAll(DATE), ({ groups = {} }) =>
     toDate(groups, dayFirst),
   );
@@ -107,7 +108,9 @@ export function periodIn(text: string, dayFirst?: boolean): Period | null {
   if (first === undefined) return null;
   if (OPEN.test(text)) return { startDate: first };
   if (second !== undefined) return { startDate: first, endDate: second };
-  return ONLY_END.test(text)
-    ? { endDate: first }
-    : { startDate: first, endDate: first };
+  if (ONLY_END.test(text)) return { endDate: first };
+  return { startDate: first, endDate: first };
 }
+
+export { datesIn, dayComesFirst, periodIn };
+export type { Period };

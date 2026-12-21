@@ -10,7 +10,7 @@ import {
   type FoundLink,
 } from "./linksIn.ts";
 
-export interface CvToImport {
+interface CvToImport {
   // what the text says about who the person is, as far as the app could tell
   basics: ProfileBasics;
   // the rest, which is what the AI gets: [link 1] stands for the first of the links
@@ -30,11 +30,11 @@ const NAME_LABEL = /^(?:full name|name)(?![\p{L}\d])/iu;
 // What stands after a label, also when that's nothing. Other words of a sentence aren't
 // it, as in "Address customer complaints" or "Gender studies".
 function valueOf(label: RegExp, line: string): string | undefined {
-  const [found] = label.exec(line) ?? [];
-  const value = found === undefined ? undefined : line.slice(found.length);
-  return value !== undefined && /^\s*(?::|[\p{Lu}\d+]|$)/u.test(value)
-    ? value.replace(/^[\s:]+/, "")
-    : undefined;
+  const found = label.exec(line);
+  if (found === null) return undefined;
+  const value = line.slice(found[0].length);
+  if (!/^\s*(?::|[\p{Lu}\d+]|$)/u.test(value)) return undefined;
+  return value.replace(/^[\s:]+/, "");
 }
 
 const NAME_WORD = String.raw`\p{Lu}[\p{L}\p{M}'’.-]*`;
@@ -49,17 +49,26 @@ const NOT_A_NAME =
 const CITY_AND_CODE = /^\p{Lu}[\p{L}. '-]{1,30},\s*\p{Lu}{2,3}$/u;
 
 // letters without their marks, as they are in an email address
-const plain = (text: string) =>
-  text.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
+function plain(text: string): string {
+  return text.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
+}
 
-const inNameCase = (name: string) =>
-  name === name.toUpperCase()
-    ? name
-        .toLowerCase()
-        .replaceAll(/(?<![\p{L}\p{M}])\p{L}/gu, (letter) =>
-          letter.toUpperCase(),
-        )
-    : name;
+function inNameCase(name: string): string {
+  if (name !== name.toUpperCase()) return name;
+  return name
+    .toLowerCase()
+    .replaceAll(/(?<![\p{L}\p{M}])\p{L}/gu, (letter) => letter.toUpperCase());
+}
+
+function isName(part: string): boolean {
+  return NAME.test(part) && !NOT_A_NAME.test(part);
+}
+
+function wordsInAddresses(name: string, addresses: string): number {
+  const words = plain(name).split(/[^\p{L}]+/u);
+  return words.filter((word) => word.length > 2 && addresses.includes(word))
+    .length;
+}
 
 // The name is the one thing with no form of its own. An email or a link tends to have
 // it; without that, it's what stands at the top.
@@ -67,60 +76,74 @@ function findName(
   lines: readonly string[],
   addresses: readonly string[],
 ): string | undefined {
-  const labeled = lines
-    .map((line) => valueOf(NAME_LABEL, line))
-    .find((value) => value !== undefined && value !== "");
-  if (labeled !== undefined) return labeled;
+  for (const line of lines) {
+    const labeled = valueOf(NAME_LABEL, line);
+    if (labeled !== undefined && labeled !== "") return labeled;
+  }
 
-  const isName = (part: string) => NAME.test(part) && !NOT_A_NAME.test(part);
-  const candidates = lines.flatMap((line) =>
-    line.split(SEPARATOR).filter(isName),
-  );
   const known = plain(addresses.join(" "));
-  const matches = (name: string) =>
-    plain(name)
-      .split(/[^\p{L}]+/u)
-      .filter((word) => word.length > 2 && known.includes(word)).length;
-  const best = candidates.reduce<{ name: string; score: number }>(
-    (found, name) => {
-      const score = matches(name);
-      return score > found.score ? { name, score } : found;
-    },
-    { name: "", score: 0 },
-  );
-  if (best.score > 0) return best.name;
-  return lines
-    .filter((line) => line !== "")
-    .slice(0, 3)
-    .flatMap((line) => line.split(SEPARATOR)[0] ?? [])
-    .find(isName);
+  let best: string | undefined;
+  let bestScore = 0;
+  for (const line of lines) {
+    for (const part of line.split(SEPARATOR)) {
+      if (!isName(part)) continue;
+      const score = wordsInAddresses(part, known);
+      if (score > bestScore) {
+        best = part;
+        bestScore = score;
+      }
+    }
+  }
+  if (best !== undefined) return best;
+
+  const topLines = lines.filter((line) => line !== "").slice(0, 3);
+  for (const line of topLines) {
+    const [first] = line.split(SEPARATOR);
+    if (first !== undefined && isName(first)) return first;
+  }
+  return undefined;
 }
 
-const escaped = (text: string) =>
-  text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+function escaped(text: string): string {
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+}
+
+// the name wherever it stands as words of its own, however it's spaced
+function namePatternOf(name: string): RegExp {
+  const spaced = escaped(name.trim()).replaceAll(/\s+/g, String.raw`\s+`);
+  return new RegExp(String.raw`(?<![\p{L}\d])${spaced}(?![\p{L}\d])`, "giu");
+}
 
 function findLocation(parts: readonly string[]): string | undefined {
   const place = parts
     .map((part) => part.replace(CONTACT_LABEL, "").trim())
     .filter((part) => /^\p{Lu}[\p{L}\p{M}. '()-]+$/u.test(part));
-  return place.length === 0 ? undefined : place.slice(0, 3).join(", ");
+  if (place.length === 0) return undefined;
+  return place.slice(0, 3).join(", ");
+}
+
+// the first link to each address
+function oncePerAddress(links: readonly FoundLink[]): FoundLink[] {
+  const once: FoundLink[] = [];
+  for (const link of links) {
+    if (!once.some(({ url }) => url === link.url)) once.push(link);
+  }
+  return once;
 }
 
 // Takes out what says who the person is, for the app to put into the basics itself. It
 // goes by how things look, so the person checks the basics and sees the text before
 // it's sent. A name they gave is looked for as it is.
-export function takeOutPersonalDetails(
-  cv: string,
-  givenName?: string,
-): CvToImport {
+function takeOutPersonalDetails(cv: string, givenName?: string): CvToImport {
   const lines = withoutBrokenLinks(cv.replaceAll(/\r\n?/g, "\n"))
     .split("\n")
     .map((line) => line.trim());
   const whole = lines.join("\n");
   const { emails, phoneNumbers } = findContactDetails(whole);
+  const details = [...emails, ...phoneNumbers];
 
   const hasContact = lines.map((line) =>
-    [...emails, ...phoneNumbers].some((detail) => line.includes(detail)),
+    details.some((detail) => line.includes(detail)),
   );
   // a header or a sidebar: an email or a phone number on the line or within two of it
   const isNearContact = lines.map((_, index) =>
@@ -129,82 +152,96 @@ export function takeOutPersonalDetails(
   const linksOn = lines.map((line, index) =>
     linksIn(line, { bare: isNearContact[index] === true }),
   );
-  const ownLinks = linksOn.filter((_, index) => isNearContact[index]).flat();
-  const links = linksOn
-    .filter((_, index) => !isNearContact[index])
-    .flat()
-    .filter(
-      ({ url }, index, all) =>
-        all.findIndex((link) => link.url === url) === index,
-    );
+  const ownLinks: FoundLink[] = [];
+  const otherLinks: FoundLink[] = [];
+  for (const [index, found] of linksOn.entries()) {
+    if (isNearContact[index] === true) {
+      ownLinks.push(...found);
+    } else {
+      otherLinks.push(...found);
+    }
+  }
+  const links = oncePerAddress(otherLinks);
 
-  const found = findName(lines, [
+  const addresses = [
     ...emails,
     ...ownLinks.map(({ url }) => url),
     ...links.map(({ url }) => url),
-  ]);
-  const name = givenName?.trim() === "" ? undefined : (givenName ?? found);
-  const namePattern =
-    name === undefined
-      ? undefined
-      : new RegExp(
-          String.raw`(?<![\p{L}\d])${escaped(name.trim()).replaceAll(/\s+/g, String.raw`\s+`)}(?![\p{L}\d])`,
-          "giu",
-        );
+  ];
+  let name = givenName ?? findName(lines, addresses);
+  if (name?.trim() === "") name = undefined;
+  const namePattern = name === undefined ? undefined : namePatternOf(name);
 
   const heldBack: string[] = [];
   const places: string[] = [];
+  // a line that's taken out stays as a blank one, so the paragraphs keep their spacing
+  const sent = lines.map(() => "");
   let expectsValue = false;
-  const sent = lines.map((line, index) => {
-    if (line === "") return line;
+  for (const [index, line] of lines.entries()) {
+    if (line === "") continue;
     const followsLabel = expectsValue;
     expectsValue = false;
     const personal = valueOf(PERSONAL_LABEL, line);
     if (personal !== undefined) {
       heldBack.push(line);
       expectsValue = personal === "";
-      return "";
+      continue;
     }
     if (followsLabel && line.length < 80) {
       heldBack.push(line);
-      return "";
+      continue;
     }
-    if (valueOf(NAME_LABEL, line) !== undefined) return "";
+    if (valueOf(NAME_LABEL, line) !== undefined) continue;
 
     const own = isNearContact[index] === true;
-    const withoutLinks = (linksOn[index] ?? [])
-      .toSorted((a, b) => b.written.length - a.written.length)
-      .reduce((text, { written, url }) => {
-        const number = links.findIndex((link) => link.url === url) + 1;
-        return text.replaceAll(
-          written,
-          own || number === 0 ? "[link]" : `[link ${String(number)}]`,
-        );
-      }, line);
-    const text = withoutContactDetails(
-      namePattern === undefined
-        ? withoutLinks
-        : withoutLinks.replaceAll(namePattern, "[name]"),
+    // the longest first, so a link written inside another isn't taken out of it
+    const lineLinks = (linksOn[index] ?? []).toSorted(
+      (a, b) => b.written.length - a.written.length,
     );
-    if (text === "[name]") return "";
-    if (!own) return text;
+    let text = line;
+    for (const { written, url } of lineLinks) {
+      const number = links.findIndex((link) => link.url === url) + 1;
+      if (own || number === 0) {
+        text = text.replaceAll(written, "[link]");
+      } else {
+        text = text.replaceAll(written, `[link ${String(number)}]`);
+      }
+    }
+    if (namePattern !== undefined) {
+      text = text.replaceAll(namePattern, "[name]");
+    }
+    text = withoutContactDetails(text);
 
+    if (text === "[name]") continue;
+    if (!own) {
+      sent[index] = text;
+      continue;
+    }
     if (CITY_AND_CODE.test(text)) {
       places.push(text);
-      return "";
+      continue;
     }
-    if (text === line) return text;
+    if (text === line) {
+      sent[index] = text;
+      continue;
+    }
     const rest = text
       .replaceAll(/\[(?:name|email|phone number|link)\]/g, ",")
       .split(SEPARATOR)
       .map((part) => part.replace(CONTACT_LABEL, "").trim())
       .filter((part) => part !== "");
     // a line with more on it than where the person lives is for the AI to read
-    if (rest.join(" ").length > 40) return text;
+    if (rest.join(" ").length > 40) {
+      sent[index] = text;
+      continue;
+    }
     const location = findLocation(rest);
-    if (location !== undefined) places.push(location);
-    return rest.length === 0 || location !== undefined ? "" : text;
-  });
+    if (location !== undefined) {
+      places.push(location);
+    } else if (rest.length > 0) {
+      sent[index] = text;
+    }
+  }
 
   const [email] = emails;
   const [phone] = phoneNumbers;
@@ -212,15 +249,13 @@ export function takeOutPersonalDetails(
   return {
     basics: {
       name: name === undefined ? "" : inNameCase(name.trim()),
-      ...(email === undefined ? {} : { email }),
-      ...(phone === undefined ? {} : { phone }),
-      ...(location === undefined ? {} : { location }),
-      links: ownLinks
-        .filter(
-          ({ url }, index) =>
-            ownLinks.findIndex((link) => link.url === url) === index,
-        )
-        .map(({ url }) => ({ label: linkLabel(url), url })),
+      email,
+      phone,
+      location,
+      links: oncePerAddress(ownLinks).map(({ url }) => ({
+        label: linkLabel(url),
+        url,
+      })),
     },
     text: sent
       .join("\n")
@@ -230,3 +265,6 @@ export function takeOutPersonalDetails(
     heldBack,
   };
 }
+
+export { takeOutPersonalDetails };
+export type { CvToImport };
