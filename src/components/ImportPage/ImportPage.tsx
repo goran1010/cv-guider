@@ -4,7 +4,7 @@ import { BackLink } from "../sharedComponents/BackLink.tsx";
 import { PageHeading } from "../sharedComponents/PageHeading.tsx";
 import { AddedToInfo, type Added } from "./AddedToInfo.tsx";
 import { CvText } from "./CvText.tsx";
-import { useImportSession } from "./utils/importSession.ts";
+import { useImportSession } from "./useImportSession.ts";
 import { LookItOver } from "./LookItOver.tsx";
 import { WhatIsSent } from "./WhatIsSent.tsx";
 

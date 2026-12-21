@@ -5,8 +5,8 @@ import {
   readWorkspace,
   type ImportedCv,
   type Profile,
-} from "../../../core/index.ts";
-import { openBrowserStorage } from "../../../utils/browserStorage.ts";
+} from "../../core/index.ts";
+import { openBrowserStorage } from "../../utils/browserStorage.ts";
 
 const IMPORT_KEY = "cv-guider:import";
 

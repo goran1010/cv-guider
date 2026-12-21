@@ -5,7 +5,7 @@ import { Notice } from "../sharedComponents/Notice.tsx";
 import { Section } from "../sharedComponents/Section.tsx";
 import { useWorkspaceStore } from "../../customHooks/useWorkspace.ts";
 import { ConfirmWithBackup } from "../sharedComponents/ConfirmWithBackup.tsx";
-import { forgetImport } from "../ImportPage/utils/importSession.ts";
+import { forgetImport } from "../ImportPage/useImportSession.ts";
 
 export function ResetEverything({ onReset }: { onReset: () => void }) {
   const store = useWorkspaceStore();
