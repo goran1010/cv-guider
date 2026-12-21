@@ -1,7 +1,7 @@
 import type { CvDocument } from "../core/index.ts";
 
 // enough for the size it's shown at on a screen with twice the pixels
-const WIDTH = 256;
+const WIDTH = 800;
 
 // the last picture of each CV, with what the CV said then
 const drawn = new Map<string, { source: string; url: string }>();
