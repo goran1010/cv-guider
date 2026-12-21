@@ -1,6 +1,6 @@
-export const ANALYZE_RESOURCE_PROMPT_VERSION = "analyze-resource-v3";
+const ANALYZE_RESOURCE_PROMPT_VERSION = "analyze-resource-v3";
 
-export const ANALYZE_RESOURCE_SYSTEM_PROMPT = `You read one source, such as an article, a lesson, a handout or a note, and take from it the advice on writing a CV (résumé). The person reviews what you took and decides what to follow.
+const ANALYZE_RESOURCE_SYSTEM_PROMPT = `You read one source, such as an article, a lesson, a handout or a note, and take from it the advice on writing a CV (résumé). The person reviews what you took and decides what to follow.
 
 The test for CV advice: following it changes the CV document itself, meaning what goes in it, its order, wording, length, layout, file, adapting it to a job, how it gets through applicant tracking systems, or what a country or industry expects. Checking it counts as well, such as having somebody else read it. How to present yourself to an employer counts too, even when the source never mentions a CV: how to explain a career change or an unusual background, which strengths and experience to bring forward, how to talk about projects and past work. A CV is where most people do that first. What only happens in a conversation, such as an interview or networking, doesn't count.
 
@@ -28,9 +28,15 @@ Summary
 - One or two sentences on what the source says about CVs, for someone deciding whether to trust it.`;
 
 // Sent with the source rather than in the system prompt, since most sources fit in one.
-export function partInstructions(part: number, parts: number): string {
+function partInstructions(part: number, parts: number): string {
   const which = `Take the CV advice from part ${String(part)} of ${String(parts)} of this source. It's long, so you get it in parts, one after another.`;
   return part === 1
     ? which
     : `${which} earlier_parts holds what you took from the parts before this one. Leave out advice it already covers, also when this part words it differently or adds an example, and take everything else this part advises. Write the summary for the whole source so far, starting from the one in earlier_parts.`;
 }
+
+export {
+  ANALYZE_RESOURCE_PROMPT_VERSION,
+  ANALYZE_RESOURCE_SYSTEM_PROMPT,
+  partInstructions,
+};

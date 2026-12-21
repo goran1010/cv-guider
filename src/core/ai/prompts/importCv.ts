@@ -1,6 +1,6 @@
-export const IMPORT_CV_PROMPT_VERSION = "import-cv-v3";
+const IMPORT_CV_PROMPT_VERSION = "import-cv-v3";
 
-export const IMPORT_CV_SYSTEM_PROMPT = `You read the text of a person's CV (résumé) and sort it into a form. The person checks the form and writes new CVs from it later, so nothing may get lost, changed or made up.
+const IMPORT_CV_SYSTEM_PROMPT = `You read the text of a person's CV (résumé) and sort it into a form. The person checks the form and writes new CVs from it later, so nothing may get lost, changed or made up.
 
 The text
 - Each piece stands on its own line with its number in front, such as "12| Trained 5 new starters". A piece is a sentence or a line. Lines end where the page ended, so one sentence can run over two or three pieces, and so can a name.
@@ -25,3 +25,5 @@ The parts
 - headline: the job title or line the person puts under their own name, not the title of a job they had. Null if there's none.
 - summary: the person's introduction, profile or objective.
 - What fits nowhere, such as hobbies or a driving licence, stays out. The app shows it to the person.`;
+
+export { IMPORT_CV_PROMPT_VERSION, IMPORT_CV_SYSTEM_PROMPT };

@@ -17,7 +17,7 @@ import {
   profileBlock,
 } from "./blocks.ts";
 
-export interface GenerateInput {
+interface GenerateInput {
   profile: Profile;
   // only enabled guidelines are sent
   guidelines: readonly Guideline[];
@@ -25,13 +25,13 @@ export interface GenerateInput {
   draft: DraftBase;
 }
 
-export interface GenerateOptions {
-  temperature?: number;
-  signal?: AbortSignal;
-  now?: string;
+interface GenerateOptions {
+  temperature?: number | undefined;
+  signal?: AbortSignal | undefined;
+  now?: string | undefined;
 }
 
-export interface GenerateResult {
+interface GenerateResult {
   draft: CvDraft;
   warnings: FactWarning[];
   usage: TokenUsage;
@@ -44,7 +44,7 @@ function acceptedRecommendations({ approach }: DraftBase): string[] {
     .map(({ text, userEdit }) => userEdit ?? text);
 }
 
-export function generateUserMessage(
+function generateUserMessage(
   { profile, guidelines, draft }: GenerateInput,
   now?: Date,
 ): string {
@@ -57,7 +57,7 @@ export function generateUserMessage(
   ].join("\n\n");
 }
 
-export async function generate(
+async function generate(
   client: LlmClient,
   input: GenerateInput,
   { temperature, signal, now = new Date().toISOString() }: GenerateOptions = {},
@@ -70,8 +70,8 @@ export async function generate(
       profile: input.profile,
       preferences: input.draft.preferences,
     }),
-    ...(temperature === undefined ? {} : { temperature }),
-    ...(signal === undefined ? {} : { signal }),
+    temperature,
+    signal,
   });
   const usedItems = new Set<string>();
   const sections = data.sections
@@ -100,3 +100,6 @@ export async function generate(
     attempts,
   };
 }
+
+export { generate, generateUserMessage };
+export type { GenerateInput, GenerateOptions, GenerateResult };

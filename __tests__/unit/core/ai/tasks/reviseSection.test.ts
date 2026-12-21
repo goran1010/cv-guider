@@ -52,8 +52,9 @@ function replying(
   return mockLlmClient({ "revise-section": () => reply });
 }
 
-const itemIds = ({ items }: SectionWire) =>
-  items.map(({ profileItemId }) => profileItemId);
+function itemIds({ items }: SectionWire): string[] {
+  return items.map(({ profileItemId }) => profileItemId);
+}
 
 describe("reviseSection", () => {
   test("asks for the section to be revised", async () => {
@@ -77,7 +78,7 @@ describe("reviseSection", () => {
 
       expect(result.section).toEqual(input.section);
       expect(result.warnings).toEqual([]);
-      expect(result).not.toHaveProperty("notFollowed");
+      expect(result.notFollowed).toBeUndefined();
     },
   );
 

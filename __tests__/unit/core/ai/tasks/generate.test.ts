@@ -47,7 +47,7 @@ describe("generate", () => {
     expect(request.task).toBe("generate");
     expect(request.system).toBe(GENERATE_SYSTEM_PROMPT);
     expect(request.user).toBe(generateUserMessage(input));
-    expect("temperature" in request).toBe(false);
+    expect(request.temperature).toBeUndefined();
   });
 
   test("passes a temperature only when given", async () => {

@@ -101,24 +101,35 @@ describe("analyzeResource", () => {
   describe("a text that takes more than one part", () => {
     const PARTS = ["Keep it short.", "Use verbs.", "Check the spelling."];
     const input = { resource, text: PARTS.join("\n\n") };
-    const partOf = (user: string) =>
-      PARTS.findIndex((part) => user.includes(`<source>\n${part}\n</source>`));
-    const replyTo = (part: number): AnalyzeResourceWire => ({
-      ...wire(itemAt(PARTS, part)),
-      guidelines: [
-        "Lead with the most relevant experience",
-        `Point ${String(part)}`,
-      ].map((text) => ({
-        quote: itemAt(PARTS, part),
-        text,
-        category: "structure",
-        caveat: null,
-        mayBeOutOfDate: false,
-      })),
-      summary: `Summary up to part ${String(part)}.`,
-    });
-    const client = () =>
-      mockLlmClient({ analyzeResource: ({ user }) => replyTo(partOf(user)) });
+    function partOf(user: string): number {
+      return PARTS.findIndex((part) =>
+        user.includes(`<source>\n${part}\n</source>`),
+      );
+    }
+
+    function replyTo(part: number): AnalyzeResourceWire {
+      return {
+        ...wire(itemAt(PARTS, part)),
+        guidelines: [
+          "Lead with the most relevant experience",
+          `Point ${String(part)}`,
+        ].map((text) => ({
+          quote: itemAt(PARTS, part),
+          text,
+          category: "structure",
+          caveat: null,
+          mayBeOutOfDate: false,
+        })),
+        summary: `Summary up to part ${String(part)}.`,
+      };
+    }
+
+    function client() {
+      return mockLlmClient({
+        analyzeResource: ({ user }) => replyTo(partOf(user)),
+      });
+    }
+
     const options = { now: FIXTURE_TIME, partLimit: 20 };
 
     test("reads them in order and puts what they gave together", async () => {

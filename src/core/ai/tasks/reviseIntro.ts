@@ -6,7 +6,7 @@ import type { Profile } from "../../schemas/profile.ts";
 import { styleCheck, type StyleWarning } from "../../styleCheck.ts";
 import type { LlmClient, TokenUsage } from "../client.ts";
 import { reviseIntroSchemaFor } from "../knownIds.ts";
-import { optionalField, presentText } from "../map.ts";
+import { presentText } from "../map.ts";
 import { REVISE_INTRO_SYSTEM_PROMPT } from "../prompts/reviseIntro.ts";
 import {
   dataBlock,
@@ -15,7 +15,7 @@ import {
   profileBlock,
 } from "./blocks.ts";
 
-export interface ReviseIntroInput {
+interface ReviseIntroInput {
   profile: Profile;
   // only enabled guidelines are sent
   guidelines: readonly Guideline[];
@@ -24,22 +24,22 @@ export interface ReviseIntroInput {
   instruction: string;
 }
 
-export interface ReviseIntroOptions {
-  temperature?: number;
-  signal?: AbortSignal;
-  now?: string;
+interface ReviseIntroOptions {
+  temperature?: number | undefined;
+  signal?: AbortSignal | undefined;
+  now?: string | undefined;
 }
 
-export interface ReviseIntroResult {
+interface ReviseIntroResult {
   intro: CvIntro;
   // what the instruction asked for that isn't there and why, written to the person
-  notFollowed?: string;
+  notFollowed?: string | undefined;
   warnings: (FactWarning | StyleWarning)[];
   usage: TokenUsage;
   attempts: number;
 }
 
-export function reviseIntroUserMessage(
+function reviseIntroUserMessage(
   {
     profile,
     guidelines,
@@ -62,7 +62,7 @@ export function reviseIntroUserMessage(
   ].join("\n\n");
 }
 
-export async function reviseIntro(
+async function reviseIntro(
   client: LlmClient,
   input: ReviseIntroInput,
   {
@@ -77,22 +77,24 @@ export async function reviseIntro(
     system: REVISE_INTRO_SYSTEM_PROMPT,
     user: reviseIntroUserMessage(input, new Date(now)),
     schema: reviseIntroSchemaFor(input),
-    ...(temperature === undefined ? {} : { temperature }),
-    ...(signal === undefined ? {} : { signal }),
+    temperature,
+    signal,
   });
   // models touch up the one they weren't asked about, so the app holds on to it
-  const revised = (field: keyof CvIntro) =>
-    data.textsToChange.includes(field)
-      ? presentText(data[field])
-      : before[field];
-  const intro: CvIntro = {
-    ...optionalField("headline", revised("headline")),
-    ...optionalField("summary", revised("summary")),
-  };
+  function revised(field: keyof CvIntro): string | undefined {
+    if (!data.textsToChange.includes(field)) return before[field];
+    return presentText(data[field]) ?? undefined;
+  }
+
+  const intro: CvIntro = {};
+  const headline = revised("headline");
+  if (headline !== undefined) intro.headline = headline;
+  const summary = revised("summary");
+  if (summary !== undefined) intro.summary = summary;
   const texts = { ...intro, sections: [] };
   return {
     intro,
-    ...optionalField("notFollowed", presentText(data.notFollowed)),
+    notFollowed: presentText(data.notFollowed) ?? undefined,
     warnings: [
       ...factCheck(texts, profile, new Date(now)),
       ...styleCheck(texts, profile),
@@ -101,3 +103,6 @@ export async function reviseIntro(
     attempts,
   };
 }
+
+export { reviseIntro, reviseIntroUserMessage };
+export type { ReviseIntroInput, ReviseIntroOptions, ReviseIntroResult };

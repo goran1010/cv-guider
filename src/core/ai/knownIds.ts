@@ -46,31 +46,36 @@ function guidelineNames(guidelines: readonly Guideline[]): Map<string, string> {
   );
 }
 
-// Finds the words a job description asks applicants to write, in text where nobody but
-// the ad wants them: the person's own words, such as those in the profile or the
-// preferences, are fine.
-function askedWordsFinder(
+// the person's own words, in lower case: those of the profile and the preferences, and
+// what they wrote besides, but not the job description
+function ownTextOf(
   {
     profile,
     preferences: { jobDescription: _, ...preferences },
   }: Pick<Sent, "profile" | "preferences">,
   ...alsoOwn: unknown[]
-) {
-  const ownText = textOf([profileForAi(profile), preferences, ...alsoOwn])
+): string {
+  return textOf([profileForAi(profile), preferences, ...alsoOwn])
     .join("\n")
     .toLowerCase();
-  return (
-    requests: ProposeApproachWire["requestsToApplicants"],
-    text: string,
-  ): string[] =>
-    requests
-      .map(({ exactWords }) => exactWords?.trim() ?? "")
-      .filter(
-        (words) =>
-          words !== "" &&
-          text.toLowerCase().includes(words.toLowerCase()) &&
-          !ownText.includes(words.toLowerCase()),
-      );
+}
+
+// The words a job description asks applicants to write, in text where nobody but the ad
+// wants them: the person's own words are fine.
+function askedWordsIn(
+  requests: ProposeApproachWire["requestsToApplicants"],
+  text: string,
+  ownText: string,
+): string[] {
+  const found: string[] = [];
+  for (const { exactWords } of requests) {
+    const words = exactWords?.trim() ?? "";
+    if (words === "") continue;
+    if (!text.toLowerCase().includes(words.toLowerCase())) continue;
+    if (ownText.includes(words.toLowerCase())) continue;
+    found.push(words);
+  }
+  return found;
 }
 
 function askedWords(words: string, text: string, path: Path) {
@@ -84,8 +89,11 @@ function askedWords(words: string, text: string, path: Path) {
 
 type WireConflict = ProposeApproachWire["conflicts"][number];
 
-const settlingPreference = (winner: string) =>
-  SETTLING_PREFERENCES.find((name) => name === winner);
+function settlingPreference(
+  winner: string,
+): (typeof SETTLING_PREFERENCES)[number] | undefined {
+  return SETTLING_PREFERENCES.find((name) => name === winner);
+}
 
 function isOpen(
   preference: (typeof SETTLING_PREFERENCES)[number],
@@ -130,43 +138,42 @@ function winnerProblem(
     : `"${stronger.text}" is from a stronger group than "${named.text}", so it wins. Suggest following it, and let the recommendations follow it too`;
 }
 
-export function proposeApproachSchemaFor({
-  profile,
-  guidelines,
-  preferences,
-}: Sent) {
+function proposeApproachSchemaFor({ profile, guidelines, preferences }: Sent) {
   const items = profileItemNames(profile);
-  const findAskedWords = askedWordsFinder({ profile, preferences });
+  const ownText = ownTextOf({ profile, preferences });
   const sent = guidelineNames(guidelines);
 
   return proposeApproachWireSchema.check((ctx) => {
     const { requestsToApplicants, recommendations, conflicts, missingInfo } =
       ctx.value;
-    const checkGuidelines = (ids: string[], path: Path) => {
-      ids.forEach((id, index) => {
+
+    function checkGuidelines(ids: string[], path: Path) {
+      for (const [index, id] of ids.entries()) {
         if (!sent.has(id)) {
           ctx.issues.push(unknownId("guideline", id, [...path, index]));
         }
-      });
-    };
-    const checkText = (text: string, path: Path) => {
+      }
+    }
+
+    function checkText(text: string, path: Path) {
       for (const id of idsIn(text)) {
         if (!sent.has(id) && !items.has(id)) {
           ctx.issues.push(unknownId("guideline or item", id, path));
         }
       }
-    };
-    recommendations.forEach(({ basis, text }, index) => {
+    }
+
+    for (const [index, { basis, text }] of recommendations.entries()) {
       const path = ["recommendations", index];
       checkGuidelines(basis.guidelineIds, [...path, "basis", "guidelineIds"]);
       checkText(text, [...path, "text"]);
-      for (const words of findAskedWords(requestsToApplicants, text)) {
+      for (const words of askedWordsIn(requestsToApplicants, text, ownText)) {
         ctx.issues.push(askedWords(words, text, [...path, "text"]));
       }
-    });
-    conflicts.forEach((conflict, index) => {
+    }
+    for (const [index, conflict] of conflicts.entries()) {
       // left out of the plan, so not worth another request
-      if (!isDisagreement(conflict, preferences)) return;
+      if (!isDisagreement(conflict, preferences)) continue;
       const { description, winner, suggestion } = conflict;
       const guidelineIds = conflict.guidelines.map(({ id }) => id);
       const path = ["conflicts", index];
@@ -186,8 +193,8 @@ export function proposeApproachSchemaFor({
       }
       checkText(description, [...path, "description"]);
       checkText(suggestion, [...path, "suggestion"]);
-    });
-    missingInfo.forEach(({ profileItemId, question }, index) => {
+    }
+    for (const [index, { profileItemId, question }] of missingInfo.entries()) {
       const path = ["missingInfo", index];
       if (profileItemId !== null && !items.has(profileItemId)) {
         ctx.issues.push(
@@ -195,11 +202,11 @@ export function proposeApproachSchemaFor({
         );
       }
       checkText(question, [...path, "question"]);
-    });
+    }
   });
 }
 
-export function withoutAgreements(
+function withoutAgreements(
   wire: ProposeApproachWire,
   preferences: CvPreferences,
 ): ProposeApproachWire {
@@ -212,7 +219,7 @@ export function withoutAgreements(
 }
 
 // Models cite IDs in their texts even when told not to; a person reads the names.
-export function withNamesForIds(
+function withNamesForIds(
   wire: ProposeApproachWire,
   { profile, guidelines }: Pick<Sent, "profile" | "guidelines">,
 ): ProposeApproachWire {
@@ -220,7 +227,10 @@ export function withNamesForIds(
     ...profileItemNames(profile),
     ...guidelineNames(guidelines),
   ]);
-  const named = (text: string) => replaceIds(text, names);
+  function named(text: string): string {
+    return replaceIds(text, names);
+  }
+
   return {
     ...wire,
     recommendations: wire.recommendations.map((recommendation) => ({
@@ -239,25 +249,30 @@ export function withNamesForIds(
   };
 }
 
-export function generateSchemaFor({
+function generateSchemaFor({
   profile,
   preferences,
 }: Pick<Sent, "profile" | "preferences">) {
   const items = profileItemNames(profile);
-  const findAskedWords = askedWordsFinder({ profile, preferences });
+  const ownText = ownTextOf({ profile, preferences });
 
   return generateWireSchema.check((ctx) => {
     const { requestsToApplicants, sections, headline, summary } = ctx.value;
-    const checkText = (text: string | null, path: Path) => {
+
+    function checkText(text: string | null, path: Path) {
       if (text === null) return;
-      for (const words of findAskedWords(requestsToApplicants, text)) {
+      for (const words of askedWordsIn(requestsToApplicants, text, ownText)) {
         ctx.issues.push(askedWords(words, text, path));
       }
-    };
+    }
+
     checkText(headline, ["headline"]);
     checkText(summary, ["summary"]);
-    sections.forEach((section, sectionIndex) => {
-      section.items.forEach(({ profileItemId, bullets }, itemIndex) => {
+    for (const [sectionIndex, section] of sections.entries()) {
+      for (const [
+        itemIndex,
+        { profileItemId, bullets },
+      ] of section.items.entries()) {
         const path = ["sections", sectionIndex, "items", itemIndex];
         if (!items.has(profileItemId)) {
           ctx.issues.push(
@@ -267,11 +282,11 @@ export function generateSchemaFor({
             ]),
           );
         }
-        bullets.forEach((bullet, bulletIndex) => {
+        for (const [bulletIndex, bullet] of bullets.entries()) {
           checkText(bullet, [...path, "bullets", bulletIndex]);
-        });
-      });
-    });
+        }
+      }
+    }
   });
 }
 
@@ -280,33 +295,31 @@ interface IntroRequest extends Pick<Sent, "profile" | "preferences"> {
   instruction: string;
 }
 
-export function reviseIntroSchemaFor({
+function reviseIntroSchemaFor({
   intro: before,
   instruction,
   ...sent
 }: IntroRequest) {
-  const findAskedWords = askedWordsFinder(sent, instruction, before);
+  const ownText = ownTextOf(sent, instruction, before);
 
   return reviseIntroWireSchema.check((ctx) => {
     for (const field of INTRO_FIELDS) {
       const text = ctx.value[field];
       if (text === null || !ctx.value.textsToChange.includes(field)) continue;
-      for (const words of findAskedWords(
-        ctx.value.requestsToApplicants,
-        text,
-      )) {
+      const asked = askedWordsIn(ctx.value.requestsToApplicants, text, ownText);
+      for (const words of asked) {
         ctx.issues.push(askedWords(words, text, [field]));
       }
     }
   });
 }
 
-export interface RevisionRequest {
+interface RevisionRequest {
   section: SectionWire;
   instruction: string;
 }
 
-export function reviseSectionSchemaFor(
+function reviseSectionSchemaFor(
   sent: Pick<Sent, "profile" | "preferences">,
   { section: before, instruction }: RevisionRequest,
 ) {
@@ -316,18 +329,20 @@ export function reviseSectionSchemaFor(
       .filter(({ id }) => ids.has(id))
       .flatMap(({ items }) => items.map(normalizeSkill)),
   );
-  const findAskedWords = askedWordsFinder(sent, instruction, before);
+  const ownText = ownTextOf(sent, instruction, before);
 
   return reviseSectionWireSchema.check((ctx) => {
     const { requestsToApplicants, section } = ctx.value;
-    const report = (message: string, path: Path, input: unknown) => {
+
+    function report(message: string, path: Path, input: unknown) {
       ctx.issues.push({
         code: "custom",
         message,
         path: ["section", ...path],
         input,
       });
-    };
+    }
+
     if (section.kind !== before.kind) {
       report(
         `It's a ${before.kind} section, so this must be "${before.kind}"`,
@@ -342,39 +357,42 @@ export function reviseSectionSchemaFor(
     if (isEmpty) {
       report("Something must stay in the section", ["items"], section.items);
     }
-    section.items.forEach(
-      ({ profileItemId, bullets, skillNames }, itemIndex) => {
-        const path = ["items", itemIndex];
-        skillNames.forEach((skill, skillIndex) => {
-          if (!skills.has(normalizeSkill(skill))) {
-            report(
-              `"${skill}" isn't in the profile's skills: leave it out, and say so in notFollowed if the instruction asks for it`,
-              [...path, "skillNames", skillIndex],
-              skill,
-            );
-          }
-        });
-        if (!ids.has(profileItemId)) {
+    for (const [itemIndex, item] of section.items.entries()) {
+      const { profileItemId, bullets, skillNames } = item;
+      const path = ["items", itemIndex];
+      for (const [skillIndex, skill] of skillNames.entries()) {
+        if (!skills.has(normalizeSkill(skill))) {
           report(
-            `The section has no item with the ID "${profileItemId}"`,
-            [...path, "profileItemId"],
-            profileItemId,
+            `"${skill}" isn't in the profile's skills: leave it out, and say so in notFollowed if the instruction asks for it`,
+            [...path, "skillNames", skillIndex],
+            skill,
           );
         }
-        bullets.forEach((bullet, bulletIndex) => {
-          for (const words of findAskedWords(requestsToApplicants, bullet)) {
-            ctx.issues.push(
-              askedWords(words, bullet, [
-                "section",
-                ...path,
-                "bullets",
-                bulletIndex,
-              ]),
-            );
-          }
-        });
-      },
-    );
+      }
+      if (!ids.has(profileItemId)) {
+        report(
+          `The section has no item with the ID "${profileItemId}"`,
+          [...path, "profileItemId"],
+          profileItemId,
+        );
+      }
+      for (const [bulletIndex, bullet] of bullets.entries()) {
+        for (const words of askedWordsIn(
+          requestsToApplicants,
+          bullet,
+          ownText,
+        )) {
+          ctx.issues.push(
+            askedWords(words, bullet, [
+              "section",
+              ...path,
+              "bullets",
+              bulletIndex,
+            ]),
+          );
+        }
+      }
+    }
   });
 }
 
@@ -385,18 +403,27 @@ function inTheirGroups(
   groups: Profile["skills"],
 ): SkillItem[] {
   const picked = new Map<string, Set<string>>();
-  const pick = (groupId: string, skill: string) => {
-    picked.set(groupId, (picked.get(groupId) ?? new Set()).add(skill));
-  };
+
+  function pick(groupId: string, skill: string) {
+    const skills = picked.get(groupId) ?? new Set<string>();
+    skills.add(skill);
+    picked.set(groupId, skills);
+  }
+
   for (const { profileItemId, skillNames } of items) {
-    const itsOwnFirst = groups.toSorted(
-      (a, b) => Number(b.id === profileItemId) - Number(a.id === profileItemId),
-    );
+    const itsOwnFirst = [
+      ...groups.filter((group) => group.id === profileItemId),
+      ...groups.filter((group) => group.id !== profileItemId),
+    ];
     for (const skill of skillNames) {
-      const isIt = (other: string) =>
-        normalizeSkill(other) === normalizeSkill(skill);
-      const home = itsOwnFirst.find((group) => group.items.some(isIt));
-      pick(home?.id ?? profileItemId, home?.items.find(isIt) ?? skill);
+      const same = normalizeSkill(skill);
+      const home = itsOwnFirst.find((group) =>
+        group.items.some((other) => normalizeSkill(other) === same),
+      );
+      const asInProfile = home?.items.find(
+        (other) => normalizeSkill(other) === same,
+      );
+      pick(home?.id ?? profileItemId, asInProfile ?? skill);
     }
   }
   return [...picked].map(([profileItemId, skills]) => ({
@@ -409,7 +436,7 @@ function inTheirGroups(
 // Models list skills of several groups under one. Which group a skill is in is the
 // profile's to say, so it's put right here; a skill the profile doesn't have stays where
 // it is, for the fact check to report.
-export function withSkillsInTheirGroups(
+function withSkillsInTheirGroups(
   section: SectionWire,
   groups: Profile["skills"],
 ): SectionWire {
@@ -419,16 +446,27 @@ export function withSkillsInTheirGroups(
 }
 
 // The prompts ask for each item at most once; where a reply repeats one, the first stays.
-export function withoutRepeats(
+function withoutRepeats(
   section: SectionWire,
   seen = new Set<string>(),
 ): SectionWire {
-  return {
-    ...section,
-    items: section.items.filter(({ profileItemId }) => {
-      const isNew = !seen.has(profileItemId);
-      seen.add(profileItemId);
-      return isNew;
-    }),
-  };
+  const items: SectionWire["items"] = [];
+  for (const item of section.items) {
+    if (seen.has(item.profileItemId)) continue;
+    seen.add(item.profileItemId);
+    items.push(item);
+  }
+  return { ...section, items };
 }
+
+export {
+  generateSchemaFor,
+  proposeApproachSchemaFor,
+  reviseIntroSchemaFor,
+  reviseSectionSchemaFor,
+  withNamesForIds,
+  withoutAgreements,
+  withoutRepeats,
+  withSkillsInTheirGroups,
+};
+export type { RevisionRequest };

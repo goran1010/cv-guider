@@ -18,20 +18,11 @@ import type {
 // rules, so the storage parse at the end of each function only guards against
 // mapping mistakes.
 
-export function presentText(value: string | null): string | null {
+function presentText(value: string | null): string | null {
   return value === null || value.trim() === "" ? null : value;
 }
 
-export function optionalField<Key extends string, Value>(
-  key: Key,
-  value: Value | null | undefined,
-): Partial<Record<Key, Value>> {
-  return value === null || value === undefined
-    ? {}
-    : ({ [key]: value } as Record<Key, Value>);
-}
-
-export function fromAnalyzeResourceWire(
+function fromAnalyzeResourceWire(
   resource: Resource,
   wire: AnalyzeResourceWire,
   now = new Date().toISOString(),
@@ -47,17 +38,19 @@ export function fromAnalyzeResourceWire(
 
   const guidelines = wire.guidelines.map(
     ({ quote, text, category, caveat, mayBeOutOfDate }) => {
+      const presentQuote = presentText(quote);
       const presentCaveat = presentText(caveat);
-      return guidelineSchema.parse({
+      const guideline: Guideline = {
         id: newId("gl"),
         origin: "extracted",
         resourceId: resource.id,
         text,
         category,
-        ...optionalField("quote", presentText(quote)),
-        ...optionalField("caveat", presentCaveat),
         enabled: presentCaveat === null || !mayBeOutOfDate,
-      } satisfies Guideline);
+      };
+      if (presentQuote !== null) guideline.quote = presentQuote;
+      if (presentCaveat !== null) guideline.caveat = presentCaveat;
+      return guidelineSchema.parse(guideline);
     },
   );
 
@@ -76,17 +69,29 @@ function toQuestion({
   return `The job description asks applicants: "${named}" Do you want to do that? If so, add it to this CV's instructions.`;
 }
 
-export function fromProposeApproachWire(
+function fromProposeApproachWire(
   wire: ProposeApproachWire,
   now = new Date().toISOString(),
 ): CvApproach {
+  const recommendations = wire.recommendations.map(({ basis, text }) => ({
+    id: newId("rec"),
+    text,
+    basis,
+    decision: "pending" as const,
+  }));
+  const missingInfo: CvApproach["missingInfo"] = [];
+  for (const request of wire.requestsToApplicants) {
+    missingInfo.push({ question: toQuestion(request) });
+  }
+  for (const { profileItemId, question } of wire.missingInfo) {
+    if (profileItemId === null) {
+      missingInfo.push({ question });
+    } else {
+      missingInfo.push({ question, profileItemId });
+    }
+  }
   return cvApproachSchema.parse({
-    recommendations: wire.recommendations.map(({ basis, text }) => ({
-      id: newId("rec"),
-      text,
-      basis,
-      decision: "pending",
-    })),
+    recommendations,
     conflicts: wire.conflicts.map(
       ({ guidelines, description, suggestion }) => ({
         guidelineIds: guidelines.map(({ id }) => id),
@@ -94,54 +99,41 @@ export function fromProposeApproachWire(
         suggestion,
       }),
     ),
-    missingInfo: [
-      ...wire.requestsToApplicants.map((request) => ({
-        question: toQuestion(request),
-      })),
-      ...wire.missingInfo.map(({ profileItemId, question }) => ({
-        question,
-        ...optionalField("profileItemId", profileItemId),
-      })),
-    ],
+    missingInfo,
     createdAt: now,
   } satisfies CvApproach);
 }
 
-export function fromSectionWire({
-  kind,
-  title,
-  items,
-}: SectionWire): DraftSection {
-  const titleField = optionalField("title", presentText(title));
-  switch (kind) {
-    case "skills":
-      return {
-        kind,
-        ...titleField,
-        groups: items.map(({ profileItemId, skillNames }) => ({
-          profileItemId,
-          items: skillNames,
-        })),
-      };
-    case "languages":
-      return {
-        kind,
-        ...titleField,
-        items: items.map(({ profileItemId }) => ({ profileItemId })),
-      };
-    default:
-      return {
-        kind,
-        ...titleField,
-        items: items.map(({ profileItemId, bullets }) => ({
-          profileItemId,
-          bullets,
-        })),
-      };
+function fromSectionWire({ kind, title, items }: SectionWire): DraftSection {
+  let section: DraftSection;
+  if (kind === "skills") {
+    section = {
+      kind,
+      groups: items.map(({ profileItemId, skillNames }) => ({
+        profileItemId,
+        items: skillNames,
+      })),
+    };
+  } else if (kind === "languages") {
+    section = {
+      kind,
+      items: items.map(({ profileItemId }) => ({ profileItemId })),
+    };
+  } else {
+    section = {
+      kind,
+      items: items.map(({ profileItemId, bullets }) => ({
+        profileItemId,
+        bullets,
+      })),
+    };
   }
+  const presentTitle = presentText(title);
+  if (presentTitle !== null) section.title = presentTitle;
+  return section;
 }
 
-export function toSectionWire(section: DraftSection): SectionWire {
+function toSectionWire(section: DraftSection): SectionWire {
   const title = section.title ?? null;
   switch (section.kind) {
     case "skills":
@@ -177,28 +169,24 @@ export function toSectionWire(section: DraftSection): SectionWire {
   }
 }
 
-export type DraftBase = Pick<
-  CvDraft,
-  "id" | "name" | "preferences" | "approach"
->;
+type DraftBase = Pick<CvDraft, "id" | "name" | "preferences" | "approach">;
 
 // what was sent along with the profile
-export interface WentBy {
+interface WentBy {
   recommendations: readonly string[];
   guidelineIds: readonly string[];
 }
 
-export function fromGenerateWire(
+function fromGenerateWire(
   wire: GenerateWire,
   base: DraftBase,
   { recommendations, guidelineIds }: WentBy,
   now = new Date().toISOString(),
 ): CvDraft {
-  return cvDraftSchema.parse({
+  const draft: CvDraft = {
     id: base.id,
     name: base.name,
     preferences: base.preferences,
-    ...optionalField("approach", base.approach),
     writtenBy: {
       at: now,
       recommendations: [...recommendations],
@@ -208,8 +196,22 @@ export function fromGenerateWire(
     },
     createdAt: now,
     updatedAt: now,
-    ...optionalField("headline", presentText(wire.headline)),
-    ...optionalField("summary", presentText(wire.summary)),
     sections: wire.sections.map(fromSectionWire),
-  } satisfies CvDraft);
+  };
+  if (base.approach !== undefined) draft.approach = base.approach;
+  const headline = presentText(wire.headline);
+  if (headline !== null) draft.headline = headline;
+  const summary = presentText(wire.summary);
+  if (summary !== null) draft.summary = summary;
+  return cvDraftSchema.parse(draft);
 }
+
+export {
+  fromAnalyzeResourceWire,
+  fromGenerateWire,
+  fromProposeApproachWire,
+  fromSectionWire,
+  presentText,
+  toSectionWire,
+};
+export type { DraftBase, WentBy };

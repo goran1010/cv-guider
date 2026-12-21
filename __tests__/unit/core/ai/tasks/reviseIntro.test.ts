@@ -27,8 +27,8 @@ function inputFor(change: Partial<ReviseIntroInput> = {}): ReviseIntroInput {
   };
 }
 
-const replying = (reply: Partial<ReviseIntroWire> = {}) =>
-  mockLlmClient({
+function replying(reply: Partial<ReviseIntroWire> = {}) {
+  return mockLlmClient({
     "revise-intro": () => ({
       requestsToApplicants: [],
       textsToChange: ["headline", "summary"],
@@ -38,6 +38,7 @@ const replying = (reply: Partial<ReviseIntroWire> = {}) =>
       ...reply,
     }),
   });
+}
 
 describe("reviseIntro", () => {
   test("asks for both texts to be revised, with the whole profile but no basics", async () => {
@@ -74,7 +75,7 @@ describe("reviseIntro", () => {
       summary: "Taught Python to first-year students.",
     });
     expect(result.warnings).toEqual([]);
-    expect(result).not.toHaveProperty("notFollowed");
+    expect(result.notFollowed).toBeUndefined();
   });
 
   test("keeps the text the instruction isn't about", async () => {

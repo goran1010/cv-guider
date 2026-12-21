@@ -187,11 +187,14 @@ describe("a made-up guideline ID", () => {
   });
 });
 
-const guidelinesSent = (input: ProposeApproachInput) =>
-  blockContent(proposeApproachUserMessage(input), "guidelines") as Record<
-    string,
-    unknown[]
-  >;
+function guidelinesSent(
+  input: ProposeApproachInput,
+): Record<string, unknown[]> {
+  return blockContent(
+    proposeApproachUserMessage(input),
+    "guidelines",
+  ) as Record<string, unknown[]>;
+}
 
 describe("proposeApproachUserMessage", () => {
   test.each(FIXTURE_PERSONAS)(

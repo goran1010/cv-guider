@@ -22,7 +22,7 @@ import { REVISE_SECTION_SYSTEM_PROMPT } from "../prompts/reviseSection.ts";
 import type { SectionWire } from "../wire.ts";
 import { dataBlock, guidelinesBlock, preferencesBlocks } from "./blocks.ts";
 
-export interface ReviseSectionInput {
+interface ReviseSectionInput {
   profile: Profile;
   // only enabled guidelines are sent
   guidelines: readonly Guideline[];
@@ -31,16 +31,16 @@ export interface ReviseSectionInput {
   instruction: string;
 }
 
-export interface ReviseSectionOptions {
-  temperature?: number;
-  signal?: AbortSignal;
-  now?: string;
+interface ReviseSectionOptions {
+  temperature?: number | undefined;
+  signal?: AbortSignal | undefined;
+  now?: string | undefined;
 }
 
-export interface ReviseSectionResult {
+interface ReviseSectionResult {
   section: DraftSection;
   // what the instruction asked for that isn't there and why, written to the person
-  notFollowed?: string;
+  notFollowed?: string | undefined;
   // their paths start at the section
   warnings: (FactWarning | StyleWarning)[];
   usage: TokenUsage;
@@ -86,14 +86,16 @@ function withOtherBulletsKept(
       const itemBefore = before.items.find(
         ({ profileItemId }) => profileItemId === item.profileItemId,
       );
-      return itemBefore && !itemsToChange.includes(item.profileItemId)
-        ? itemBefore
-        : {
-            ...item,
-            bullets: item.bullets.map((bullet) =>
-              asBullet(bullet, bulletsBefore),
-            ),
-          };
+      if (
+        itemBefore !== undefined &&
+        !itemsToChange.includes(item.profileItemId)
+      ) {
+        return itemBefore;
+      }
+      return {
+        ...item,
+        bullets: item.bullets.map((bullet) => asBullet(bullet, bulletsBefore)),
+      };
     }),
   };
 }
@@ -112,7 +114,7 @@ function withMarksOf(
   }));
 }
 
-export function reviseSectionUserMessage(
+function reviseSectionUserMessage(
   input: ReviseSectionInput,
   now?: Date,
 ): string {
@@ -131,7 +133,7 @@ export function reviseSectionUserMessage(
   ].join("\n\n");
 }
 
-export async function reviseSection(
+async function reviseSection(
   client: LlmClient,
   input: ReviseSectionInput,
   {
@@ -147,8 +149,8 @@ export async function reviseSection(
     system: REVISE_SECTION_SYSTEM_PROMPT,
     user: reviseSectionUserMessage(input, new Date(now)),
     schema: reviseSectionSchemaFor(input, { section: sent, instruction }),
-    ...(temperature === undefined ? {} : { temperature }),
-    ...(signal === undefined ? {} : { signal }),
+    temperature,
+    signal,
   });
   const written = withoutRepeats(
     withSkillsInTheirGroups(
@@ -164,7 +166,7 @@ export async function reviseSection(
   const notFollowed = data.notFollowed?.trim() ?? "";
   return {
     section,
-    ...(notFollowed === "" ? {} : { notFollowed }),
+    notFollowed: notFollowed === "" ? undefined : notFollowed,
     warnings: [
       ...factCheck(revised, profile, new Date(now)),
       ...styleCheck(revised, profile),
@@ -173,3 +175,6 @@ export async function reviseSection(
     attempts,
   };
 }
+
+export { reviseSection, reviseSectionUserMessage };
+export type { ReviseSectionInput, ReviseSectionOptions, ReviseSectionResult };

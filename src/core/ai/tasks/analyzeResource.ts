@@ -18,22 +18,22 @@ import { dataBlock } from "./blocks.ts";
 // 19 in parts of up to 15,000, about 10 in parts of 10,000 and 13 in parts of 8,000,
 // as many as its articles gave one by one. Smaller ones gave no more, and on Groq's free
 // plan each takes a minute.
-export const SOURCE_PART_LIMIT = 8_000;
+const SOURCE_PART_LIMIT = 8_000;
 
 // About 30 pages, in ten parts.
-export const SOURCE_TEXT_LIMIT = 75_000;
+const SOURCE_TEXT_LIMIT = 75_000;
 
-export function partsOf(text: string): number {
+function partsOf(text: string): number {
   return splitText(text, SOURCE_PART_LIMIT).length;
 }
 
-export interface AnalyzeResourceInput {
+interface AnalyzeResourceInput {
   resource: Resource;
   // the source's text, which the resource itself doesn't always keep
   text: string;
 }
 
-export interface PartRead {
+interface PartRead {
   reply: AnalyzeResourceWire;
   // quotes the source doesn't contain, taken off their guidelines
   droppedQuotes: string[];
@@ -41,22 +41,22 @@ export interface PartRead {
   attempts: number;
 }
 
-export interface AnalysisProgress {
+interface AnalysisProgress {
   read: readonly PartRead[];
   parts: number;
 }
 
-export interface AnalyzeResourceOptions {
-  signal?: AbortSignal;
-  now?: string;
-  partLimit?: number;
+interface AnalyzeResourceOptions {
+  signal?: AbortSignal | undefined;
+  now?: string | undefined;
+  partLimit?: number | undefined;
   // parts of the same text that a run had read before it failed
-  read?: readonly PartRead[];
+  read?: readonly PartRead[] | undefined;
   // called before each part
-  onPart?: (progress: AnalysisProgress) => void;
+  onPart?: ((progress: AnalysisProgress) => void) | undefined;
 }
 
-export interface AnalyzeResourceResult {
+interface AnalyzeResourceResult {
   resource: Resource;
   guidelines: Guideline[];
   parts: number;
@@ -78,7 +78,7 @@ function comparable(text: string): string {
 }
 
 // an ellipsis joins passages, each of which has to be there
-export function quoteAppears(quote: string, text: string): boolean {
+function quoteAppears(quote: string, text: string): boolean {
   const source = comparable(text);
   const passages = quote
     .split(/\[?(?:\u2026|\.\.\.)\]?/)
@@ -89,14 +89,14 @@ export function quoteAppears(quote: string, text: string): boolean {
   );
 }
 
-export function analyzeResourceUserMessage(
+function analyzeResourceUserMessage(
   { resource, text }: AnalyzeResourceInput,
   now: string,
   { read, parts }: AnalysisProgress = { read: [], parts: 1 },
 ): string {
   const { kind, title, author, published } = resource;
   const summary = read.at(-1)?.reply.summary;
-  return [
+  const blocks = [
     parts === 1
       ? "Take the CV advice from this source."
       : partInstructions(read.length + 1, parts),
@@ -107,19 +107,20 @@ export function analyzeResourceUserMessage(
       published,
       today: now.slice(0, 10),
     }),
-    ...(summary === undefined
-      ? []
-      : [
-          dataBlock("earlier_parts", {
-            summary,
-            guidelines: read.flatMap(({ reply }) =>
-              reply.guidelines.map((guideline) => guideline.text),
-            ),
-          }),
-        ]),
-    // plain text rather than JSON, so quotes can be copied as they stand
-    `<source>\n${text.replaceAll("<", "\u2039")}\n</source>`,
-  ].join("\n\n");
+  ];
+  if (summary !== undefined) {
+    blocks.push(
+      dataBlock("earlier_parts", {
+        summary,
+        guidelines: read.flatMap(({ reply }) =>
+          reply.guidelines.map((guideline) => guideline.text),
+        ),
+      }),
+    );
+  }
+  // plain text rather than JSON, so quotes can be copied as they stand
+  blocks.push(`<source>\n${text.replaceAll("<", "\u2039")}\n</source>`);
+  return blocks.join("\n\n");
 }
 
 async function readPart(
@@ -133,7 +134,7 @@ async function readPart(
     system: ANALYZE_RESOURCE_SYSTEM_PROMPT,
     user,
     schema: analyzeResourceWireSchema,
-    ...(signal === undefined ? {} : { signal }),
+    signal,
   });
 
   const droppedQuotes: string[] = [];
@@ -146,19 +147,31 @@ async function readPart(
   return { reply: { ...data, guidelines }, droppedQuotes, usage, attempts };
 }
 
-function firstOfEach<T>(items: readonly T[], textOf: (item: T) => string): T[] {
-  const seen = new Map<string, T>();
-  for (const item of items) {
-    const text = comparable(textOf(item));
-    if (!seen.has(text)) seen.set(text, item);
+type WireGuideline = AnalyzeResourceWire["guidelines"][number];
+type WireIgnored = AnalyzeResourceWire["ignored"][number];
+
+// parts read one after another find some advice twice; the first stays
+function firstOfEachGuideline(
+  guidelines: readonly WireGuideline[],
+): WireGuideline[] {
+  const seen = new Map<string, WireGuideline>();
+  for (const guideline of guidelines) {
+    const text = comparable(guideline.text);
+    if (!seen.has(text)) seen.set(text, guideline);
   }
   return [...seen.values()];
 }
 
-const sum = (numbers: readonly number[]) =>
-  numbers.reduce((total, number) => total + number, 0);
+function firstOfEachIgnored(ignored: readonly WireIgnored[]): WireIgnored[] {
+  const seen = new Map<string, WireIgnored>();
+  for (const entry of ignored) {
+    const text = comparable(entry.advice);
+    if (!seen.has(text)) seen.set(text, entry);
+  }
+  return [...seen.values()];
+}
 
-export async function analyzeResource(
+async function analyzeResource(
   client: LlmClient,
   { resource, text }: AnalyzeResourceInput,
   {
@@ -184,29 +197,48 @@ export async function analyzeResource(
   }
 
   const replies = read.map(({ reply }) => reply);
+  const analyzed = fromAnalyzeResourceWire(
+    resource,
+    {
+      aboutTheCv: replies.flatMap(({ aboutTheCv }) => aboutTheCv),
+      guidelines: firstOfEachGuideline(
+        replies.flatMap(({ guidelines }) => guidelines),
+      ),
+      ignored: firstOfEachIgnored(replies.flatMap(({ ignored }) => ignored)),
+      summary: replies.at(-1)?.summary ?? "",
+    },
+    now,
+  );
+
+  const usage = { inputTokens: 0, outputTokens: 0 };
+  let attempts = 0;
+  for (const part of read) {
+    usage.inputTokens += part.usage.inputTokens;
+    usage.outputTokens += part.usage.outputTokens;
+    attempts += part.attempts;
+  }
   return {
-    ...fromAnalyzeResourceWire(
-      resource,
-      {
-        aboutTheCv: replies.flatMap(({ aboutTheCv }) => aboutTheCv),
-        guidelines: firstOfEach(
-          replies.flatMap(({ guidelines }) => guidelines),
-          (guideline) => guideline.text,
-        ),
-        ignored: firstOfEach(
-          replies.flatMap(({ ignored }) => ignored),
-          ({ advice }) => advice,
-        ),
-        summary: replies.at(-1)?.summary ?? "",
-      },
-      now,
-    ),
+    resource: analyzed.resource,
+    guidelines: analyzed.guidelines,
     parts,
     droppedQuotes: read.flatMap((part) => part.droppedQuotes),
-    usage: {
-      inputTokens: sum(read.map(({ usage }) => usage.inputTokens)),
-      outputTokens: sum(read.map(({ usage }) => usage.outputTokens)),
-    },
-    attempts: sum(read.map(({ attempts }) => attempts)),
+    usage,
+    attempts,
   };
 }
+
+export {
+  analyzeResource,
+  analyzeResourceUserMessage,
+  partsOf,
+  quoteAppears,
+  SOURCE_PART_LIMIT,
+  SOURCE_TEXT_LIMIT,
+};
+export type {
+  AnalysisProgress,
+  AnalyzeResourceInput,
+  AnalyzeResourceOptions,
+  AnalyzeResourceResult,
+  PartRead,
+};

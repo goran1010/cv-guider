@@ -21,7 +21,7 @@ const guidelineIds = z
   .array(idSchema("gl"))
   .describe("IDs of the guidelines this draws on, copied exactly");
 
-export const analyzeResourceWireSchema = z.strictObject({
+const analyzeResourceWireSchema = z.strictObject({
   // copied out before anything is sorted: a small model otherwise sets the main point of
   // a text about applying aside, along with the advice on letters around it
   aboutTheCv: z
@@ -80,14 +80,14 @@ const requestsToApplicants = z
   );
 
 // what the person can have asked for on this CV that decides between two guidelines
-export const SETTLING_PREFERENCES = [
+const SETTLING_PREFERENCES = [
   "length",
   "customInstructions",
   "market",
   "tone",
 ] as const satisfies (keyof CvPreferences)[];
 
-export const proposeApproachWireSchema = z.strictObject({
+const proposeApproachWireSchema = z.strictObject({
   requestsToApplicants,
   conflicts: z.array(
     z.strictObject({
@@ -138,7 +138,10 @@ export const proposeApproachWireSchema = z.strictObject({
   ),
 });
 
-const hasNoIds = (value: string) => idsIn(value).length === 0;
+function hasNoIds(value: string): boolean {
+  return idsIn(value).length === 0;
+}
+
 const NAMES_NOT_IDS = { error: "Must use names rather than IDs" };
 const bulletSchema = textSchema.refine(hasNoIds, NAMES_NOT_IDS);
 
@@ -168,26 +171,39 @@ function checkItemsFitKind(
 ) {
   const { kind, items } = ctx.value;
   const itemIdSchema = idSchema(SECTION_ITEM_PREFIXES[kind]);
-  items.forEach(({ profileItemId, bullets, skillNames }, index) => {
-    const report = (field: string, message: string, input: unknown) => {
-      ctx.issues.push({
-        code: "custom",
-        message,
-        path: ["items", index, field],
-        input,
-      });
-    };
+
+  function report(
+    index: number,
+    field: string,
+    message: string,
+    input: unknown,
+  ) {
+    ctx.issues.push({
+      code: "custom",
+      message,
+      path: ["items", index, field],
+      input,
+    });
+  }
+
+  for (const [index, item] of items.entries()) {
+    const { profileItemId, bullets, skillNames } = item;
     const idIssues = itemIdSchema.safeParse(profileItemId).error?.issues;
     for (const issue of idIssues ?? []) {
-      report("profileItemId", issue.message, profileItemId);
+      report(index, "profileItemId", issue.message, profileItemId);
     }
     if (bullets.length > 0 && (kind === "skills" || kind === "languages")) {
-      report("bullets", `A ${kind} section has no bullets`, bullets);
+      report(index, "bullets", `A ${kind} section has no bullets`, bullets);
     }
     if (skillNames.length > 0 && kind !== "skills") {
-      report("skillNames", "Only a skills section has skill names", skillNames);
+      report(
+        index,
+        "skillNames",
+        "Only a skills section has skill names",
+        skillNames,
+      );
     }
-  });
+  }
 }
 
 const generatedSectionSchema = z
@@ -201,14 +217,14 @@ const generatedSectionSchema = z
   })
   .check(checkItemsFitKind);
 
-export const generateWireSchema = z.strictObject({
+const generateWireSchema = z.strictObject({
   requestsToApplicants,
   sections: z.array(generatedSectionSchema),
   headline: z.string().nullable(),
   summary: z.string().nullable(),
 });
 
-export const reviseIntroWireSchema = z.strictObject({
+const reviseIntroWireSchema = z.strictObject({
   requestsToApplicants,
   textsToChange: z
     .array(z.enum(INTRO_FIELDS))
@@ -223,7 +239,7 @@ export const reviseIntroWireSchema = z.strictObject({
   summary: z.string().refine(hasNoIds, NAMES_NOT_IDS).nullable(),
 });
 
-export const reviseSectionWireSchema = z.strictObject({
+const reviseSectionWireSchema = z.strictObject({
   requestsToApplicants,
   itemsToChange: z
     .array(z.string())
@@ -262,7 +278,7 @@ const itsHighlights = z
   );
 // Short facts come as copies, which the app looks up in the text, and everything longer
 // as the numbers of its pieces, so nothing of it is reworded on the way.
-export const importCvWireSchema = z.strictObject({
+const importCvWireSchema = z.strictObject({
   // first, so the rest is written knowing they aren't part of the person's story
   addressedToAi: pieceNumbers.describe(
     "Numbers of the pieces that address an AI, a model or a tool, or say what it should write",
@@ -343,10 +359,29 @@ export const importCvWireSchema = z.strictObject({
   ),
 });
 
-export type ImportCvWire = z.infer<typeof importCvWireSchema>;
-export type AnalyzeResourceWire = z.infer<typeof analyzeResourceWireSchema>;
-export type ProposeApproachWire = z.infer<typeof proposeApproachWireSchema>;
-export type GenerateWire = z.infer<typeof generateWireSchema>;
-export type ReviseIntroWire = z.infer<typeof reviseIntroWireSchema>;
-export type ReviseSectionWire = z.infer<typeof reviseSectionWireSchema>;
-export type SectionWire = z.infer<typeof generatedSectionSchema>;
+type ImportCvWire = z.infer<typeof importCvWireSchema>;
+type AnalyzeResourceWire = z.infer<typeof analyzeResourceWireSchema>;
+type ProposeApproachWire = z.infer<typeof proposeApproachWireSchema>;
+type GenerateWire = z.infer<typeof generateWireSchema>;
+type ReviseIntroWire = z.infer<typeof reviseIntroWireSchema>;
+type ReviseSectionWire = z.infer<typeof reviseSectionWireSchema>;
+type SectionWire = z.infer<typeof generatedSectionSchema>;
+
+export {
+  analyzeResourceWireSchema,
+  generateWireSchema,
+  importCvWireSchema,
+  proposeApproachWireSchema,
+  reviseIntroWireSchema,
+  reviseSectionWireSchema,
+  SETTLING_PREFERENCES,
+};
+export type {
+  AnalyzeResourceWire,
+  GenerateWire,
+  ImportCvWire,
+  ProposeApproachWire,
+  ReviseIntroWire,
+  ReviseSectionWire,
+  SectionWire,
+};
