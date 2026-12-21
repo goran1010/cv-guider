@@ -1,4 +1,5 @@
 import { Eye } from "lucide-react";
+import { Link } from "react-router";
 import { ButtonLink } from "../../ui/Button.tsx";
 import { useWorkspace } from "../../workspace/hooks.ts";
 import { ExamplePicture } from "./ExamplePicture.tsx";
@@ -25,11 +26,18 @@ export function Examples() {
           return (
             <li
               key={persona}
-              className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-stone-100/60 p-3 sm:p-4"
+              className="flex flex-col gap-1 rounded-lg border border-stone-200 bg-stone-100/60 p-3 sm:p-4"
             >
-              <ExamplePicture persona={persona} />
+              <h3 className="font-medium">
+                <Link
+                  to={`/cvs/examples/${persona}`}
+                  className="group flex flex-col gap-3 text-accent-800"
+                >
+                  <ExamplePicture persona={persona} />
+                  <span className="group-hover:underline">{label}</span>
+                </Link>
+              </h3>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h3 className="font-medium">{label}</h3>
                 <p className="text-sm text-stone-600">{about}</p>
                 <div className="mt-auto flex flex-wrap gap-2 pt-2">
                   <ButtonLink

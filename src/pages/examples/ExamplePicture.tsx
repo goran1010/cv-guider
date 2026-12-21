@@ -11,5 +11,5 @@ export function ExamplePicture({ persona }: Pick<Example, "persona">) {
       console.error(error);
     });
   }, [persona]);
-  return <CvPicture id={persona} cv={cv} to={`/cvs/examples/${persona}`} />;
+  return <CvPicture id={persona} cv={cv} />;
 }

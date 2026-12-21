@@ -16,6 +16,19 @@ describe("CvsPage", () => {
     expect(screen.getByText("No CVs yet.")).toBeInTheDocument();
   });
 
+  it("has one link to each CV, around its picture and its name", () => {
+    const workspace = fixtureWorkspace("career-changer");
+    renderApp({ path: "/cvs", store: storeWith(workspace) });
+
+    for (const { id, name } of workspace.drafts) {
+      const toTheCv = screen
+        .getAllByRole("link", { hidden: true })
+        .filter((link) => link.getAttribute("href") === `/cvs/${id}`);
+      expect(toTheCv).toHaveLength(1);
+      expect(toTheCv[0]).toHaveAccessibleName(name);
+    }
+  });
+
   it("duplicates a CV next to the original", async () => {
     const { store } = renderApp({
       path: "/cvs",

@@ -44,20 +44,19 @@ export function CvsPage() {
           {workspace.drafts.toSorted(byLastEdit).map((draft) => (
             <li
               key={draft.id}
-              className="flex flex-col gap-3 rounded-lg border border-stone-200 bg-white p-3 sm:p-4"
+              className="flex flex-col gap-1 rounded-lg border border-stone-200 bg-white p-3 sm:p-4"
             >
-              <CvPicture
-                id={draft.id}
-                cv={mergeCv(draft, workspace.profile)}
+              <Link
                 to={`/cvs/${draft.id}`}
-              />
+                className="group flex flex-col gap-3 font-medium break-words text-accent-800"
+              >
+                <CvPicture
+                  id={draft.id}
+                  cv={mergeCv(draft, workspace.profile)}
+                />
+                <span className="group-hover:underline">{draft.name}</span>
+              </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Link
-                  to={`/cvs/${draft.id}`}
-                  className="font-medium break-words text-accent-800 hover:underline"
-                >
-                  {draft.name}
-                </Link>
                 <p className="text-sm text-stone-500">
                   Edited {formatTimestamp(draft.updatedAt)}
                 </p>

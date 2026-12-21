@@ -1,5 +1,4 @@
 import { act, render, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mergeCv } from "../core/index.ts";
 import { fixtureWorkspace } from "../core/testing/fixtures.ts";
@@ -47,9 +46,7 @@ const cvNamed = (name: string) => {
 
 function show(id: string, name = "Sam Carter") {
   const { container, unmount } = render(
-    <MemoryRouter>
-      <CvPicture id={id} cv={cvNamed(name)} to="/cvs/1" />
-    </MemoryRouter>,
+    <CvPicture id={id} cv={cvNamed(name)} />,
   );
   return {
     unmount,

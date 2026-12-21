@@ -99,7 +99,9 @@ test.describe("with a sample", () => {
     await expect(cards).toHaveCount(5);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
-      const picture = card.locator("img");
+      // getByRole leaves out what's hidden from screen readers, so the picture is found
+      // only in a link they get as well
+      const picture = card.getByRole("link").locator("img");
       await expect(picture).toBeVisible();
       const box = await picture.boundingBox();
       expect(box?.width).toBeGreaterThan(250);
