@@ -7,19 +7,24 @@ import { useIssues, useWorkspace } from "../../customHooks/useWorkspace.ts";
 import { SECTION_ICONS } from "../ProfilePage/utils/sectionIcons.ts";
 import { PROFILE_SECTIONS } from "../ProfilePage/utils/sections.tsx";
 
-export interface Added {
+interface Added {
   id: keyof Profile;
   count: number;
 }
 
-export function AddedToInfo({ added }: { added: readonly Added[] }) {
+interface AddedToInfoProps {
+  added: readonly Added[];
+}
+
+function AddedToInfo({ added }: AddedToInfoProps) {
   const issues = useIssues();
   const next = nextStep(useWorkspace());
-  const parts = PROFILE_SECTIONS.flatMap(({ id, label }) => {
-    const count = added.find((part) => part.id === id)?.count ?? 0;
-    const toFix = issues.countUnder(["profile", id]);
-    return count + toFix === 0 ? [] : [{ id, label, count, toFix }];
-  });
+  const parts = PROFILE_SECTIONS.map(({ id, label }) => ({
+    id,
+    label,
+    count: added.find((part) => part.id === id)?.count ?? 0,
+    toFix: issues.countUnder(["profile", id]),
+  })).filter(({ count, toFix }) => count + toFix > 0);
   const firstToFix = parts.find(({ toFix }) => toFix > 0);
 
   return (
@@ -66,3 +71,6 @@ export function AddedToInfo({ added }: { added: readonly Added[] }) {
     </Section>
   );
 }
+
+export { AddedToInfo };
+export type { Added };

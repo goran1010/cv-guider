@@ -1,25 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { takeOutPersonalDetails } from "../../core/index.ts";
 import { BackLink } from "../sharedComponents/BackLink.tsx";
 import { PageHeading } from "../sharedComponents/PageHeading.tsx";
 import { AddedToInfo, type Added } from "./AddedToInfo.tsx";
 import { CvText } from "./CvText.tsx";
-import { useImportSession } from "./useImportSession.ts";
 import { LookItOver } from "./LookItOver.tsx";
+import { useImportSession } from "./useImportSession.ts";
 import { WhatIsSent } from "./WhatIsSent.tsx";
 
-export function ImportPage() {
+function ImportPage() {
   const { session, save, forget } = useImportSession();
   const [added, setAdded] = useState<Added[]>();
-  const { text, name, found } = session;
-  const step =
-    added !== undefined
-      ? "added"
-      : found !== undefined
-        ? "look it over"
-        : name !== undefined
-          ? "what is sent"
-          : "text";
+  const step = added === undefined ? session.kind : "added";
 
   const area = useRef<HTMLDivElement>(null);
   const shown = useRef(step);
@@ -31,6 +23,55 @@ export function ImportPage() {
     window.scrollTo(0, 0);
   }, [step]);
 
+  const { text } = session;
+  let content: ReactNode;
+  if (added !== undefined) {
+    content = <AddedToInfo added={added} />;
+  } else if (session.kind === "look-it-over") {
+    content = (
+      <LookItOver
+        found={session.found}
+        onAdded={(parts) => {
+          setAdded(parts);
+          forget();
+        }}
+        onBack={() => {
+          save({ kind: "cv-text", text });
+        }}
+      />
+    );
+  } else if (session.kind === "what-is-sent") {
+    const { name } = session;
+    content = (
+      <WhatIsSent
+        text={text}
+        name={name}
+        onName={(next) => {
+          save({ kind: "what-is-sent", text, name: next });
+        }}
+        onFound={(found) => {
+          save({ kind: "look-it-over", text, name, found });
+        }}
+        onBack={() => {
+          save({ kind: "cv-text", text });
+        }}
+      />
+    );
+  } else {
+    content = (
+      <CvText
+        text={text}
+        onChange={(next) => {
+          save({ kind: "cv-text", text: next });
+        }}
+        onNext={() => {
+          const { basics } = takeOutPersonalDetails(text);
+          save({ kind: "what-is-sent", text, name: basics.name });
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <BackLink to="/profile">Your info</BackLink>
@@ -40,46 +81,10 @@ export function ImportPage() {
         over.
       </PageHeading>
       <div ref={area} tabIndex={-1} className="max-w-3xl outline-none">
-        {added !== undefined ? (
-          <AddedToInfo added={added} />
-        ) : found !== undefined ? (
-          <LookItOver
-            found={found}
-            onAdded={(parts) => {
-              setAdded(parts);
-              forget();
-            }}
-            onBack={() => {
-              save({ text });
-            }}
-          />
-        ) : name !== undefined ? (
-          <WhatIsSent
-            text={text}
-            name={name}
-            onName={(next) => {
-              save({ text, name: next });
-            }}
-            onFound={(next) => {
-              save({ text, name, found: next });
-            }}
-            onBack={() => {
-              save({ text });
-            }}
-          />
-        ) : (
-          <CvText
-            text={text}
-            onChange={(next) => {
-              save({ text: next });
-            }}
-            onNext={() => {
-              const { basics } = takeOutPersonalDetails(text);
-              save({ text, name: basics.name });
-            }}
-          />
-        )}
+        {content}
       </div>
     </>
   );
 }
+
+export { ImportPage };

@@ -71,7 +71,12 @@ function Tick({ label, isOn, onChange, note, children }: TickProps) {
   );
 }
 
-function Group({ id, children }: { id: keyof Profile; children: ReactNode }) {
+interface GroupProps {
+  id: keyof Profile;
+  children: ReactNode;
+}
+
+function Group({ id, children }: GroupProps) {
   const headingId = useId();
   const Icon = SECTION_ICONS[id];
   const label = PROFILE_SECTIONS.find((section) => section.id === id)?.label;
@@ -89,7 +94,12 @@ function Group({ id, children }: { id: keyof Profile; children: ReactNode }) {
   );
 }
 
-function EntryText({ facts, text, points }: FoundEntry) {
+interface EntryTextProps {
+  entry: FoundEntry;
+}
+
+function EntryText({ entry }: EntryTextProps) {
+  const { facts, text, points } = entry;
   return (
     <>
       {facts.length > 0 && (
@@ -107,13 +117,24 @@ function EntryText({ facts, text, points }: FoundEntry) {
   );
 }
 
+// what to know before ticking an entry
+function entryNote(entry: FoundEntry, isKnown: boolean): string | undefined {
+  if (isKnown) {
+    return "You have one with this name already. Ticked, it's added as another.";
+  }
+  if (entry.missing.length > 0) {
+    return `Your CV doesn't say the ${LIST.format(entry.missing)}. You can fill that in afterwards.`;
+  }
+  return undefined;
+}
+
 interface LookItOverProps {
   found: ImportedCv;
   onAdded: (added: Added[]) => void;
   onBack: () => void;
 }
 
-export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
+function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
   const store = useWorkspaceStore();
   const workspace = useWorkspace();
   const { leftOver, notInText } = found;
@@ -127,13 +148,12 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
     return items.filter((skill) => !added.includes(skill));
   });
   const groups = foundEntries({ ...found.profile, skills });
-  const basics = BASICS.flatMap(({ key, label }) => {
-    const value = found.profile.basics[key] ?? "";
-    const current = profile.basics[key] ?? "";
-    return value === "" || value === current
-      ? []
-      : [{ key, label, value, current }];
-  });
+  const basics = BASICS.map(({ key, label }) => ({
+    key,
+    label,
+    value: found.profile.basics[key] ?? "",
+    current: profile.basics[key] ?? "",
+  })).filter(({ value, current }) => value !== "" && value !== current);
   const links = found.profile.basics.links.filter(
     ({ url }) => !profile.basics.links.some((link) => link.url === url),
   );
@@ -154,42 +174,46 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
         "about",
       ]),
   );
-  const tick = (key: string) => ({
-    isOn: ticked.has(key),
-    onChange: (isOn: boolean) => {
-      setTicked((current) => {
-        const next = new Set(current);
-        if (isOn) next.add(key);
-        else next.delete(key);
-        return next;
-      });
-    },
-  });
+
+  function setTick(key: string, isOn: boolean) {
+    setTicked((current) => {
+      const next = new Set(current);
+      if (isOn) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  }
 
   const chosenBasics = basics.filter(({ key }) => ticked.has(key));
   const chosenLinks = links.filter(({ url }) => ticked.has(url));
   const chosenLines = leftOver.filter((_, index) =>
     ticked.has(`line ${String(index)}`),
   );
-  const notes = [
-    ...(about !== "" && ticked.has("about") ? [about] : []),
-    ...(chosenLines.length > 0 ? [chosenLines.join("\n")] : []),
-  ];
-  const added: Added[] = [
-    { id: "basics" as const, count: chosenBasics.length + chosenLinks.length },
-    ...groups.map(({ kind, entries }) => ({
-      id: kind,
-      count:
-        kind === "skills"
-          ? skills
-              .filter(({ id }) => ticked.has(id))
-              .flatMap(({ items }) => items).length
-          : entries.filter(({ id }) => ticked.has(id)).length,
-    })),
-    { id: "notes" as const, count: notes.length },
-  ].filter(({ count }) => count > 0);
+  const chosenSkills = skills
+    .filter(({ id }) => ticked.has(id))
+    .flatMap(({ items }) => items);
+  const notes: string[] = [];
+  if (about !== "" && ticked.has("about")) notes.push(about);
+  if (chosenLines.length > 0) notes.push(chosenLines.join("\n"));
 
-  const add = () => {
+  const counts: Added[] = [
+    { id: "basics", count: chosenBasics.length + chosenLinks.length },
+  ];
+  for (const { kind, entries } of groups) {
+    if (kind === "skills") {
+      counts.push({ id: kind, count: chosenSkills.length });
+    } else {
+      const chosen = entries.filter(({ id }) => ticked.has(id));
+      counts.push({ id: kind, count: chosen.length });
+    }
+  }
+  counts.push({ id: "notes", count: notes.length });
+  const added = counts.filter(({ count }) => count > 0);
+
+  function add() {
     store.update((current) => {
       const start = isExample(current) ? newWorkspace() : current;
       return {
@@ -203,7 +227,7 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
       };
     });
     onAdded(added);
-  };
+  }
 
   return (
     <Section title="3. Look it over">
@@ -236,11 +260,21 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
                     ? undefined
                     : `Takes the place of what you have: ${current}`
                 }
-                {...tick(key)}
+                isOn={ticked.has(key)}
+                onChange={(isOn) => {
+                  setTick(key, isOn);
+                }}
               />
             ))}
             {links.map(({ label, url }) => (
-              <Tick key={url} label={`${label}: ${url}`} {...tick(url)} />
+              <Tick
+                key={url}
+                label={`${label}: ${url}`}
+                isOn={ticked.has(url)}
+                onChange={(isOn) => {
+                  setTick(url, isOn);
+                }}
+              />
             ))}
           </ul>
         </Group>
@@ -252,16 +286,13 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
               <Tick
                 key={entry.id}
                 label={entry.title}
-                note={
-                  known.has(entry.id)
-                    ? "You have one with this name already. Ticked, it's added as another."
-                    : entry.missing.length > 0
-                      ? `Your CV doesn't say the ${LIST.format(entry.missing)}. You can fill that in afterwards.`
-                      : undefined
-                }
-                {...tick(entry.id)}
+                note={entryNote(entry, known.has(entry.id))}
+                isOn={ticked.has(entry.id)}
+                onChange={(isOn) => {
+                  setTick(entry.id, isOn);
+                }}
               >
-                <EntryText {...entry} />
+                <EntryText entry={entry} />
               </Tick>
             ))}
           </ul>
@@ -275,7 +306,13 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
       {about !== "" && (
         <Group id="notes">
           <ul>
-            <Tick label="What you say about yourself" {...tick("about")}>
+            <Tick
+              label="What you say about yourself"
+              isOn={ticked.has("about")}
+              onChange={(isOn) => {
+                setTick("about", isOn);
+              }}
+            >
               <p className="whitespace-pre-line">{about}</p>
             </Tick>
           </ul>
@@ -295,7 +332,10 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
               <Tick
                 key={`${String(index)} ${line}`}
                 label={line}
-                {...tick(`line ${String(index)}`)}
+                isOn={ticked.has(`line ${String(index)}`)}
+                onChange={(isOn) => {
+                  setTick(`line ${String(index)}`, isOn);
+                }}
               />
             ))}
           </ul>
@@ -318,3 +358,5 @@ export function LookItOver({ found, onAdded, onBack }: LookItOverProps) {
     </Section>
   );
 }
+
+export { LookItOver };

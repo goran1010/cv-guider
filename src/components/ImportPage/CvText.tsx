@@ -19,7 +19,7 @@ interface CvTextProps {
   onNext: () => void;
 }
 
-export function CvText({ text, onChange, onNext }: CvTextProps) {
+function CvText({ text, onChange, onNext }: CvTextProps) {
   const input = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState<string>();
   const [readFrom, setReadFrom] = useState<string>();
@@ -42,7 +42,7 @@ export function CvText({ text, onChange, onNext }: CvTextProps) {
     }
   }
 
-  const goOn = () => {
+  function goOn() {
     const { length } = text.trim();
     if (length === 0) {
       setTextProblem("Choose a file or paste the text of your CV first.");
@@ -53,7 +53,7 @@ export function CvText({ text, onChange, onNext }: CvTextProps) {
     } else {
       onNext();
     }
-  };
+  }
 
   return (
     <Section title="1. The text of your CV">
@@ -130,3 +130,5 @@ export function CvText({ text, onChange, onNext }: CvTextProps) {
     </Section>
   );
 }
+
+export { CvText };

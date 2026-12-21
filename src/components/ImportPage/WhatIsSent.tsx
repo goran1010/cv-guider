@@ -12,18 +12,23 @@ import { FieldFrame, inputClass } from "../fields/FieldFrame.tsx";
 import { Button } from "../sharedComponents/Button.tsx";
 import { Section } from "../sharedComponents/Section.tsx";
 
-function StaysHere({ basics, heldBack }: CvToImport) {
-  const found = [
-    ["Email", basics.email],
-    ["Phone", basics.phone],
-    ["Location", basics.location],
-    ["Links", basics.links.map(({ url }) => url).join("\n")],
-    ["Also left out", heldBack.join("\n")],
-  ].filter(([, value]) => value !== undefined && value !== "");
-  if (found.length === 0) return null;
+interface StaysHereProps {
+  cv: CvToImport;
+}
+
+function StaysHere({ cv }: StaysHereProps) {
+  const { basics, heldBack } = cv;
+  const details = [
+    { label: "Email", value: basics.email ?? "" },
+    { label: "Phone", value: basics.phone ?? "" },
+    { label: "Location", value: basics.location ?? "" },
+    { label: "Links", value: basics.links.map(({ url }) => url).join("\n") },
+    { label: "Also left out", value: heldBack.join("\n") },
+  ].filter(({ value }) => value !== "");
+  if (details.length === 0) return null;
   return (
     <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
-      {found.map(([label, value]) => (
+      {details.map(({ label, value }) => (
         <div key={label} className="contents">
           <dt className="font-medium text-stone-800 max-sm:mt-1">{label}</dt>
           <dd className="min-w-0 break-words whitespace-pre-line">{value}</dd>
@@ -41,13 +46,7 @@ interface WhatIsSentProps {
   onBack: () => void;
 }
 
-export function WhatIsSent({
-  text,
-  name,
-  onName,
-  onFound,
-  onBack,
-}: WhatIsSentProps) {
+function WhatIsSent({ text, name, onName, onFound, onBack }: WhatIsSentProps) {
   const settings = useAiSettings();
   const cv = takeOutPersonalDetails(text, name);
   const provider =
@@ -82,7 +81,7 @@ export function WhatIsSent({
           />
         )}
       </FieldFrame>
-      <StaysHere {...cv} />
+      <StaysHere cv={cv} />
       <h3 className="pt-2 font-medium text-stone-900">
         The text that goes to {provider}
       </h3>
@@ -123,3 +122,5 @@ export function WhatIsSent({
     </Section>
   );
 }
+
+export { WhatIsSent };

@@ -20,16 +20,24 @@ vi.mock("../../../../src/utils/sourceFiles/pdfWorker.ts", () => ({}));
 const fetchMock = vi.fn<typeof fetch>();
 const ADD = "Add what's ticked to your info";
 
-const textField = () =>
-  screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Text" });
-const tickBox = (name: string | RegExp) =>
-  screen.getByRole("checkbox", { name });
-const heading = (name: string) => screen.findByRole("heading", { name });
+function textField(): HTMLTextAreaElement {
+  return screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Text" });
+}
 
-function renderImport({
-  withKey = true,
-  workspace,
-}: { withKey?: boolean; workspace?: Workspace } = {}) {
+function tickBox(name: string | RegExp): HTMLElement {
+  return screen.getByRole("checkbox", { name });
+}
+
+function heading(name: string): Promise<HTMLElement> {
+  return screen.findByRole("heading", { name });
+}
+
+interface RenderImportOptions {
+  withKey?: boolean | undefined;
+  workspace?: Workspace | undefined;
+}
+
+function renderImport({ withKey = true, workspace }: RenderImportOptions = {}) {
   const aiSettingsStore = memoryAiSettingsStore();
   if (withKey) {
     aiSettingsStore.save({
@@ -291,6 +299,18 @@ describe("looking it over", () => {
     second.unmount();
 
     renderImport();
+    expect(textField()).toHaveValue("");
+  });
+
+  test("starts afresh when what the tab kept can't be read", async () => {
+    sessionStorage.setItem(
+      "cv-guider:import",
+      JSON.stringify({ text: SAMPLE_CV, name: "Ada Westbrook" }),
+    );
+
+    renderImport();
+
+    expect(await heading("1. The text of your CV")).toBeVisible();
     expect(textField()).toHaveValue("");
   });
 });

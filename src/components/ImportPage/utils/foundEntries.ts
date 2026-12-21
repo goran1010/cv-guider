@@ -1,7 +1,6 @@
 import { formatPeriod, type Profile } from "../../../core/index.ts";
-import { emptyAsAbsent } from "../../../utils/update.ts";
 
-export interface FoundEntry {
+interface FoundEntry {
   id: string;
   title: string;
   // dates, a place, links
@@ -12,33 +11,46 @@ export interface FoundEntry {
   missing: string[];
 }
 
-export type ItemKind = Exclude<keyof Profile, "basics" | "notes">;
+type ItemKind = Exclude<keyof Profile, "basics" | "notes">;
 
-const known = (...facts: (string | undefined)[]) =>
-  facts.filter((fact) => fact !== undefined && fact !== "") as string[];
+interface FoundGroup {
+  kind: ItemKind;
+  entries: FoundEntry[];
+}
 
-const dates = (start: string | undefined, end: string | undefined) =>
-  formatPeriod(start === undefined ? undefined : emptyAsAbsent(start), end, {
+function known(...facts: (string | undefined)[]): string[] {
+  const given: string[] = [];
+  for (const fact of facts) {
+    if (fact !== undefined && fact !== "") given.push(fact);
+  }
+  return given;
+}
+
+// a job the CV gives no start for has an empty one, for the person to fill in
+function dates(
+  start: string | undefined,
+  end: string | undefined,
+): string | undefined {
+  return formatPeriod(start === "" ? undefined : start, end, {
     language: "en",
     present: "now",
   });
+}
 
-const missing = (needed: Record<string, string>) =>
-  Object.entries(needed).flatMap(([name, value]) =>
-    value === "" ? [name] : [],
-  );
-
-const NONE = { facts: [], text: "", points: [], missing: [] };
+function missing(needed: Record<string, string>): string[] {
+  const names: string[] = [];
+  for (const [name, value] of Object.entries(needed)) {
+    if (value === "") names.push(name);
+  }
+  return names;
+}
 
 // what was found, as something to read: the same for every kind of item
-export function foundEntries(
-  found: Profile,
-): { kind: ItemKind; entries: FoundEntry[] }[] {
-  const groups: { kind: ItemKind; entries: FoundEntry[] }[] = [
+function foundEntries(found: Profile): FoundGroup[] {
+  const groups: FoundGroup[] = [
     {
       kind: "projects",
       entries: found.projects.map((item) => ({
-        ...NONE,
         id: item.id,
         title: item.name,
         facts: known(
@@ -50,6 +62,7 @@ export function foundEntries(
         ),
         text: item.description,
         points: item.highlights,
+        missing: [],
       })),
     },
     {
@@ -70,11 +83,11 @@ export function foundEntries(
     {
       kind: "education",
       entries: found.education.map((item) => ({
-        ...NONE,
         id: item.id,
         title: known(item.qualification, item.institution).join(", "),
         facts: known(dates(item.startDate, item.endDate)),
         text: item.notes ?? "",
+        points: [],
         missing: missing({
           qualification: item.qualification,
           institution: item.institution,
@@ -84,39 +97,45 @@ export function foundEntries(
     {
       kind: "skills",
       entries: found.skills.map((item) => ({
-        ...NONE,
         id: item.id,
         title: item.group,
+        facts: [],
         text: item.items.join(", "),
+        points: [],
+        missing: [],
       })),
     },
     {
       kind: "languages",
       entries: found.languages.map((item) => ({
-        ...NONE,
         id: item.id,
         title: item.language,
         facts: known(item.level),
+        text: "",
+        points: [],
         missing: missing({ level: item.level }),
       })),
     },
     {
       kind: "certificates",
       entries: found.certificates.map((item) => ({
-        ...NONE,
         id: item.id,
         title: item.name,
         facts: known(item.issuer, dates(undefined, item.date), item.url),
+        text: "",
+        points: [],
+        missing: [],
       })),
     },
     {
       kind: "awards",
       entries: found.awards.map((item) => ({
-        ...NONE,
         id: item.id,
         title: item.title,
         facts: known(item.awarder, dates(undefined, item.date)),
         text: item.description ?? "",
+        points: [],
+        missing: [],
       })),
     },
     {
@@ -133,3 +152,6 @@ export function foundEntries(
   ];
   return groups.filter(({ entries }) => entries.length > 0);
 }
+
+export { foundEntries };
+export type { FoundEntry };
