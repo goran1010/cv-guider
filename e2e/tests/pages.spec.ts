@@ -91,7 +91,7 @@ test.describe("with a sample", () => {
     await expectSoundPage(page);
   });
 
-  test("the CVs in small, the person's own and the examples", async ({
+  test("the CVs as large pictures, the person's own and the examples", async ({
     page,
   }) => {
     await page.goto("/cvs");
@@ -99,7 +99,10 @@ test.describe("with a sample", () => {
     await expect(cards).toHaveCount(5);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
-      await expect(card.locator("img")).toBeVisible();
+      const picture = card.locator("img");
+      await expect(picture).toBeVisible();
+      const box = await picture.boundingBox();
+      expect(box?.width).toBeGreaterThan(250);
     }
     await expectSoundPage(page);
   });
