@@ -1,6 +1,6 @@
 import { FACT_RULES, introRules, WORD_RULES } from "./rules.ts";
 
-const REVISE_INTRO_PROMPT_VERSION = "revise-intro-v2";
+const REVISE_INTRO_PROMPT_VERSION = "revise-intro-v3";
 
 const REVISE_INTRO_SYSTEM_PROMPT = `You revise the headline and the summary at the top of a person's CV the way they ask. You get both as they are, with null for one that isn't there yet, the person's career profile, and their instruction. The app adds their name and contact details itself, and the sections below the summary are written already.
 

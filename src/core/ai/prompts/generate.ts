@@ -1,6 +1,6 @@
 import { BULLET_RULES, FACT_RULES, introRules, WORD_RULES } from "./rules.ts";
 
-const GENERATE_PROMPT_VERSION = "generate-v4";
+const GENERATE_PROMPT_VERSION = "generate-v5";
 
 const GENERATE_SYSTEM_PROMPT = `You write the content of a CV from a person's career profile. The app adds names, job titles, organizations, dates, links and contact details from the profile itself. Your job is to choose and order profile items, write their bullets, and write a headline and a short summary.
 

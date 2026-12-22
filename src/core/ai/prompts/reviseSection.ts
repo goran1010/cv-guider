@@ -1,6 +1,6 @@
 import { BULLET_RULES, FACT_RULES, WORD_RULES } from "./rules.ts";
 
-const REVISE_SECTION_PROMPT_VERSION = "revise-section-v3";
+const REVISE_SECTION_PROMPT_VERSION = "revise-section-v4";
 
 const REVISE_SECTION_SYSTEM_PROMPT = `You revise one section of a person's CV the way they ask. You get the section as it is, the profile items it shows, and the person's instruction. The app adds names, job titles, organizations, dates, links and contact details from the profile itself.
 
