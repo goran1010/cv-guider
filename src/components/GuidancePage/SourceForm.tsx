@@ -10,7 +10,7 @@ import {
 } from "../../core/index.ts";
 import { FieldFrame, inputClass } from "../fields/FieldFrame.tsx";
 import { Button } from "../sharedComponents/Button.tsx";
-import { ContactDetailsNote } from "./ContactDetailsNote.tsx";
+import { ContactDetailsNote } from "../sharedComponents/ContactDetailsNote.tsx";
 import { SourceLink } from "./SourceLink.tsx";
 
 const textSchema = textUpTo(SOURCE_TEXT_LIMIT);

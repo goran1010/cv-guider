@@ -1,3 +1,5 @@
+import type { Profile } from "./schemas/profile.ts";
+
 // each starts where a word does: trying every letter of a long text would take seconds
 const EMAIL =
   /(?<![\p{L}\d._%+-])[\p{L}\d._%+-]+@[\p{L}\d-]+(?:\.[\p{L}\d-]+)+/gu;
@@ -46,5 +48,64 @@ function withoutContactDetails(text: string): string {
     );
 }
 
-export { findContactDetails, withoutContactDetails };
+interface Story {
+  description: string;
+  highlights: string[];
+}
+
+function storyWithout<Item extends Story>(item: Item): Item {
+  return {
+    ...item,
+    description: withoutContactDetails(item.description),
+    highlights: item.highlights.map(withoutContactDetails),
+  };
+}
+
+// The free text of Your info, where contact details can slip in. Names, titles and
+// dates go to the AI too, but nobody types an email address into those.
+function profileFreeText(profile: Profile): string[] {
+  const texts = [profile.notes];
+  for (const item of [
+    ...profile.work,
+    ...profile.projects,
+    ...profile.volunteer,
+  ]) {
+    texts.push(item.description, ...item.highlights);
+  }
+  for (const { notes } of profile.education) {
+    if (notes !== undefined) texts.push(notes);
+  }
+  for (const { description } of profile.awards) {
+    if (description !== undefined) texts.push(description);
+  }
+  return texts;
+}
+
+// takes them out of the same texts that profileFreeText reads
+function profileWithoutContactDetails(profile: Profile): Profile {
+  const education = profile.education.map((item) => {
+    if (item.notes === undefined) return item;
+    return { ...item, notes: withoutContactDetails(item.notes) };
+  });
+  const awards = profile.awards.map((award) => {
+    if (award.description === undefined) return award;
+    return { ...award, description: withoutContactDetails(award.description) };
+  });
+  return {
+    ...profile,
+    work: profile.work.map(storyWithout),
+    projects: profile.projects.map(storyWithout),
+    volunteer: profile.volunteer.map(storyWithout),
+    education,
+    awards,
+    notes: withoutContactDetails(profile.notes),
+  };
+}
+
+export {
+  findContactDetails,
+  profileFreeText,
+  profileWithoutContactDetails,
+  withoutContactDetails,
+};
 export type { ContactDetails };

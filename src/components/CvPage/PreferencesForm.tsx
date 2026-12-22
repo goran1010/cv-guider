@@ -1,8 +1,13 @@
 import { useId } from "react";
-import type { CvDraft, CvPreferences } from "../../core/index.ts";
+import {
+  withoutContactDetails,
+  type CvDraft,
+  type CvPreferences,
+} from "../../core/index.ts";
 import { SelectField } from "../fields/SelectField.tsx";
 import { TextAreaField } from "../fields/TextAreaField.tsx";
 import { TextField } from "../fields/TextField.tsx";
+import { ContactDetailsNote } from "../sharedComponents/ContactDetailsNote.tsx";
 import {
   emptyAsAbsent,
   withOptional,
@@ -47,6 +52,16 @@ export function PreferencesForm({
     }));
   }
 
+  function takeOutContactDetails() {
+    update((current) => {
+      if (current.jobDescription === undefined) return current;
+      return {
+        ...current,
+        jobDescription: withoutContactDetails(current.jobDescription),
+      };
+    });
+  }
+
   const textField = (key: TextPreference) => ({
     path: [...path, "preferences", key],
     value: preferences[key],
@@ -89,6 +104,10 @@ export function PreferencesForm({
         label="Job description"
         hint="Paste the job ad. It helps choose and order what you have, never to claim what you don't."
         {...textField("jobDescription")}
+      />
+      <ContactDetailsNote
+        text={preferences.jobDescription ?? ""}
+        onTakeOut={takeOutContactDetails}
       />
       <details className="rounded-md border border-stone-200">
         <summary className="px-3 py-2 text-sm font-medium">

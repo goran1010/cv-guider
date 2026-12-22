@@ -1,8 +1,12 @@
 import { describe, expect, test } from "vitest";
 import {
   findContactDetails,
+  profileFreeText,
+  profileWithoutContactDetails,
   withoutContactDetails,
 } from "../../../src/core/contactDetails.ts";
+import { fixtureProfile } from "../../../src/core/testing/fixtures.ts";
+import { itemAt } from "../../../src/core/testing/samples.ts";
 
 describe("findContactDetails", () => {
   test.each([
@@ -81,5 +85,38 @@ describe("withoutContactDetails", () => {
     expect(withoutContactDetails("One page is enough.")).toBe(
       "One page is enough.",
     );
+  });
+});
+
+describe("profileFreeText and profileWithoutContactDetails", () => {
+  test("find them in the free text of Your info and take them out there", () => {
+    const profile = fixtureProfile("career-changer");
+    profile.notes = "Recruiters can reach me at a@example.com.";
+    itemAt(profile.work).highlights.push("Answered calls on 07700 900123");
+
+    const cleaned = profileWithoutContactDetails(profile);
+
+    expect(findContactDetails(profileFreeText(profile).join("\n"))).toEqual({
+      emails: ["a@example.com"],
+      phoneNumbers: ["07700 900123"],
+    });
+    expect(cleaned.notes).toBe("Recruiters can reach me at [email].");
+    expect(itemAt(cleaned.work).highlights.at(-1)).toBe(
+      "Answered calls on [phone number]",
+    );
+    expect(cleaned.basics).toBe(profile.basics);
+  });
+
+  test("leave a missing note or description missing", () => {
+    const profile = fixtureProfile("graduate");
+    const education = itemAt(profile.education);
+    const award = itemAt(profile.awards);
+    Reflect.deleteProperty(education, "notes");
+    Reflect.deleteProperty(award, "description");
+
+    const cleaned = profileWithoutContactDetails(profile);
+
+    expect(itemAt(cleaned.education)).not.toHaveProperty("notes");
+    expect(itemAt(cleaned.awards)).not.toHaveProperty("description");
   });
 });

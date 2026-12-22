@@ -82,6 +82,22 @@ describe("NewCvPage", () => {
     expect(router.state.location.pathname).toBe("/cvs");
   });
 
+  test("points out contact details in the job ad, and takes them out", async () => {
+    const { drafts } = await openNewCv();
+    await userEvent.click(jobAd());
+    await userEvent.paste("We build maps. Apply to jobs@example.com.");
+
+    expect(screen.getByText(/^There are contact details/)).toHaveTextContent(
+      "There are contact details in the text: jobs@example.com. The AI doesn't need them.",
+    );
+    await press("Take them out");
+    await press("Write it with AI");
+
+    expect(drafts()[0]?.preferences.jobDescription).toBe(
+      "We build maps. Apply to [email].",
+    );
+  });
+
   test("says when the job ad is too long", async () => {
     await openNewCv();
 

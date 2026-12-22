@@ -399,4 +399,26 @@ describe("ProfilePage", () => {
 
     expect(workspaceOf(store).profile.notes).toBe("Remote only");
   });
+
+  test("points out contact details in what goes to the AI, and takes them out", async () => {
+    const workspace = fixtureWorkspace("graduate");
+    workspace.profile.notes = "Reach me at sam@example.com.";
+    const { store } = renderApp({
+      path: "/profile/education",
+      store: storeWith(workspace),
+    });
+
+    expect(screen.getByText(/^There are contact details/)).toHaveTextContent(
+      "There are contact details in your descriptions and notes: sam@example.com. The AI doesn't need them.",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Take them out" }),
+    );
+
+    expect(workspaceOf(store).profile.notes).toBe("Reach me at [email].");
+    expect(workspaceOf(store).profile.basics.email).toBe(
+      workspace.profile.basics.email,
+    );
+    expect(screen.queryByText(/^There are contact details/)).toBeNull();
+  });
 });

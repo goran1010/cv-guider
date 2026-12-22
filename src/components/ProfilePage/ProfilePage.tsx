@@ -12,6 +12,7 @@ import { useIssues, useWorkspace } from "../../customHooks/useWorkspace.ts";
 import { NotFoundPage } from "../layout/NotFoundPage.tsx";
 import { CvsToDecideOn } from "./CvsToDecideOn.tsx";
 import { DeleteInfo } from "./DeleteInfo.tsx";
+import { ProfileContactDetails } from "./ProfileContactDetails.tsx";
 import { SECTION_ICONS } from "./utils/sectionIcons.ts";
 import { PROFILE_SECTIONS } from "./utils/sections.tsx";
 
@@ -160,6 +161,9 @@ export function ProfilePage() {
                 {section.intro}
               </p>
             </div>
+          </div>
+          <div className="mb-5 empty:hidden">
+            <ProfileContactDetails />
           </div>
           {section.count === undefined ? (
             <div className="rounded-lg border border-stone-200 bg-white p-5">

@@ -81,6 +81,26 @@ describe("PreferencesForm", () => {
     expect(saved().draft.preferences).not.toHaveProperty("market");
   });
 
+  test("points out contact details in the job ad, and takes them out", async () => {
+    const { saved } = await openPreferences();
+    const jobAd = screen.getByLabelText("Job description (optional)");
+
+    fireEvent.change(jobAd, {
+      target: { value: "We build maps. Call 07700 900123." },
+    });
+
+    expect(screen.getByText(/^There are contact details/)).toHaveTextContent(
+      "There are contact details in the text: 07700 900123. The AI doesn't need them.",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Take them out" }),
+    );
+    expect(saved().draft.preferences.jobDescription).toBe(
+      "We build maps. Call [phone number].",
+    );
+    expect(screen.queryByText(/^There are contact details/)).toBeNull();
+  });
+
   test("keeps a job ad that's too long, and says so", async () => {
     const { saved } = await openPreferences();
     const jobAd = screen.getByLabelText("Job description (optional)");

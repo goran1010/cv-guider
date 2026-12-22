@@ -7,10 +7,12 @@ import {
   nameForNewCv,
   newDraft,
   profileItemNames,
+  withoutContactDetails,
 } from "../../core/index.ts";
 import { FieldFrame, inputClass } from "../fields/FieldFrame.tsx";
 import { BackLink } from "../sharedComponents/BackLink.tsx";
 import { Button } from "../sharedComponents/Button.tsx";
+import { ContactDetailsNote } from "../sharedComponents/ContactDetailsNote.tsx";
 import { PageHeading } from "../sharedComponents/PageHeading.tsx";
 import type { ButtonVariant } from "../../utils/buttonStyles.ts";
 import {
@@ -120,6 +122,12 @@ function NewCv() {
           />
         )}
       </FieldFrame>
+      <ContactDetailsNote
+        text={jobDescription}
+        onTakeOut={() => {
+          setJobDescription(withoutContactDetails(jobDescription));
+        }}
+      />
       <section aria-labelledby={howId}>
         <h2 id={howId} className="text-lg font-semibold">
           How do you want to start?
