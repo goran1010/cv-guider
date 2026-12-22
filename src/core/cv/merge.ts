@@ -62,7 +62,7 @@ interface CvDocument {
     location?: string | undefined;
     links: CvLink[];
   };
-  // a JPEG data URL, which only the PDF shows
+  // a JPEG data URL, which only the PDF and the Word file show
   photo?: string | undefined;
   summary?: string | undefined;
   sections: CvSection[];

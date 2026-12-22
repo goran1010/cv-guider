@@ -18,6 +18,7 @@ import {
   type CvSection,
 } from "../../core/index.ts";
 import { FONT_FAMILY } from "./utils/fonts.ts";
+import { displayUrl, isWebUrl } from "./utils/webLinks.ts";
 
 const ACCENT = "#1f4e79";
 const INK = "#1f2933";
@@ -132,15 +133,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 });
-
-// only web links become clickable; anything else in the profile prints as text
-function isWebUrl(url: string): boolean {
-  return /^https?:\/\//i.test(url);
-}
-
-function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
-}
 
 function joined(parts: ReactNode[], separator: string): ReactNode[] {
   return parts.map((part, index) => (
