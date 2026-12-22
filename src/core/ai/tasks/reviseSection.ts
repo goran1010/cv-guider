@@ -3,7 +3,7 @@ import { asBullet } from "../../cv/newDraft.ts";
 import {
   sameTexts,
   sectionEntries,
-  withEntryTexts,
+  withEntries,
 } from "../../cv/sectionEntries.ts";
 import { profileForAi } from "../../profileForAi.ts";
 import type { DraftSection } from "../../schemas/draft.ts";
@@ -106,12 +106,13 @@ function withMarksOf(
   section: DraftSection,
 ): DraftSection {
   const entriesBefore = sectionEntries(before);
-  return withEntryTexts(section, (entry) => ({
-    ...entry,
-    profileSaid: entriesBefore.find(
+  const entries = sectionEntries(section).map((entry) => {
+    const same = entriesBefore.find(
       ({ id, lines }) => id === entry.id && sameTexts(lines, entry.lines),
-    )?.profileSaid,
-  }));
+    );
+    return { ...entry, profileSaid: same?.profileSaid };
+  });
+  return withEntries(section, entries);
 }
 
 function reviseSectionUserMessage(

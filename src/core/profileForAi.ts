@@ -2,7 +2,7 @@ import type { Profile } from "./schemas/profile.ts";
 import { timeSpan } from "./timeSpan.ts";
 
 // Every field is named on purpose: a field added to the profile later stays out until it's listed here.
-export function profileForAi(profile: Profile, now = new Date()) {
+function profileForAi(profile: Profile, now = new Date()) {
   return {
     work: profile.work.map(
       ({
@@ -106,4 +106,7 @@ export function profileForAi(profile: Profile, now = new Date()) {
   };
 }
 
-export type ProfileForAi = ReturnType<typeof profileForAi>;
+type ProfileForAi = ReturnType<typeof profileForAi>;
+
+export { profileForAi };
+export type { ProfileForAi };

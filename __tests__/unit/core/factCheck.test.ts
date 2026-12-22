@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   factCheck,
   numberSources,
+  type NumberSource,
   type FactWarning,
 } from "../../../src/core/factCheck.ts";
 import type { CvDraft } from "../../../src/core/schemas/draft.ts";
@@ -298,12 +299,13 @@ describe("factCheck", () => {
 });
 
 describe("numberSources", () => {
-  const sources = (summary: string, headline?: string) =>
-    numberSources(
-      { summary, ...(headline === undefined ? {} : { headline }) },
+  function sources(summary: string, headline?: string): NumberSource[] {
+    return numberSources(
+      { summary, headline },
       fixtureProfile("career-changer"),
       NOW,
     );
+  }
 
   test("names every item a number may be about", () => {
     // the job says "in the first six months", the course took 6 months

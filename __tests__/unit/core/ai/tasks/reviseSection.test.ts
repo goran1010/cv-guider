@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   sectionEntries,
-  withEntryTexts,
+  withEntries,
 } from "../../../../../src/core/cv/sectionEntries.ts";
 import { profileForAi } from "../../../../../src/core/profileForAi.ts";
 import type {
@@ -111,10 +111,11 @@ describe("reviseSection", () => {
 
   test("only takes over what the profile said for the texts that stay", async () => {
     const input = inputFor("projects", "Say more about the first project");
-    input.section = withEntryTexts(input.section, (entry) => ({
+    const entries = sectionEntries(input.section).map((entry) => ({
       ...entry,
       profileSaid: ["Said before"],
     }));
+    input.section = withEntries(input.section, entries);
     const before = toSectionWire(input.section);
     const changed: SectionWire = {
       ...before,

@@ -1,7 +1,7 @@
 import type { DraftSectionKind } from "../schemas/draft.ts";
 import type { CvLanguage } from "../schemas/preferences.ts";
 
-export interface CvLabels {
+interface CvLabels {
   present: string;
   sections: Record<DraftSectionKind, string>;
   technologies: string;
@@ -24,6 +24,9 @@ const LABELS: Record<CvLanguage, CvLabels> = {
   },
 };
 
-export function cvLabels(language: CvLanguage): CvLabels {
+function cvLabels(language: CvLanguage): CvLabels {
   return LABELS[language];
 }
+
+export { cvLabels };
+export type { CvLabels };

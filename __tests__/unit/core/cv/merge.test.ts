@@ -48,12 +48,12 @@ describe("mergeCv", () => {
     profile.basics.photo = SAMPLE_PHOTO;
 
     expect(mergeCv(draft, profile).photo).toBe(SAMPLE_PHOTO);
-    expect(mergeCv({ ...draft, hidePhoto: true }, profile)).not.toHaveProperty(
-      "photo",
-    );
     expect(
-      mergeCv(draft, fixtureProfile("self-taught-developer")),
-    ).not.toHaveProperty("photo");
+      mergeCv({ ...draft, hidePhoto: true }, profile).photo,
+    ).toBeUndefined();
+    expect(
+      mergeCv(draft, fixtureProfile("self-taught-developer")).photo,
+    ).toBeUndefined();
   });
 
   test("uses the draft's headline, else the profile's", () => {

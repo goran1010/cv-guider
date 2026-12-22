@@ -6,7 +6,7 @@ const INLINE_SPECIAL = /[\\`*_[\]<>]/g;
 // markers that start a heading, quote or list when they open a line
 const LINE_START_SPECIAL = /^(\s*)([#>+-]|\d+[.)])/;
 
-export function escapeMarkdown(text: string): string {
+function escapeMarkdown(text: string): string {
   return text
     .replace(/\s*\n\s*/g, " ")
     .replace(INLINE_SPECIAL, (character) => `\\${character}`)
@@ -37,20 +37,25 @@ function entryLines(entry: CvEntry, technologies: string): string[] {
   const meta = [entry.location, entry.period]
     .filter((part) => part !== undefined)
     .map(escapeMarkdown);
-  const details = [
-    [...meta, ...entry.links.map(link)].join(" · "),
-    entry.technologies.length > 0
-      ? `${technologies}: ${entry.technologies.map(escapeMarkdown).join(", ")}`
-      : "",
-  ].filter((line) => line !== "");
-  return [
-    `### ${heading}`,
+  const details: string[] = [];
+  const facts = [...meta, ...entry.links.map(link)].join(" · ");
+  if (facts !== "") details.push(facts);
+  if (entry.technologies.length > 0) {
+    const names = entry.technologies.map(escapeMarkdown).join(", ");
+    details.push(`${technologies}: ${names}`);
+  }
+
+  const lines = [`### ${heading}`];
+  if (details.length > 0) {
     // two trailing spaces keep the lines apart without a paragraph between them
-    ...(details.length > 0 ? ["", details.join("  \n")] : []),
-    ...(entry.bullets.length > 0
-      ? ["", ...entry.bullets.map((bullet) => `- ${escapeMarkdown(bullet)}`)]
-      : []),
-  ];
+    lines.push("", details.join("  \n"));
+  }
+  if (entry.bullets.length > 0) {
+    lines.push("");
+    for (const bullet of entry.bullets)
+      lines.push(`- ${escapeMarkdown(bullet)}`);
+  }
+  return lines;
 }
 
 function sectionBody(section: CvSection, technologies: string): string[] {
@@ -65,35 +70,39 @@ function sectionBody(section: CvSection, technologies: string): string[] {
         ({ language, level }) =>
           `- ${escapeMarkdown(language)}: ${escapeMarkdown(level)}`,
       );
-    default:
-      return section.entries.flatMap((entry, index) => [
-        ...(index > 0 ? [""] : []),
-        ...entryLines(entry, technologies),
-      ]);
+    default: {
+      const lines: string[] = [];
+      for (const [index, entry] of section.entries.entries()) {
+        if (index > 0) lines.push("");
+        lines.push(...entryLines(entry, technologies));
+      }
+      return lines;
+    }
   }
 }
 
-export function cvToMarkdown(cv: CvDocument): string {
+function cvToMarkdown(cv: CvDocument): string {
   const labels = cvLabels(cv.language);
   const { email, phone, location, links } = cv.contact;
   const contact = [email, phone, location]
     .filter((part) => part !== undefined)
     .map(escapeMarkdown)
     .join(" · ");
-  const blocks = [
-    `# ${escapeMarkdown(cv.name)}`,
-    cv.headline === undefined ? "" : escapeMarkdown(cv.headline),
+  const blocks = [`# ${escapeMarkdown(cv.name)}`];
+  if (cv.headline !== undefined) blocks.push(escapeMarkdown(cv.headline));
+  blocks.push(
     [contact, links.map(link).join(" · ")]
       .filter((line) => line !== "")
       .join("  \n"),
-    ...(cv.summary === undefined ? [] : paragraphs(cv.summary)),
-    ...cv.sections.map((section) =>
-      [
-        `## ${escapeMarkdown(section.title)}`,
-        "",
-        ...sectionBody(section, labels.technologies),
-      ].join("\n"),
-    ),
-  ];
+  );
+  if (cv.summary !== undefined) blocks.push(...paragraphs(cv.summary));
+  for (const section of cv.sections) {
+    const body = sectionBody(section, labels.technologies);
+    blocks.push(
+      [`## ${escapeMarkdown(section.title)}`, "", ...body].join("\n"),
+    );
+  }
   return `${blocks.filter((block) => block !== "").join("\n\n")}\n`;
 }
+
+export { cvToMarkdown, escapeMarkdown };

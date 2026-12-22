@@ -6,6 +6,7 @@ import {
   fixtureDraft,
   fixtureProfile,
 } from "../../../../src/core/testing/fixtures.ts";
+import { itemAt } from "../../../../src/core/testing/samples.ts";
 import { emptyProfile } from "../../../../src/core/workspace.ts";
 import { withMarks } from "../../../../src/core/cv/followProfile.ts";
 import { mergeCv } from "../../../../src/core/cv/merge.ts";
@@ -31,13 +32,13 @@ describe("newDraft", () => {
       expect(cvDraftSchema.safeParse(draft).success).toBe(true);
       expect(factCheck(draft, profile)).toEqual([]);
       const cv = mergeCv(draft, profile);
-      const entries = cv.sections.flatMap((section): { id: string }[] =>
-        section.kind === "skills"
-          ? section.groups
-          : section.kind === "languages"
-            ? section.languages
-            : section.entries,
-      );
+      const entries: { id: string }[] = [];
+      for (const section of cv.sections) {
+        if (section.kind === "skills") entries.push(...section.groups);
+        else if (section.kind === "languages")
+          entries.push(...section.languages);
+        else entries.push(...section.entries);
+      }
       const items = [
         ...profile.work,
         ...profile.projects,
@@ -92,16 +93,19 @@ describe("newDraft", () => {
 
   test("ends a project's description the way its highlights end", () => {
     const profile = fixtureProfile("graduate");
-    const [project] = profile.projects;
-    if (!project) throw new Error("no project");
-    const firstBullet = (description: string, highlights: string[]) => {
+    const project = itemAt(profile.projects);
+    function firstBullet(
+      description: string,
+      highlights: string[],
+    ): string | undefined {
       const draft = newDraft(
         { ...profile, projects: [{ ...project, description, highlights }] },
         { name: "x", now: NOW },
       );
       const section = draft.sections.find(({ kind }) => kind === "projects");
-      return section?.kind === "projects" && section.items[0]?.bullets[0];
-    };
+      if (section?.kind !== "projects") return undefined;
+      return section.items[0]?.bullets[0];
+    }
 
     expect(firstBullet("A map.", ["Used daily"])).toBe("A map");
     expect(firstBullet("A map.", ["Used daily."])).toBe("A map.");

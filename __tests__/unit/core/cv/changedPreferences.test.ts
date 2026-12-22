@@ -8,15 +8,17 @@ import { changedPreferences } from "../../../../src/core/cv/changedPreferences.t
 
 const draft = fixtureDraft("graduate");
 
-const writtenFor = (
+function writtenFor(
   change: Partial<CvDraft["preferences"]> = {},
-): NonNullable<CvDraft["writtenBy"]> => ({
-  at: FIXTURE_TIME,
-  recommendations: [],
-  guidelineIds: [],
-  requests: [],
-  preferences: { ...draft.preferences, ...change },
-});
+): NonNullable<CvDraft["writtenBy"]> {
+  return {
+    at: FIXTURE_TIME,
+    recommendations: [],
+    guidelineIds: [],
+    requests: [],
+    preferences: { ...draft.preferences, ...change },
+  };
+}
 
 describe("changedPreferences", () => {
   test("finds nothing on a CV the AI didn't write", () => {

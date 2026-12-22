@@ -35,16 +35,19 @@ function sectionBody(section: CvSection, technologies: string): string[] {
       return section.languages.map(
         ({ language, level }) => `${line(language)}: ${line(level)}`,
       );
-    default:
-      return section.entries.flatMap((entry, index) => [
-        ...(index > 0 ? [""] : []),
-        ...entryLines(entry, technologies),
-      ]);
+    default: {
+      const lines: string[] = [];
+      for (const [index, entry] of section.entries.entries()) {
+        if (index > 0) lines.push("");
+        lines.push(...entryLines(entry, technologies));
+      }
+      return lines;
+    }
   }
 }
 
 // for pasting into application forms, which take plain text only
-export function cvToText(cv: CvDocument): string {
+function cvToText(cv: CvDocument): string {
   const labels = cvLabels(cv.language);
   const { email, phone, location, links } = cv.contact;
   const header = [
@@ -66,3 +69,5 @@ export function cvToText(cv: CvDocument): string {
   ];
   return `${blocks.filter((block) => block !== "").join("\n\n")}\n`;
 }
+
+export { cvToText };

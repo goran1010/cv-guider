@@ -43,8 +43,13 @@ const written: CvDraft = {
 };
 const waiting = withSuggestion(own, written, profile);
 
-const accept = (draft: CvDraft, others: CvDraft[] = []) =>
-  acceptSuggestion({ ...workspace, drafts: [draft, ...others] }, draft.id, NOW);
+function accept(draft: CvDraft, others: CvDraft[] = []) {
+  return acceptSuggestion(
+    { ...workspace, drafts: [draft, ...others] },
+    draft.id,
+    NOW,
+  );
+}
 
 describe("a suggestion", () => {
   test("is kept with the CV, which stays as it is", () => {

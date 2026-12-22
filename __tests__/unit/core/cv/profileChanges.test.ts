@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
-import type { CvDraft } from "../../../../src/core/schemas/draft.ts";
+import type {
+  CvDraft,
+  DraftSectionKind,
+} from "../../../../src/core/schemas/draft.ts";
 import type { Profile } from "../../../../src/core/schemas/profile.ts";
 import type { Workspace } from "../../../../src/core/schemas/workspace.ts";
 import { fixtureWorkspace } from "../../../../src/core/testing/fixtures.ts";
@@ -18,33 +21,32 @@ import {
 import {
   idsOf,
   sectionEntries,
-  withEntryTexts,
+  withEntries,
 } from "../../../../src/core/cv/sectionEntries.ts";
 
 const graduate = fixtureWorkspace("graduate");
 const project = itemAt(graduate.profile.projects);
 const skills = itemAt(graduate.profile.skills);
+const language = { id: "lang_new00001", language: "Spanish", level: "B2" };
 
-const reworded =
-  (itemId: string, lines: string[]) =>
-  (draft: CvDraft): CvDraft => ({
-    ...draft,
-    sections: draft.sections.map((section) =>
-      withEntryTexts(section, (entry) =>
-        entry.id === itemId ? { ...entry, lines } : entry,
-      ),
-    ),
-  });
+interface Situation {
+  draft: CvDraft;
+  profile: Profile;
+  changes: ProfileChange[];
+}
 
-// a new CV that somebody changed, with the profile changed after that
-function changed(
-  changeCv: (draft: CvDraft) => CvDraft,
-  changeProfile: (profile: Profile) => void,
-): { draft: CvDraft; profile: Profile; changes: ProfileChange[] } {
-  const draft = changeCv(newDraft(graduate.profile, { name: "Mine" }));
+function newCv(): CvDraft {
+  return newDraft(graduate.profile, { name: "Mine" });
+}
+
+// a copy of the profile, for a test to change after the CV was written
+function laterProfile(): Profile {
+  return structuredClone(graduate.profile);
+}
+
+// the CV as somebody left it, with the profile changed after that
+function situation(draft: CvDraft, profile: Profile): Situation {
   const before = withCvsInStep({ ...graduate, drafts: [draft] });
-  const profile = structuredClone(before.profile);
-  changeProfile(profile);
   const after = withCvsInStep({ ...before, profile }, before);
   const current = itemAt(after.drafts);
   return { draft: current, profile, changes: profileChanges(current, profile) };
@@ -52,69 +54,84 @@ function changed(
 
 // as the store does after each change
 function decide(
-  { draft, profile, changes }: ReturnType<typeof changed>,
+  { draft, profile, changes }: Situation,
   decision: "take" | "leave",
 ): CvDraft {
   const workspace: Workspace = { ...graduate, profile, drafts: [draft] };
+  const decided = decideOnChange(draft, itemAt(changes), decision, profile);
   return itemAt(
-    withCvsInStep(
-      {
-        ...workspace,
-        drafts: [decideOnChange(draft, itemAt(changes), decision, profile)],
-      },
-      workspace,
-    ).drafts,
+    withCvsInStep({ ...workspace, drafts: [decided] }, workspace).drafts,
   );
 }
 
-const entryIn = ({ sections }: CvDraft, itemId: string) =>
-  sections.flatMap(sectionEntries).find(({ id }) => id === itemId);
+function reworded(draft: CvDraft, itemId: string, lines: string[]): CvDraft {
+  const sections = draft.sections.map((section) => {
+    const entries = sectionEntries(section).map((entry) => {
+      if (entry.id !== itemId) return entry;
+      return { ...entry, lines };
+    });
+    return withEntries(section, entries);
+  });
+  return { ...draft, sections };
+}
 
-const language = { id: "lang_new00001", language: "Spanish", level: "B2" };
-const addLanguage = (profile: Profile) => {
+function withoutSection(draft: CvDraft, left: DraftSectionKind): CvDraft {
+  return {
+    ...draft,
+    sections: draft.sections.filter(({ kind }) => kind !== left),
+  };
+}
+
+function entryIn({ sections }: CvDraft, itemId: string) {
+  return sections.flatMap(sectionEntries).find(({ id }) => id === itemId);
+}
+
+function addLanguage(profile: Profile): void {
   profile.languages.push({ ...language, level: "B2" });
-};
-const withoutAwards = (draft: CvDraft): CvDraft => ({
-  ...draft,
-  sections: draft.sections.filter(({ kind }) => kind !== "awards"),
-});
-const withoutLanguages = (draft: CvDraft): CvDraft => ({
-  ...draft,
-  sections: draft.sections.filter(({ kind }) => kind !== "languages"),
-});
+}
 
 describe("profileChanges", () => {
   test("has nothing for a CV that follows the profile", () => {
-    expect(changed((draft) => draft, addLanguage).changes).toEqual([]);
+    const profile = laterProfile();
+    addLanguage(profile);
+
+    expect(situation(newCv(), profile).changes).toEqual([]);
   });
 
   test("has nothing when the profile is as it was", () => {
-    const unchanged = changed(reworded(project.id, ["Mine"]), () => undefined);
+    const draft = reworded(newCv(), project.id, ["Mine"]);
 
-    expect(unchanged.changes).toEqual([]);
+    expect(situation(draft, laterProfile()).changes).toEqual([]);
   });
 
   test("lists a new item, but none that was left out before", () => {
-    expect(changed(withoutAwards, addLanguage).changes).toEqual([
+    const profile = laterProfile();
+    addLanguage(profile);
+
+    const { changes } = situation(withoutSection(newCv(), "awards"), profile);
+
+    expect(changes).toEqual([
       { type: "new-item", kind: "languages", id: language.id },
     ]);
   });
 
   test("waits with a new item until it has a name", () => {
-    const { changes } = changed(withoutAwards, (profile) => {
-      addLanguage(profile);
-      itemAt(profile.languages, profile.languages.length - 1).language = " ";
-    });
+    const profile = laterProfile();
+    addLanguage(profile);
+    itemAt(profile.languages, profile.languages.length - 1).language = " ";
+
+    const { changes } = situation(withoutSection(newCv(), "awards"), profile);
 
     expect(changes).toEqual([]);
   });
 
   test("lists a text the profile has changed since, with both versions", () => {
-    const { changes } = changed(
-      reworded(project.id, ["Mine"]),
-      ({ projects }) => {
-        itemAt(projects).highlights = ["Used by 900 students"];
-      },
+    const profile = laterProfile();
+    itemAt(profile.projects).highlights = ["Used by 900 students"];
+
+    const { changes } = situation(
+      reworded(newCv(), project.id, ["Mine"]),
+      profile,
     );
 
     const [change] = changes;
@@ -131,26 +148,28 @@ describe("profileChanges", () => {
   });
 
   test("doesn't mind another order in the profile", () => {
-    const { changes } = changed(
-      reworded(project.id, ["Mine"]),
-      ({ projects }) => {
-        itemAt(projects).highlights.reverse();
-      },
+    const profile = laterProfile();
+    itemAt(profile.projects).highlights.reverse();
+
+    const { changes } = situation(
+      reworded(newCv(), project.id, ["Mine"]),
+      profile,
     );
 
     expect(changes).toEqual([]);
   });
 
   test("lists new skills of a group somebody picked from", () => {
-    const { changes } = changed(
-      reworded(skills.id, skills.items.slice(0, 1)),
-      (profile) => {
-        itemAt(profile.skills).items = [
-          "Zig",
-          ...skills.items.slice(1),
-          itemAt(skills.items).toUpperCase(),
-        ];
-      },
+    const profile = laterProfile();
+    itemAt(profile.skills).items = [
+      "Zig",
+      ...skills.items.slice(1),
+      itemAt(skills.items).toUpperCase(),
+    ];
+
+    const { changes } = situation(
+      reworded(newCv(), skills.id, skills.items.slice(0, 1)),
+      profile,
     );
 
     expect(changes).toEqual([
@@ -160,11 +179,13 @@ describe("profileChanges", () => {
 });
 
 describe("a CV the AI has written over", () => {
-  const before = changed(withoutAwards, addLanguage);
+  const profile = laterProfile();
+  addLanguage(profile);
+  const before = situation(withoutSection(newCv(), "awards"), profile);
   const { offeredItems: _, ...base } = before.draft;
   const written = {
     ...base,
-    sections: reworded(project.id, ["The AI's words"])(before.draft).sections,
+    sections: reworded(before.draft, project.id, ["The AI's words"]).sections,
   };
   const { drafts } = acceptSuggestion(
     {
@@ -195,37 +216,41 @@ describe("decideOnChange", () => {
   test.each(["take", "leave"] as const)(
     "has no change left to decide on after %s",
     (decision) => {
-      for (const situation of [
-        changed(withoutAwards, addLanguage),
-        changed(reworded(project.id, ["Mine"]), ({ projects }) => {
-          itemAt(projects).highlights = ["Used by 900 students"];
-        }),
-        changed(
-          reworded(skills.id, skills.items.slice(0, 1)),
-          ({ skills: groups }) => {
-            itemAt(groups).items.push("Zig");
-          },
+      const withLanguage = laterProfile();
+      addLanguage(withLanguage);
+      const withText = laterProfile();
+      itemAt(withText.projects).highlights = ["Used by 900 students"];
+      const withSkill = laterProfile();
+      itemAt(withSkill.skills).items.push("Zig");
+
+      for (const each of [
+        situation(withoutSection(newCv(), "awards"), withLanguage),
+        situation(reworded(newCv(), project.id, ["Mine"]), withText),
+        situation(
+          reworded(newCv(), skills.id, skills.items.slice(0, 1)),
+          withSkill,
         ),
       ]) {
-        expect(situation.changes).toHaveLength(1);
-        const draft = decide(situation, decision);
-        expect(profileChanges(draft, situation.profile)).toEqual([]);
+        expect(each.changes).toHaveLength(1);
+        const draft = decide(each, decision);
+        expect(profileChanges(draft, each.profile)).toEqual([]);
       }
     },
   );
 
   test("adds a new item where the profile has it", () => {
-    const situation = changed(withoutAwards, ({ projects }) => {
-      projects.splice(1, 0, {
-        ...project,
-        id: "proj_new00001",
-        name: "Second",
-      });
+    const profile = laterProfile();
+    profile.projects.splice(1, 0, {
+      ...project,
+      id: "proj_new00001",
+      name: "Second",
     });
 
-    const projects = decide(situation, "take").sections.find(
-      ({ kind }) => kind === "projects",
+    const draft = decide(
+      situation(withoutSection(newCv(), "awards"), profile),
+      "take",
     );
+    const projects = draft.sections.find(({ kind }) => kind === "projects");
 
     expect(projects && idsOf(sectionEntries(projects)).slice(0, 2)).toEqual([
       project.id,
@@ -234,58 +259,61 @@ describe("decideOnChange", () => {
   });
 
   test("adds a section where it usually goes, with only the new item", () => {
-    const { sections } = decide(changed(withoutLanguages, addLanguage), "take");
+    const withLanguage = laterProfile();
+    addLanguage(withLanguage);
+    const withProject = laterProfile();
+    withProject.projects.push({ ...project, id: "proj_new00001" });
+
+    const { sections } = decide(
+      situation(withoutSection(newCv(), "languages"), withLanguage),
+      "take",
+    );
+    const projectsBack = decide(
+      situation(withoutSection(newCv(), "projects"), withProject),
+      "take",
+    );
 
     expect(sections.at(-1)).toEqual({
       kind: "languages",
       items: [{ profileItemId: language.id }],
     });
-    expect(
-      decide(
-        changed(
-          (draft) => ({
-            ...draft,
-            sections: draft.sections.filter(({ kind }) => kind !== "projects"),
-          }),
-          ({ projects }) => {
-            projects.push({ ...project, id: "proj_new00001" });
-          },
-        ),
-        "take",
-      ).sections[0]?.kind,
-    ).toBe("projects");
+    expect(projectsBack.sections[0]?.kind).toBe("projects");
   });
 
   test("leaves a new item out for good", () => {
-    const draft = decide(changed(withoutAwards, addLanguage), "leave");
+    const profile = laterProfile();
+    addLanguage(profile);
+
+    const draft = decide(
+      situation(withoutSection(newCv(), "awards"), profile),
+      "leave",
+    );
 
     expect(entryIn(draft, language.id)).toBe(undefined);
     expect(draft.offeredItems).toContain(language.id);
   });
 
   test("puts the profile's text in, which follows the profile again", () => {
-    const situation = changed(
-      reworded(project.id, ["Mine"]),
-      ({ projects }) => {
-        itemAt(projects).highlights = ["Used by 900 students"];
-      },
-    );
+    const profile = laterProfile();
+    itemAt(profile.projects).highlights = ["Used by 900 students"];
 
-    const entry = entryIn(decide(situation, "take"), project.id);
+    const draft = decide(
+      situation(reworded(newCv(), project.id, ["Mine"]), profile),
+      "take",
+    );
+    const entry = entryIn(draft, project.id);
 
     expect(entry?.lines).toContain("Used by 900 students");
     expect(entry?.profileSaid).toBe(undefined);
   });
 
   test("keeps a text until the profile changes once more", () => {
-    const situation = changed(
-      reworded(project.id, ["Mine"]),
-      ({ projects }) => {
-        itemAt(projects).highlights = ["Used by 900 students"];
-      },
-    );
-    const draft = decide(situation, "leave");
-    const later = structuredClone(situation.profile);
+    const profile = laterProfile();
+    itemAt(profile.projects).highlights = ["Used by 900 students"];
+    const first = situation(reworded(newCv(), project.id, ["Mine"]), profile);
+
+    const draft = decide(first, "leave");
+    const later = structuredClone(first.profile);
     itemAt(later.projects).highlights = ["Used by 1,000 students"];
 
     expect(entryIn(draft, project.id)?.lines).toEqual(["Mine"]);
@@ -298,14 +326,18 @@ describe("decideOnChange", () => {
   });
 
   test("adds new skills to those that were picked, in the profile's order", () => {
-    const situation = changed(
-      reworded(skills.id, skills.items.slice(1, 2)),
-      (profile) => {
-        itemAt(profile.skills).items.unshift("Zig");
-      },
+    const profile = laterProfile();
+    itemAt(profile.skills).items.unshift("Zig");
+
+    const draft = decide(
+      situation(
+        reworded(newCv(), skills.id, skills.items.slice(1, 2)),
+        profile,
+      ),
+      "take",
     );
 
-    expect(entryIn(decide(situation, "take"), skills.id)?.lines).toEqual([
+    expect(entryIn(draft, skills.id)?.lines).toEqual([
       "Zig",
       ...skills.items.slice(1, 2),
     ]);

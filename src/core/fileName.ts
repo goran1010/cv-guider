@@ -1,8 +1,8 @@
-export type CvFileExtension = "pdf" | "docx" | "md" | "txt" | "json";
+type CvFileExtension = "pdf" | "docx" | "md" | "txt" | "json";
 
 const UNSAFE_FILE_NAME_CHARACTERS = /[\\/:*?"<>|]/g;
 
-export function cvFileName(
+function cvFileName(
   fullName: string,
   language: string,
   extension: CvFileExtension,
@@ -16,10 +16,13 @@ export function cvFileName(
 }
 
 // in English whatever the CV's language, as in "Alex-Morgan-CV-Serbian.pdf"
-export function languageName(code: string): string {
+function languageName(code: string): string {
   try {
     return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
   } catch {
     return code;
   }
 }
+
+export { cvFileName, languageName };
+export type { CvFileExtension };

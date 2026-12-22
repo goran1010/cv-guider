@@ -18,17 +18,19 @@ function isPhoneNumber(text: string): boolean {
   );
 }
 
-export interface ContactDetails {
+interface ContactDetails {
   emails: string[];
   phoneNumbers: string[];
 }
 
 // Email addresses and phone numbers in a text about to be sent to the AI, to point out
 // to the person. It goes by how they look, so it can miss some.
-export function findContactDetails(text: string): ContactDetails {
-  const found = (pattern: RegExp) => [
-    ...new Set(Array.from(text.matchAll(pattern), ([match]) => match)),
-  ];
+function findContactDetails(text: string): ContactDetails {
+  function found(pattern: RegExp): string[] {
+    const matches = Array.from(text.matchAll(pattern), ([match]) => match);
+    return [...new Set(matches)];
+  }
+
   return {
     emails: found(EMAIL),
     phoneNumbers: found(NUMBER).filter(isPhoneNumber),
@@ -36,10 +38,13 @@ export function findContactDetails(text: string): ContactDetails {
 }
 
 // What stands in their place keeps the sentence around them readable.
-export function withoutContactDetails(text: string): string {
+function withoutContactDetails(text: string): string {
   return text
     .replaceAll(EMAIL, "[email]")
     .replaceAll(NUMBER, (match) =>
       isPhoneNumber(match) ? "[phone number]" : match,
     );
 }
+
+export { findContactDetails, withoutContactDetails };
+export type { ContactDetails };

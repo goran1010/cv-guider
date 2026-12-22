@@ -5,15 +5,19 @@ const DATE_KEYS = new Set(["startDate", "endDate", "date"]);
 const SKIPPED_KEYS = new Set(["id", "length"]);
 
 // every text in a piece of a profile
-export function textOf(value: unknown, key?: string): string[] {
+function textOf(value: unknown, key?: string): string[] {
   if (typeof value === "string") {
-    return [
-      key !== undefined && DATE_KEYS.has(key) ? value.slice(0, 4) : value,
-    ];
+    if (key !== undefined && DATE_KEYS.has(key)) return [value.slice(0, 4)];
+    return [value];
   }
   if (Array.isArray(value)) return value.flatMap((entry) => textOf(entry, key));
   if (typeof value !== "object" || value === null) return [];
-  return Object.entries(value).flatMap(([entryKey, entry]) =>
-    SKIPPED_KEYS.has(entryKey) ? [] : textOf(entry, entryKey),
-  );
+
+  const texts: string[] = [];
+  for (const [entryKey, entry] of Object.entries(value)) {
+    if (!SKIPPED_KEYS.has(entryKey)) texts.push(...textOf(entry, entryKey));
+  }
+  return texts;
 }
+
+export { textOf };

@@ -2,11 +2,10 @@ import { httpUrlSchema } from "./schemas/common.ts";
 import type { Resource } from "./schemas/resource.ts";
 
 // What a person typed or pasted as a web address, which is often without its https://.
-export function webAddress(text: string): string | undefined {
+function webAddress(text: string): string | undefined {
   const typed = text.trim();
-  const url = URL.parse(
-    /^[a-z][a-z\d+.-]*:/i.test(typed) ? typed : `https://${typed}`,
-  );
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(typed);
+  const url = URL.parse(hasScheme ? typed : `https://${typed}`);
   if (url === null || !httpUrlSchema.safeParse(url.href).success) {
     return undefined;
   }
@@ -35,15 +34,15 @@ function pageKey(address: string): string | undefined {
   ].join("\n");
 }
 
-export function sourceAt(
+function sourceAt(
   resources: readonly Resource[],
   url: string,
 ): Resource | undefined {
   const key = pageKey(url);
+  if (key === undefined) return undefined;
   return resources.find(
-    (resource) =>
-      key !== undefined &&
-      resource.kind === "url" &&
-      pageKey(resource.url) === key,
+    (resource) => resource.kind === "url" && pageKey(resource.url) === key,
   );
 }
+
+export { sourceAt, webAddress };

@@ -890,9 +890,7 @@ describe("CvPage", () => {
       { timeout: 2000 },
     );
     expect(renderCvPdf).toHaveBeenLastCalledWith(mergeCv(draft(), profile));
-    expect(vi.mocked(renderCvPdf).mock.lastCall?.[0]).not.toHaveProperty(
-      "photo",
-    );
+    expect(vi.mocked(renderCvPdf).mock.lastCall?.[0].photo).toBeUndefined();
 
     await userEvent.click(show);
 

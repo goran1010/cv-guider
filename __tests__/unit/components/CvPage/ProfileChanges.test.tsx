@@ -3,8 +3,9 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import {
   newDraft,
+  sectionEntries,
   withCvsInStep,
-  withEntryTexts,
+  withEntries,
   type CvDraft,
 } from "../../../../src/core/index.ts";
 import { fixtureWorkspace } from "../../../../src/core/testing/fixtures.ts";
@@ -21,11 +22,13 @@ function openCv(path = "/cvs/") {
   if (!project) throw new Error("Not in the fixture");
   const draft: CvDraft = {
     ...fresh,
-    sections: fresh.sections.map((section) =>
-      withEntryTexts(section, (entry) =>
-        entry.id === project.id ? { ...entry, lines: ["My words"] } : entry,
-      ),
-    ),
+    sections: fresh.sections.map((section) => {
+      const entries = sectionEntries(section).map((entry) => {
+        if (entry.id !== project.id) return entry;
+        return { ...entry, lines: ["My words"] };
+      });
+      return withEntries(section, entries);
+    }),
   };
   const before = withCvsInStep({ ...workspace, drafts: [draft] });
   const store = storeWith(before);

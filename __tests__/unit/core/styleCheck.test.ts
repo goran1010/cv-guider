@@ -1,6 +1,4 @@
 import { describe, expect, test } from "vitest";
-import type { CvDraft } from "../../../src/core/schemas/draft.ts";
-import type { Profile } from "../../../src/core/schemas/profile.ts";
 import { styleCheck } from "../../../src/core/styleCheck.ts";
 import {
   FIXTURE_PERSONAS,
@@ -9,17 +7,12 @@ import {
 } from "../../../src/core/testing/fixtures.ts";
 import { itemAt } from "../../../src/core/testing/samples.ts";
 
-function check(change: (draft: CvDraft, profile: Profile) => void) {
+function messages(summary: string): string[] {
   const draft = fixtureDraft("self-taught-developer");
-  const profile = fixtureProfile("self-taught-developer");
-  change(draft, profile);
-  return styleCheck(draft, profile);
+  draft.summary = summary;
+  const warnings = styleCheck(draft, fixtureProfile("self-taught-developer"));
+  return warnings.map(({ message }) => message);
 }
-
-const messages = (summary: string) =>
-  check((draft) => {
-    draft.summary = summary;
-  }).map(({ message }) => message);
 
 describe("styleCheck", () => {
   test.each(FIXTURE_PERSONAS)(
@@ -71,15 +64,16 @@ describe("styleCheck", () => {
   });
 
   test("points at the headline and at a bullet", () => {
-    const warnings = check((draft) => {
-      draft.headline = "Detail-oriented developer";
-      const section = itemAt(draft.sections, 1);
-      if (section.kind !== "work") throw new Error("Not the work section");
-      itemAt(section.items).bullets = [
-        "Rebuilt the widget",
-        "Fixed critical bugs",
-      ];
-    });
+    const draft = fixtureDraft("self-taught-developer");
+    draft.headline = "Detail-oriented developer";
+    const section = itemAt(draft.sections, 1);
+    if (section.kind !== "work") throw new Error("Not the work section");
+    itemAt(section.items).bullets = [
+      "Rebuilt the widget",
+      "Fixed critical bugs",
+    ];
+
+    const warnings = styleCheck(draft, fixtureProfile("self-taught-developer"));
 
     expect(warnings.map(({ kind, path }) => ({ kind, path }))).toEqual([
       { kind: "stock-phrase", path: ["headline"] },
@@ -91,23 +85,25 @@ describe("styleCheck", () => {
   });
 
   test("accepts the person's own words, where they used them", () => {
-    const warnings = check((draft, profile) => {
-      const job = itemAt(profile.work);
-      job.highlights = ["Fixed critical bugs before every release"];
-      draft.summary = "Fixes critical bugs";
-      draft.sections = [
-        {
-          kind: "work",
-          items: [
-            { profileItemId: job.id, bullets: ["Fixed critical bugs"] },
-            {
-              profileItemId: itemAt(profile.work, 1).id,
-              bullets: ["Answered critical questions"],
-            },
-          ],
-        },
-      ];
-    });
+    const draft = fixtureDraft("self-taught-developer");
+    const profile = fixtureProfile("self-taught-developer");
+    const job = itemAt(profile.work);
+    job.highlights = ["Fixed critical bugs before every release"];
+    draft.summary = "Fixes critical bugs";
+    draft.sections = [
+      {
+        kind: "work",
+        items: [
+          { profileItemId: job.id, bullets: ["Fixed critical bugs"] },
+          {
+            profileItemId: itemAt(profile.work, 1).id,
+            bullets: ["Answered critical questions"],
+          },
+        ],
+      },
+    ];
+
+    const warnings = styleCheck(draft, profile);
 
     expect(warnings.map(({ path }) => path)).toEqual([
       ["sections", 0, "items", 1, "bullets", 0],

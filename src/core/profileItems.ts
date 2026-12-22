@@ -1,15 +1,17 @@
 import type { Profile } from "./schemas/profile.ts";
 
 // what to call each item when talking about it, by ID
-export function profileItemNames(profile: Profile): Map<string, string> {
-  return new Map([
-    ...profile.work.map((item) => [item.id, item.organization] as const),
-    ...profile.projects.map((item) => [item.id, item.name] as const),
-    ...profile.education.map((item) => [item.id, item.qualification] as const),
-    ...profile.certificates.map((item) => [item.id, item.name] as const),
-    ...profile.awards.map((item) => [item.id, item.title] as const),
-    ...profile.volunteer.map((item) => [item.id, item.organization] as const),
-    ...profile.skills.map((item) => [item.id, item.group] as const),
-    ...profile.languages.map((item) => [item.id, item.language] as const),
-  ]);
+function profileItemNames(profile: Profile): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const item of profile.work) names.set(item.id, item.organization);
+  for (const item of profile.projects) names.set(item.id, item.name);
+  for (const item of profile.education) names.set(item.id, item.qualification);
+  for (const item of profile.certificates) names.set(item.id, item.name);
+  for (const item of profile.awards) names.set(item.id, item.title);
+  for (const item of profile.volunteer) names.set(item.id, item.organization);
+  for (const item of profile.skills) names.set(item.id, item.group);
+  for (const item of profile.languages) names.set(item.id, item.language);
+  return names;
 }
+
+export { profileItemNames };

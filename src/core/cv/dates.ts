@@ -2,7 +2,7 @@ const PARTIAL_DATE = /^(\d{4})(?:-(\d{2}))?$/;
 
 // "2023" stays "2023"; "2023-04" becomes "Apr 2023" in the CV's language.
 // Anything else (a date still being typed) is shown as it is.
-export function formatPartialDate(date: string, language: string): string {
+function formatPartialDate(date: string, language: string): string {
   const match = PARTIAL_DATE.exec(date);
   if (!match) return date;
   const [, year, month] = match;
@@ -14,7 +14,7 @@ export function formatPartialDate(date: string, language: string): string {
   }).format(new Date(Date.UTC(Number(year), Number(month) - 1)));
 }
 
-export function formatPeriod(
+function formatPeriod(
   start: string | undefined,
   end: string | undefined,
   { language, present }: { language: string; present: string },
@@ -27,3 +27,5 @@ export function formatPeriod(
   const to = formatPartialDate(end, language);
   return from === to ? from : `${from} - ${to}`;
 }
+
+export { formatPartialDate, formatPeriod };

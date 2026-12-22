@@ -3,9 +3,9 @@ import { textOf } from "./profileText.ts";
 import type { CvTexts } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 
-export type StyleWarningKind = "stock-phrase" | "qualifier";
+type StyleWarningKind = "stock-phrase" | "qualifier";
 
-export interface StyleWarning {
+interface StyleWarning {
   kind: StyleWarningKind;
   path: (string | number)[];
   message: string;
@@ -88,11 +88,12 @@ const QUALIFIERS = [
   "transferable",
 ];
 
-const matcher = (phrases: readonly string[]) =>
-  new RegExp(
+function matcher(phrases: readonly string[]): RegExp {
+  return new RegExp(
     `(?<![\\p{L}\\p{N}-])(?:${phrases.join("|")})(?![\\p{L}\\p{N}])`,
     "giu",
   );
+}
 
 const CHECKS = [
   {
@@ -108,51 +109,43 @@ const CHECKS = [
   },
 ] as const;
 
-const phrasesIn = (text: string, pattern: RegExp) =>
-  new Set(text.toLowerCase().match(pattern));
+function phrasesIn(text: string, pattern: RegExp): Set<string> {
+  return new Set(text.toLowerCase().match(pattern));
+}
 
 // Warns on phrases that say nothing and on claims the profile doesn't make. Where the
 // profile itself uses the words, they're the person's own.
-export function styleCheck(draft: CvTexts, profile: Profile): StyleWarning[] {
+function styleCheck(draft: CvTexts, profile: Profile): StyleWarning[] {
   const source = profileForAi(profile);
+  const warnings: StyleWarning[] = [];
 
-  const check = (
-    text: string | undefined,
-    own: unknown,
-    path: StyleWarning["path"],
-  ): StyleWarning[] => {
-    if (text === undefined) return [];
+  function check(text: string, own: unknown, path: StyleWarning["path"]): void {
     const ownText = textOf(own).join("\n");
-    return CHECKS.flatMap(({ kind, pattern, advice }) => {
+    for (const { kind, pattern, advice } of CHECKS) {
       const ownPhrases = phrasesIn(ownText, pattern);
-      return [...phrasesIn(text, pattern)]
-        .filter((phrase) => !ownPhrases.has(phrase))
-        .map((phrase) => ({ kind, path, message: `"${phrase}" ${advice}` }));
-    });
-  };
+      for (const phrase of phrasesIn(text, pattern)) {
+        if (!ownPhrases.has(phrase)) {
+          warnings.push({ kind, path, message: `"${phrase}" ${advice}` });
+        }
+      }
+    }
+  }
 
-  return [
-    ...check(draft.headline, source, ["headline"]),
-    ...check(draft.summary, source, ["summary"]),
-    ...draft.sections.flatMap((section, sectionIndex) => {
-      if (section.kind === "skills" || section.kind === "languages") return [];
-      const items: readonly { id: string }[] = source[section.kind];
-      return section.items.flatMap(({ profileItemId, bullets }, itemIndex) =>
-        bullets.flatMap((bullet, bulletIndex) =>
-          check(
-            bullet,
-            items.find(({ id }) => id === profileItemId),
-            [
-              "sections",
-              sectionIndex,
-              "items",
-              itemIndex,
-              "bullets",
-              bulletIndex,
-            ],
-          ),
-        ),
-      );
-    }),
-  ];
+  if (draft.headline !== undefined) check(draft.headline, source, ["headline"]);
+  if (draft.summary !== undefined) check(draft.summary, source, ["summary"]);
+  for (const [sectionIndex, section] of draft.sections.entries()) {
+    if (section.kind === "skills" || section.kind === "languages") continue;
+    const items: readonly { id: string }[] = source[section.kind];
+    for (const [itemIndex, item] of section.items.entries()) {
+      const own = items.find(({ id }) => id === item.profileItemId);
+      for (const [bulletIndex, bullet] of item.bullets.entries()) {
+        const path = ["sections", sectionIndex, "items", itemIndex];
+        check(bullet, own, [...path, "bullets", bulletIndex]);
+      }
+    }
+  }
+  return warnings;
 }
+
+export { styleCheck };
+export type { StyleWarning, StyleWarningKind };

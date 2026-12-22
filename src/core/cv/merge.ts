@@ -9,26 +9,39 @@ import type { Profile } from "../schemas/profile.ts";
 import { formatPeriod } from "./dates.ts";
 import { cvLabels, type CvLabels } from "./labels.ts";
 
-export interface CvLink {
+interface CvLink {
   label: string;
   url: string;
 }
 
-export interface CvEntry {
+// What's undefined is left out of the exports, as JSON leaves it out.
+interface CvEntry {
   id: string;
   title: string;
-  subtitle?: string;
-  location?: string;
+  subtitle?: string | undefined;
+  location?: string | undefined;
   // formatted in the CV's language, with the raw dates beside it for other tools
-  period?: string;
-  startDate?: string;
-  endDate?: string;
+  period?: string | undefined;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
   links: CvLink[];
   technologies: string[];
   bullets: string[];
 }
 
-export type CvSection =
+interface CvSkillGroup {
+  id: string;
+  name: string;
+  skills: string[];
+}
+
+interface CvSpokenLanguage {
+  id: string;
+  language: string;
+  level: string;
+}
+
+type CvSection =
   | {
       [Kind in BulletSectionKind]: {
         kind: Kind;
@@ -36,35 +49,27 @@ export type CvSection =
         entries: CvEntry[];
       };
     }[BulletSectionKind]
-  | {
-      kind: "skills";
-      title: string;
-      groups: { id: string; name: string; skills: string[] }[];
-    }
-  | {
-      kind: "languages";
-      title: string;
-      languages: { id: string; language: string; level: string }[];
-    };
+  | { kind: "skills"; title: string; groups: CvSkillGroup[] }
+  | { kind: "languages"; title: string; languages: CvSpokenLanguage[] };
 
-export interface CvDocument {
+interface CvDocument {
   language: CvLanguage;
   name: string;
-  headline?: string;
+  headline?: string | undefined;
   contact: {
-    email?: string;
-    phone?: string;
-    location?: string;
+    email?: string | undefined;
+    phone?: string | undefined;
+    location?: string | undefined;
     links: CvLink[];
   };
   // a JPEG data URL, which only the PDF shows
-  photo?: string;
-  summary?: string;
+  photo?: string | undefined;
+  summary?: string | undefined;
   sections: CvSection[];
 }
 
 // the facts a CV shows about a profile item
-export interface ProfileEntry {
+interface ProfileEntry {
   id: string;
   title: string;
   subtitle?: string | undefined;
@@ -75,24 +80,7 @@ export interface ProfileEntry {
   technologies: string[];
 }
 
-// keys that may hold undefined become optional and are dropped when undefined,
-// so the result fits types with exact optional properties
-type WithoutUndefined<T> = {
-  [K in keyof T as undefined extends T[K] ? never : K]: T[K];
-} & {
-  [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<
-    T[K],
-    undefined
-  >;
-};
-
-function withoutUndefined<T extends object>(value: T): WithoutUndefined<T> {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, entry]) => entry !== undefined),
-  ) as WithoutUndefined<T>;
-}
-
-export function profileEntries(
+function profileEntries(
   profile: Profile,
   kind: BulletSectionKind,
 ): ProfileEntry[] {
@@ -109,22 +97,24 @@ export function profileEntries(
         technologies: [],
       }));
     case "projects":
-      return profile.projects.map((project) => ({
-        id: project.id,
-        title: project.name,
-        subtitle: project.role,
-        startDate: project.startDate,
-        endDate: project.endDate,
-        links: [
-          ...(project.url === undefined
-            ? []
-            : [{ label: "Website", url: project.url }]),
-          ...(project.repoUrl === undefined
-            ? []
-            : [{ label: "Code", url: project.repoUrl }]),
-        ],
-        technologies: project.technologies,
-      }));
+      return profile.projects.map((project) => {
+        const links: CvLink[] = [];
+        if (project.url !== undefined) {
+          links.push({ label: "Website", url: project.url });
+        }
+        if (project.repoUrl !== undefined) {
+          links.push({ label: "Code", url: project.repoUrl });
+        }
+        return {
+          id: project.id,
+          title: project.name,
+          subtitle: project.role,
+          startDate: project.startDate,
+          endDate: project.endDate,
+          links,
+          technologies: project.technologies,
+        };
+      });
     case "education":
       return profile.education.map((entry) => ({
         id: entry.id,
@@ -182,74 +172,86 @@ function mergeSection(
   const title = section.title ?? labels.sections[section.kind];
 
   if (section.kind === "skills") {
-    const groups = section.groups.flatMap(({ profileItemId, items }) => {
+    const groups: CvSkillGroup[] = [];
+    for (const { profileItemId, items } of section.groups) {
       const group = profile.skills.find(({ id }) => id === profileItemId);
-      if (!group) return [];
+      if (group === undefined) continue;
       // the profile's spelling, and only names the profile has
       const known = new Map(
         group.items.map((skill) => [normalizeSkill(skill), skill]),
       );
-      const skills = [
-        ...new Set(
-          items.flatMap((item) => known.get(normalizeSkill(item)) ?? []),
-        ),
-      ];
-      return skills.length > 0
-        ? [{ id: group.id, name: group.group, skills }]
-        : [];
-    });
-    return groups.length > 0 ? { kind: "skills", title, groups } : undefined;
+      const skills = new Set<string>();
+      for (const item of items) {
+        const skill = known.get(normalizeSkill(item));
+        if (skill !== undefined) skills.add(skill);
+      }
+      if (skills.size > 0) {
+        groups.push({ id: group.id, name: group.group, skills: [...skills] });
+      }
+    }
+    if (groups.length === 0) return undefined;
+    return { kind: "skills", title, groups };
   }
 
   if (section.kind === "languages") {
-    const languages = section.items.flatMap(({ profileItemId }) => {
+    const languages: CvSpokenLanguage[] = [];
+    for (const { profileItemId } of section.items) {
       const entry = profile.languages.find(({ id }) => id === profileItemId);
-      return entry
-        ? [{ id: entry.id, language: entry.language, level: entry.level }]
-        : [];
-    });
-    return languages.length > 0
-      ? { kind: "languages", title, languages }
-      : undefined;
+      if (entry !== undefined) {
+        languages.push({
+          id: entry.id,
+          language: entry.language,
+          level: entry.level,
+        });
+      }
+    }
+    if (languages.length === 0) return undefined;
+    return { kind: "languages", title, languages };
   }
 
   const sources = profileEntries(profile, section.kind);
-  const entries = section.items.flatMap(({ profileItemId, bullets }) => {
+  const entries: CvEntry[] = [];
+  for (const { profileItemId, bullets } of section.items) {
     const source = sources.find(({ id }) => id === profileItemId);
-    if (!source) return [];
+    if (source === undefined) continue;
     const period = formatPeriod(source.startDate, source.endDate, {
       language,
       present: labels.present,
     });
-    return [withoutUndefined({ ...source, period, bullets: filled(bullets) })];
-  });
-  return entries.length > 0
-    ? { kind: section.kind, title, entries }
-    : undefined;
+    entries.push({ ...source, period, bullets: filled(bullets) });
+  }
+  if (entries.length === 0) return undefined;
+  return { kind: section.kind, title, entries };
 }
 
 // The single input for every CV format: the draft's choices and prose, with every
 // fact (names, titles, dates, organizations, links, contacts) taken from the profile.
 // References to items the profile doesn't have are left out.
-export function mergeCv(draft: CvDraft, profile: Profile): CvDocument {
+function mergeCv(draft: CvDraft, profile: Profile): CvDocument {
   const { language } = draft.preferences;
   const labels = cvLabels(language);
   const { basics } = profile;
 
-  return withoutUndefined({
+  const sections: CvSection[] = [];
+  for (const section of draft.sections) {
+    const merged = mergeSection(section, profile, language, labels);
+    if (merged !== undefined) sections.push(merged);
+  }
+  return {
     language,
     name: basics.name,
     headline: draft.headline ?? basics.headline,
-    contact: withoutUndefined({
+    contact: {
       email: basics.email,
       phone: basics.phone,
       location: basics.location,
       links: basics.links,
-    }),
+    },
     photo: draft.hidePhoto === true ? undefined : basics.photo,
     summary: draft.summary,
-    sections: draft.sections.flatMap(
-      (section) => mergeSection(section, profile, language, labels) ?? [],
-    ),
-  });
+    sections,
+  };
 }
+
+export { mergeCv, profileEntries };
+export type { CvDocument, CvEntry, CvLink, CvSection, ProfileEntry };

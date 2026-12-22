@@ -12,11 +12,11 @@ const FOR_THE_AI = [
   "language",
 ] as const satisfies (keyof CvPreferences)[];
 
-export type PreferenceForAi = (typeof FOR_THE_AI)[number];
+type PreferenceForAi = (typeof FOR_THE_AI)[number];
 
 // What somebody has changed about what a CV is for since the AI last wrote it, which the
 // text knows nothing of.
-export function changedPreferences({
+function changedPreferences({
   preferences,
   writtenBy,
   suggestion,
@@ -25,3 +25,6 @@ export function changedPreferences({
   if (before === undefined) return [];
   return FOR_THE_AI.filter((key) => preferences[key] !== before[key]);
 }
+
+export { changedPreferences };
+export type { PreferenceForAi };

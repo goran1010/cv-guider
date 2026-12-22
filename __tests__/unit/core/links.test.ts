@@ -27,8 +27,13 @@ describe("webAddress", () => {
 });
 
 describe("sourceAt", () => {
-  const link = (url: string) =>
-    newLink({ title: "Show your work", content: "Link the code." }, { url });
+  function link(url: string) {
+    return newLink(
+      { title: "Show your work", content: "Link the code." },
+      { url },
+    );
+  }
+
   const saved = link("https://www.blog.example/Show-it/?page=2&lang=en");
 
   test.each([
