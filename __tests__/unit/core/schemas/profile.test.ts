@@ -1,19 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { issuePaths, withChange } from "../../../../src/core/testing/issues.ts";
+import { issuePaths } from "../../../../src/core/testing/issues.ts";
 import { itemAt, sampleProfile } from "../../../../src/core/testing/samples.ts";
 import {
   PHOTO_MAX_LENGTH,
   profileSchema,
-  type Profile,
 } from "../../../../src/core/schemas/profile.ts";
-
-function profileIssues(change: (profile: Profile) => void = () => undefined) {
-  return issuePaths(profileSchema, withChange(sampleProfile(), change));
-}
 
 describe("profileSchema", () => {
   test("accepts the sample profile", () => {
-    expect(profileIssues()).toEqual([]);
+    expect(issuePaths(profileSchema, sampleProfile())).toEqual([]);
   });
 
   test("accepts a new profile with only a name", () => {
@@ -33,107 +28,102 @@ describe("profileSchema", () => {
     ).toEqual([]);
   });
 
-  test.each<[string, (profile: Profile) => void, string]>([
-    [
-      "a blank name",
-      (p) => {
-        p.basics.name = " ";
-      },
-      "basics.name",
-    ],
-    [
-      "an invalid email",
-      (p) => {
-        p.basics.email = "alex-at-example";
-      },
-      "basics.email",
-    ],
-    [
-      "a photo that isn't a JPEG data URL",
-      (p) => {
-        p.basics.photo = "data:image/png;base64,iVBORw0KGgo=";
-      },
-      "basics.photo",
-    ],
-    [
-      "a photo over the size cap",
-      (p) => {
-        p.basics.photo = `data:image/jpeg;base64,${"A".repeat(PHOTO_MAX_LENGTH)}`;
-      },
-      "basics.photo",
-    ],
-    [
-      "a javascript: link",
-      (p) => {
-        itemAt(p.basics.links).url = "javascript:alert(1)";
-      },
-      "basics.links.0.url",
-    ],
-    [
-      "a project ID on a work item",
-      (p) => {
-        itemAt(p.work).id = "proj_a1b2c3d4";
-      },
-      "work.0.id",
-    ],
-    [
-      "a date that isn't YYYY or YYYY-MM",
-      (p) => {
-        itemAt(p.work).startDate = "March 2022";
-      },
-      "work.0.startDate",
-    ],
-    [
-      "an end date before the start date",
-      (p) => {
-        itemAt(p.work).endDate = "2021";
-      },
-      "work.0.endDate",
-    ],
-    [
-      "a blank highlight",
-      (p) => {
-        itemAt(p.work).highlights = [""];
-      },
-      "work.0.highlights.0",
-    ],
-    [
-      "an unknown field",
-      (p) => {
-        Object.assign(itemAt(p.work), { salary: "90k" });
-      },
-      "work.0",
-    ],
-    [
-      "an unknown project kind",
-      (p) => {
-        Object.assign(itemAt(p.projects), { kind: "hobby" });
-      },
-      "projects.0.kind",
-    ],
-    [
-      "a non-http repository URL",
-      (p) => {
-        itemAt(p.projects).repoUrl = "ftp://git.example.com/tidy-tabs";
-      },
-      "projects.0.repoUrl",
-    ],
-    [
-      "a language ID on a skill group",
-      (p) => {
-        itemAt(p.skills).id = "lang_c9d0e1f2";
-      },
-      "skills.0.id",
-    ],
-    [
-      "an ID used twice",
-      (p) => {
-        p.skills.push({ ...itemAt(p.skills), group: "Tools" });
-      },
-      "skills.1.id",
-    ],
-  ])("rejects %s", (_case, change, path) => {
-    expect(profileIssues(change)).toEqual([path]);
+  test("rejects a blank name", () => {
+    const profile = sampleProfile();
+    profile.basics.name = " ";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["basics.name"]);
+  });
+
+  test("rejects an invalid email", () => {
+    const profile = sampleProfile();
+    profile.basics.email = "alex-at-example";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["basics.email"]);
+  });
+
+  test("rejects a photo that isn't a JPEG data URL", () => {
+    const profile = sampleProfile();
+    profile.basics.photo = "data:image/png;base64,iVBORw0KGgo=";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["basics.photo"]);
+  });
+
+  test("rejects a photo over the size cap", () => {
+    const profile = sampleProfile();
+    profile.basics.photo = `data:image/jpeg;base64,${"A".repeat(PHOTO_MAX_LENGTH)}`;
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["basics.photo"]);
+  });
+
+  test("rejects a javascript: link", () => {
+    const profile = sampleProfile();
+    itemAt(profile.basics.links).url = "javascript:alert(1)";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["basics.links.0.url"]);
+  });
+
+  test("rejects a project ID on a work item", () => {
+    const profile = sampleProfile();
+    itemAt(profile.work).id = "proj_a1b2c3d4";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["work.0.id"]);
+  });
+
+  test("rejects a date that isn't YYYY or YYYY-MM", () => {
+    const profile = sampleProfile();
+    itemAt(profile.work).startDate = "March 2022";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["work.0.startDate"]);
+  });
+
+  test("rejects an end date before the start date", () => {
+    const profile = sampleProfile();
+    itemAt(profile.work).endDate = "2021";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["work.0.endDate"]);
+  });
+
+  test("rejects a blank highlight", () => {
+    const profile = sampleProfile();
+    itemAt(profile.work).highlights = [""];
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["work.0.highlights.0"]);
+  });
+
+  test("rejects an unknown field", () => {
+    const profile = sampleProfile();
+    Object.assign(itemAt(profile.work), { salary: "90k" });
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["work.0"]);
+  });
+
+  test("rejects an unknown project kind", () => {
+    const profile = sampleProfile();
+    Object.assign(itemAt(profile.projects), { kind: "hobby" });
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["projects.0.kind"]);
+  });
+
+  test("rejects a non-http repository URL", () => {
+    const profile = sampleProfile();
+    itemAt(profile.projects).repoUrl = "ftp://git.example.com/tidy-tabs";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["projects.0.repoUrl"]);
+  });
+
+  test("rejects a language ID on a skill group", () => {
+    const profile = sampleProfile();
+    itemAt(profile.skills).id = "lang_c9d0e1f2";
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["skills.0.id"]);
+  });
+
+  test("rejects an ID used twice", () => {
+    const profile = sampleProfile();
+    profile.skills.push({ ...itemAt(profile.skills), group: "Tools" });
+
+    expect(issuePaths(profileSchema, profile)).toEqual(["skills.1.id"]);
   });
 
   test.each([
@@ -141,10 +131,9 @@ describe("profileSchema", () => {
     ["2021", "2021-02"],
     ["2021-03", "2021-03"],
   ])("accepts %s to %s as chronological", (startDate, endDate) => {
-    expect(
-      profileIssues((p) => {
-        Object.assign(itemAt(p.work), { startDate, endDate });
-      }),
-    ).toEqual([]);
+    const profile = sampleProfile();
+    Object.assign(itemAt(profile.work), { startDate, endDate });
+
+    expect(issuePaths(profileSchema, profile)).toEqual([]);
   });
 });

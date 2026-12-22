@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import * as z from "zod";
-import { issuePaths, withChange } from "../../../../src/core/testing/issues.ts";
+import { issuePaths } from "../../../../src/core/testing/issues.ts";
 import {
   itemAt,
   sampleAnalyzeResourceWire,
@@ -11,9 +11,7 @@ import {
   analyzeResourceWireSchema,
   generateWireSchema,
   proposeApproachWireSchema,
-  type AnalyzeResourceWire,
   type GenerateWire,
-  type ProposeApproachWire,
 } from "../../../../src/core/ai/wire.ts";
 
 function sectionItem(output: GenerateWire, section: number) {
@@ -47,152 +45,160 @@ describe("wire schemas", () => {
 });
 
 describe("analyzeResourceWireSchema checks", () => {
-  test.each<[string, (output: AnalyzeResourceWire) => void, string]>([
-    [
-      "blank guideline text",
-      (o) => {
-        itemAt(o.guidelines).text = " ";
-      },
+  test("reject blank guideline text", () => {
+    const output = sampleAnalyzeResourceWire();
+    itemAt(output.guidelines).text = " ";
+
+    expect(issuePaths(analyzeResourceWireSchema, output)).toEqual([
       "guidelines.0.text",
-    ],
-    [
-      "a blank reason for ignoring advice",
-      (o) => {
-        itemAt(o.ignored).reason = "";
-      },
+    ]);
+  });
+
+  test("reject a blank reason for ignoring advice", () => {
+    const output = sampleAnalyzeResourceWire();
+    itemAt(output.ignored).reason = "";
+
+    expect(issuePaths(analyzeResourceWireSchema, output)).toEqual([
       "ignored.0.reason",
-    ],
-    [
-      "a blank summary",
-      (o) => {
-        o.summary = "\n";
-      },
-      "summary",
-    ],
-  ])("reject %s", (_case, change, path) => {
-    const output = withChange(sampleAnalyzeResourceWire(), change);
-    expect(issuePaths(analyzeResourceWireSchema, output)).toEqual([path]);
+    ]);
+  });
+
+  test("reject a blank summary", () => {
+    const output = sampleAnalyzeResourceWire();
+    output.summary = "\n";
+
+    expect(issuePaths(analyzeResourceWireSchema, output)).toEqual(["summary"]);
   });
 
   test("accept a blank quote or caveat, which mapping treats as none", () => {
-    const output = withChange(sampleAnalyzeResourceWire(), (o) => {
-      itemAt(o.guidelines).quote = "";
-      itemAt(o.guidelines).caveat = " ";
-    });
+    const output = sampleAnalyzeResourceWire();
+    itemAt(output.guidelines).quote = "";
+    itemAt(output.guidelines).caveat = " ";
     expect(issuePaths(analyzeResourceWireSchema, output)).toEqual([]);
   });
 });
 
 describe("proposeApproachWireSchema checks", () => {
-  test.each<[string, (output: ProposeApproachWire) => void, string]>([
-    [
-      "a recommendation with no basis",
-      (o) => {
-        itemAt(o.recommendations).basis = {
-          guidelineIds: [],
-          preferences: false,
-          general: false,
-        };
-      },
+  test("reject a recommendation with no basis", () => {
+    const output = sampleProposeApproachWire();
+    itemAt(output.recommendations).basis = {
+      guidelineIds: [],
+      preferences: false,
+      general: false,
+    };
+
+    expect(issuePaths(proposeApproachWireSchema, output)).toEqual([
       "recommendations.0.basis",
-    ],
-    [
-      "a profile item ID where a guideline ID belongs",
-      (o) => {
-        itemAt(o.recommendations).basis.guidelineIds = ["work_a1b2c3d4"];
-      },
+    ]);
+  });
+
+  test("reject a profile item ID where a guideline ID belongs", () => {
+    const output = sampleProposeApproachWire();
+    itemAt(output.recommendations).basis.guidelineIds = ["work_a1b2c3d4"];
+
+    expect(issuePaths(proposeApproachWireSchema, output)).toEqual([
       "recommendations.0.basis.guidelineIds.0",
-    ],
-    [
-      "a made-up guideline ID in a conflict",
-      (o) => {
-        itemAt(itemAt(o.conflicts).guidelines).id = "gl_1";
-      },
+    ]);
+  });
+
+  test("reject a made-up guideline ID in a conflict", () => {
+    const output = sampleProposeApproachWire();
+    itemAt(itemAt(output.conflicts).guidelines).id = "gl_1";
+
+    expect(issuePaths(proposeApproachWireSchema, output)).toEqual([
       "conflicts.0.guidelines.0.id",
-    ],
-    [
-      "a guideline ID where a profile item ID belongs",
-      (o) => {
-        itemAt(o.missingInfo).profileItemId = "gl_a1b2c3d4";
-      },
+    ]);
+  });
+
+  test("reject a guideline ID where a profile item ID belongs", () => {
+    const output = sampleProposeApproachWire();
+    itemAt(output.missingInfo).profileItemId = "gl_a1b2c3d4";
+
+    expect(issuePaths(proposeApproachWireSchema, output)).toEqual([
       "missingInfo.0.profileItemId",
-    ],
-    [
-      "blank recommendation text",
-      (o) => {
-        itemAt(o.recommendations).text = "";
-      },
+    ]);
+  });
+
+  test("reject blank recommendation text", () => {
+    const output = sampleProposeApproachWire();
+    itemAt(output.recommendations).text = "";
+
+    expect(issuePaths(proposeApproachWireSchema, output)).toEqual([
       "recommendations.0.text",
-    ],
-  ])("reject %s", (_case, change, path) => {
-    const output = withChange(sampleProposeApproachWire(), change);
-    expect(issuePaths(proposeApproachWireSchema, output)).toEqual([path]);
+    ]);
   });
 });
 
 describe("generateWireSchema checks", () => {
   // sample sections: 0 projects, 1 work, 2 skills, 3 languages
-  test.each<[string, (output: GenerateWire) => void, string]>([
-    [
-      "a guideline ID as a profile item",
-      (o) => {
-        sectionItem(o, 1).profileItemId = "gl_a1b2c3d4";
-      },
+  test("reject a guideline ID as a profile item", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 1).profileItemId = "gl_a1b2c3d4";
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.1.items.0.profileItemId",
-    ],
-    [
-      "a work item in a projects section",
-      (o) => {
-        sectionItem(o, 0).profileItemId = "work_a1b2c3d4";
-      },
+    ]);
+  });
+
+  test("reject a work item in a projects section", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 0).profileItemId = "work_a1b2c3d4";
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.0.items.0.profileItemId",
-    ],
-    [
-      "an ID in a bullet",
-      (o) => {
-        sectionItem(o, 1).bullets = ["Led proj_a1b2c3d4"];
-      },
+    ]);
+  });
+
+  test("reject an ID in a bullet", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 1).bullets = ["Led proj_a1b2c3d4"];
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.1.items.0.bullets.0",
-    ],
-    [
-      "bullets on a languages section",
-      (o) => {
-        sectionItem(o, 3).bullets = ["Fluent"];
-      },
+    ]);
+  });
+
+  test("reject bullets on a languages section", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 3).bullets = ["Fluent"];
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.3.items.0.bullets",
-    ],
-    [
-      "bullets on a skills section",
-      (o) => {
-        sectionItem(o, 2).bullets = ["Daily use"];
-      },
+    ]);
+  });
+
+  test("reject bullets on a skills section", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 2).bullets = ["Daily use"];
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.2.items.0.bullets",
-    ],
-    [
-      "skill names outside a skills section",
-      (o) => {
-        sectionItem(o, 1).skillNames = ["React"];
-      },
+    ]);
+  });
+
+  test("reject skill names outside a skills section", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 1).skillNames = ["React"];
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.1.items.0.skillNames",
-    ],
-    [
-      "a blank bullet",
-      (o) => {
-        sectionItem(o, 1).bullets.push(" ");
-      },
+    ]);
+  });
+
+  test("reject a blank bullet", () => {
+    const output = sampleGenerateWire();
+    sectionItem(output, 1).bullets.push(" ");
+
+    expect(issuePaths(generateWireSchema, output)).toEqual([
       "sections.1.items.0.bullets.1",
-    ],
-  ])("reject %s", (_case, change, path) => {
-    const output = withChange(sampleGenerateWire(), change);
-    expect(issuePaths(generateWireSchema, output)).toEqual([path]);
+    ]);
   });
 
   test("report every problem at once, in words the model can act on", () => {
-    const output = withChange(sampleGenerateWire(), (o) => {
-      sectionItem(o, 1).profileItemId = "gl_a1b2c3d4";
-      sectionItem(o, 3).bullets = ["Fluent"];
-      sectionItem(o, 0).skillNames = ["React"];
-    });
+    const output = sampleGenerateWire();
+    sectionItem(output, 1).profileItemId = "gl_a1b2c3d4";
+    sectionItem(output, 3).bullets = ["Fluent"];
+    sectionItem(output, 0).skillNames = ["React"];
     const error = generateWireSchema.safeParse(output).error;
 
     expect(error && z.prettifyError(error)).toBe(

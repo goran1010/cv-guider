@@ -32,16 +32,16 @@ const sourceSchema = z.strictObject({
   neverSays: z.array(z.string()).default([]),
 });
 
-export type SourcePoint = z.infer<typeof pointSchema>;
-export type Source = z.infer<typeof sourceSchema>;
+type SourcePoint = z.infer<typeof pointSchema>;
+type Source = z.infer<typeof sourceSchema>;
 
-export async function readSources(dir: string): Promise<Source[]> {
+async function readSources(dir: string): Promise<Source[]> {
   return z
     .array(sourceSchema)
     .parse(JSON.parse(await readFile(join(dir, "sources.json"), "utf8")));
 }
 
-export interface SourceScore {
+interface SourceScore {
   found: SourcePoint[];
   missed: SourcePoint[];
   // advice that should have been set aside
@@ -55,19 +55,22 @@ export interface SourceScore {
 }
 
 // Goes by the quotes, since a guideline's wording is the model's own.
-export function scoreSource(
+function scoreSource(
   { take, setAside, neverSays }: Source,
   {
     resource,
     guidelines,
   }: Pick<AnalyzeResourceResult, "resource" | "guidelines">,
 ): SourceScore {
-  const matching = ({ passage }: SourcePoint) =>
-    guidelines.filter(
+  function matching({
+    passage,
+  }: SourcePoint): AnalyzeResourceResult["guidelines"] {
+    return guidelines.filter(
       ({ quote }) =>
         quote !== undefined &&
         (quoteAppears(quote, passage) || quoteAppears(passage, quote)),
     );
+  }
   const listed = new Set([...take, ...setAside].flatMap(matching));
   const answer = [
     resource.summary ?? "",
@@ -97,3 +100,6 @@ export function scoreSource(
       .map(({ text }) => text),
   };
 }
+
+export { readSources, scoreSource };
+export type { Source, SourcePoint, SourceScore };

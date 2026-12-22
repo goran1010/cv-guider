@@ -2,14 +2,14 @@ import * as z from "zod";
 import type { JsonCompletion, JsonRequest, LlmClient } from "../ai/client.ts";
 import { LlmError } from "../ai/errors.ts";
 
-export type MockOutput = (request: JsonRequest<unknown>) => unknown;
+type MockOutput = (request: JsonRequest<unknown>) => unknown;
 
-export interface MockLlmClient extends LlmClient {
+interface MockLlmClient extends LlmClient {
   requests: JsonRequest<unknown>[];
 }
 
 // outputs go through the request's schema, as with the real client
-export function mockLlmClient(
+function mockLlmClient(
   outputs: Partial<Record<string, MockOutput>>,
 ): MockLlmClient {
   const requests: JsonRequest<unknown>[] = [];
@@ -37,3 +37,6 @@ export function mockLlmClient(
     },
   };
 }
+
+export { mockLlmClient };
+export type { MockLlmClient, MockOutput };

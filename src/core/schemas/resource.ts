@@ -25,7 +25,7 @@ const resourceFields = {
   analyzedAt: timestampSchema.optional(),
 };
 
-export const resourceSchema = z
+const resourceSchema = z
   .discriminatedUnion("kind", [
     z.strictObject({
       ...resourceFields,
@@ -73,4 +73,7 @@ export const resourceSchema = z
     }
   });
 
-export type Resource = z.infer<typeof resourceSchema>;
+type Resource = z.infer<typeof resourceSchema>;
+
+export { resourceSchema };
+export type { Resource };

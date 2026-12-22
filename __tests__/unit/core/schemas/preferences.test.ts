@@ -1,70 +1,58 @@
 import { describe, expect, test } from "vitest";
-import { issuePaths, withChange } from "../../../../src/core/testing/issues.ts";
+import { issuePaths } from "../../../../src/core/testing/issues.ts";
 import { samplePreferences } from "../../../../src/core/testing/samples.ts";
 import {
   CUSTOM_INSTRUCTIONS_MAX_LENGTH,
   cvPreferencesSchema,
   JOB_DESCRIPTION_MAX_LENGTH,
-  type CvPreferences,
 } from "../../../../src/core/schemas/preferences.ts";
-
-function preferencesIssues(
-  change: (preferences: CvPreferences) => void = () => undefined,
-) {
-  return issuePaths(
-    cvPreferencesSchema,
-    withChange(samplePreferences(), change),
-  );
-}
 
 describe("cvPreferencesSchema", () => {
   test("accepts the sample preferences", () => {
-    expect(preferencesIssues()).toEqual([]);
+    expect(issuePaths(cvPreferencesSchema, samplePreferences())).toEqual([]);
   });
 
-  test.each<[string, (preferences: CvPreferences) => void, string]>([
-    [
-      "a language other than English",
-      (p) => {
-        Object.assign(p, { language: "sr-Latn" });
-      },
-      "language",
-    ],
-    [
-      "a language name instead of its code",
-      (p) => {
-        Object.assign(p, { language: "English" });
-      },
-      "language",
-    ],
-    [
-      "an unknown length",
-      (p) => {
-        Object.assign(p, { length: "three-pages" });
-      },
-      "length",
-    ],
-    [
-      "a missing template",
-      (p) => {
-        Reflect.deleteProperty(p, "templateId");
-      },
+  test("rejects a language other than English", () => {
+    const preferences = samplePreferences();
+    Object.assign(preferences, { language: "sr-Latn" });
+
+    expect(issuePaths(cvPreferencesSchema, preferences)).toEqual(["language"]);
+  });
+
+  test("rejects a language name instead of its code", () => {
+    const preferences = samplePreferences();
+    Object.assign(preferences, { language: "English" });
+
+    expect(issuePaths(cvPreferencesSchema, preferences)).toEqual(["language"]);
+  });
+
+  test("rejects an unknown length", () => {
+    const preferences = samplePreferences();
+    Object.assign(preferences, { length: "three-pages" });
+
+    expect(issuePaths(cvPreferencesSchema, preferences)).toEqual(["length"]);
+  });
+
+  test("rejects a missing template", () => {
+    const preferences = samplePreferences();
+    Reflect.deleteProperty(preferences, "templateId");
+
+    expect(issuePaths(cvPreferencesSchema, preferences)).toEqual([
       "templateId",
-    ],
-  ])("rejects %s", (_case, change, path) => {
-    expect(preferencesIssues(change)).toEqual([path]);
+    ]);
   });
 
   test.each([
     ["jobDescription", JOB_DESCRIPTION_MAX_LENGTH],
     ["customInstructions", CUSTOM_INSTRUCTIONS_MAX_LENGTH],
   ] as const)("caps the length of %s", (field, max) => {
-    const withLength = (length: number) => (preferences: CvPreferences) => {
-      preferences[field] = "a".repeat(length);
-    };
+    const atCap = samplePreferences();
+    atCap[field] = "a".repeat(max);
+    const overCap = samplePreferences();
+    overCap[field] = "a".repeat(max + 1);
 
-    expect(preferencesIssues(withLength(max))).toEqual([]);
-    expect(preferencesIssues(withLength(max + 1))).toEqual([field]);
+    expect(issuePaths(cvPreferencesSchema, atCap)).toEqual([]);
+    expect(issuePaths(cvPreferencesSchema, overCap)).toEqual([field]);
   });
 
   test("says how long a text over its cap is", () => {

@@ -5,7 +5,7 @@ import type { Workspace } from "../schemas/workspace.ts";
 import { emptyWorkspace } from "../workspace.ts";
 import { DEFAULT_PACK_VERSION, defaultPack } from "./defaultPack.ts";
 
-export function newWorkspace(now = new Date()): Workspace {
+function newWorkspace(now = new Date()): Workspace {
   return {
     ...emptyWorkspace(now),
     ...defaultPack(),
@@ -13,12 +13,16 @@ export function newWorkspace(now = new Date()): Workspace {
   };
 }
 
-const isDefault = ({ origin }: Resource | Guideline) =>
-  origin === "default-pack";
-const isOwn = (entry: Resource | Guideline) => !isDefault(entry);
+function isDefault({ origin }: Resource | Guideline): boolean {
+  return origin === "default-pack";
+}
+
+function isOwn(entry: Resource | Guideline): boolean {
+  return !isDefault(entry);
+}
 
 // for a workspace saved before there was a default pack, until the person answers
-export function shouldOfferDefaultPack({
+function shouldOfferDefaultPack({
   defaultPackVersion,
   resources,
   guidelines,
@@ -30,16 +34,13 @@ export function shouldOfferDefaultPack({
   );
 }
 
-export function declineDefaultPack(workspace: Workspace): Workspace {
+function declineDefaultPack(workspace: Workspace): Workspace {
   return { ...workspace, defaultPackVersion: DEFAULT_PACK_VERSION };
 }
 
 // Puts the default sources and guidelines in as they come, whatever was done to them.
 // The person's own stay, after the default ones.
-export function restoreDefaultPack(
-  workspace: Workspace,
-  now = new Date(),
-): Workspace {
+function restoreDefaultPack(workspace: Workspace, now = new Date()): Workspace {
   const pack = defaultPack();
   const current = new Set(pack.guidelines.map(({ id }) => id));
   const dropped = workspace.guidelines
@@ -54,7 +55,7 @@ export function restoreDefaultPack(
   };
 }
 
-export interface DefaultPackChanges {
+interface DefaultPackChanges {
   // deleted ones that come back
   sources: number;
   guidelines: number;
@@ -67,14 +68,15 @@ export interface DefaultPackChanges {
 }
 
 // what restoring the default pack would change
-export function defaultPackChanges(workspace: Workspace): DefaultPackChanges {
+function defaultPackChanges(workspace: Workspace): DefaultPackChanges {
   const pack = defaultPack();
   const sourceIds = new Set(workspace.resources.map(({ id }) => id));
   const byId = new Map(workspace.guidelines.map((entry) => [entry.id, entry]));
-  const pairs = pack.guidelines.flatMap((original) => {
+  const pairs: { original: Guideline; present: Guideline }[] = [];
+  for (const original of pack.guidelines) {
     const present = byId.get(original.id);
-    return present === undefined ? [] : [{ original, present }];
-  });
+    if (present !== undefined) pairs.push({ original, present });
+  }
   return {
     sources: pack.resources.filter(({ id }) => !sourceIds.has(id)).length,
     guidelines: pack.guidelines.length - pairs.length,
@@ -91,7 +93,7 @@ export function defaultPackChanges(workspace: Workspace): DefaultPackChanges {
 }
 
 // whether the guidance holds anything that a new workspace wouldn't
-export function hasOwnGuidance(workspace: Workspace): boolean {
+function hasOwnGuidance(workspace: Workspace): boolean {
   const { resources, guidelines } = workspace;
   if (resources.length === 0 && guidelines.length === 0) return false;
   return (
@@ -100,3 +102,13 @@ export function hasOwnGuidance(workspace: Workspace): boolean {
     Object.values(defaultPackChanges(workspace)).some((count) => count > 0)
   );
 }
+
+export {
+  declineDefaultPack,
+  defaultPackChanges,
+  hasOwnGuidance,
+  newWorkspace,
+  restoreDefaultPack,
+  shouldOfferDefaultPack,
+};
+export type { DefaultPackChanges };

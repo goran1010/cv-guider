@@ -4,7 +4,6 @@ import {
   fixtureWorkspace,
 } from "../../../src/core/testing/fixtures.ts";
 import { profileItemNames } from "../../../src/core/profileItems.ts";
-import { withChange } from "../../../src/core/testing/issues.ts";
 import { itemAt, sampleWorkspace } from "../../../src/core/testing/samples.ts";
 import { JOB_DESCRIPTION_MAX_LENGTH } from "../../../src/core/schemas/preferences.ts";
 import type { Workspace } from "../../../src/core/schemas/workspace.ts";
@@ -18,15 +17,10 @@ import {
   removeProfileItem,
 } from "../../../src/core/workspace.ts";
 
-function read(change: (workspace: Record<string, unknown>) => void) {
+// the sample workspace as saved data, to change in ways its type doesn't allow
+function plainWorkspace(): Record<string, unknown> {
   const workspace: unknown = JSON.parse(JSON.stringify(sampleWorkspace()));
-  return readWorkspace(
-    withChange(workspace as Record<string, unknown>, change),
-  );
-}
-
-function changed(change: (workspace: Workspace) => void) {
-  return readWorkspace(withChange(sampleWorkspace(), change));
+  return workspace as Record<string, unknown>;
 }
 
 function paths(result: ReturnType<typeof readWorkspace>): string[] {
@@ -78,85 +72,103 @@ describe("readWorkspace", () => {
   );
 
   describe("reads data with content issues and returns them", () => {
-    test.each<[string, (workspace: Workspace) => void, string]>([
-      [
-        "a blank required field",
-        (workspace) => {
-          itemAt(workspace.profile.work).role = " ";
-        },
-        "profile.work.0.role",
-      ],
-      [
-        "a half-typed date",
-        (workspace) => {
-          itemAt(workspace.profile.work).startDate = "2023-1";
-        },
-        "profile.work.0.startDate",
-      ],
-      [
-        "an end before the start",
-        (workspace) => {
-          const job = itemAt(workspace.profile.work);
-          job.startDate = "2024-05";
-          job.endDate = "2023";
-        },
-        "profile.work.0.endDate",
-      ],
-      [
-        "a job description over its limit",
-        (workspace) => {
-          itemAt(workspace.drafts).preferences.jobDescription = "a".repeat(
-            JOB_DESCRIPTION_MAX_LENGTH + 1,
-          );
-        },
-        "drafts.0.preferences.jobDescription",
-      ],
-      [
-        "a malformed link",
-        (workspace) => {
-          workspace.profile.basics.links.push({ label: "Site", url: "site" });
-        },
-        "profile.basics.links.2.url",
-      ],
-      [
-        "a malformed email",
-        (workspace) => {
-          workspace.profile.basics.email = "alex@";
-        },
-        "profile.basics.email",
-      ],
-      [
-        "a photo that isn't a JPEG",
-        (workspace) => {
-          workspace.profile.basics.photo = "data:image/gif;base64,R0lGOD==";
-        },
-        "profile.basics.photo",
-      ],
-      [
-        "a half-typed date in a union of date formats",
-        (workspace) => {
-          itemAt(workspace.resources).published = "2004-0";
-        },
-        "resources.0.published",
-      ],
-      [
-        "a duplicate ID",
-        (workspace) => {
-          workspace.profile.work.push({ ...itemAt(workspace.profile.work) });
-        },
-        "profile.work.1.id",
-      ],
-    ])("%s", (_, change, path) => {
-      const result = changed(change);
+    test("a blank required field", () => {
+      const workspace = sampleWorkspace();
+      itemAt(workspace.profile.work).role = " ";
+
+      const result = readWorkspace(workspace);
 
       expect(result.readable).toBe(true);
-      expect(paths(result)).toEqual([path]);
+      expect(paths(result)).toEqual(["profile.work.0.role"]);
+    });
+
+    test("a half-typed date", () => {
+      const workspace = sampleWorkspace();
+      itemAt(workspace.profile.work).startDate = "2023-1";
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["profile.work.0.startDate"]);
+    });
+
+    test("an end before the start", () => {
+      const workspace = sampleWorkspace();
+      const job = itemAt(workspace.profile.work);
+      job.startDate = "2024-05";
+      job.endDate = "2023";
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["profile.work.0.endDate"]);
+    });
+
+    test("a job description over its limit", () => {
+      const workspace = sampleWorkspace();
+      itemAt(workspace.drafts).preferences.jobDescription = "a".repeat(
+        JOB_DESCRIPTION_MAX_LENGTH + 1,
+      );
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["drafts.0.preferences.jobDescription"]);
+    });
+
+    test("a malformed link", () => {
+      const workspace = sampleWorkspace();
+      workspace.profile.basics.links.push({ label: "Site", url: "site" });
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["profile.basics.links.2.url"]);
+    });
+
+    test("a malformed email", () => {
+      const workspace = sampleWorkspace();
+      workspace.profile.basics.email = "alex@";
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["profile.basics.email"]);
+    });
+
+    test("a photo that isn't a JPEG", () => {
+      const workspace = sampleWorkspace();
+      workspace.profile.basics.photo = "data:image/gif;base64,R0lGOD==";
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["profile.basics.photo"]);
+    });
+
+    test("a half-typed date in a union of date formats", () => {
+      const workspace = sampleWorkspace();
+      itemAt(workspace.resources).published = "2004-0";
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["resources.0.published"]);
+    });
+
+    test("a duplicate ID", () => {
+      const workspace = sampleWorkspace();
+      workspace.profile.work.push({ ...itemAt(workspace.profile.work) });
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(true);
+      expect(paths(result)).toEqual(["profile.work.1.id"]);
     });
 
     test("returns the data as it was given", () => {
-      const workspace = withChange(sampleWorkspace(), (value) => {
-        itemAt(value.profile.work).role = "";
-      });
+      const workspace = sampleWorkspace();
+      itemAt(workspace.profile.work).role = "";
 
       const result = readWorkspace(workspace);
 
@@ -165,58 +177,64 @@ describe("readWorkspace", () => {
   });
 
   describe("refuses data with another shape and returns only the shape issues", () => {
-    test.each<[string, (workspace: Record<string, unknown>) => void, string]>([
-      [
-        "a wrong type",
-        (workspace) => {
-          workspace["drafts"] = "none";
-        },
-        "drafts",
-      ],
-      [
-        "a missing field",
-        (workspace) => {
-          delete workspace["guidelines"];
-        },
-        "guidelines",
-      ],
-      [
-        "an unknown field",
-        (workspace) => {
-          workspace["extra"] = true;
-        },
-        "",
-      ],
-      [
-        "another schema version",
-        (workspace) => {
-          workspace["schemaVersion"] = 2;
-        },
-        "schemaVersion",
-      ],
-    ])("%s", (_, change, path) => {
-      const result = read(change);
+    test("a wrong type", () => {
+      const workspace = plainWorkspace();
+      workspace["drafts"] = "none";
+
+      const result = readWorkspace(workspace);
 
       expect(result.readable).toBe(false);
-      expect(paths(result)).toEqual([path]);
+      expect(paths(result)).toEqual(["drafts"]);
+    });
+
+    test("a missing field", () => {
+      const workspace = plainWorkspace();
+      delete workspace["guidelines"];
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(false);
+      expect(paths(result)).toEqual(["guidelines"]);
+    });
+
+    test("an unknown field", () => {
+      const workspace = plainWorkspace();
+      workspace["extra"] = true;
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(false);
+      expect(paths(result)).toEqual([""]);
+    });
+
+    test("another schema version", () => {
+      const workspace = plainWorkspace();
+      workspace["schemaVersion"] = 2;
+
+      const result = readWorkspace(workspace);
+
+      expect(result.readable).toBe(false);
+      expect(paths(result)).toEqual(["schemaVersion"]);
     });
 
     test("an unknown section kind", () => {
-      const result = changed((workspace) => {
-        const draft = itemAt(workspace.drafts);
-        Object.assign(itemAt(draft.sections), { kind: "hobbies" });
-      });
+      const workspace = sampleWorkspace();
+      const draft = itemAt(workspace.drafts);
+      Object.assign(itemAt(draft.sections), { kind: "hobbies" });
+
+      const result = readWorkspace(workspace);
 
       expect(result.readable).toBe(false);
       expect(paths(result)).toEqual(["drafts.0.sections.0.kind"]);
     });
 
     test("leaves content issues out when the shape is wrong too", () => {
-      const result = read((workspace) => {
-        workspace["drafts"] = "none";
-        const profile = workspace["profile"] as Workspace["profile"];
-        itemAt(profile.work).role = "";
-      });
+      const workspace = plainWorkspace();
+      workspace["drafts"] = "none";
+      const profile = workspace["profile"] as Workspace["profile"];
+      itemAt(profile.work).role = "";
+
+      const result = readWorkspace(workspace);
 
       expect(paths(result)).toEqual(["drafts"]);
     });

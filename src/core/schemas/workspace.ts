@@ -6,9 +6,9 @@ import { guidelineSchema } from "./guideline.ts";
 import { profileSchema } from "./profile.ts";
 import { resourceSchema } from "./resource.ts";
 
-export const WORKSPACE_SCHEMA_VERSION = 1;
+const WORKSPACE_SCHEMA_VERSION = 1;
 
-export const workspaceSchema = z.strictObject({
+const workspaceSchema = z.strictObject({
   schemaVersion: z.literal(WORKSPACE_SCHEMA_VERSION),
   profile: profileSchema,
   resources: uniqueIdList(resourceSchema),
@@ -19,4 +19,7 @@ export const workspaceSchema = z.strictObject({
   updatedAt: timestampSchema,
 });
 
-export type Workspace = z.infer<typeof workspaceSchema>;
+type Workspace = z.infer<typeof workspaceSchema>;
+
+export { WORKSPACE_SCHEMA_VERSION, workspaceSchema };
+export type { Workspace };

@@ -10,7 +10,7 @@ interface Basis {
   general: boolean;
 }
 
-export function requireBasis<Schema extends z.ZodType<Basis>>(schema: Schema) {
+function requireBasis<Schema extends z.ZodType<Basis>>(schema: Schema) {
   return schema.refine(
     ({ guidelineIds, preferences, general }) =>
       guidelineIds.length > 0 || preferences || general,
@@ -18,7 +18,7 @@ export function requireBasis<Schema extends z.ZodType<Basis>>(schema: Schema) {
   );
 }
 
-export const recommendationBasisSchema = requireBasis(
+const recommendationBasisSchema = requireBasis(
   z.strictObject({
     guidelineIds: guidelineIdsSchema,
     preferences: z.boolean(),
@@ -26,7 +26,7 @@ export const recommendationBasisSchema = requireBasis(
   }),
 );
 
-export const recommendationSchema = z.strictObject({
+const recommendationSchema = z.strictObject({
   id: idSchema("rec"),
   text: textSchema,
   basis: recommendationBasisSchema,
@@ -34,25 +34,35 @@ export const recommendationSchema = z.strictObject({
   userEdit: textSchema.optional(),
 });
 
-export const conflictSchema = z.strictObject({
+const conflictSchema = z.strictObject({
   description: textSchema,
   guidelineIds: guidelineIdsSchema,
   suggestion: textSchema,
 });
 
-export const missingInfoSchema = z.strictObject({
+const missingInfoSchema = z.strictObject({
   question: textSchema,
   profileItemId: profileItemIdSchema.optional(),
 });
 
-export const cvApproachSchema = z.strictObject({
+const cvApproachSchema = z.strictObject({
   recommendations: uniqueIdList(recommendationSchema),
   conflicts: z.array(conflictSchema),
   missingInfo: z.array(missingInfoSchema),
   createdAt: timestampSchema,
 });
 
-export type CvApproach = z.infer<typeof cvApproachSchema>;
-export type Recommendation = z.infer<typeof recommendationSchema>;
-export type Conflict = z.infer<typeof conflictSchema>;
-export type MissingInfo = z.infer<typeof missingInfoSchema>;
+type CvApproach = z.infer<typeof cvApproachSchema>;
+type Recommendation = z.infer<typeof recommendationSchema>;
+type Conflict = z.infer<typeof conflictSchema>;
+type MissingInfo = z.infer<typeof missingInfoSchema>;
+
+export {
+  conflictSchema,
+  cvApproachSchema,
+  missingInfoSchema,
+  recommendationBasisSchema,
+  recommendationSchema,
+  requireBasis,
+};
+export type { Conflict, CvApproach, MissingInfo, Recommendation };

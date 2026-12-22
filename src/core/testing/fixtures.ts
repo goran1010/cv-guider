@@ -22,16 +22,16 @@ import {
   type Workspace,
 } from "../schemas/workspace.ts";
 
-export const FIXTURE_TIME = "2026-12-15T09:00:00.000Z";
+const FIXTURE_TIME = "2026-12-15T09:00:00.000Z";
 
-export const FIXTURE_PERSONAS = [
+const FIXTURE_PERSONAS = [
   "first-developer-job",
   "self-taught-developer",
   "graduate",
   "career-changer",
 ] as const;
 
-export type FixturePersona = (typeof FIXTURE_PERSONAS)[number];
+type FixturePersona = (typeof FIXTURE_PERSONAS)[number];
 
 const personas: Record<FixturePersona, { profile: unknown; draft: unknown }> = {
   "first-developer-job": {
@@ -51,20 +51,20 @@ const guidanceSchema = z.strictObject({
   guidelines: uniqueIdList(guidelineSchema),
 });
 
-export type FixtureGuidance = z.infer<typeof guidanceSchema>;
+type FixtureGuidance = z.infer<typeof guidanceSchema>;
 
 const PACK_SOURCES = new Set(["res_dp000001", "res_dp000005"]);
 
-export function fixtureProfile(persona: FixturePersona): Profile {
+function fixtureProfile(persona: FixturePersona): Profile {
   return profileSchema.parse(structuredClone(personas[persona].profile));
 }
 
-export function fixtureDraft(persona: FixturePersona): CvDraft {
+function fixtureDraft(persona: FixturePersona): CvDraft {
   return cvDraftSchema.parse(structuredClone(personas[persona].draft));
 }
 
 // a lesson, the article it links, and the made-up sources and guidelines of a person
-export function fixtureGuidance(): FixtureGuidance {
+function fixtureGuidance(): FixtureGuidance {
   const pack = defaultPack();
   const own = guidanceSchema.parse(structuredClone(guidance));
   return guidanceSchema.parse({
@@ -83,16 +83,16 @@ export function fixtureGuidance(): FixtureGuidance {
 
 // made-up sources a person might add: one that contradicts the default advice, one that
 // brings something new and one that only repeats it
-export const ADDED_SOURCES = ["opposite", "something-new", "repeats"] as const;
+const ADDED_SOURCES = ["opposite", "something-new", "repeats"] as const;
 
-export type AddedSource = (typeof ADDED_SOURCES)[number];
+type AddedSource = (typeof ADDED_SOURCES)[number];
 
-export function fixtureAddedSource(name: AddedSource): FixtureGuidance {
+function fixtureAddedSource(name: AddedSource): FixtureGuidance {
   const { resource, guidelines } = structuredClone(addedSources[name]);
   return guidanceSchema.parse({ resources: [resource], guidelines });
 }
 
-export function fixtureWorkspace(persona: FixturePersona): Workspace {
+function fixtureWorkspace(persona: FixturePersona): Workspace {
   return withCvsInStep(
     workspaceSchema.parse({
       schemaVersion: WORKSPACE_SCHEMA_VERSION,
@@ -103,3 +103,15 @@ export function fixtureWorkspace(persona: FixturePersona): Workspace {
     }),
   );
 }
+
+export {
+  ADDED_SOURCES,
+  FIXTURE_PERSONAS,
+  FIXTURE_TIME,
+  fixtureAddedSource,
+  fixtureDraft,
+  fixtureGuidance,
+  fixtureProfile,
+  fixtureWorkspace,
+};
+export type { AddedSource, FixtureGuidance, FixturePersona };

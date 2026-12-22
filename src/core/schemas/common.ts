@@ -2,11 +2,11 @@ import * as z from "zod";
 
 // a refinement rather than .regex(): wire schemas use it too, and JSON Schemas sent
 // to the AI can't carry a pattern
-export const textSchema = z
+const textSchema = z
   .string()
   .refine((value) => /\S/.test(value), { error: "Must not be blank" });
 
-export function textUpTo(max: number) {
+function textUpTo(max: number) {
   const number = new Intl.NumberFormat("en-US");
   return textSchema.max(max, {
     error: ({ input }) =>
@@ -14,18 +14,25 @@ export function textUpTo(max: number) {
   });
 }
 
-export const partialDateSchema = z
-  .string()
-  .regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/, {
-    error: "Expected a date as YYYY or YYYY-MM",
-  });
+const partialDateSchema = z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/, {
+  error: "Expected a date as YYYY or YYYY-MM",
+});
 
 // when something was published, as far as it's known
-export const publishedSchema = z.union([partialDateSchema, z.iso.date()]);
+const publishedSchema = z.union([partialDateSchema, z.iso.date()]);
 
-export const timestampSchema = z.iso.datetime();
+const timestampSchema = z.iso.datetime();
 
-export const httpUrlSchema = z.url({
+const httpUrlSchema = z.url({
   protocol: /^https?$/,
   error: "Expected an http or https URL",
 });
+
+export {
+  httpUrlSchema,
+  partialDateSchema,
+  publishedSchema,
+  textSchema,
+  textUpTo,
+  timestampSchema,
+};

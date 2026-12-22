@@ -7,34 +7,36 @@ import type { Workspace } from "./schemas/workspace.ts";
 
 // In characters, about 500 tokens: a note used word for word goes to the AI whole with
 // every request.
-export const WORD_FOR_WORD_LIMIT = 2_000;
+const WORD_FOR_WORD_LIMIT = 2_000;
 
-export interface SourceText {
+interface SourceText {
   title: string;
   content: string;
 }
 
-export interface ArticleDetails {
+interface ArticleDetails {
   author?: string | undefined;
   // a year, a month or a day
   published?: string | undefined;
 }
 
-const newSource = ({ title, content }: SourceText, now: Date) => ({
-  id: newId("res"),
-  origin: "user" as const,
-  title,
-  content,
-  status: "pending" as const,
-  addedAt: now.toISOString(),
-});
+function newSource({ title, content }: SourceText, now: Date) {
+  return {
+    id: newId("res"),
+    origin: "user" as const,
+    title,
+    content,
+    status: "pending" as const,
+    addedAt: now.toISOString(),
+  };
+}
 
-export function newNote(text: SourceText, now = new Date()): Resource {
+function newNote(text: SourceText, now = new Date()): Resource {
   return { ...newSource(text, now), kind: "note" };
 }
 
 // only the text of a file is kept, not the file itself
-export function newFile(
+function newFile(
   text: SourceText,
   fileName: string,
   now = new Date(),
@@ -42,7 +44,7 @@ export function newFile(
   return { ...newSource(text, now), kind: "file", fileName };
 }
 
-export function newLink(
+function newLink(
   text: SourceText,
   { url, ...details }: ArticleDetails & { url: string },
   now = new Date(),
@@ -50,10 +52,11 @@ export function newLink(
   return { ...newSource(text, now), ...details, kind: "url", url };
 }
 
-const takenFrom = (workspace: Workspace, resourceId: string) =>
-  workspace.guidelines.filter(
+function takenFrom(workspace: Workspace, resourceId: string): Guideline[] {
+  return workspace.guidelines.filter(
     (guideline) => guideline.resourceId === resourceId,
   );
+}
 
 // Puts a source and what it gives in place of the source as it was, and takes what it
 // gave before out of everything that uses it.
@@ -80,7 +83,7 @@ function find(workspace: Workspace, resourceId: string): Resource | undefined {
 
 // The source may have been renamed while the AI read it, or deleted: then there's
 // nothing to put the result on.
-export function applyAnalysis(
+function applyAnalysis(
   workspace: Workspace,
   {
     resource: { id, summary, ignored, analyzedAt },
@@ -90,23 +93,16 @@ export function applyAnalysis(
 ): Workspace {
   const current = find(workspace, id);
   if (current === undefined) return workspace;
-  const { error: _, ...source } = current;
-  return replaceSource(
-    workspace,
-    {
-      ...source,
-      status: "analyzed",
-      ...(summary === undefined ? {} : { summary }),
-      ...(ignored === undefined ? {} : { ignored }),
-      ...(analyzedAt === undefined ? {} : { analyzedAt }),
-    },
-    guidelines,
-    now,
-  );
+  const { error, ...source } = current;
+  const analyzed: Resource = { ...source, status: "analyzed" };
+  if (summary !== undefined) analyzed.summary = summary;
+  if (ignored !== undefined) analyzed.ignored = ignored;
+  if (analyzedAt !== undefined) analyzed.analyzedAt = analyzedAt;
+  return replaceSource(workspace, analyzed, guidelines, now);
 }
 
 // Makes a note one guideline in the person's own words.
-export function takeWordForWord(
+function takeWordForWord(
   workspace: Workspace,
   resourceId: string,
   now = new Date(),
@@ -131,7 +127,7 @@ export function takeWordForWord(
   );
 }
 
-export function isWordForWord({
+function isWordForWord({
   guidelines,
 }: {
   guidelines: readonly Guideline[];
@@ -143,26 +139,23 @@ export function isWordForWord({
 
 // A note used word for word stays the same as its guideline. A source that the AI has
 // read waits to be read again when its text changes, and keeps what was taken until then.
-export function changeSource(
+function changeSource(
   workspace: Workspace,
   resourceId: string,
   { title, content }: SourceText,
   details?: ArticleDetails,
 ): Workspace {
-  const change = (resource: Resource): Resource => {
-    const { author: _author, published: _published, ...rest } = resource;
-    return {
-      ...(details === undefined ? resource : { ...rest, ...details }),
-      title,
-      content,
-      status: content === resource.content ? resource.status : "pending",
-    };
-  };
+  function changed(resource: Resource): Resource {
+    const status = content === resource.content ? resource.status : "pending";
+    if (details === undefined) return { ...resource, title, content, status };
+    const { author, published, ...rest } = resource;
+    return { ...rest, ...details, title, content, status };
+  }
   return {
     ...workspace,
     resources: workspace.resources.map((resource) =>
       resource.id === resourceId && resource.origin === "user"
-        ? change(resource)
+        ? changed(resource)
         : resource,
     ),
     guidelines: workspace.guidelines.map((guideline) =>
@@ -175,7 +168,7 @@ export function changeSource(
 
 // Remembers what the person did to a guideline the AI took, since reading the source
 // again would undo it.
-export function changeGuideline(
+function changeGuideline(
   guideline: Guideline,
   change: Partial<Pick<Guideline, "text" | "category" | "enabled">>,
 ): Guideline {
@@ -189,7 +182,7 @@ export function changeGuideline(
     : { ...changed, changed: true };
 }
 
-export interface ReplacingCost {
+interface ReplacingCost {
   // guidelines the person changed
   changed: number;
   // recommendations in saved approaches that rest only on what the source gave
@@ -197,7 +190,7 @@ export interface ReplacingCost {
 }
 
 // what goes when a source's guidelines are taken again
-export function costOfReplacing(
+function costOfReplacing(
   workspace: Workspace,
   resourceId: string,
 ): ReplacingCost {
@@ -211,3 +204,17 @@ export function costOfReplacing(
     ),
   };
 }
+
+export {
+  applyAnalysis,
+  changeGuideline,
+  changeSource,
+  costOfReplacing,
+  isWordForWord,
+  newFile,
+  newLink,
+  newNote,
+  takeWordForWord,
+  WORD_FOR_WORD_LIMIT,
+};
+export type { ArticleDetails, ReplacingCost, SourceText };

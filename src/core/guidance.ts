@@ -4,28 +4,28 @@ import type { Guideline } from "./schemas/guideline.ts";
 import type { Resource } from "./schemas/resource.ts";
 import type { Workspace } from "./schemas/workspace.ts";
 
-export interface GuidanceSource {
+interface GuidanceSource {
   resource: Resource;
   guidelines: Guideline[];
   // sources found through this one, e.g. the articles a lesson links
   linked: GuidanceSource[];
 }
 
-export interface GroupedGuidance {
+interface GroupedGuidance {
   sources: GuidanceSource[];
   withoutSource: Guideline[];
 }
 
 // Every source and guideline lands somewhere exactly once, even when the source it
 // points at is gone or two sources point at each other.
-export function groupGuidance({
+function groupGuidance({
   resources,
   guidelines,
 }: Pick<Workspace, "resources" | "guidelines">): GroupedGuidance {
   const ids = new Set(resources.map(({ id }) => id));
   const placed = new Set<string>();
 
-  const toSource = (resource: Resource): GuidanceSource => {
+  function toSource(resource: Resource): GuidanceSource {
     placed.add(resource.id);
     return {
       resource,
@@ -38,7 +38,7 @@ export function groupGuidance({
         )
         .map(toSource),
     };
-  };
+  }
 
   const sources = resources
     .filter(
@@ -62,7 +62,7 @@ function nameOf({ author, title }: Resource): string {
 }
 
 // where a guideline comes from, down to the lesson that links an article
-export function describeOrigin(
+function describeOrigin(
   { resourceId }: Guideline,
   resources: readonly Resource[],
 ): string {
@@ -75,12 +75,12 @@ export function describeOrigin(
 }
 
 // Every source found through this one, however far down.
-export function sourcesLinkedFrom(
+function sourcesLinkedFrom(
   resources: readonly Resource[],
   resourceId: string,
 ): Resource[] {
   const found = new Map<string, Resource>();
-  const visit = (parentId: string) => {
+  function visit(parentId: string) {
     for (const resource of resources) {
       if (
         resource.linkedFrom === parentId &&
@@ -91,7 +91,7 @@ export function sourcesLinkedFrom(
         visit(resource.id);
       }
     }
-  };
+  }
   visit(resourceId);
   return [...found.values()];
 }
@@ -102,15 +102,20 @@ function approachWithout(
   approach: CvApproach,
   removed: ReadonlySet<string>,
 ): CvApproach {
+  const recommendations: CvApproach["recommendations"] = [];
+  for (const recommendation of approach.recommendations) {
+    const { basis } = recommendation;
+    const guidelineIds = basis.guidelineIds.filter((id) => !removed.has(id));
+    if (guidelineIds.length > 0 || basis.preferences || basis.general) {
+      recommendations.push({
+        ...recommendation,
+        basis: { ...basis, guidelineIds },
+      });
+    }
+  }
   return {
     ...approach,
-    recommendations: approach.recommendations.flatMap((recommendation) => {
-      const { basis } = recommendation;
-      const guidelineIds = basis.guidelineIds.filter((id) => !removed.has(id));
-      return guidelineIds.length > 0 || basis.preferences || basis.general
-        ? [{ ...recommendation, basis: { ...basis, guidelineIds } }]
-        : [];
-    }),
+    recommendations,
     conflicts: approach.conflicts.filter(
       ({ guidelineIds }) => !guidelineIds.some((id) => removed.has(id)),
     ),
@@ -124,7 +129,7 @@ function uses(approach: CvApproach, removed: ReadonlySet<string>): boolean {
   ].some(({ guidelineIds }) => guidelineIds.some((id) => removed.has(id)));
 }
 
-export function withoutGuidelines(
+function withoutGuidelines(
   workspace: Workspace,
   removed: ReadonlySet<string>,
   now: Date,
@@ -134,33 +139,30 @@ export function withoutGuidelines(
     guidelines: workspace.guidelines.filter(({ id }) => !removed.has(id)),
     drafts: workspace.drafts.map((draft): CvDraft => {
       const { approach } = draft;
-      return approach !== undefined && uses(approach, removed)
-        ? {
-            ...draft,
-            approach: approachWithout(approach, removed),
-            updatedAt: now.toISOString(),
-          }
-        : draft;
+      if (approach === undefined || !uses(approach, removed)) return draft;
+      return {
+        ...draft,
+        approach: approachWithout(approach, removed),
+        updatedAt: now.toISOString(),
+      };
     }),
   };
 }
 
 function recommendationCount({ drafts }: Workspace): number {
-  return drafts.reduce(
-    (sum, { approach }) => sum + (approach?.recommendations.length ?? 0),
-    0,
-  );
+  let count = 0;
+  for (const { approach } of drafts) {
+    if (approach !== undefined) count += approach.recommendations.length;
+  }
+  return count;
 }
 
 // how many recommendations in saved approaches a removal takes along
-export function recommendationsLost(
-  before: Workspace,
-  after: Workspace,
-): number {
+function recommendationsLost(before: Workspace, after: Workspace): number {
   return recommendationCount(before) - recommendationCount(after);
 }
 
-export function removeGuideline(
+function removeGuideline(
   workspace: Workspace,
   guidelineId: string,
   now = new Date(),
@@ -179,24 +181,32 @@ function withoutSources(
     )
     .map(({ id }) => id);
 
+  const resources: Resource[] = [];
+  for (const resource of workspace.resources) {
+    if (gone.has(resource.id)) continue;
+    if (resource.linkedFrom !== undefined && gone.has(resource.linkedFrom)) {
+      const { linkedFrom, ...unlinked } = resource;
+      resources.push(unlinked);
+    } else {
+      resources.push(resource);
+    }
+  }
+
   return {
     ...withoutGuidelines(workspace, new Set(guidelineIds), now),
-    resources: workspace.resources
-      .filter(({ id }) => !gone.has(id))
-      .map(({ linkedFrom, ...resource }) =>
-        linkedFrom === undefined || gone.has(linkedFrom)
-          ? resource
-          : { ...resource, linkedFrom },
-      ),
+    resources,
   };
 }
 
 // Removes a source with its guidelines. The sources it links either go too or stay
 // as sources of their own.
-export function removeSource(
+function removeSource(
   workspace: Workspace,
   resourceId: string,
-  { withLinked, now = new Date() }: { withLinked: boolean; now?: Date },
+  {
+    withLinked,
+    now = new Date(),
+  }: { withLinked: boolean; now?: Date | undefined },
 ): Workspace {
   const gone = new Set([resourceId]);
   if (withLinked) {
@@ -207,15 +217,17 @@ export function removeSource(
   return withoutSources(workspace, gone, now);
 }
 
-const sourceIds = (sources: readonly GuidanceSource[]): string[] =>
-  sources.flatMap(({ resource, linked }) => [
-    resource.id,
-    ...sourceIds(linked),
-  ]);
+function sourceIds(sources: readonly GuidanceSource[]): string[] {
+  const ids: string[] = [];
+  for (const { resource, linked } of sources) {
+    ids.push(resource.id, ...sourceIds(linked));
+  }
+  return ids;
+}
 
 // removes everything in a group: its sources down to the last one they link, and its
 // guidelines that have no source
-export function removeGuidance(
+function removeGuidance(
   workspace: Workspace,
   { sources, withoutSource }: GroupedGuidance,
   now = new Date(),
@@ -226,3 +238,15 @@ export function removeGuidance(
     now,
   );
 }
+
+export {
+  describeOrigin,
+  groupGuidance,
+  recommendationsLost,
+  removeGuidance,
+  removeGuideline,
+  removeSource,
+  sourcesLinkedFrom,
+  withoutGuidelines,
+};
+export type { GroupedGuidance, GuidanceSource };

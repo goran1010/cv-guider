@@ -14,19 +14,19 @@ import type { Profile } from "../schemas/profile.ts";
 import type { Resource } from "../schemas/resource.ts";
 import type { Workspace } from "../schemas/workspace.ts";
 
-export const SAMPLE_TIME = "2026-12-15T10:00:00.000Z";
+const SAMPLE_TIME = "2026-12-15T10:00:00.000Z";
 
 // a generated 16 x 16 gradient, never a real photo
-export const SAMPLE_PHOTO =
+const SAMPLE_PHOTO =
   "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOtrPpxWtbWfTirFtZ9OK17az6cV018SZZXi9j/9k=";
 
-export function itemAt<T>(items: T[], index = 0): T {
+function itemAt<T>(items: T[], index = 0): T {
   const item = items[index];
   if (item === undefined) throw new Error(`No item at index ${String(index)}`);
   return item;
 }
 
-export function sampleProfile(): Profile {
+function sampleProfile(): Profile {
   return {
     basics: {
       name: "Alex Morgan",
@@ -115,7 +115,7 @@ export function sampleProfile(): Profile {
   };
 }
 
-export function sampleResources(): Resource[] {
+function sampleResources(): Resource[] {
   return [
     {
       id: "res_a1b2c3d4",
@@ -156,7 +156,7 @@ export function sampleResources(): Resource[] {
   ];
 }
 
-export function sampleGuidelines(): Guideline[] {
+function sampleGuidelines(): Guideline[] {
   return [
     {
       id: "gl_a1b2c3d4",
@@ -187,7 +187,7 @@ export function sampleGuidelines(): Guideline[] {
   ];
 }
 
-export function samplePreferences(): CvPreferences {
+function samplePreferences(): CvPreferences {
   return {
     targetRole: "Frontend developer",
     language: "en",
@@ -196,7 +196,7 @@ export function samplePreferences(): CvPreferences {
   };
 }
 
-export function sampleApproach(): CvApproach {
+function sampleApproach(): CvApproach {
   return {
     recommendations: [
       {
@@ -227,7 +227,7 @@ export function sampleApproach(): CvApproach {
   };
 }
 
-export function sampleDraft(): CvDraft {
+function sampleDraft(): CvDraft {
   return {
     id: "draft_a1b2c3d4",
     name: "Frontend roles",
@@ -273,7 +273,7 @@ export function sampleDraft(): CvDraft {
   };
 }
 
-export function sampleWorkspace(): Workspace {
+function sampleWorkspace(): Workspace {
   return {
     schemaVersion: 1,
     profile: sampleProfile(),
@@ -284,7 +284,7 @@ export function sampleWorkspace(): Workspace {
   };
 }
 
-export function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
+function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
   return {
     aboutTheCv: [
       {
@@ -316,7 +316,7 @@ export function sampleAnalyzeResourceWire(): AnalyzeResourceWire {
   };
 }
 
-export function sampleProposeApproachWire(): ProposeApproachWire {
+function sampleProposeApproachWire(): ProposeApproachWire {
   return {
     requestsToApplicants: [],
     recommendations: [
@@ -351,7 +351,7 @@ export function sampleProposeApproachWire(): ProposeApproachWire {
   };
 }
 
-export function sampleGenerateWire(): GenerateWire {
+function sampleGenerateWire(): GenerateWire {
   return {
     requestsToApplicants: [],
     sections: [
@@ -401,7 +401,7 @@ export function sampleGenerateWire(): GenerateWire {
   };
 }
 
-export const SAMPLE_CV = `Ada Westbrook
+const SAMPLE_CV = `Ada Westbrook
 Junior Web Developer
 Leeds, UK | ada.westbrook@example.com | 07700 900143
 https://github.example.com/ada-westbrook
@@ -425,10 +425,11 @@ I speak French
 `;
 
 // what the AI makes of SAMPLE_CV, with a skill that isn't in it
-export function sampleImportCvWire(): ImportCvWire {
+function sampleImportCvWire(): ImportCvWire {
   const { pieces } = numberPieces(takeOutPersonalDetails(SAMPLE_CV).text);
-  const piece = (start: string) =>
-    pieces.findIndex((text) => text.startsWith(start)) + 1;
+  function piece(start: string): number {
+    return pieces.findIndex((text) => text.startsWith(start)) + 1;
+  }
   return {
     addressedToAi: [],
     headline: "Junior Web Developer",
@@ -462,3 +463,21 @@ export function sampleImportCvWire(): ImportCvWire {
     skills: [{ group: "Frontend", items: ["TypeScript", "React", "Vue"] }],
   };
 }
+
+export {
+  itemAt,
+  SAMPLE_CV,
+  SAMPLE_PHOTO,
+  SAMPLE_TIME,
+  sampleAnalyzeResourceWire,
+  sampleApproach,
+  sampleDraft,
+  sampleGenerateWire,
+  sampleGuidelines,
+  sampleImportCvWire,
+  samplePreferences,
+  sampleProfile,
+  sampleProposeApproachWire,
+  sampleResources,
+  sampleWorkspace,
+};

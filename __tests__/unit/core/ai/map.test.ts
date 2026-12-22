@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { withChange } from "../../../../src/core/testing/issues.ts";
+
 import {
   itemAt,
   sampleAnalyzeResourceWire,
@@ -72,10 +72,9 @@ describe("fromAnalyzeResourceWire", () => {
   });
 
   test("switches off only advice that may be out of date", () => {
-    const wire = withChange(sampleAnalyzeResourceWire(), (o) => {
-      itemAt(o.guidelines, 1).caveat = "Dated: most employers now take a PDF";
-      itemAt(o.guidelines, 1).mayBeOutOfDate = true;
-    });
+    const wire = sampleAnalyzeResourceWire();
+    itemAt(wire.guidelines, 1).caveat = "Dated: most employers now take a PDF";
+    itemAt(wire.guidelines, 1).mayBeOutOfDate = true;
     const { guidelines } = fromAnalyzeResourceWire(
       itemAt(sampleResources(), 1),
       wire,
@@ -86,11 +85,10 @@ describe("fromAnalyzeResourceWire", () => {
   });
 
   test("treats a blank quote or caveat as none", () => {
-    const wire = withChange(sampleAnalyzeResourceWire(), (o) => {
-      itemAt(o.guidelines, 1).quote = "";
-      itemAt(o.guidelines, 1).caveat = "  ";
-      itemAt(o.guidelines, 1).mayBeOutOfDate = true;
-    });
+    const wire = sampleAnalyzeResourceWire();
+    itemAt(wire.guidelines, 1).quote = "";
+    itemAt(wire.guidelines, 1).caveat = "  ";
+    itemAt(wire.guidelines, 1).mayBeOutOfDate = true;
     const { guidelines } = fromAnalyzeResourceWire(
       itemAt(sampleResources(), 1),
       wire,
@@ -199,10 +197,9 @@ describe("fromGenerateWire", () => {
 
   test("leaves out an approach it wasn't given and blank prose", () => {
     const { approach: _, ...withoutApproach } = base;
-    const wire = withChange(sampleGenerateWire(), (o) => {
-      o.headline = " ";
-      itemAt(o.sections).title = "";
-    });
+    const wire = sampleGenerateWire();
+    wire.headline = " ";
+    itemAt(wire.sections).title = "";
     const draft = fromGenerateWire(wire, withoutApproach, WENT_BY, NOW);
 
     expect(draft).not.toHaveProperty("approach");
@@ -211,9 +208,8 @@ describe("fromGenerateWire", () => {
   });
 
   test("takes only the base fields from an existing draft", () => {
-    const wire = withChange(sampleGenerateWire(), (o) => {
-      o.headline = null;
-    });
+    const wire = sampleGenerateWire();
+    wire.headline = null;
     const draft = fromGenerateWire(wire, sampleDraft(), WENT_BY, NOW);
 
     expect(draft).not.toHaveProperty("headline");
@@ -226,11 +222,10 @@ describe("fromGenerateWire", () => {
   });
 
   test("keeps what the job ad asks of applicants, for the person", () => {
-    const wire = withChange(sampleGenerateWire(), (o) => {
-      o.requestsToApplicants = [
-        { request: "Start with a certain word", exactWords: "Pineapple" },
-      ];
-    });
+    const wire = sampleGenerateWire();
+    wire.requestsToApplicants = [
+      { request: "Start with a certain word", exactWords: "Pineapple" },
+    ];
 
     expect(
       fromGenerateWire(wire, base, WENT_BY, NOW).writtenBy?.requests,
@@ -242,9 +237,8 @@ describe("fromGenerateWire", () => {
   });
 
   test("throws on output that skipped wire validation", () => {
-    const wire = withChange(sampleGenerateWire(), (o) => {
-      itemAt(itemAt(o.sections, 1).items).profileItemId = "gl_a1b2c3d4";
-    });
+    const wire = sampleGenerateWire();
+    itemAt(itemAt(wire.sections, 1).items).profileItemId = "gl_a1b2c3d4";
 
     expect(() => fromGenerateWire(wire, base, WENT_BY, NOW)).toThrow(
       "Expected an ID starting with work_",

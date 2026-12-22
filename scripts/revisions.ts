@@ -14,7 +14,7 @@ interface IntroCase {
 
 // For each persona: make it shorter, bring something out, and one that asks for something
 // the profile doesn't say.
-export const REVISIONS: Record<FixturePersona, RevisionCase[]> = {
+const REVISIONS: Record<FixturePersona, RevisionCase[]> = {
   "first-developer-job": [
     { section: 0, instruction: "Make it shorter" },
     { section: 2, instruction: "Bring out what carries over to a dev team" },
@@ -54,7 +54,7 @@ export const REVISIONS: Record<FixturePersona, RevisionCase[]> = {
 
 // For each persona: change what's there, write what isn't, and one that asks for something
 // the profile doesn't say.
-export const INTRO_REVISIONS: Record<FixturePersona, IntroCase[]> = {
+const INTRO_REVISIONS: Record<FixturePersona, IntroCase[]> = {
   "first-developer-job": [
     { instruction: "Make it shorter" },
     { isMissing: true, instruction: "Write a headline and a summary" },
@@ -80,3 +80,5 @@ export const INTRO_REVISIONS: Record<FixturePersona, IntroCase[]> = {
     { instruction: "Shorten the work section" },
   ],
 };
+
+export { INTRO_REVISIONS, REVISIONS };

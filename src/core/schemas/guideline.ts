@@ -2,7 +2,7 @@ import * as z from "zod";
 import { idSchema } from "../id.ts";
 import { textSchema } from "./common.ts";
 
-export const GUIDELINE_CATEGORIES = [
+const GUIDELINE_CATEGORIES = [
   "structure",
   "content",
   "wording",
@@ -24,7 +24,7 @@ const guidelineFields = {
   changed: z.literal(true).optional(),
 };
 
-export const guidelineSchema = z.discriminatedUnion("origin", [
+const guidelineSchema = z.discriminatedUnion("origin", [
   z.strictObject({
     ...guidelineFields,
     origin: z.enum(["default-pack", "extracted"]),
@@ -38,5 +38,8 @@ export const guidelineSchema = z.discriminatedUnion("origin", [
   }),
 ]);
 
-export type Guideline = z.infer<typeof guidelineSchema>;
-export type GuidelineCategory = (typeof GUIDELINE_CATEGORIES)[number];
+type Guideline = z.infer<typeof guidelineSchema>;
+type GuidelineCategory = (typeof GUIDELINE_CATEGORIES)[number];
+
+export { GUIDELINE_CATEGORIES, guidelineSchema };
+export type { Guideline, GuidelineCategory };

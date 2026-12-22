@@ -25,6 +25,7 @@ import {
   newWorkspace,
   restoreDefaultPack,
   shouldOfferDefaultPack,
+  type DefaultPackChanges,
 } from "../../../../src/core/defaultPack/workspacePack.ts";
 
 const NOW = new Date("2026-12-20T12:00:00.000Z");
@@ -46,10 +47,14 @@ const ownGuideline = {
   enabled: true,
 } as const;
 
-function withChange(change: (workspace: Workspace) => void): Workspace {
-  const workspace = newWorkspace(NOW);
-  change(workspace);
-  return workspace;
+// a changed default pack that restoring sets back to how it came
+function expectRestorable(
+  changed: Workspace,
+  changes: Partial<DefaultPackChanges>,
+) {
+  expect(defaultPackChanges(changed)).toEqual({ ...NO_CHANGES, ...changes });
+  expect(hasOwnGuidance(changed)).toBe(true);
+  expect(restoreDefaultPack(changed, NOW)).toEqual(newWorkspace(NOW));
 }
 
 describe("newWorkspace", () => {
@@ -89,57 +94,56 @@ describe("shouldOfferDefaultPack", () => {
 });
 
 describe("restoreDefaultPack", () => {
-  test.each<[string, (workspace: Workspace) => Workspace, object]>([
-    [
-      "brings back a deleted guideline",
-      (workspace) => removeGuideline(workspace, ONE_PAGE, NOW),
-      { guidelines: 1 },
-    ],
-    [
-      "brings back a deleted lesson, with its article under it again",
-      (workspace) =>
-        removeSource(workspace, LESSON, { withLinked: false, now: NOW }),
-      {
-        sources: 1,
-        guidelines: defaultPack().guidelines.filter(
-          ({ resourceId }) => resourceId === LESSON,
-        ).length,
-      },
-    ],
-    [
-      "gives an edited guideline its own text back",
-      ({ ...workspace }) => ({
-        ...workspace,
-        guidelines: workspace.guidelines.map((entry) =>
-          entry.id === ONE_PAGE
-            ? { ...entry, text: "Two pages are fine" }
-            : entry,
-        ),
-      }),
-      { reworded: 1 },
-    ],
-    [
-      "turns a guideline on again",
-      (workspace) => ({
-        ...workspace,
-        guidelines: workspace.guidelines.map((entry) =>
-          entry.id === ONE_PAGE ? { ...entry, enabled: false } : entry,
-        ),
-      }),
-      { switched: 1 },
-    ],
-  ])("%s", (_, change, changes) => {
-    const changed = change(newWorkspace(NOW));
-    expect(defaultPackChanges(changed)).toEqual({ ...NO_CHANGES, ...changes });
-    expect(hasOwnGuidance(changed)).toBe(true);
+  test("brings back a deleted guideline", () => {
+    const changed = removeGuideline(newWorkspace(NOW), ONE_PAGE, NOW);
 
-    expect(restoreDefaultPack(changed, NOW)).toEqual(newWorkspace(NOW));
+    expectRestorable(changed, { guidelines: 1 });
+  });
+
+  test("brings back a deleted lesson, with its article under it again", () => {
+    const changed = removeSource(newWorkspace(NOW), LESSON, {
+      withLinked: false,
+      now: NOW,
+    });
+    const lessonGuidelines = defaultPack().guidelines.filter(
+      ({ resourceId }) => resourceId === LESSON,
+    );
+
+    expectRestorable(changed, {
+      sources: 1,
+      guidelines: lessonGuidelines.length,
+    });
+  });
+
+  test("gives an edited guideline its own text back", () => {
+    const workspace = newWorkspace(NOW);
+    const changed: Workspace = {
+      ...workspace,
+      guidelines: workspace.guidelines.map((entry) =>
+        entry.id === ONE_PAGE
+          ? { ...entry, text: "Two pages are fine" }
+          : entry,
+      ),
+    };
+
+    expectRestorable(changed, { reworded: 1 });
+  });
+
+  test("turns a guideline on again", () => {
+    const workspace = newWorkspace(NOW);
+    const changed: Workspace = {
+      ...workspace,
+      guidelines: workspace.guidelines.map((entry) =>
+        entry.id === ONE_PAGE ? { ...entry, enabled: false } : entry,
+      ),
+    };
+
+    expectRestorable(changed, { switched: 1 });
   });
 
   test("leaves the person's own guidance alone", () => {
-    const workspace = withChange(({ guidelines }) => {
-      guidelines.unshift(ownGuideline);
-    });
+    const workspace = newWorkspace(NOW);
+    workspace.guidelines.unshift(ownGuideline);
 
     expect(hasOwnGuidance(workspace)).toBe(true);
     expect(defaultPackChanges(workspace)).toEqual(NO_CHANGES);

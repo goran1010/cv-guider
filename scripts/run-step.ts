@@ -10,13 +10,13 @@ const MAX_WAITS = 8;
 const LONGEST_WAIT_SECONDS = 90;
 const OVERLOAD_WAIT_SECONDS = 10;
 
-export interface Reply {
+interface Reply {
   status: number;
   limits: Record<string, string>;
   content: unknown;
 }
 
-export interface Step<Result> {
+interface Step<Result> {
   outcome: string;
   detail: string | null;
   // of the last try, without the waiting before it
@@ -51,7 +51,7 @@ function replyContent(text: string): unknown {
   return typeof content === "string" ? parsed(content) : body;
 }
 
-export function recordingFetch(replies: Reply[], apiKey: string): typeof fetch {
+function recordingFetch(replies: Reply[], apiKey: string): typeof fetch {
   return async (input, init) => {
     const response = await fetch(input, init);
     const text = redact(await response.clone().text(), apiKey);
@@ -75,7 +75,7 @@ function waitFor({ kind, retryAfterSeconds }: LlmError): number | null {
     : null;
 }
 
-export async function runStep<Result>(
+async function runStep<Result>(
   label: string,
   replies: Reply[],
   task: () => Promise<{ result: Result; usage: TokenUsage; attempts: number }>,
@@ -109,3 +109,6 @@ export async function runStep<Result>(
     }
   }
 }
+
+export { recordingFetch, runStep };
+export type { Reply, Step };

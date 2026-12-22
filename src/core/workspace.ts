@@ -8,13 +8,13 @@ import {
   type Workspace,
 } from "./schemas/workspace.ts";
 
-export type WorkspaceIssue = z.core.$ZodIssue;
+type WorkspaceIssue = z.core.$ZodIssue;
 
-export type ReadWorkspaceResult =
+type ReadWorkspaceResult =
   | { readable: true; workspace: Workspace; issues: WorkspaceIssue[] }
   | { readable: false; issues: WorkspaceIssue[] };
 
-export function emptyProfile(): Profile {
+function emptyProfile(): Profile {
   return {
     basics: { name: "", links: [] },
     work: [],
@@ -29,11 +29,11 @@ export function emptyProfile(): Profile {
   };
 }
 
-export function isEmptyProfile(profile: Profile): boolean {
+function isEmptyProfile(profile: Profile): boolean {
   return JSON.stringify(profile) === JSON.stringify(emptyProfile());
 }
 
-export function emptyWorkspace(now = new Date()): Workspace {
+function emptyWorkspace(now = new Date()): Workspace {
   return {
     schemaVersion: WORKSPACE_SCHEMA_VERSION,
     profile: emptyProfile(),
@@ -62,7 +62,7 @@ function isContentIssue(issue: WorkspaceIssue): boolean {
 
 // Saved data can be incomplete while it's being edited, so a workspace with only
 // content issues is still readable; the issues go back to show next to their fields.
-export function readWorkspace(value: unknown): ReadWorkspaceResult {
+function readWorkspace(value: unknown): ReadWorkspaceResult {
   const result = workspaceSchema.safeParse(value);
   if (result.success) {
     return { readable: true, workspace: result.data, issues: [] };
@@ -84,8 +84,9 @@ function sectionUses(section: DraftSection, itemId: string): boolean {
 }
 
 function sectionWithout(section: DraftSection, itemId: string): DraftSection {
-  const kept = ({ profileItemId }: { profileItemId: string }) =>
-    profileItemId !== itemId;
+  function kept({ profileItemId }: { profileItemId: string }): boolean {
+    return profileItemId !== itemId;
+  }
   if (section.kind === "skills") {
     return { ...section, groups: section.groups.filter(kept) };
   }
@@ -105,59 +106,64 @@ function draftUses(draft: CvDraft, itemId: string): boolean {
   );
 }
 
-function contentWithout<Content extends CvContent>(
-  content: Content,
+function sectionsWithout(
+  sections: readonly DraftSection[],
   itemId: string,
-): Content {
-  const { sections, offeredItems } = content;
-  return {
+): DraftSection[] {
+  return sections.map((section) => sectionWithout(section, itemId));
+}
+
+function contentWithout(content: CvContent, itemId: string): CvContent {
+  const next: CvContent = {
     ...content,
-    sections: sections.map((section) => sectionWithout(section, itemId)),
-    ...(offeredItems && {
-      offeredItems: offeredItems.filter((id) => id !== itemId),
-    }),
+    sections: sectionsWithout(content.sections, itemId),
   };
+  if (content.offeredItems !== undefined) {
+    next.offeredItems = content.offeredItems.filter((id) => id !== itemId);
+  }
+  return next;
 }
 
 function draftWithout(draft: CvDraft, itemId: string, now: Date): CvDraft {
   const next: CvDraft = {
-    ...contentWithout(draft, itemId),
-    ...(draft.suggestion && {
-      suggestion: contentWithout(draft.suggestion, itemId),
-    }),
-    ...(draftUses(draft, itemId) && { updatedAt: now.toISOString() }),
+    ...draft,
+    sections: sectionsWithout(draft.sections, itemId),
   };
-  if (draft.approach) {
+  if (draft.offeredItems !== undefined) {
+    next.offeredItems = draft.offeredItems.filter((id) => id !== itemId);
+  }
+  if (draft.suggestion !== undefined) {
+    next.suggestion = contentWithout(draft.suggestion, itemId);
+  }
+  if (draftUses(draft, itemId)) next.updatedAt = now.toISOString();
+  if (draft.approach !== undefined) {
     next.approach = {
       ...draft.approach,
       // the question stays; only its link to the removed item goes
-      missingInfo: draft.approach.missingInfo.map(
-        ({ profileItemId, ...entry }) =>
-          profileItemId === itemId || profileItemId === undefined
-            ? entry
-            : { ...entry, profileItemId },
-      ),
+      missingInfo: draft.approach.missingInfo.map((entry) => {
+        if (entry.profileItemId !== itemId) return entry;
+        const { profileItemId, ...question } = entry;
+        return question;
+      }),
     };
   }
   return next;
 }
 
-export function draftsUsingItem(
-  workspace: Workspace,
-  itemId: string,
-): CvDraft[] {
+function draftsUsingItem(workspace: Workspace, itemId: string): CvDraft[] {
   return workspace.drafts.filter((draft) => draftUses(draft, itemId));
 }
 
 // removes a profile item along with every reference to it, so no CV points at
 // something that's gone
-export function removeProfileItem(
+function removeProfileItem(
   workspace: Workspace,
   itemId: string,
   now = new Date(),
 ): Workspace {
-  const keep = <Item extends { id: string }>(items: Item[]) =>
-    items.filter((item) => item.id !== itemId);
+  function keep<Item extends { id: string }>(items: Item[]): Item[] {
+    return items.filter((item) => item.id !== itemId);
+  }
   const { profile } = workspace;
   return {
     ...workspace,
@@ -177,13 +183,21 @@ export function removeProfileItem(
 }
 
 // empties the profile, and takes out every reference to what was in it
-export function clearProfile(
-  workspace: Workspace,
-  now = new Date(),
-): Workspace {
-  const without = [...profileItemNames(workspace.profile).keys()].reduce(
-    (current, itemId) => removeProfileItem(current, itemId, now),
-    workspace,
-  );
+function clearProfile(workspace: Workspace, now = new Date()): Workspace {
+  let without = workspace;
+  for (const itemId of profileItemNames(workspace.profile).keys()) {
+    without = removeProfileItem(without, itemId, now);
+  }
   return { ...without, profile: emptyProfile() };
 }
+
+export {
+  clearProfile,
+  draftsUsingItem,
+  emptyProfile,
+  emptyWorkspace,
+  isEmptyProfile,
+  readWorkspace,
+  removeProfileItem,
+};
+export type { ReadWorkspaceResult, WorkspaceIssue };

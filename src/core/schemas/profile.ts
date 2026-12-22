@@ -19,10 +19,10 @@ const chronological = {
 };
 
 // room for a resized photo, which takes a few tens of kilobytes, with margin
-export const PHOTO_MAX_LENGTH = 200_000;
+const PHOTO_MAX_LENGTH = 200_000;
 
 // a JPEG data URL, made in the browser from the uploaded image
-export const photoSchema = z
+const photoSchema = z
   .string()
   .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/, {
     error: "Expected a JPEG photo",
@@ -30,11 +30,11 @@ export const photoSchema = z
   .max(PHOTO_MAX_LENGTH, { error: "The photo is too large" });
 
 // a saved profile can hold a photo with content issues; only a valid one is shown
-export function isPhoto(value: string | undefined): value is string {
+function isPhoto(value: string | undefined): value is string {
   return photoSchema.safeParse(value).success;
 }
 
-export const basicsSchema = z.strictObject({
+const basicsSchema = z.strictObject({
   name: textSchema,
   headline: textSchema.optional(),
   email: z.email().optional(),
@@ -44,7 +44,7 @@ export const basicsSchema = z.strictObject({
   photo: photoSchema.optional(),
 });
 
-export const workItemSchema = z
+const workItemSchema = z
   .strictObject({
     id: idSchema("work"),
     organization: textSchema,
@@ -57,7 +57,7 @@ export const workItemSchema = z
   })
   .refine(endsAfterStart, chronological);
 
-export const projectItemSchema = z
+const projectItemSchema = z
   .strictObject({
     id: idSchema("proj"),
     name: textSchema,
@@ -73,7 +73,7 @@ export const projectItemSchema = z
   })
   .refine(endsAfterStart, chronological);
 
-export const educationItemSchema = z
+const educationItemSchema = z
   .strictObject({
     id: idSchema("edu"),
     institution: textSchema,
@@ -84,7 +84,7 @@ export const educationItemSchema = z
   })
   .refine(endsAfterStart, chronological);
 
-export const certificateItemSchema = z.strictObject({
+const certificateItemSchema = z.strictObject({
   id: idSchema("cert"),
   name: textSchema,
   issuer: textSchema.optional(),
@@ -92,7 +92,7 @@ export const certificateItemSchema = z.strictObject({
   url: httpUrlSchema.optional(),
 });
 
-export const awardItemSchema = z.strictObject({
+const awardItemSchema = z.strictObject({
   id: idSchema("award"),
   title: textSchema,
   awarder: textSchema.optional(),
@@ -100,7 +100,7 @@ export const awardItemSchema = z.strictObject({
   description: textSchema.optional(),
 });
 
-export const volunteerItemSchema = z
+const volunteerItemSchema = z
   .strictObject({
     id: idSchema("vol"),
     organization: textSchema,
@@ -112,19 +112,19 @@ export const volunteerItemSchema = z
   })
   .refine(endsAfterStart, chronological);
 
-export const languageItemSchema = z.strictObject({
+const languageItemSchema = z.strictObject({
   id: idSchema("lang"),
   language: textSchema,
   level: textSchema,
 });
 
-export const skillGroupSchema = z.strictObject({
+const skillGroupSchema = z.strictObject({
   id: idSchema("skill"),
   group: textSchema,
   items: z.array(textSchema),
 });
 
-export const profileSchema = z.strictObject({
+const profileSchema = z.strictObject({
   basics: basicsSchema,
   work: uniqueIdList(workItemSchema),
   projects: uniqueIdList(projectItemSchema),
@@ -137,13 +137,41 @@ export const profileSchema = z.strictObject({
   notes: z.string(),
 });
 
-export type Profile = z.infer<typeof profileSchema>;
-export type ProfileBasics = z.infer<typeof basicsSchema>;
-export type WorkItem = z.infer<typeof workItemSchema>;
-export type ProjectItem = z.infer<typeof projectItemSchema>;
-export type EducationItem = z.infer<typeof educationItemSchema>;
-export type CertificateItem = z.infer<typeof certificateItemSchema>;
-export type AwardItem = z.infer<typeof awardItemSchema>;
-export type VolunteerItem = z.infer<typeof volunteerItemSchema>;
-export type LanguageItem = z.infer<typeof languageItemSchema>;
-export type SkillGroup = z.infer<typeof skillGroupSchema>;
+type Profile = z.infer<typeof profileSchema>;
+type ProfileBasics = z.infer<typeof basicsSchema>;
+type WorkItem = z.infer<typeof workItemSchema>;
+type ProjectItem = z.infer<typeof projectItemSchema>;
+type EducationItem = z.infer<typeof educationItemSchema>;
+type CertificateItem = z.infer<typeof certificateItemSchema>;
+type AwardItem = z.infer<typeof awardItemSchema>;
+type VolunteerItem = z.infer<typeof volunteerItemSchema>;
+type LanguageItem = z.infer<typeof languageItemSchema>;
+type SkillGroup = z.infer<typeof skillGroupSchema>;
+
+export {
+  awardItemSchema,
+  basicsSchema,
+  certificateItemSchema,
+  educationItemSchema,
+  isPhoto,
+  languageItemSchema,
+  PHOTO_MAX_LENGTH,
+  photoSchema,
+  profileSchema,
+  projectItemSchema,
+  skillGroupSchema,
+  volunteerItemSchema,
+  workItemSchema,
+};
+export type {
+  AwardItem,
+  CertificateItem,
+  EducationItem,
+  LanguageItem,
+  Profile,
+  ProfileBasics,
+  ProjectItem,
+  SkillGroup,
+  VolunteerItem,
+  WorkItem,
+};

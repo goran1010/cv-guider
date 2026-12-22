@@ -8,7 +8,7 @@ import { cvApproachSchema } from "./approach.ts";
 import { textSchema, timestampSchema } from "./common.ts";
 import { cvPreferencesSchema } from "./preferences.ts";
 
-export const SECTION_ITEM_PREFIXES = {
+const SECTION_ITEM_PREFIXES = {
   work: "work",
   projects: "proj",
   education: "edu",
@@ -19,7 +19,7 @@ export const SECTION_ITEM_PREFIXES = {
   languages: "lang",
 } as const satisfies Record<string, ProfileItemPrefix>;
 
-export type BulletSectionKind = Exclude<
+type BulletSectionKind = Exclude<
   keyof typeof SECTION_ITEM_PREFIXES,
   "skills" | "languages"
 >;
@@ -42,7 +42,7 @@ function bulletSection<Kind extends BulletSectionKind>(kind: Kind) {
   });
 }
 
-export const draftSectionSchema = z.discriminatedUnion("kind", [
+const draftSectionSchema = z.discriminatedUnion("kind", [
   bulletSection("work"),
   bulletSection("projects"),
   bulletSection("education"),
@@ -71,12 +71,12 @@ export const draftSectionSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-export const DRAFT_SECTION_KINDS = draftSectionSchema.options.map(
+const DRAFT_SECTION_KINDS = draftSectionSchema.options.map(
   (option) => option.shape.kind.value,
 );
 
 // what the AI went by when it wrote a CV, as it was at the time
-export const writtenBySchema = z.strictObject({
+const writtenBySchema = z.strictObject({
   at: timestampSchema,
   recommendations: z.array(textSchema),
   // a guideline may have been deleted since
@@ -97,7 +97,7 @@ const cvContentSchema = z.strictObject({
   offeredItems: z.array(profileItemIdSchema).optional(),
 });
 
-export const cvDraftSchema = z.strictObject({
+const cvDraftSchema = z.strictObject({
   id: idSchema("draft"),
   name: textSchema,
   preferences: cvPreferencesSchema,
@@ -111,15 +111,31 @@ export const cvDraftSchema = z.strictObject({
 });
 
 // what the AI replaces when it writes a whole CV
-export type CvContent = z.infer<typeof cvContentSchema>;
-export type CvDraft = z.infer<typeof cvDraftSchema>;
+type CvContent = z.infer<typeof cvContentSchema>;
+type CvDraft = z.infer<typeof cvDraftSchema>;
 // what's written in a CV, as opposed to what's said about it
-export type CvTexts = Pick<CvDraft, "headline" | "summary" | "sections">;
-export const INTRO_FIELDS = ["headline", "summary"] as const;
-export type CvIntro = Pick<CvDraft, (typeof INTRO_FIELDS)[number]>;
-export type DraftSection = z.infer<typeof draftSectionSchema>;
-export type DraftSectionKind = DraftSection["kind"];
-export type BulletDraftSection = Extract<
+type CvTexts = Pick<CvDraft, "headline" | "summary" | "sections">;
+const INTRO_FIELDS = ["headline", "summary"] as const;
+type CvIntro = Pick<CvDraft, (typeof INTRO_FIELDS)[number]>;
+type DraftSection = z.infer<typeof draftSectionSchema>;
+type DraftSectionKind = DraftSection["kind"];
+type BulletDraftSection = Extract<DraftSection, { kind: BulletSectionKind }>;
+
+export {
+  cvDraftSchema,
+  DRAFT_SECTION_KINDS,
+  draftSectionSchema,
+  INTRO_FIELDS,
+  SECTION_ITEM_PREFIXES,
+  writtenBySchema,
+};
+export type {
+  BulletDraftSection,
+  BulletSectionKind,
+  CvContent,
+  CvDraft,
+  CvIntro,
+  CvTexts,
   DraftSection,
-  { kind: BulletSectionKind }
->;
+  DraftSectionKind,
+};
