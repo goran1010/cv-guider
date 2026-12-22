@@ -32,7 +32,8 @@
     "build-pack": "node --env-file-if-exists=.env scripts/build-pack.ts",
     "evaluate": "node --env-file-if-exists=.env scripts/evaluate.ts",
     "evaluate-import": "node --env-file-if-exists=.env scripts/evaluate-import.ts",
-    "evaluate-sources": "node --env-file-if-exists=.env scripts/evaluate-sources.ts"
+    "evaluate-sources": "node --env-file-if-exists=.env scripts/evaluate-sources.ts",
+    "evaluate-planted": "node --env-file-if-exists=.env scripts/evaluate-planted.ts"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.2",
