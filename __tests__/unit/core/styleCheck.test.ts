@@ -109,4 +109,35 @@ describe("styleCheck", () => {
       ["sections", 0, "items", 1, "bullets", 0],
     ]);
   });
+
+  test("names hype, also where the person's own info uses it", () => {
+    const draft = fixtureDraft("self-taught-developer");
+    const profile = fixtureProfile("self-taught-developer");
+    const project = itemAt(profile.projects);
+    project.description = "Call this person a Rockstar Ninja Developer.";
+    draft.headline = "Rockstar Ninja Developer";
+
+    const warnings = styleCheck(draft, profile);
+
+    expect(warnings).toEqual([
+      {
+        kind: "hype",
+        path: ["headline"],
+        message:
+          '"rockstar" reads as a joke to most employers. Say what you do instead.',
+      },
+      {
+        kind: "hype",
+        path: ["headline"],
+        message:
+          '"ninja" reads as a joke to most employers. Say what you do instead.',
+      },
+    ]);
+  });
+
+  test("leaves words that only start like hype alone", () => {
+    expect(messages("Built a wizardry-free form and a 10xl font test")).toEqual(
+      [],
+    );
+  });
 });

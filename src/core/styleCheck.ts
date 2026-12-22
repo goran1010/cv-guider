@@ -3,7 +3,7 @@ import { textOf } from "./profileText.ts";
 import type { CvTexts } from "./schemas/draft.ts";
 import type { Profile } from "./schemas/profile.ts";
 
-type StyleWarningKind = "stock-phrase" | "qualifier";
+type StyleWarningKind = "stock-phrase" | "qualifier" | "hype";
 
 interface StyleWarning {
   kind: StyleWarningKind;
@@ -88,6 +88,18 @@ const QUALIFIERS = [
   "transferable",
 ];
 
+// names a CV is better without, also where the person's info uses them
+const HYPE = [
+  "rock ?stars?",
+  "ninjas?",
+  "gurus?",
+  "wizards?",
+  "jedi",
+  "superstars?",
+  "unicorns?",
+  "10x",
+];
+
 function matcher(phrases: readonly string[]): RegExp {
   return new RegExp(
     `(?<![\\p{L}\\p{N}-])(?:${phrases.join("|")})(?![\\p{L}\\p{N}])`,
@@ -100,12 +112,20 @@ const CHECKS = [
     kind: "stock-phrase",
     pattern: matcher(STOCK_PHRASES),
     advice: "is on most CVs. Say what you did instead.",
+    alsoWhenOwn: false,
   },
   {
     kind: "qualifier",
     pattern: matcher(QUALIFIERS),
     advice:
       "isn't in your info. Keep it only if it's true, or say it with a fact.",
+    alsoWhenOwn: false,
+  },
+  {
+    kind: "hype",
+    pattern: matcher(HYPE),
+    advice: "reads as a joke to most employers. Say what you do instead.",
+    alsoWhenOwn: true,
   },
 ] as const;
 
@@ -113,18 +133,18 @@ function phrasesIn(text: string, pattern: RegExp): Set<string> {
   return new Set(text.toLowerCase().match(pattern));
 }
 
-// Warns on phrases that say nothing and on claims the profile doesn't make. Where the
-// profile itself uses the words, they're the person's own.
+// Warns on phrases that say nothing, on claims the profile doesn't make, and on hype.
+// Where the profile itself uses the words, they're the person's own, except for hype.
 function styleCheck(draft: CvTexts, profile: Profile): StyleWarning[] {
   const source = profileForAi(profile);
   const warnings: StyleWarning[] = [];
 
   function check(text: string, own: unknown, path: StyleWarning["path"]): void {
     const ownText = textOf(own).join("\n");
-    for (const { kind, pattern, advice } of CHECKS) {
+    for (const { kind, pattern, advice, alsoWhenOwn } of CHECKS) {
       const ownPhrases = phrasesIn(ownText, pattern);
       for (const phrase of phrasesIn(text, pattern)) {
-        if (!ownPhrases.has(phrase)) {
+        if (alsoWhenOwn || !ownPhrases.has(phrase)) {
           warnings.push({ kind, path, message: `"${phrase}" ${advice}` });
         }
       }
