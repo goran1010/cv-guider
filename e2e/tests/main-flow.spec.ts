@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expectSoundPage } from "./checks.ts";
 import { playProvider } from "./provider.ts";
 import { expect, openPreview, test } from "./site.ts";
@@ -148,10 +149,33 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
     "Noor-Haddad-CV-English.pdf",
   );
 
+  const wordDownload = page.waitForEvent("download");
+  await page
+    .getByRole("group", { name: "Download" })
+    .getByRole("button", { name: "Word" })
+    .click();
+  const word = await wordDownload;
+  expect(word.suggestedFilename()).toBe("Noor-Haddad-CV-English.docx");
+
   expect(sent).toHaveLength(4);
   expect(sent[1]).toContain("Open with Bike Map");
   for (const message of sent) {
     expect(message).toContain("Junior web developer");
     expect(message).not.toContain("Haddad");
   }
+
+  // the app's own reader, which the import uses, gets the CV back out of it
+  await page.goto("/profile/import");
+  await page.getByLabel("CV file").setInputFiles({
+    name: word.suggestedFilename(),
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buffer: await readFile(await word.path()),
+  });
+  await expect(
+    page.getByText("This is the text of Noor-Haddad-CV-English.docx"),
+  ).toBeVisible();
+  const text = page.getByRole("textbox", { name: "Text" });
+  await expect(text).toHaveValue(/Noor Haddad/);
+  await expect(text).toHaveValue(/Mapped safe streets for cyclists/);
 });

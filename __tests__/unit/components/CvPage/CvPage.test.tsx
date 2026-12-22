@@ -19,6 +19,7 @@ import {
 import { fixtureWorkspace } from "../../../../src/core/testing/fixtures.ts";
 import { SAMPLE_PHOTO } from "../../../../src/core/testing/samples.ts";
 import { renderCvPdf } from "../../../../src/components/CvPdf/utils/render.tsx";
+import { renderCvDocx } from "../../../../src/components/CvDocx/cvDocx.ts";
 import { storeWith, workspaceOf } from "../../../utils/renderWithStore.tsx";
 import { renderApp } from "../../../utils/render.tsx";
 
@@ -32,8 +33,21 @@ vi.mock("../../../../src/components/CvPdf/utils/render.tsx", async () => {
   };
 });
 
+// the real Word file, watched
+vi.mock(
+  "../../../../src/components/CvDocx/cvDocx.ts",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../../../../src/components/CvDocx/cvDocx.ts")
+      >();
+    return { ...actual, renderCvDocx: vi.fn(actual.renderCvDocx) };
+  },
+);
+
 beforeEach(() => {
   vi.mocked(renderCvPdf).mockReset();
+  vi.mocked(renderCvDocx).mockClear();
 });
 
 afterEach(() => {
@@ -844,6 +858,55 @@ describe("CvPage", () => {
     ).toHaveTextContent(
       "The PDF couldn't be made. Try again, or download another format.",
     );
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  test("downloads the Word file, named after the person", async () => {
+    const { draft, profile } = openCv({ view: "Plain text" });
+    const createObjectURL = vi.spyOn(URL, "createObjectURL");
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+
+    await userEvent.click(
+      within(screen.getByRole("group", { name: "Download" })).getByRole(
+        "button",
+        { name: "Word" },
+      ),
+    );
+
+    await waitFor(() => {
+      expect(names).toEqual(["Jordan-Ellis-CV-English.docx"]);
+    });
+    expect(renderCvDocx).toHaveBeenCalledExactlyOnceWith(
+      mergeCv(draft(), profile),
+    );
+    const [blob] = createObjectURL.mock.calls.at(-1) ?? [];
+    expect(blob instanceof Blob && blob.type).toBe(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+  });
+
+  test("says so when the Word file can't be made", async () => {
+    vi.mocked(renderCvDocx).mockRejectedValueOnce(new Error("no zip"));
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    openCv({ view: "Plain text" });
+    const downloads = screen.getByRole("group", { name: "Download" });
+
+    await userEvent.click(
+      within(downloads).getByRole("button", { name: "Word" }),
+    );
+
+    await waitFor(() => {
+      expect(within(downloads).getByRole("status")).toHaveTextContent(
+        "The Word file couldn't be made. Try again, or download another format.",
+      );
+    });
     expect(consoleError).toHaveBeenCalled();
   });
 

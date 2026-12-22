@@ -55,7 +55,12 @@ type DownloadNotice =
   | { kind: "copied"; text: string }
   | { kind: "copy-failed" }
   | { kind: "preparing" }
-  | { kind: "pdf-failed" };
+  | { kind: "pdf-failed" }
+  | { kind: "preparing-word" }
+  | { kind: "word-failed" };
+
+const WORD_TYPE =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 // Below this, Chrome's PDF toolbar makes the whole viewer scroll sideways. It needs 515 px
 // at least, and about 585 with the buttons a signed-in Chrome adds.
@@ -191,6 +196,18 @@ export function CvPreview({
     }
   }
 
+  async function downloadWord() {
+    setNotice({ kind: "preparing-word" });
+    try {
+      const { renderCvDocx } = await import("../CvDocx/cvDocx.ts");
+      downloadFile(fileName("docx"), await renderCvDocx(cv), WORD_TYPE);
+      setNotice(null);
+    } catch (error) {
+      console.error(error);
+      setNotice({ kind: "word-failed" });
+    }
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -254,6 +271,13 @@ export function CvPreview({
           >
             PDF
           </Button>
+          <Button
+            onClick={() => {
+              void downloadWord();
+            }}
+          >
+            Word
+          </Button>
           {FORMATS.map(({ label, extension, type, render }) => (
             <Button
               key={extension}
@@ -274,8 +298,10 @@ export function CvPreview({
           </Button>
         </div>
         <p className="mt-1 text-xs text-stone-500">
-          Saved as {fileName("pdf")} and so on. Plain text suits application
-          forms; JSON is for other tools.
+          Saved as {fileName("pdf")} and so on. Send the PDF unless a form asks
+          for Word; the Word file has real headings and lists, which screen
+          readers use. Plain text suits application forms; JSON is for other
+          tools.
         </p>
         <p role="status" className="mt-1 text-xs font-medium text-stone-700">
           {notice?.kind === "copied" && notice.text === text && "Copied."}
@@ -284,6 +310,9 @@ export function CvPreview({
           {notice?.kind === "preparing" && "Making the PDF…"}
           {notice?.kind === "pdf-failed" &&
             "The PDF couldn't be made. Try again, or download another format."}
+          {notice?.kind === "preparing-word" && "Making the Word file…"}
+          {notice?.kind === "word-failed" &&
+            "The Word file couldn't be made. Try again, or download another format."}
         </p>
       </div>
       <div ref={previewRef} className="flex min-h-0 flex-1 flex-col gap-2">

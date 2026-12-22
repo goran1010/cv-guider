@@ -60,6 +60,8 @@
     "Novi",
     "nvmrc",
     "Oduya",
+    "officedocument",
+    "openxmlformats",
     "optimise",
     "optimising",
     "organised",
@@ -87,6 +89,7 @@
     "vite",
     "Vitest",
     "WCAG",
-    "Westbrook"
+    "Westbrook",
+    "wordprocessingml"
   ]
 }
