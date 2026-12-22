@@ -114,11 +114,13 @@ export function PreferencesForm({
           More: country, tone, your own instructions
           {filled > 0 && (
             <span className="ml-2 font-normal text-stone-600">
+              <span className="sr-only">, </span>
               {filled} filled in
             </span>
           )}
           {toFix > 0 && (
             <span className="ml-2 rounded-full bg-amber-100 px-2 text-xs text-amber-900">
+              <span className="sr-only">, </span>
               {toFix} to fix
             </span>
           )}

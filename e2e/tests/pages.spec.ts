@@ -133,7 +133,9 @@ test.describe("with a sample", () => {
 
   test("a question before a CV is deleted", async ({ page }) => {
     await page.goto("/cvs");
-    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Delete Junior web developer roles" })
+      .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
     await expectSoundPage(page);

@@ -121,6 +121,7 @@ export function SectionCard({
           />
           <ConfirmButton
             variant="quiet"
+            aria-label={`Remove section ${title}`}
             question={`Remove the section "${title}"?`}
             note="What you wrote in it for this CV goes with it. Your info stays as it is."
             confirmLabel="Yes, remove it"

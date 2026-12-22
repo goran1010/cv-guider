@@ -169,12 +169,12 @@ describe("ProfilePage", () => {
     expect(basics).toHaveAccessibleName("Basics");
 
     await userEvent.type(screen.getByLabelText(/^Email/), "jordan@example.com");
-    expect(within(basics).getByText("1 to fix")).toBeInTheDocument();
+    expect(basics).toHaveAccessibleName("Basics, 1 to fix");
     expect(within(basics).getByText("!")).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText("Full name"), "Jordan Ellis");
     expect(within(basics).queryByText(/to fix/)).not.toBeInTheDocument();
-    expect(within(basics).getByText("filled in")).toBeInTheDocument();
+    expect(basics).toHaveAccessibleName("Basics, filled in");
   });
 
   test("ticks the notes once there are some", async () => {
@@ -183,7 +183,7 @@ describe("ProfilePage", () => {
     expect(notes).toHaveAccessibleName("Notes");
 
     await userEvent.type(screen.getByRole("textbox"), "Open to remote work");
-    expect(within(notes).getByText("filled in")).toBeInTheDocument();
+    expect(notes).toHaveAccessibleName("Notes, filled in");
   });
 
   test("edits the basics and links", async () => {

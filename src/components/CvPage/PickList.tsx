@@ -224,6 +224,7 @@ function LeaveOutButton({
   return (
     <ConfirmButton
       variant="quiet"
+      aria-label={`Leave out ${label}`}
       question={`Leave out "${label}"?`}
       note="What you changed in it for this CV is lost. Your info stays as it is."
       confirmLabel="Yes, leave it out"

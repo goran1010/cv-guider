@@ -3,7 +3,14 @@ import { expect, type Page } from "@playwright/test";
 
 async function expectNoAxeProblems(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .withTags([
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice",
+    ])
     // the PDF in Chrome's own viewer
     .exclude("iframe")
     .analyze();

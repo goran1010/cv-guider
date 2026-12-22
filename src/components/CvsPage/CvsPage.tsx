@@ -74,6 +74,7 @@ export function CvsPage() {
                 )}
                 <div className="mt-auto flex flex-wrap gap-2 pt-2">
                   <Button
+                    aria-label={`Duplicate ${draft.name}`}
                     onClick={() => {
                       store.update((current) => ({
                         ...current,
@@ -90,6 +91,7 @@ export function CvsPage() {
                   </Button>
                   <ConfirmButton
                     variant="danger"
+                    aria-label={`Delete ${draft.name}`}
                     question={`Delete "${draft.name}"?`}
                     note="This can't be undone. Your info stays as it is."
                     confirmLabel="Yes, delete it"

@@ -35,7 +35,9 @@ describe("CvsPage", () => {
       store: storeWith(fixtureWorkspace("career-changer")),
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Duplicate" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Duplicate QA automation roles" }),
+    );
 
     expect(workspaceOf(store).drafts.map(({ name }) => name)).toEqual([
       "QA automation roles",
@@ -49,7 +51,9 @@ describe("CvsPage", () => {
       store: storeWith(fixtureWorkspace("career-changer")),
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete QA automation roles" }),
+    );
     expect(workspaceOf(store).drafts).toHaveLength(1);
     expect(
       screen.getByRole("dialog", { name: 'Delete "QA automation roles"?' }),

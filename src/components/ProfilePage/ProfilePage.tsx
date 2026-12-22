@@ -125,20 +125,26 @@ export function ProfilePage() {
                             title={`${String(issueCount)} to fix`}
                           >
                             <span aria-hidden="true">!</span>
-                            <span className="sr-only">{issueCount} to fix</span>
+                            <span className="sr-only">
+                              , {issueCount} to fix
+                            </span>
                           </span>
                         )}
                         {issueCount === 0 && isFilled?.(profile) === true && (
                           <span className="w-5 text-accent-800">
                             <Check className="mx-auto size-4" />
-                            <span className="sr-only">filled in</span>
+                            <span className="sr-only">, filled in</span>
                           </span>
                         )}
                         {itemCount > 0 && (
                           <span
                             className={`${badgeClass} bg-stone-200/70 text-stone-700`}
                           >
-                            {itemCount}
+                            <span aria-hidden="true">{itemCount}</span>
+                            <span className="sr-only">
+                              , {itemCount}{" "}
+                              {itemCount === 1 ? "entry" : "entries"}
+                            </span>
                           </span>
                         )}
                       </span>

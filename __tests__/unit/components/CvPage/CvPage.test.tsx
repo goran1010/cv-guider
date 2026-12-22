@@ -532,7 +532,7 @@ describe("CvPage", () => {
     expect(preview()).toContain("- Shipped twelve client sites.");
 
     await userEvent.click(
-      within(job).getByRole("button", { name: "Leave out" }),
+      within(job).getByRole("button", { name: /^Leave out / }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: "Yes, leave it out" }),
@@ -578,7 +578,9 @@ describe("CvPage", () => {
     ]);
 
     await userEvent.click(
-      within(section("Paid work")).getByRole("button", { name: "Remove" }),
+      within(section("Paid work")).getByRole("button", {
+        name: "Remove section Paid work",
+      }),
     );
     await userEvent.click(
       within(
