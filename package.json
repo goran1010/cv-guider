@@ -1,5 +1,6 @@
 {
   "name": "cv-guider",
+  "version": "0.1.0",
   "private": true,
   "description": "Open-source, AI-assisted CV builder that follows the advice you choose",
   "type": "module",
