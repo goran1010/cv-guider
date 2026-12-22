@@ -842,7 +842,7 @@ describe("CvPage", () => {
 
     expect(
       await screen.findByText(
-        "The PDF couldn't be made. The plain text preview still works.",
+        "The PDF couldn't be made. Reload the page to try again; the plain text preview still works.",
       ),
     ).toBeInTheDocument();
 
@@ -858,7 +858,7 @@ describe("CvPage", () => {
         "status",
       ),
     ).toHaveTextContent(
-      "The PDF couldn't be made. Try again, or download another format.",
+      "The PDF couldn't be made. Reload the page and try again, or download another format.",
     );
     expect(consoleError).toHaveBeenCalled();
   });
@@ -906,7 +906,7 @@ describe("CvPage", () => {
 
     await waitFor(() => {
       expect(within(downloads).getByRole("status")).toHaveTextContent(
-        "The Word file couldn't be made. Try again, or download another format.",
+        "The Word file couldn't be made. Reload the page and try again, or download another format.",
       );
     });
     expect(consoleError).toHaveBeenCalled();

@@ -85,7 +85,8 @@ function PdfPanel({ preview, toolbar, isSuggestion }: PdfPanelProps) {
   if (preview.failed) {
     return (
       <p role="status" className="text-sm text-stone-600">
-        The PDF couldn't be made. The plain text preview still works.
+        The PDF couldn't be made. Reload the page to try again; the plain text
+        preview still works.
       </p>
     );
   }
@@ -309,10 +310,10 @@ export function CvPreview({
             "This browser didn't allow copying. Select the text in the plain text preview instead."}
           {notice?.kind === "preparing" && "Making the PDF…"}
           {notice?.kind === "pdf-failed" &&
-            "The PDF couldn't be made. Try again, or download another format."}
+            "The PDF couldn't be made. Reload the page and try again, or download another format."}
           {notice?.kind === "preparing-word" && "Making the Word file…"}
           {notice?.kind === "word-failed" &&
-            "The Word file couldn't be made. Try again, or download another format."}
+            "The Word file couldn't be made. Reload the page and try again, or download another format."}
         </p>
       </div>
       <div ref={previewRef} className="flex min-h-0 flex-1 flex-col gap-2">
