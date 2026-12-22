@@ -10,6 +10,14 @@ Early development: you can write a CV by hand from your info, preview it as a PD
 - [Deployment](docs/DEPLOYMENT.md)
 - [Security policy](SECURITY.md)
 
+## Accessibility
+
+Every page is checked with axe against the WCAG 2.2 AA rules, and the main flow, from the home page to a downloaded CV, works by keyboard alone. Pages fit a screen 320 pixels wide, as at 400% zoom, and nothing moves when your system asks for reduced motion. What's known to be missing:
+
+- The PDF has no tags, so a screen reader reads it as plain text, in no set order. The Word file has real headings and lists: send that one where a screen reader may read it.
+- The PDF preview is your browser's own viewer, which works differently in each browser. The preview can show plain text instead.
+- Nobody has tried it with a screen reader yet. If something doesn't work for you, [report it](https://github.com/goran1010/cv-guider/issues/new/choose).
+
 ## Where the default advice comes from
 
 CVGuider comes with a short set of guidelines for you to keep, edit or turn off. They're taken from:

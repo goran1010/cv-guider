@@ -146,7 +146,7 @@ export function PickList<Entry extends { profileItemId: string }>({
                       }}
                     >
                       <ChevronRight
-                        className={`size-4 shrink-0 self-center text-stone-500 transition-transform ${isOpen ? "rotate-90" : ""}`}
+                        className={`size-4 shrink-0 self-center text-stone-500 motion-safe:transition-transform ${isOpen ? "rotate-90" : ""}`}
                       />
                       <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
                         {heading}

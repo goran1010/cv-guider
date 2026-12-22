@@ -1,32 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expectSoundPage } from "./checks.ts";
-import { expect, SAMPLE_STATE, setUpAi, test } from "./site.ts";
-
-const PROFILE_SECTIONS = [
-  "basics",
-  "projects",
-  "work",
-  "education",
-  "skills",
-  "languages",
-  "certificates",
-  "awards",
-  "volunteer",
-  "notes",
-];
-
-const PAGES = [
-  "/",
-  ...PROFILE_SECTIONS.map((section) => `/profile/${section}`),
-  "/profile/import",
-  "/cvs",
-  "/cvs/new",
-  "/cvs/examples/graduate",
-  "/guidance",
-  "/settings",
-  "/privacy",
-  "/no-such-page",
-];
+import { expect, PAGES, SAMPLE_STATE, setUpAi, test } from "./site.ts";
 
 async function openEverything(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -154,6 +128,42 @@ test.describe("with a sample", () => {
     expect((await download).suggestedFilename()).toMatch(/^cv-guider-backup-/);
     await expect(page.getByText("Deleted all CVs.")).toBeFocused();
     await expect(page.getByText("No CVs yet.")).toBeVisible();
+    await expectSoundPage(page);
+  });
+
+  test("the AI at work, and stopped", async ({ page }) => {
+    await openSampleCv(page);
+    await setUpAi(page);
+    await page.route("https://generativelanguage.googleapis.com/**", () => {
+      // no answer: the request waits until it's cancelled
+    });
+    await page.getByRole("tab", { name: "AI assistant" }).click();
+    await page.getByRole("button", { name: "Write a version" }).click();
+    await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
+    await expectSoundPage(page);
+
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(
+      page.getByRole("button", { name: "Write a version" }),
+    ).toBeVisible();
+    await expectSoundPage(page);
+  });
+
+  test("the AI's reply refused", async ({ page }) => {
+    await openSampleCv(page);
+    await setUpAi(page);
+    await page.route(
+      "https://generativelanguage.googleapis.com/**",
+      async (route) => {
+        await route.fulfill({
+          headers: { "access-control-allow-origin": "*" },
+          json: { choices: [{ message: { content: "not JSON" } }] },
+        });
+      },
+    );
+    await page.getByRole("tab", { name: "AI assistant" }).click();
+    await page.getByRole("button", { name: "Write a version" }).click();
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
     await expectSoundPage(page);
   });
 

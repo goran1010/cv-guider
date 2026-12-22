@@ -45,6 +45,33 @@ export const test = base.extend<SiteFixtures>({
 
 export { expect };
 
+const PROFILE_SECTIONS = [
+  "basics",
+  "projects",
+  "work",
+  "education",
+  "skills",
+  "languages",
+  "certificates",
+  "awards",
+  "volunteer",
+  "notes",
+];
+
+// every address of the site, one for each kind of page
+export const PAGES = [
+  "/",
+  ...PROFILE_SECTIONS.map((section) => `/profile/${section}`),
+  "/profile/import",
+  "/cvs",
+  "/cvs/new",
+  "/cvs/examples/graduate",
+  "/guidance",
+  "/settings",
+  "/privacy",
+  "/no-such-page",
+];
+
 // what a browser holds once the sample is loaded, for test.use({ storageState })
 export const SAMPLE_STATE = fileURLToPath(
   new URL("../test-results/sample.json", import.meta.url),
