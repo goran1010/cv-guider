@@ -10,13 +10,13 @@ Reports are answered in the private advisory. A fix is released before the detai
 
 ## Supported versions
 
-Security fixes go into the latest version on `main`, and the hosted site once it launches.
+Security fixes go into the latest version on `main`, and into the hosted site at https://cv-guider.goranjovic.dev.
 
 ## What matters most
 
 CVGuider is built to keep user data in the browser and to send AI requests straight from the browser to the provider the user chose, with the user's own API key. Reports in these areas are especially welcome:
 
 - An API key reaching anything other than the chosen provider, or ending up in logs, URLs or the built bundle
-- Script injection through content the app treats as untrusted: pasted articles, uploaded files and AI output
+- Script injection through content the app treats as untrusted: pasted articles, uploaded files, CVs to import, backup files and AI output
 - Profile data, above all contact details, reaching an AI provider when it shouldn't
 - The page reaching any address other than the AI providers
