@@ -95,7 +95,11 @@ export function HomePage() {
       <p className="mt-4 text-sm text-stone-600">
         Everything you enter is saved in this browser only. When you use the AI,
         the provider you chose gets your career facts, without your name,
-        contact details and photo. Download a backup from{" "}
+        contact details and photo; the{" "}
+        <Link className="underline" to="/privacy">
+          privacy page
+        </Link>{" "}
+        says what goes where. Download a backup from{" "}
         <Link className="underline" to="/settings#backup">
           Settings
         </Link>{" "}

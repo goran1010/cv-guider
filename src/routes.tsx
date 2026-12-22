@@ -10,6 +10,7 @@ import { HomePage } from "./components/HomePage/HomePage.tsx";
 import { ImportPage } from "./components/ImportPage/ImportPage.tsx";
 import { NewCvPage } from "./components/NewCvPage/NewCvPage.tsx";
 import { NotFoundPage } from "./components/layout/NotFoundPage.tsx";
+import { PrivacyPage } from "./components/PrivacyPage/PrivacyPage.tsx";
 import { ProfilePage } from "./components/ProfilePage/ProfilePage.tsx";
 import { SettingsPage } from "./components/SettingsPage/SettingsPage.tsx";
 
@@ -33,6 +34,7 @@ export const routes: RouteObject[] = [
       },
       { path: "guidance", element: <GuidancePage /> },
       { path: "settings", element: <SettingsPage /> },
+      { path: "privacy", element: <PrivacyPage /> },
       // addresses the site has had before
       { path: "ai", element: <Navigate to="/settings#ai" replace /> },
       { path: "data", element: <Navigate to="/settings#backup" replace /> },

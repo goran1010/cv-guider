@@ -45,7 +45,23 @@ describe("AppLayout", () => {
       "https://github.com/goran1010/cv-guider",
       "https://github.com/goran1010/cv-guider/issues/new/choose",
       expect.stringMatching(/^mailto:/),
+      "/privacy",
     ]);
+  });
+
+  test("leads from the footer to the privacy page", async () => {
+    const { router } = renderApp();
+
+    await userEvent.click(
+      within(screen.getByRole("contentinfo")).getByRole("link", {
+        name: "Privacy",
+      }),
+    );
+
+    expect(router.state.location.pathname).toBe("/privacy");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Privacy" }),
+    ).toBeInTheDocument();
   });
 
   test("shows a not-found page for unknown addresses", () => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import type { AiProvider } from "../../core/index.ts";
 
 interface Guide {
@@ -114,8 +115,7 @@ const GUIDES: Record<AiProvider, Guide> = {
       <>
         On the free plan Google uses what you send to improve its products,
         people may read it, and its terms ask you not to send personal
-        information. If you're in the EU, the rest of the EEA, Switzerland or
-        the UK, Google says it doesn't use it to improve its products. See the{" "}
+        information. See the{" "}
         <ExternalLink href="https://ai.google.dev/gemini-api/terms">
           Gemini API terms
         </ExternalLink>
@@ -142,6 +142,11 @@ export function KeyGuide({ provider }: { provider: AiProvider }) {
         <p>
           Your jobs, education, projects and skills, your CV's preferences and
           the advice you use. Your name, contact details and photo are left out.
+          The{" "}
+          <Link className="underline" to="/privacy">
+            privacy page
+          </Link>{" "}
+          has the rest.
         </p>
         <p>{dataUse}</p>
       </div>

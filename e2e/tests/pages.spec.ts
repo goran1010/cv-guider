@@ -24,6 +24,7 @@ const PAGES = [
   "/cvs/examples/graduate",
   "/guidance",
   "/settings",
+  "/privacy",
   "/no-such-page",
 ];
 

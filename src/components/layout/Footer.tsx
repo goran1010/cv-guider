@@ -1,7 +1,10 @@
+import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { EMAIL, REPOSITORY } from "../../utils/contact.ts";
 
-const REPOSITORY = "https://github.com/goran1010/cv-guider";
-const EMAIL = "goran1010jovic@gmail.com";
+const linkClass =
+  "flex items-center gap-1.5 py-1 hover:text-stone-900 hover:underline";
 
 const strokeIcon = {
   viewBox: "0 0 24 24",
@@ -59,20 +62,26 @@ const LINKS: {
 export function Footer() {
   return (
     <footer className="border-t border-stone-200 bg-white text-sm text-stone-600">
-      <address className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-3 not-italic sm:justify-between">
-        {LINKS.map(({ label, href, iconProps, icon }) => (
-          <a
-            key={label}
-            href={href}
-            className="flex items-center gap-1.5 py-1 hover:text-stone-900 hover:underline"
-          >
-            <svg aria-hidden="true" className="size-4 shrink-0" {...iconProps}>
-              {icon}
-            </svg>
-            {label}
-          </a>
-        ))}
-      </address>
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-3 sm:justify-between">
+        <address className="contents not-italic">
+          {LINKS.map(({ label, href, iconProps, icon }) => (
+            <a key={label} href={href} className={linkClass}>
+              <svg
+                aria-hidden="true"
+                className="size-4 shrink-0"
+                {...iconProps}
+              >
+                {icon}
+              </svg>
+              {label}
+            </a>
+          ))}
+        </address>
+        <Link to="/privacy" className={linkClass}>
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+          Privacy
+        </Link>
+      </div>
     </footer>
   );
 }

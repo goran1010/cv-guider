@@ -23,6 +23,12 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
   const openTab = (name: string) => page.getByRole("tab", { name }).click();
   const askToChange = (part: string) =>
     page.getByRole("link", { name: `Ask AI to change ${part}` }).click();
+  // every place the page connects to, to hold against the privacy page
+  const origins = new Set<string>();
+  page.on("request", (request) => {
+    const { protocol, origin } = new URL(request.url());
+    if (protocol === "https:" || protocol === "http:") origins.add(origin);
+  });
   const sent: string[] = [];
   await playProvider(page, {
     "Propose an approach": (message) => {
@@ -156,6 +162,11 @@ test("from the home page to a downloaded CV, by the main buttons", async ({
     .click();
   const word = await wordDownload;
   expect(word.suggestedFilename()).toBe("Noor-Haddad-CV-English.docx");
+
+  const site = new URL(page.url()).origin;
+  expect([...origins].filter((origin) => origin !== site)).toEqual([
+    "https://generativelanguage.googleapis.com",
+  ]);
 
   expect(sent).toHaveLength(4);
   expect(sent[1]).toContain("Open with Bike Map");
