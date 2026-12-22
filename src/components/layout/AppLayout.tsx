@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { FileText, Lightbulb, Settings, UserRound } from "lucide-react";
 import {
   Link,
@@ -15,6 +16,7 @@ import {
 } from "../../customHooks/useWorkspace.ts";
 import { Footer } from "./Footer.tsx";
 import { UnreadableData } from "./UnreadableData.tsx";
+import { focusPageStart, usePageStart } from "./usePageStart.ts";
 
 const NAV_ITEMS = [
   { to: "/profile", label: "Your info", icon: UserRound },
@@ -34,6 +36,22 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
   return isActive
     ? `${base} bg-accent-50 text-accent-800`
     : `${base} text-stone-600 hover:bg-stone-100 hover:text-stone-900`;
+}
+
+function SkipLink() {
+  function skip(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    focusPageStart("");
+  }
+  return (
+    <a
+      href="#content"
+      onClick={skip}
+      className="sr-only rounded-md bg-white px-3 py-2 font-medium text-accent-800 shadow focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+    >
+      Skip to content
+    </a>
+  );
 }
 
 function Content() {
@@ -69,8 +87,10 @@ export function AppLayout() {
   // a CV's editor shares its page with the PDF preview
   const { draftId = "new" } = useMatch("/cvs/:draftId")?.params ?? {};
   const isCv = draftId !== "new";
+  usePageStart();
   return (
     <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
+      <SkipLink />
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link
@@ -95,6 +115,7 @@ export function AppLayout() {
         </div>
       </header>
       <main
+        id="content"
         className={`mx-auto w-full flex-1 px-4 py-8 ${isCv ? "max-w-[100rem]" : "max-w-4xl"}`}
       >
         <Content />

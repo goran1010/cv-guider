@@ -25,6 +25,7 @@ export function Section({
   return (
     <section
       id={id}
+      tabIndex={id === undefined ? undefined : -1}
       aria-labelledby={headingId}
       className="rounded-lg border border-stone-200 bg-white p-5"
     >

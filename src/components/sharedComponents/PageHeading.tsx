@@ -19,7 +19,10 @@ export function PageHeading({
     <div className="mb-6">
       <title>{`${title} - CVGuider`}</title>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words">
+        <h1
+          tabIndex={-1}
+          className="min-w-0 text-2xl font-semibold tracking-tight break-words"
+        >
           {title}
         </h1>
         {sign}

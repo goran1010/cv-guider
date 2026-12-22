@@ -57,7 +57,7 @@ export function HomePage() {
   return (
     <div className="max-w-prose">
       <title>CVGuider</title>
-      <h1 className="text-3xl font-semibold tracking-tight">
+      <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight">
         Write the CV for your first developer job
       </h1>
       <p className="mt-4 text-lg text-stone-700">

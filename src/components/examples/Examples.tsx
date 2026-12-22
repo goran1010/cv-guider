@@ -10,7 +10,7 @@ import { hasOwnData } from "./utils/ownData.ts";
 export function Examples() {
   const workspace = useWorkspace();
   return (
-    <section id="examples" aria-labelledby="examples-heading">
+    <section id="examples" tabIndex={-1} aria-labelledby="examples-heading">
       <h2 id="examples-heading" className="text-lg font-semibold">
         Examples
       </h2>

@@ -26,9 +26,10 @@ function removeNote(cvs: number): string {
   return `It also goes from ${String(cvs)} ${cvs === 1 ? "CV that uses it" : "CVs that use it"}. This can't be undone.`;
 }
 
-const focusOn = (element: HTMLElement | null) => {
-  element?.focus();
-};
+// a new item is opened to be filled in
+function focusFirstField(item: HTMLElement | null) {
+  item?.querySelector<HTMLElement>("input, textarea, select")?.focus();
+}
 
 // an address that ends in #<item ID> opens the list at that item
 export function ItemList<Item extends { id: string }>({
@@ -49,6 +50,7 @@ export function ItemList<Item extends { id: string }>({
   const [open, setOpen] = useState<ReadonlySet<string>>(
     () => new Set([linkedId]),
   );
+  const [addedId, setAddedId] = useState<string | undefined>(undefined);
 
   function setItemOpen(id: string, isOpen: boolean) {
     setOpen((current) => {
@@ -80,7 +82,10 @@ export function ItemList<Item extends { id: string }>({
             );
           };
           return (
-            <li key={item.id} id={item.id} className="scroll-mt-4">
+            <li
+              key={item.id}
+              ref={item.id === addedId ? focusFirstField : undefined}
+            >
               <details
                 open={open.has(item.id)}
                 onToggle={(event) => {
@@ -89,8 +94,8 @@ export function ItemList<Item extends { id: string }>({
                 className="group rounded-lg border border-stone-200 bg-white"
               >
                 <summary
-                  ref={item.id === linkedId ? focusOn : undefined}
-                  className="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-stone-50"
+                  id={item.id}
+                  className="flex scroll-mt-4 items-center gap-3 rounded-lg px-4 py-3 hover:bg-stone-50"
                 >
                   <SummaryChevron />
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -159,6 +164,7 @@ export function ItemList<Item extends { id: string }>({
             const item = newItem();
             update((current) => [...current, item]);
             setItemOpen(item.id, true);
+            setAddedId(item.id);
           }}
         >
           <Plus />

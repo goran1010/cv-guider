@@ -64,6 +64,41 @@ describe("AppLayout", () => {
     ).toBeInTheDocument();
   });
 
+  test("skips to the page's heading from the first stop", async () => {
+    renderApp({ path: "/settings" });
+
+    await userEvent.tab();
+    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toHaveFocus();
+  });
+
+  test("starts the keyboard at a new page's heading", async () => {
+    renderApp();
+
+    await userEvent.click(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole(
+        "link",
+        { name: "Settings" },
+      ),
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toHaveFocus();
+  });
+
+  test("starts the keyboard where the address's #hash points", async () => {
+    const { router } = renderApp();
+
+    await act(() => router.navigate("/settings#ai"));
+
+    expect(screen.getByRole("region", { name: "AI key" })).toHaveFocus();
+  });
+
   test("shows a not-found page for unknown addresses", () => {
     renderApp({ path: "/nowhere" });
 

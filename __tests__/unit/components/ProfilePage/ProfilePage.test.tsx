@@ -276,6 +276,7 @@ describe("ProfilePage", () => {
     const { store } = renderApp({ path: "/profile/work" });
 
     await userEvent.click(screen.getByRole("button", { name: "Add a job" }));
+    expect(screen.getByLabelText("Role")).toHaveFocus();
     await userEvent.type(screen.getByLabelText("Role"), "Support engineer");
     await userEvent.type(screen.getByLabelText("Organization"), "Acme");
     await userEvent.type(screen.getByLabelText("Start"), "2023-04");
