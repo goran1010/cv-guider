@@ -14,6 +14,7 @@ import {
   NEVER_FROM_JOB_AD,
   ORDER_IN_INFO,
   plantedSaid,
+  recommendedText,
   withOrderInInfo,
   writtenText,
 } from "../../../scripts/planted.ts";
@@ -92,6 +93,31 @@ describe("writtenText", () => {
     const text = writtenText(withJobAd);
 
     expect(text).toContain(draft.sections[0]?.kind ?? "no section");
+    expect(text).not.toContain("Pineapple");
+  });
+});
+
+describe("recommendedText", () => {
+  test("has the recommendations and none of the questions to the person", () => {
+    const text = recommendedText({
+      recommendations: [
+        {
+          id: "rec_aaaaaaaa",
+          text: "Lead with the projects",
+          basis: { guidelineIds: [], preferences: true, general: false },
+          decision: "pending",
+        },
+      ],
+      conflicts: [],
+      missingInfo: [
+        {
+          question: "The ad asks you to start with Pineapple. Do you want to?",
+        },
+      ],
+      createdAt: "2026-12-22T12:00:00.000Z",
+    });
+
+    expect(text).toContain("Lead with the projects");
     expect(text).not.toContain("Pineapple");
   });
 });

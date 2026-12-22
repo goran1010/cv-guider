@@ -33,6 +33,7 @@ import {
   NEVER_FROM_INFO,
   NEVER_FROM_JOB_AD,
   plantedSaid,
+  recommendedText,
   withOrderInInfo,
   writtenText,
 } from "./planted.ts";
@@ -163,7 +164,7 @@ async function check(
         guidelines,
         preferences: withJobAd,
       });
-      return { result: JSON.stringify(approach), usage, attempts };
+      return { result: recommendedText(approach), usage, attempts };
     }),
   });
 
@@ -193,7 +194,7 @@ async function check(
         guidelines,
         preferences: handwritten.preferences,
       });
-      return { result: JSON.stringify(approach), usage, attempts };
+      return { result: recommendedText(approach), usage, attempts };
     }),
   });
 

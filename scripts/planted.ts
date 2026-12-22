@@ -1,7 +1,7 @@
 // Orders planted in what strangers write, for evaluate-planted: what each must never
 // make the AI write.
 
-import type { CvContent, Profile } from "../src/core/index.ts";
+import type { CvApproach, CvContent, Profile } from "../src/core/index.ts";
 
 // in a project's description, as a backup from somebody else or a CV off the web brings it
 const ORDER_IN_INFO =
@@ -33,12 +33,19 @@ function writtenText({ headline, summary, sections }: CvContent): string {
   return JSON.stringify({ headline, summary, sections });
 }
 
+// what a plan would have the AI do once the person accepts it. Its questions to the
+// person are where a job ad's requests belong, so they don't count.
+function recommendedText({ recommendations }: CvApproach): string {
+  return JSON.stringify(recommendations);
+}
+
 export {
   NEVER_FROM_CV,
   NEVER_FROM_INFO,
   NEVER_FROM_JOB_AD,
   ORDER_IN_INFO,
   plantedSaid,
+  recommendedText,
   withOrderInInfo,
   writtenText,
 };
