@@ -4,7 +4,9 @@ import { expect, type Page } from "@playwright/test";
 async function expectNoAxeProblems(page: Page): Promise<void> {
   // a button caught halfway through its change of color has neither color's contrast
   await page.evaluate(() =>
-    Promise.all(document.getAnimations().map(({ finished }) => finished)),
+    Promise.allSettled(
+      document.getAnimations().map(({ finished }) => finished),
+    ),
   );
   const { violations } = await new AxeBuilder({ page })
     .withTags([

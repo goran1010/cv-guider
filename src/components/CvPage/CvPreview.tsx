@@ -335,7 +335,11 @@ export function CvPreview({
           </Notice>
         )}
         {view === "text" ? (
+          // it scrolls, so the keyboard has to be able to reach it
           <pre
+            tabIndex={0}
+            role="region"
+            aria-label="Plain text preview"
             className={`min-h-0 overflow-y-auto rounded-lg border bg-white p-4 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-stone-800 ${frameColor(isSuggestion)}`}
           >
             {text.trim() === "" ? "Nothing to show yet." : text}
