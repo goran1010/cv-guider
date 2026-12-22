@@ -8,6 +8,13 @@ async function expectNoAxeProblems(page: Page): Promise<void> {
       document.getAnimations().map(({ finished }) => finished),
     ),
   );
+  // At the top, the CV's sticky tabs are in their own place. Scrolled, they cover
+  // whatever is under them just then, which axe counts as a target too small.
+  const scrolledTo = await page.evaluate(() => {
+    const { scrollY } = window;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return scrollY;
+  });
   const { violations } = await new AxeBuilder({ page })
     .withTags([
       "wcag2a",
@@ -20,6 +27,9 @@ async function expectNoAxeProblems(page: Page): Promise<void> {
     // the PDF in Chrome's own viewer
     .exclude("iframe")
     .analyze();
+  await page.evaluate((top) => {
+    window.scrollTo({ top, behavior: "instant" });
+  }, scrolledTo);
   expect(
     violations.map(({ id, nodes }) => ({
       id,
