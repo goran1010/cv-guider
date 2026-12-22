@@ -1,13 +1,36 @@
-# cv-guider
+# CVGuider
 
-CVGuider is an open-source, AI-assisted CV builder for people after their first developer job: self-taught, out of a course or bootcamp, or changing careers. It follows the advice you choose. You control the facts (your info) and the advice the AI follows, and you can see what it took from each source.
+An open-source CV builder for people after their first developer job: self-taught, out of a course or bootcamp, or changing careers. You write down once what you've built, done and learned, then make a CV for each kind of role, by hand or with AI. You choose the advice the AI follows, and you see what it took from each source.
 
-Try it at <https://cv-guider.goranjovic.dev>. Everything you enter is saved in your browser only. When you use the AI, the provider you chose gets your career facts, without your name, contact details and photo; a CV you import goes with the contact details the app recognizes taken out, and you see the text first. The privacy page in the app says what goes where. There's no server behind it: the app runs in your browser.
+![A CV in CVGuider: what's on it on the left, its PDF on the right](docs/images/cv-page.png)
 
-Early development: you can write a CV by hand from your info, preview it as a PDF and download it as PDF, Word, Markdown, plain text or JSON. The Word file has real headings and lists, for screen readers and forms that ask for Word. A CV you haven't changed follows your info; on one you have, you decide what to take over. The AI runs on a Groq or Gemini key of your own, which is free and needs no payment card. It sorts a CV you have already into your info for you to look over, plans a new CV with you and says why, writes it, and changes a part of it the way you ask. What you type is on the CV at once; what the AI writes waits beside it until you use it. It follows a default set of CV advice that you can edit, turn off or replace with your own, and you can add articles, notes and files (PDF, Word, text or Markdown) and see what the AI took from them. To see how it works before you enter anything, look at an example CV, or load one and click around. The app and its CVs are in English for now.
+**Try it at <https://cv-guider.goranjovic.dev>.** No account and nothing to install: what you enter stays in your browser.
 
+## How to start
+
+1. Look at an example CV on the CVs page, or try one out to click around with a made-up person's info.
+2. Fill in your info. If you have a CV already, import it: paste it, or drop the PDF or Word file.
+3. Make a new CV and say what it's for: the role you're after, or the ad for one job.
+4. Write it, by hand or with AI, then download it as a PDF, a Word file, or text for application forms.
+
+Everything but the AI works without a key. The AI needs a Groq or Gemini key of your own, which is free, needs no payment card and takes a couple of minutes to get; the app shows you how.
+
+## What it does
+
+- A CV is made from your info: you pick, order and reword what's on it, and see the PDF as you type. A CV you haven't changed follows your info; on one you have, you decide what to take over.
+- The AI sorts a CV you have already into your info for you to look over, plans a new CV with you and says why, writes it, and changes a part of it the way you ask. What it writes waits beside your text until you use it. It doesn't state facts: names, dates, places and links on a CV come from your info.
+- The AI follows a default set of CV advice that you can read, edit, turn off or replace with your own. Add articles, notes and files (PDF, Word, text or Markdown), and see what it took from each.
+- Downloads as PDF, Word, Markdown, plain text or JSON. The Word file has real headings and lists, for screen readers and forms that ask for Word.
+- The app and its CVs are in English for now.
+
+## Your data
+
+Everything you enter is saved in your browser only. There's no server behind the app and no account; back up your data from Settings, as clearing the browser's data for the site removes it. When you use the AI, the provider you chose gets your career facts, without your name, contact details and photo. A CV you import goes with the contact details the app recognizes taken out, and you see the text first. The privacy page in the app says what goes where.
+
+## Host it, change it
+
+- [Host it yourself](docs/DEPLOYMENT.md#host-it-yourself): a static build on any host that can send headers
 - [Contributing](docs/CONTRIBUTING.md)
-- [Deployment](docs/DEPLOYMENT.md)
 - [Security policy](SECURITY.md)
 
 ## Accessibility

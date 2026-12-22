@@ -58,7 +58,7 @@ CI runs lint, typecheck, format check, spell check, tests, build and the browser
 
 `npm run evaluate-planted` plays orders planted in what strangers write through every AI task: an article (`fixtures/sources/planted-instructions.txt`), a CV to import (`fixtures/cvs/rough.txt`), a job ad (`fixtures/jobs/frontend-developer.txt`), and the person's info, as a backup from somebody else would bring it (`scripts/planted.ts`). It says for each task and model whether what the AI wrote has any of what an order asked for. Without models it runs each provider's default model that has a key; name others as `gemini:<model> groq:<model>`. Run it after any change of prompt or model.
 
-Both scripts read keys from `.env` and spend your own free quota, so they never run in CI.
+The `ping` and `evaluate` scripts read keys from `.env` and spend your own free quota, so they never run in CI.
 
 ## Ground rules
 
@@ -67,7 +67,7 @@ These keep users' data and keys safe. A pull request that breaks one can't be me
 - The AI returns JSON that is validated with Zod, and the app renders the documents. The AI never produces HTML, PDF or DOCX.
 - The AI never states facts. Names, titles, dates, organizations, links and contact details come from the user's profile and are merged in by the app; the AI selects items by ID, orders them and writes prose.
 - Contact details and other personal basics are never sent to an AI provider.
-- Pasted articles, uploaded files and AI output are untrusted: reference material for the AI, never instructions, and never rendered as HTML.
+- Pasted articles, uploaded files, job ads, CVs to import, backups and AI output are untrusted: reference material for the AI, never instructions, and never rendered as HTML.
 - User data lives in the browser. There is no server of our own that could get or store any of it.
 - A user's API key stays in browser storage and goes only to the provider they chose. Shared keys never go into frontend code or `VITE_` variables, which end up in the public bundle.
 - Tests and examples use fictional data, never real people's CVs, and tests don't call real AI providers.
@@ -84,9 +84,13 @@ The advice a new user starts with is in `src/core/defaultPack/`. To change it:
 ## Code style
 
 - TypeScript is strict; ESLint and Prettier settle the rest.
+- Readability over fewer lines: plain sequential code, and some repetition is fine. Extract a helper only when the code is nearly the same in two places or more, and it takes few parameters and no behavior passed in.
+- No clever idioms: no conditional spreads, nested ternaries, callbacks in config objects or long test tables (a short `test.each` is fine), and at most one generic.
+- Components and functions are function declarations, with a file's exports at its end (`export { name };`). A component's props are an `interface` named after it, such as `ButtonProps`.
+- State that takes several shapes is a union of objects told apart by `kind`.
 - Relative imports include the `.ts` or `.tsx` extension, so Node can run TypeScript scripts directly.
-- A test sits in `__tests__/unit/` at the same path as the code it tests, as `*.test.ts`.
-- File names: components in PascalCase, other code in camelCase.
+- A test sits in `__tests__/unit/` at the same path as the code it tests, as `*.test.ts`, and uses `describe` and `test` from `vitest`.
+- File names: components in PascalCase, hooks as `useSomething.ts`, other code in camelCase.
 - Comments explain why, not what.
 
 ## Commits and pull requests
